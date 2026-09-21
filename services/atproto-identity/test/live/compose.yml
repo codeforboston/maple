@@ -1,0 +1,140 @@
+# A PLC directory and a PDS: everything the identity tool talks to, nothing it
+# does not.
+#
+# The custody scenarios in scenarios.sh cannot be made against a mock: the 72
+# hour dispute window, the rotation-key priority order and the signature checks
+# are the PLC server's behaviour, not ours. This is the did-method-plc server
+# built from a pinned commit -- the same code plc.directory runs -- so an
+# assertion that holds here holds there. Nothing in this directory touches
+# plc.directory.
+#
+# The PDS is here because this package creates MAPLE's account: createAccount
+# with a pre-minted DID, the signing-key rotation and activation all depend on
+# undocumented behaviour of the pinned PDS version, and only a PDS can show it
+# still holds. Invites are required, as on dev. No relay or jetstream: what
+# happens to the account's records after it is live is the pipeline's to test.
+#
+# Every service shares the anchor's network namespace, so `localhost` names
+# the same PLC and PDS from inside the containers and from the host running the
+# tool. The PDS bakes its own URL into describeServer and the DID document, so
+# a hostname that resolved differently on either side would break every call.
+#
+# Ports are offset from the usual 2582/2583 so this can run beside a fuller
+# stack without either noticing. Credentials below are local-only literals,
+# not secrets; never copy them into a deployment.
+
+name: atproto-identity-live
+
+services:
+  net:
+    image: alpine:3.22
+    init: true
+    command: ["sleep", "infinity"]
+    ports:
+      - "${PLC_PORT:-2592}:${PLC_PORT:-2592}"
+      - "${PDS_PORT:-2593}:${PDS_PORT:-2593}"
+
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    network_mode: "service:net"
+    environment:
+      POSTGRES_USER: plc
+      POSTGRES_PASSWORD: plc
+      POSTGRES_DB: plc
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plc -d plc"]
+      interval: 15s
+      start_period: 45s
+      start_interval: 1s
+      timeout: 3s
+      retries: 5
+
+  plc:
+    # The official ghcr images stop at 2023-09: the repo moved to the
+    # did-method-plc org, which publishes nothing public. So this is built from
+    # a pinned upstream commit rather than pulled, and a cold run pays for that
+    # build once.
+    build:
+      context: "${PLC_GIT_REPO:-https://github.com/did-method-plc/did-method-plc.git}#${PLC_GIT_REF:-45a14801609e182afcd6907f95013cfb10381f73}"
+      dockerfile: packages/server/Dockerfile
+    network_mode: "service:net"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: ${PLC_PORT:-2592}
+      # The service entrypoint reads DB_CREDS_JSON, not DATABASE_URL.
+      DB_CREDS_JSON: '{"username":"plc","password":"plc","host":"localhost","port":"5432","database":"plc"}'
+      DB_MIGRATE_CREDS_JSON: '{"username":"plc","password":"plc","host":"localhost","port":"5432","database":"plc"}'
+      ENABLE_MIGRATIONS: "true"
+      LOG_ENABLED: "true"
+      LOG_LEVEL: info
+      NODE_ENV: development
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "--spider",
+          "http://localhost:${PLC_PORT:-2592}/_health"
+        ]
+      interval: 15s
+      start_period: 60s
+      start_interval: 1s
+      timeout: 3s
+      retries: 5
+
+  pds:
+    # Pinned in lockstep with pds_image in infra/gcp/locals.tf, the version dev
+    # runs. Bump both together, and only once this test passes on the new tag.
+    image: ghcr.io/bluesky-social/pds:0.4.5027
+    network_mode: "service:net"
+    depends_on:
+      plc:
+        condition: service_healthy
+    environment:
+      # Any hostname but localhost bakes https:// into the DID document and
+      # describeServer, and there is no PDS_PUBLIC_URL to override it.
+      PDS_HOSTNAME: localhost
+      PDS_PORT: ${PDS_PORT:-2593}
+      # Required for an http:// public URL: the PDS refuses to start on a
+      # non-https OAuth resource URL otherwise.
+      PDS_DEV_MODE: "true"
+      PDS_SERVICE_DID: did:web:localhost
+      PDS_DID_PLC_URL: http://localhost:${PLC_PORT:-2592}
+      PDS_DATA_DIRECTORY: /pds/data
+      PDS_BLOBSTORE_DISK_LOCATION: /pds/data/blocks
+      PDS_SERVICE_HANDLE_DOMAINS: .test
+      PDS_CRAWLERS: ""
+      # As on dev: MAPLE's account needs an invite like anyone's.
+      PDS_INVITE_REQUIRED: "true"
+      PDS_ADMIN_PASSWORD: identity-live-admin
+      PDS_JWT_SECRET: identity-live-jwt-secret
+      # run.sh reads this and the admin password back from here.
+      PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      # Both SMTP variables must be absent: setting one of the two makes the
+      # container exit with "Partial email config".
+      LOG_ENABLED: "true"
+      NODE_ENV: development
+    # The PDS opens its databases under PDS_DATA_DIRECTORY and will not create
+    # the directory itself. Removed with the stack by `down -v`.
+    volumes:
+      - pds-data:/pds/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "--spider",
+          "http://localhost:${PDS_PORT:-2593}/xrpc/_health"
+        ]
+      interval: 15s
+      start_period: 60s
+      start_interval: 1s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pds-data:

@@ -1,8 +1,9 @@
 locals {
-  # Pinned here so this root applies standalone. The local harness
-  # (infra/atproto/images.env, on the atproto-core branch) pins the same PDS
-  # tag; bump both together once that branch lands. Caddy fronts only the
-  # deployed VM and has no harness counterpart.
+  # Pinned here so this root applies standalone. The identity tool's live test
+  # (services/atproto-identity/test/live/compose.yml) pins the same PDS tag and
+  # proves MAPLE's account sequence on it; bump both together, and only once
+  # that test passes on the new tag. Caddy fronts only the deployed VM and has
+  # no counterpart there.
   pds_image   = "ghcr.io/bluesky-social/pds:0.4.5027"
   caddy_image = "caddy:2.10"
 
