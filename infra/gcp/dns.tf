@@ -58,3 +58,32 @@ resource "google_dns_record_set" "parent_ns" {
     }
   }
 }
+
+# MAPLE's handle, published in DNS so it resolves without a certificate for
+# the handle's own hostname. Both values come from the committed identity spec
+# (services/atproto-identity), so the DID is never typed a second time: the
+# record appears on the first apply after genesis writes the DID back to the
+# spec. No spec for this environment, or none minted yet: no record.
+locals {
+  identity_spec   = "${path.module}/../identity/${var.env}.json"
+  identity        = jsondecode(fileexists(local.identity_spec) ? file(local.identity_spec) : "{}")
+  identity_did    = lookup(local.identity, "did", "")
+  identity_handle = lookup(local.identity, "handle", "")
+}
+
+resource "google_dns_record_set" "handle" {
+  count = local.identity_did == "" ? 0 : 1
+
+  managed_zone = google_dns_managed_zone.pds.name
+  name         = "_atproto.${local.identity_handle}."
+  type         = "TXT"
+  ttl          = 300
+  rrdatas      = ["\"did=${local.identity_did}\""]
+
+  lifecycle {
+    precondition {
+      condition     = endswith("${local.identity_handle}.", google_dns_managed_zone.pds.dns_name)
+      error_message = "the handle in ${local.identity_spec} must sit inside the PDS zone ${google_dns_managed_zone.pds.dns_name}"
+    }
+  }
+}

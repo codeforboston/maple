@@ -60,6 +60,31 @@ resource "google_kms_crypto_key_iam_member" "identity_ops_public_key" {
   member        = each.value
 }
 
+# The rest of what `identity up` touches, so the signer list is the whole of
+# who can stand the identity up. It reads the PDS admin password to mint
+# MAPLE's invite, and generates MAPLE's account password into
+# ATP_PDS_PASSWORD: listing versions first, adding one, reading it back to log
+# in. Adding, not managing: a signer cannot disable or destroy a version.
+resource "google_secret_manager_secret_iam_member" "identity_signer_admin_password" {
+  for_each  = toset(var.identity_signers)
+  secret_id = google_secret_manager_secret.pds[local.pds_secrets.PDS_ADMIN_PASSWORD].secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = each.value
+}
+
+resource "google_secret_manager_secret_iam_member" "identity_signer_account_password" {
+  for_each = {
+    for pair in setproduct(var.identity_signers, [
+      "roles/secretmanager.viewer",
+      "roles/secretmanager.secretVersionAdder",
+      "roles/secretmanager.secretAccessor",
+    ]) : "${pair[0]} ${pair[1]}" => { member = pair[0], role = pair[1] }
+  }
+  secret_id = google_secret_manager_secret.atp_pds_password.secret_id
+  role      = each.value.role
+  member    = each.value.member
+}
+
 # CI plans (terraform-checks.yml) read this environment's state and the parent
 # DNS zone, nothing else: `plan -refresh=false -lock=false` needs the state
 # object, the workflow's bootstrap gate lists the bucket, and the data source

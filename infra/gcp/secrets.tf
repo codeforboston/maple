@@ -11,3 +11,17 @@ resource "google_secret_manager_secret" "pds" {
     auto {}
   }
 }
+
+# MAPLE's account password on this PDS. The identity tool generates it and adds
+# the version when it creates the account (services/atproto-identity), and logs
+# in with it to finish setting the account up; the publisher logs in with it
+# afterwards. UPPER_SNAKE, unlike the secrets above, because the publisher reads
+# it through Firebase's defineSecret, which uses the name as the secret id.
+resource "google_secret_manager_secret" "atp_pds_password" {
+  secret_id = "ATP_PDS_PASSWORD"
+  labels    = local.labels
+
+  replication {
+    auto {}
+  }
+}
