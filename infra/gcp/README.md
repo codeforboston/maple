@@ -27,11 +27,11 @@ gcloud storage ls gs://digital-testimony-dev-atproto-pds-blobs/  # after one upl
 ```
 
 Then delete the record that blob belonged to: the object must leave the bucket. That is the one
-blobstore call the first apply has to prove; if it stays, `docker compose logs pds | grep 'could
-not delete blobs'` is the trail, and `gcloud compute instances get-serial-port-output atproto-pds`
-is the fallback when health never goes green. Not applied here: secret versions and the HMAC key
-(step 3), the state bucket (step 1), MAPLE's DID (the identity tool); prod is the same with
-`prod`.
+blobstore call the first apply has to prove; if it stays, `docker compose logs pds | grep 'could not
+delete blobs'` is the trail, and `gcloud compute instances get-serial-port-output atproto-pds` is
+the fallback when health never goes green. Not applied here: secret versions and the HMAC key (step
+3), the state bucket (step 1), MAPLE's DID, account and password ([identity
+tool](../../services/atproto-identity/README.md) `up`, then re-apply). Prod: same, with `prod`.
 
 ## Rollback
 

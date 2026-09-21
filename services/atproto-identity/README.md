@@ -1,16 +1,12 @@
 # atproto-identity
 
-Terraform semantics for MAPLE's `did:plc`, without Terraform.
-
-A reviewed spec per environment, a keyless `plan` that diffs it against the live
-PLC directory, and an `apply` that a person runs. [ADR 0002](../../docs/adr/0002-atproto-identity-key-custody.md)
-§6 decided this; the reasoning for not using Terraform is there — no PLC
-provider exists, and a DID is a create-exactly-once resource whose "recreate" is
-a different identity.
+Terraform semantics for MAPLE's `did:plc`, without Terraform: a reviewed spec per environment, a
+keyless `plan` that diffs it against the live PLC directory, and an `apply` a person runs. Why it
+is shaped this way: [DESIGN.md](DESIGN.md). Custody: [ADR 0002](../../docs/adr/0002-atproto-identity-key-custody.md).
 
 ## The spec
 
-`infra/identity/<env>.json`, **public material only**:
+`infra/identity/<env>.json`, **public material only, and only what we decide**:
 
 ```json
 {
@@ -18,120 +14,61 @@ a different identity.
   "handle": "maple.pds-dev.mapletestimony.org",
   "pdsEndpoint": "https://pds-dev.mapletestimony.org",
   "plcUrl": "https://plc.directory",
-  "rotationKeys": ["did:key:z…recovery", "did:key:z…ops"],
-  "verificationMethods": { "atproto": "" }
+  "rotationKeys": ["did:key:z…recovery", "did:key:z…ops"]
 }
 ```
 
-`rotationKeys` is in **priority order**: an earlier key can nullify an operation
-signed by a later one, within 72 hours. First is the recovery key, generated
-offline and never on a server. Second is the ops key, an HSM-backed Cloud KMS
-key (`infra/gcp/kms.tf`) whose private bytes nobody holds: `--kms <resource>`
-asks the HSM to sign each operation, and only the people in `infra/gcp/iam/`'s
-`identity_signers` may (the variable refuses service accounts).
-
-Two fields are written back by the tool, not by hand, because the network
-chooses them: `did` at genesis, and `verificationMethods.atproto` when the PDS's
-own signing key is adopted.
+`rotationKeys` is in **priority order**: an earlier key nullifies what a later one signed, within
+72 hours. First the recovery key, held by a person and never on a server; second the ops key,
+HSM-backed in Cloud KMS (`infra/gcp/kms.tf`), which only `identity_signers` may sign with. `did`
+is written back once, at genesis. The repo signing key is the PDS's and is not in the spec.
 
 ## Commands
 
-    yarn plan   --env dev          # keyless. non-zero on drift. safe to run anywhere
-    yarn apply  --env dev --kms projects/digital-testimony-dev/locations/us-central1/keyRings/atproto/cryptoKeys/identity-ops
+From this directory, on Node 22.15+, after `yarn install` here (the root install does not cover
+it) and `gcloud auth login` as someone in `identity_signers`:
 
-`plan` reads `<plcUrl>/<did>` and diffs the four fields the spec owns. It is the
-same command CI runs, and on a schedule it is the drift alarm.
-
-`apply` builds the operation, signs it with a rotation key, and submits it. It
-prints the audit-log URL every time. Full verb list: `yarn identity help`.
+    OPS=projects/digital-testimony-dev/locations/us-central1/keyRings/atproto/cryptoKeys/identity-ops
+    yarn plan  --env dev             # keyless. non-zero on drift. safe to run anywhere
+    yarn apply --env dev --kms $OPS  # a reviewed spec change
+    yarn up --env dev --kms $OPS --email <address> --recovery-key <did:key> --project \
+      digital-testimony-dev --password-secret ATP_PDS_PASSWORD --admin-password-secret \
+      atproto-pds-admin-password    # rotation keys, DID, account, signing key, activation
 
 ## Standing up an identity
 
-The sequence that replaces "call `createAccount` on the PDS".
+1. `yarn keygen` on the recovery-key holder's own machine: the private half goes to their
+   password manager, never to a server; the `did:key` goes to `up`.
+2. `infra/gcp/scripts/bootstrap.sh dev`, then `terraform apply` as a project owner
+   ([infra/gcp](../../infra/gcp/README.md)): the ops key, `ATP_PDS_PASSWORD`, and grants for
+   `identity_signers` on the key and the two secrets `up` uses.
+3. `up`, as above: it asks before minting the DID, **the only irreversible step**, and writes the
+   keys and DID into the spec. Each step checks first, so re-running finishes or reactivates.
+4. Merge the spec, then `terraform apply` again: that publishes the handle's `_atproto` record.
 
-1. `keygen` the recovery key **offline**. Put its `did:key` first in the spec;
-   store the private half in a password manager and on paper. Never on a server.
-2. The ops key already exists: it is the KMS key terraform created.
-   `pubkey --kms <resource>` prints its `did:key`; it goes second in the spec.
-3. `keygen` an initial signing key. Genesis must name some signing key, and
-   `createAccount` for a DID the PDS did not mint must be authorised by whatever
-   key the document currently names. This one is discarded at step 6.
-4. `genesis` (`--kms`) — signs the create operation with the ops key and writes the
-   resulting DID back into the spec. **The only irreversible step.**
-5. `create-account` — `com.atproto.server.createAccount` carrying the DID and a
-   service JWT signed with the initial signing key. The account lands
-   **deactivated**; that is the migration path's normal behaviour.
-6. `rotate-signing-key` — adopt the signing key the PDS generated for itself,
-   write it into the spec, apply. Discard the initial signing key.
-7. `activate` — put the repo on the firehose. See below.
+## Rotating a key
 
-## Why `activate` makes three PLC operations
-
-`com.atproto.server.activateAccount` asserts that the PDS's **own** rotation key
-is in `rotationKeys` (`account-manager.js` → `api/com/atproto/server/util.js`,
-`assertValidDocContents`). That key lives on the VM. A document naming it lets a
-compromised box attempt to move the identity, which is the single outcome
-ADR 0002 §1 exists to prevent.
-
-So `activate` borrows it: apply the spec plus the PDS's key, call
-`activateAccount`, apply the spec again. The document names a VM-held key for
-the length of one operation and ends exactly where the spec says.
-
-This is safe to leave in that shape because the assertion sits on **no hot
-path**. Its only two callers are `activateAccount` itself and
-`checkAccountStatus`, which merely _reports_ `validDid`. Nothing in auth, session
-creation, repo writes or the firehose consults it.
-
-Two consequences worth knowing before they surprise someone:
-
-- **`checkAccountStatus` reports `validDid: false` from then on.** Expected, not
-  an error.
-- **Re-activation needs the borrow again.** A deliberate `deactivateAccount`, or
-  rebuilding the account from scratch, means re-running `activate`. It fails
-  loudly with `Server rotation key not included in PLC DID data` if skipped. A
-  disk restore does not need it — the activated flag lives in the account
-  database on the snapshotted disk.
-- **The PDS's `updateHandle` will not work for this account**, since it would
-  sign with a key that is not in the list. Intended: handle changes go through a
-  reviewed spec change and `apply`.
-
-A future PDS version that moves that check onto a hot path would break this
-sequence, so the PDS image the tool is exercised against is pinned.
+- **Recovery key**: `keygen` a new one, put it first in the spec through a PR, then
+  `apply --key-file <old recovery key> --i-mean-it`. Signed by the old recovery key, nothing can
+  undo it. Destroy the old key once `plan` is clean.
+- **Ops key**: add a KMS key version; `pubkey --kms $OPS/cryptoKeyVersions/<new>` replaces the
+  second entry through a PR, then `apply --kms $OPS/cryptoKeyVersions/<old>` (bare `$OPS` is v1).
+- **After a compromise**: `nullify --key-file <recovery key>` within 72 hours, then `up`.
 
 ## Tests
 
     yarn test        # unit: op construction, the plan diff, every safety rail. no network
-    yarn test:live   # the custody scenarios against a real PLC. needs docker
+    yarn test:live   # `up` and the custody scenarios on a real PLC and PDS. needs docker
 
-`yarn test` cannot prove what a directory does with an operation, only how one
-is built. `test:live` brings up a did-plc server — the same code
-`plc.directory` runs, built from a pinned commit — mints a throwaway identity
-on it, and asserts the two properties the custody split rests on:
-
-- **drift**: the document is moved out of band, and `plan` exits non-zero.
-- **recovery**: the ops key signs a malicious endpoint change, and the recovery
-  key nullifies it. This is ADR 0002 5's rehearsal, run continuously rather
-  than once before prod.
-
-Both rotation keys are generated per run into `test/live/.live-state` and die
-with the stack. Nothing in the test suite touches `plc.directory`.
-
-The scenarios live in `test/live/scenarios.sh`, which is sourced rather than
-run: a rig that has a PDS as well as a PLC can drive the same two assertions
-against its own stack, and add the ones that need a PDS.
+`test:live` runs `up` against a local did-plc server and an invite-only PDS on dev's version,
+files standing in for KMS and Secret Manager: stopped after genesis and resumed, re-run, and
+reactivated. Then `plan` catches drift, the recovery key nullifies the ops key, and the PDS's
+own key cannot sign for the DID (`test/live/scenarios.sh`). Verbs: `yarn identity help`.
 
 ## Safety rails
 
-- `genesis` refuses if the spec already names a DID.
-- `apply` refuses to empty `rotationKeys`, to drop the first (recovery) key, or
-  to replace every key at once, without `--i-mean-it`.
-- `plcUrl` must be explicit; it never falls back to `plc.directory`.
-- `--env prod` needs `--yes-really-prod`.
-- Private material is never printed, logged, or written to the spec.
-
-## Dependencies
-
-`@atcute/did-plc` and `@atcute/crypto`, pinned exact. This process holds a
-rotation key in memory, so its dependency tree is inside the custody boundary
-ADR 0002 draws and is kept deliberately small — the XRPC calls are hand-rolled
-rather than pulling in `@atproto/api`.
+- `up` asks before genesis (`--yes` for scripts) and never mints over a spec that names a DID.
+- `apply` refuses to empty `rotationKeys`, drop the recovery key, or replace every key at once,
+  without `--i-mean-it`.
+- `plcUrl` must be explicit (no `plc.directory` fallback); `--env prod` needs `--yes-really-prod`.
+- Private material, passwords included, is never printed, logged, or written to the spec.
