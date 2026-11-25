@@ -9,6 +9,8 @@ jest.mock("components/chat/server", () => ({
   agentHeaders: jest.fn(() => ({})),
   agentUrl: jest.fn(() => "http://agent.test")
 }))
+const mockFlags = { askMaple: true }
+jest.mock("components/featureFlags", () => ({ flags: () => mockFlags }))
 // The runtime route's CopilotKit imports are ESM; the gate runs before they are used.
 jest.mock("@ag-ui/client", () => ({ HttpAgent: class {} }))
 jest.mock(
@@ -71,6 +73,24 @@ test("not signed in: threads, messages and the runtime return 401", async () => 
     401
   )
   server.signedInUid.mockResolvedValue("u-1")
+})
+
+test("flag off: threads, messages and the runtime are 404 before any sign-in check", async () => {
+  mockFlags.askMaple = false
+  expect((await call(threads, { method: "GET" })).statusCode).toBe(404)
+  expect(
+    (await call(messages, { method: "GET", query: { id: THREAD } })).statusCode
+  ).toBe(404)
+  expect(
+    (
+      await call(copilotkit as any, {
+        method: "POST",
+        url: "/api/copilotkit/agent/ask_maple/run"
+      })
+    ).statusCode
+  ).toBe(404)
+  expect(server.signedInUid).not.toHaveBeenCalled()
+  mockFlags.askMaple = true
 })
 
 test("thread create uses the signed-in uid as owner and a 60-char title", async () => {

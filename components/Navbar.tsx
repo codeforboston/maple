@@ -124,7 +124,9 @@ const MobileNav: React.FC<{
         {flags().lobbyingTable ? (
           <NavbarLinkLobbying handleClick={closeNav} />
         ) : null}
-        <NavbarLinkAskMaple handleClick={closeNav} />
+        {flags().askMaple ? (
+          <NavbarLinkAskMaple handleClick={closeNav} />
+        ) : null}
         {authenticated ? <NavbarLinkNewsfeed handleClick={closeNav} /> : <></>}
         <NavDropdown className={"navLink-primary"} title={t("learn")}>
           <NavbarLinkEffective handleClick={closeNav} />
@@ -400,9 +402,11 @@ const DesktopNav: React.FC<{
             </div>
           ) : null}
 
-          <div className="align-self-center">
-            <NavbarLinkAskMaple />
-          </div>
+          {flags().askMaple ? (
+            <div className="align-self-center">
+              <NavbarLinkAskMaple />
+            </div>
+          ) : null}
 
           {authenticated ? (
             <div className="align-self-center">

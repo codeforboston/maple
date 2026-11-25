@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next"
 import { z } from "zod"
 import { createThread, listThreads, signedInUid } from "components/chat/server"
+import { flags } from "components/featureFlags"
 
 const Create = z.object({ title: z.string().trim().min(1).max(2000) })
 
@@ -12,6 +13,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (!flags().askMaple) return res.status(404).end()
   const uid = await signedInUid(req)
   if (!uid) return res.status(401).end()
 

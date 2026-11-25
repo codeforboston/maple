@@ -9,6 +9,7 @@ import { chatFetch } from "components/chat/chatFetch"
 import { ChatShell, dayLabel } from "components/chat/ChatShell"
 import { ChatThread, setPendingQuestion } from "components/chat/ChatThread"
 import type { RailThread } from "components/chat/ConversationRail"
+import { flags } from "components/featureFlags"
 import { createPage } from "components/page"
 
 /** /chat/new and /chat/[threadId], for signed-in users. */
@@ -79,11 +80,14 @@ export default createPage({
   Page: requireAuth(ThreadPage)
 })
 
-export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: await serverSideTranslations(locale ?? "en", [
-    "auth",
-    "chat",
-    "common",
-    "footer"
-  ])
-})
+export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
+  if (!flags().askMaple) return { notFound: true }
+  return {
+    props: await serverSideTranslations(locale ?? "en", [
+      "auth",
+      "chat",
+      "common",
+      "footer"
+    ])
+  }
+}

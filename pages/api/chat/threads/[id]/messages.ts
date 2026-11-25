@@ -1,12 +1,14 @@
 import { NextApiRequest, NextApiResponse } from "next"
 import { z } from "zod"
 import { agent, signedInUid } from "components/chat/server"
+import { flags } from "components/featureFlags"
 
 /** A thread's history for page load (the service checks the owner; others get 404). */
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (!flags().askMaple) return res.status(404).end()
   if (req.method !== "GET") return res.status(405).end()
   const uid = await signedInUid(req)
   if (!uid) return res.status(401).end()

@@ -11,6 +11,7 @@ import {
   agentUrl,
   signedInUid
 } from "components/chat/server"
+import { flags } from "components/featureFlags"
 
 // The handler reads the raw request body itself. A turn streams for as long as the
 // service's Cloud Run timeout (300 s), so Vercel must not cut it off sooner.
@@ -45,6 +46,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  if (!flags().askMaple) return res.status(404).end()
   const uid = await signedInUid(req)
   if (!uid) return res.status(401).end()
   const path = new URL(req.url ?? "", "http://x").pathname
