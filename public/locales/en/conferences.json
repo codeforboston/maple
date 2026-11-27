@@ -280,6 +280,7 @@
     "panel_title": "Add Your Input",
     "close_panel": "Close Add Your Input",
     "position_label": "Your position",
+    "position_required": "Please select a position.",
     "body_label": "Your input",
     "cancel": "Cancel",
     "review": "Continue",
@@ -289,6 +290,7 @@
     "rule_revise": "You can revise it later; earlier versions stay on the record.",
     "conduct": "All posts are governed by our <1>Code of Conduct</1>.",
     "back": "Back to Editing",
+    "back_short": "Back",
     "empty_hint": "Write something first, then post it.",
     "error": "Your input could not be saved. Try again in a moment.",
     "you": "You",
@@ -318,6 +320,7 @@
     "cosign_this": "Cosign This",
     "cosign_count_one": "constituent has cosigned this",
     "cosign_count_other": "constituents have cosigned this",
+    "cosign_heading": "Cosign {{name}}’s position?",
     "cosign_invite": "Add your name to this input. Its position is recorded as your own, and its words are filed under your name unchanged.",
     "cosign_next": "Next you can add a line of your own about why it matters to you. Your cosign is public on MAPLE and counted for your district.",
     "cosign_rule_counts": "Cosigning counts as your input on this bill.",
@@ -398,7 +401,7 @@
     "add_line": "Add your voice"
   },
   "tutorial": {
-    "link": "Watch the tutorial",
+    "link": "Watch tutorial",
     "title": "How to use the conference committee pages",
     "lead": "A short walkthrough of a conference committee’s page: who is negotiating, where the two versions of the bill differ, and how to share your input.",
     "note": "1 minute 45 seconds. There is no narration: the captions are on screen.",

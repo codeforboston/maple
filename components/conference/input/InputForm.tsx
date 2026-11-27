@@ -21,7 +21,8 @@ import {
   WorkingDraft
 } from "components/db"
 import { Internal } from "components/links"
-import { FULL_LAYOUT, SHEET_SPREAD } from "../styles"
+import { useMatches } from "../hooks"
+import { FULL_LAYOUT, MOBILE_LAYOUT, SHEET_SPREAD } from "../styles"
 import type { ConfereeView } from "../types"
 import {
   CountsOnce,
@@ -31,6 +32,7 @@ import {
   SitePreview
 } from "./Review"
 import { conferencePositions, positionColours } from "./positions"
+import { ChevronLeft } from "./icons"
 import { brand, ink, line, red, wash } from "./tokens"
 import { usePost } from "./usePost"
 
@@ -52,6 +54,10 @@ export const Scroll = styled.div`
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+
+  @media ${MOBILE_LAYOUT} {
+    overflow-x: hidden;
+  }
 `
 
 export const Label = styled.p`
@@ -59,13 +65,38 @@ export const Label = styled.p`
   font-size: 0.8125rem;
   font-weight: 600;
   color: ${ink.mid};
+
+  @media ${MOBILE_LAYOUT} {
+    font-size: 0.875rem;
+  }
 `
 
-const Options = styled.div`
+const LabelRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+`
+
+const Missing = styled.p`
+  margin: 0;
+  font-size: 0.75rem;
+  color: ${red.refused};
+`
+
+const Options = styled.div<{ $asking: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-bottom: 20px;
+
+  @media ${MOBILE_LAYOUT} {
+    gap: 10px;
+  }
+  animation: ${({ $asking }) => ($asking ? shake : "none")} 620ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `
 
 const Option = styled.button<{ $on: boolean; $position: ConferencePosition }>`
@@ -82,6 +113,12 @@ const Option = styled.button<{ $on: boolean; $position: ConferencePosition }>`
       : `font-weight: 300; background: #fdfdff; border: 1px solid ${line.default}; color: ${ink.strong};
          &:hover { background: ${wash.default}; border-color: ${line.strong}; }`
   }}
+
+  @media ${MOBILE_LAYOUT} {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 0.875rem;
+  }
 `
 
 /** A position's label, in Lexend, as the page's headings are; what it
@@ -107,19 +144,16 @@ const Parts = styled.div<{ $full: boolean }>`
   }
 `
 
-/** The words and their label, the field taking the room left: from md, in
- * the drawer, the sheet and the window alike, all of it, down to the
- * buttons, rather than the field's 280px most, which holds on a phone. */
+/** The words and their label, the field taking the room left, all of it,
+ * down to the buttons, rather than the field's 280px most. */
 const Writing = styled.div`
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 
-  @media ${FULL_LAYOUT} {
-    textarea {
-      max-height: none;
-    }
+  textarea {
+    max-height: none;
   }
 `
 
@@ -132,9 +166,13 @@ const OptionHelp = styled.span<{ $on: boolean }>`
   font-size: 0.75rem;
   font-weight: 300;
   ${({ $on }) => ($on ? "" : `color: ${ink.mid};`)}
+
+  @media ${MOBILE_LAYOUT} {
+    font-size: 0.8125rem;
+  }
 `
 
-const ask = keyframes`
+export const shake = keyframes`
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-4px); }
   40% { transform: translateX(4px); }
@@ -163,7 +201,10 @@ export const Field = styled.textarea<{ $refused: boolean; $asking: boolean }>`
     outline: none;
     border-color: ${({ $refused }) => ($refused ? red.refused : brand.fill)};
   }
-  animation: ${({ $asking }) => ($asking ? ask : "none")} 620ms ease-out;
+  @media ${MOBILE_LAYOUT} {
+    font-size: 16px;
+  }
+  animation: ${({ $asking }) => ($asking ? shake : "none")} 620ms ease-out;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -176,6 +217,13 @@ export const Actions = styled.div`
   gap: 12px;
   flex-shrink: 0;
   padding-top: 14px;
+
+  @media ${MOBILE_LAYOUT} {
+    > :last-child {
+      flex: 0 0 calc(50% - 6px);
+      margin-left: auto;
+    }
+  }
 `
 
 export const Quiet = styled.button`
@@ -193,6 +241,10 @@ export const Quiet = styled.button`
 /** The way out of the step, a step quieter than the rest. */
 export const Muted = styled(Quiet)`
   color: ${ink.muted};
+
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /**
@@ -222,6 +274,11 @@ export const Primary = styled(LoadingButton).attrs({ variant: "primary" })`
       font-weight: 600;
     }
   }
+  @media (max-width: 639.98px) {
+    && {
+      padding: 11px 22px;
+    }
+  }
   &&:disabled,
   &&[aria-disabled="true"] {
     border-color: transparent;
@@ -238,6 +295,83 @@ export const Primary = styled(LoadingButton).attrs({ variant: "primary" })`
 const Submit = styled(Primary)`
   && {
     min-width: 9rem;
+  }
+  @media ${FULL_LAYOUT} {
+    && {
+      padding: 11px 22px;
+    }
+  }
+  @media (max-width: 639.98px) {
+    && {
+      padding: 11px 22px;
+    }
+  }
+`
+
+const ReviewActions = styled(Actions)`
+  @media ${MOBILE_LAYOUT} {
+    align-items: stretch;
+    gap: 8px;
+
+    ${Submit} {
+      flex: 1;
+    }
+  }
+`
+
+export const BackToEditing = styled(Quiet)`
+  margin-right: auto;
+
+  svg {
+    display: none;
+  }
+
+  @media ${MOBILE_LAYOUT} {
+    display: flex;
+    flex: none;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 14px 0 8px;
+    border: 1px solid ${line.default};
+    border-radius: 3px;
+    color: ${ink.strong};
+
+    svg {
+      display: block;
+    }
+
+    ${Actions}:not(${ReviewActions}) > & {
+      flex: 0 0 calc(50% - 6px);
+    }
+  }
+`
+
+const TopNote = styled.div`
+  margin: 0 -18px 18px;
+  padding: 12px 18px;
+  background: ${brand.soft};
+  border-top: 1px solid ${brand.edge};
+  border-bottom: 1px solid ${brand.edge};
+
+  > p {
+    margin: 0;
+    padding: 0;
+    color: ${brand.ink};
+  }
+`
+
+const ReviewBody = styled(Body)`
+  @media ${MOBILE_LAYOUT} {
+    padding-left: 0;
+    padding-right: 0;
+
+    > * {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
   }
 `
 
@@ -337,7 +471,6 @@ export function ReviewStep({
   onReason,
   onBack,
   onAddLine = onBack,
-  onCancel,
   onPost,
   ...letter
 }: Omit<ComponentProps<typeof LetterReview>, "testimonyId"> & {
@@ -353,7 +486,6 @@ export function ReviewStep({
   onBack: () => void
   /** Add Your Voice, on a cosign without words: back to writing them. */
   onAddLine?: () => void
-  onCancel: () => void
   onPost: () => void
 }) {
   const { t } = useTranslation("conferences")
@@ -376,9 +508,16 @@ export function ReviewStep({
     !posting &&
     !edit.publishTestimony.loading
   const cosign = !!letter.cosign
+  const phone = useMatches(MOBILE_LAYOUT)
+  const noLine = cosign && !letter.content.trim()
   return (
-    <Body>
+    <ReviewBody>
       <Scroll>
+        {phone && noLine && (
+          <TopNote>
+            <NoLine onAdd={onAddLine} />
+          </TopNote>
+        )}
         <LetterReview
           {...letter}
           // Under a cosign's card: that it is their one input, and, without
@@ -388,8 +527,9 @@ export function ReviewStep({
             cosign ? (
               <>
                 {letter.preview}
-                {!letter.content.trim() && <NoLine onAdd={onAddLine} />}
+                {noLine && !phone && <NoLine onAdd={onAddLine} />}
                 <CountsOnce />
+                {!noLine && <OnRecord />}
               </>
             ) : (
               <>
@@ -405,13 +545,13 @@ export function ReviewStep({
       </Scroll>
       <div>
         {!ready && <Hint>{t("input.empty_hint")}</Hint>}
-        <Actions>
-          <Quiet type="button" onClick={onBack} style={{ marginRight: "auto" }}>
-            {t("input.back")}
-          </Quiet>
-          <Muted type="button" onClick={onCancel}>
-            {t("input.cancel")}
-          </Muted>
+        <ReviewActions>
+          <BackToEditing type="button" onClick={onBack}>
+            <ChevronLeft size={22} strokeWidth={2.2} />
+            <span className="words">
+              {t(phone ? "input.back_short" : "input.back")}
+            </span>
+          </BackToEditing>
           {/* Spinning from the press until it is posted and the panel goes. */}
           <Submit
             type="button"
@@ -421,9 +561,9 @@ export function ReviewStep({
           >
             {t(cosign ? "input.cosign" : "review.submit")}
           </Submit>
-        </Actions>
+        </ReviewActions>
       </div>
-    </Body>
+    </ReviewBody>
   )
 }
 
@@ -470,13 +610,16 @@ export function InputForm({
   const { user, claims } = useAuth()
   const { saveDraft, publishTestimony } = edit
 
-  const [position, setPosition] = useState<ConferencePosition>(
-    conferencePositions[0]
-  )
+  const [position, setPosition] = useState<ConferencePosition | null>(null)
   const [content, setContent] = useState("")
   const [reason, setReason] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const ask = useAsk(field)
+  const firstChoice = useRef<HTMLButtonElement>(null)
+  const choose = useAsk(firstChoice)
+  const phone = useMatches(MOBILE_LAYOUT)
+  const [picked, setPicked] = useState(false)
+  const picking = phone && !picked
 
   // Start from what the user posted, if anything; a draft left from before is
   // not theirs to resume. A cosign's words are not this form's.
@@ -501,7 +644,7 @@ export function InputForm({
       (draft?.editReason ?? "") === f.reason,
     write: f =>
       saveDraft.execute({
-        position: f.position,
+        position: f.position!,
         content: f.content,
         editReason: f.reason || undefined
       }),
@@ -515,8 +658,9 @@ export function InputForm({
 
   const written = content.trim().length > 0
   const review = () => {
-    if (written) return onStep("review")
-    ask.ask()
+    if (position && written) return onStep("review")
+    if (!written) ask.ask()
+    if (!position) choose.ask()
   }
 
   const failed = edit.error || saveDraft.error || publishTestimony.error
@@ -534,27 +678,84 @@ export function InputForm({
     publishedAt: Timestamp.now()
   } as unknown as ConferenceTestimony
 
-  if (step !== "review")
+  const helpOf = (p: ConferencePosition) =>
+    t(`input.position.${p}.help`, { ...bills, defaultValue: "" })
+
+  const actions = picking ? (
+    <Actions>
+      <Primary
+        type="button"
+        aria-disabled={!position}
+        onClick={() => (position ? setPicked(true) : choose.ask())}
+      >
+        {t("input.review")}
+      </Primary>
+    </Actions>
+  ) : (
+    <Actions>
+      {phone ? (
+        <BackToEditing type="button" onClick={() => setPicked(false)}>
+          <ChevronLeft size={22} strokeWidth={2.2} />
+          <span className="words">{t("input.back_short")}</span>
+        </BackToEditing>
+      ) : (
+        <Muted type="button" onClick={onCancel}>
+          {t("input.cancel")}
+        </Muted>
+      )}
+      <Primary
+        type="button"
+        aria-disabled={!written || !position}
+        onClick={review}
+      >
+        {t("input.review")}
+      </Primary>
+    </Actions>
+  )
+
+  if (step !== "review" || !position)
     return (
       <Body>
         <Scroll>
           <Parts $full={full}>
+            {phone && picked && position && (
+              <div>
+                <Label>{t("input.position_label")}</Label>
+                <Options $asking={false}>
+                  <Option as="div" $on $position={position}>
+                    <OptionTitle>
+                      {t(`input.position.${position}.long`)}
+                    </OptionTitle>
+                    {helpOf(position) && (
+                      <OptionHelp $on>{helpOf(position)}</OptionHelp>
+                    )}
+                  </Option>
+                </Options>
+              </div>
+            )}
+            {!(phone && picked) && (
             <div>
-              <Label>{t("input.position_label")}</Label>
-              <Options>
-                {conferencePositions.map(p => {
-                  const help = t(`input.position.${p}.help`, {
-                    ...bills,
-                    defaultValue: ""
-                  })
+              <LabelRow>
+                <Label>{t("input.position_label")}</Label>
+                {choose.refused && (
+                  <Missing role="alert">{t("input.position_required")}</Missing>
+                )}
+              </LabelRow>
+              <Options $asking={choose.asking} onAnimationEnd={choose.asked}>
+                {conferencePositions.map((p, i) => {
+                  const help = helpOf(p)
                   return (
                     <Option
                       key={p}
+                      ref={i === 0 ? firstChoice : undefined}
                       type="button"
                       $on={p === position}
                       $position={p}
                       aria-pressed={p === position}
-                      onClick={() => setPosition(p)}
+                      onClick={() => {
+                        setPosition(p)
+                        choose.settle()
+                      }}
                     >
                       <OptionTitle>{t(`input.position.${p}.long`)}</OptionTitle>
                       {help && (
@@ -565,12 +766,16 @@ export function InputForm({
                 })}
               </Options>
             </div>
+            )}
+            {!picking && (
             <Writing>
               <Label>{t("input.body_label")}</Label>
               <Field
                 ref={field}
                 value={content}
-                placeholder={t(`input.position.${position}.prompt`)}
+                placeholder={t(
+                  `input.position.${position ?? conferencePositions[0]}.prompt`
+                )}
                 $refused={ask.refused}
                 $asking={ask.asking}
                 onAnimationEnd={ask.asked}
@@ -580,17 +785,11 @@ export function InputForm({
                 }}
               />
             </Writing>
+            )}
           </Parts>
           {failed && <Problem role="alert">{t("input.error")}</Problem>}
         </Scroll>
-        <Actions>
-          <Muted type="button" onClick={onCancel}>
-            {t("input.cancel")}
-          </Muted>
-          <Primary type="button" aria-disabled={!written} onClick={review}>
-            {t("input.review")}
-          </Primary>
-        </Actions>
+        {actions}
       </Body>
     )
 
@@ -611,7 +810,6 @@ export function InputForm({
       reason={reason}
       onReason={setReason}
       onBack={() => onStep("write")}
-      onCancel={onCancel}
       onPost={post}
     />
   )

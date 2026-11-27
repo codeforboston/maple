@@ -473,11 +473,6 @@ const sideLinkStyle = css`
   }
 `
 
-/** The tutorial video's page (ConferenceTutorial.tsx), at every width. */
-const TutorialLink = styled(Internal)`
-  ${sideLinkStyle}
-`
-
 const ExplorerLink = styled(Internal)`
   ${sideLinkStyle}
 
@@ -493,7 +488,7 @@ const ExplorerLink = styled(Internal)`
  * Conference Committees page. `see` is the conference the button opens, or
  * null where the court has none yet, the button there but doing nothing; on
  * mobile the button lists `conferences` to choose from instead. The
- * tutorial and the explorer are reached from here too.
+ * explorer is reached from here too.
  */
 export function ConferenceHero({
   see,
@@ -599,12 +594,9 @@ export function ConferenceHero({
             }}
           />
         </p>
-        {/* The tutorial and the explorer as links first, then the way on to
-            a conference as the button, at the right. */}
+        {/* The explorer as a link first, then the way on to a conference
+            as the button, at the right. */}
         <div className="actions">
-          <TutorialLink href={maple.conferenceTutorial()}>
-            {t("tutorial.link")}
-          </TutorialLink>
           <ExplorerLink href={maple.conferenceExplorer()}>
             {t("explorer")}
           </ExplorerLink>

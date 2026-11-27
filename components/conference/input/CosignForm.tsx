@@ -2,7 +2,6 @@ import { ChangeEvent, ReactNode, useEffect, useRef, useState } from "react"
 import { FunctionsError } from "firebase/functions"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { useAuth } from "components/auth"
 import {
   ConferenceTestimony,
   UseEditConferenceTestimony,
@@ -12,13 +11,14 @@ import type { RefusalDetails } from "functions/src/testimony/types"
 import { MOBILE_LAYOUT } from "../styles"
 import type { ConfereeView } from "../types"
 import { Body as Words } from "./ClampedText"
-import { accountTypeOf, initialsOf, nameOf } from "./accounts"
-import { CosignDescriptor, CosignDisc } from "./Cosigns"
+import { initialsOf, nameOf } from "./accounts"
+import { CosignDisc } from "./Cosigns"
 import { Cosigned, filedOn, NoWords, PositionChip } from "./Entry"
 import {
   Actions,
   Body,
   ConductRule,
+  BackToEditing,
   Field,
   Label,
   Muted,
@@ -27,22 +27,21 @@ import {
   ReviewStep,
   Rules,
   Scroll,
+  shake,
   Step,
   useAsk
 } from "./InputForm"
-import { UsersRound } from "./icons"
+import { ChevronLeft, UsersRound } from "./icons"
 import { brand, ink, line, recess, red, wash } from "./tokens"
 import { usePost } from "./usePost"
 
-/** On mobile, where the letter sits above it, the agreeing step is as tall as
- * what it holds and does not scroll by itself: it scrolls with the letter, in
- * the panel (Split in Panel.tsx). */
+/** On mobile, where the letter sits above it, the agreeing step has no box
+ * of its own: what it holds scrolls with the letter, in the panel (Split in
+ * Panel.tsx), and its footing pins to the panel's foot from the start. */
 const Column = styled(Body)<{ $natural?: boolean }>`
   @media ${MOBILE_LAYOUT} {
     ${({ $natural }) =>
-      $natural
-        ? `flex: none; ${Scroll} { flex: none; overflow: visible; }`
-        : ""}
+      $natural ? `display: contents; ${Scroll} { display: contents; }` : ""}
   }
 `
 
@@ -52,6 +51,13 @@ const Card = styled.div`
   background: var(--maple-surface-base);
   border: 1px solid ${line.default};
   border-radius: 16px;
+
+  @media ${MOBILE_LAYOUT} {
+    padding: 0 18px 18px;
+    background: ${recess};
+    border: 0;
+    border-radius: 0;
+  }
 `
 
 /** Who and when, over the card. Not on mobile, where the letter just above
@@ -71,9 +77,8 @@ const CardSection = styled.div`
   border-top: 1px solid ${line.default};
 
   @media ${MOBILE_LAYOUT} {
-    ${CardHead} + & {
-      border-top: 0;
-    }
+    padding: 0;
+    border-top: 0;
   }
 `
 
@@ -123,11 +128,62 @@ const Para = styled.p`
   }
 `
 
+const Intro = styled(CardSection)`
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+
+    & + ${CardSection} {
+      border-top: 0;
+    }
+  }
+`
+
+const MobileIntro = styled(CardSection)`
+  display: none;
+
+  @media ${MOBILE_LAYOUT} {
+    display: block;
+    padding-bottom: 10px;
+  }
+`
+
+const Heading = styled.p`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: ${ink.strong};
+`
+
+const CosignRules = styled(Rules)`
+  @media ${MOBILE_LAYOUT} {
+    padding-left: 0;
+    list-style: none;
+    line-height: 1.6;
+    color: ${ink.midheavy};
+
+    li {
+      position: relative;
+      padding-left: 14px;
+    }
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: ${ink.mid};
+    }
+    li + li {
+      margin-top: 6px;
+    }
+  }
+`
+
 /** Under the no-words checkbox while it's ticked, in line with the box, 6px
  * in from the field above as the box is (NoWordsTick): the case for adding
  * a line, set as the mockup's note under its weekly-email checkbox
  * (DigestChoice in its compose.tsx). */
-const AreYouSure = styled.p`
+const AreYouSure = styled.p<{ $shown: boolean }>`
   margin: -5px 0 0;
   padding: 0 6px;
   font-family: var(--maple-font-body);
@@ -136,6 +192,19 @@ const AreYouSure = styled.p`
   font-size: 0.8125rem;
   line-height: 1.5;
   color: ${ink.mid};
+
+  @media ${MOBILE_LAYOUT} {
+    margin: 6px 0 8px;
+  }
+
+  ${({ $shown }) =>
+    $shown
+      ? ""
+      : `display: none;
+        @media ${MOBILE_LAYOUT} {
+          display: block;
+          visibility: hidden;
+        }`}
 `
 
 /** A checkbox row: the reader answering for themselves, the whole row a
@@ -154,6 +223,11 @@ const Tick = styled.label<{ $asked: boolean; $washed?: boolean }>`
   &:hover {
     background: ${wash.default};
   }
+  @media ${MOBILE_LAYOUT} {
+    &:hover {
+      background: ${({ $washed }) => ($washed ? wash.default : "none")};
+    }
+  }
   input {
     flex-shrink: 0;
     width: 16px;
@@ -161,6 +235,12 @@ const Tick = styled.label<{ $asked: boolean; $washed?: boolean }>`
     margin-top: 2px;
     accent-color: ${brand.fill};
     cursor: pointer;
+
+    @media ${MOBILE_LAYOUT} {
+      width: 20px;
+      height: 20px;
+      margin-top: 0;
+    }
   }
   span {
     flex: 1;
@@ -175,10 +255,23 @@ const Tick = styled.label<{ $asked: boolean; $washed?: boolean }>`
  * its hover's wash, so the box sits 6px in from the field above. The
  * letter's own checkbox (CosignConfirm) keeps its 12px, for the wash it
  * takes when asked. */
+const AgreeTick = styled(Tick)`
+  @media ${MOBILE_LAYOUT} {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+`
+
 const NoWordsTick = styled(Tick)`
+  margin-top: 8px;
+
   && {
     padding-left: 6px;
     padding-right: 6px;
+  }
+
+  @media ${MOBILE_LAYOUT} {
+    margin-top: 12px;
   }
 `
 
@@ -188,7 +281,7 @@ const NoWordsTick = styled(Tick)`
 const Press = styled(Primary)`
   @media (max-width: 639.98px) {
     && {
-      padding: 14px 24px;
+      padding: 11px 22px;
     }
   }
 `
@@ -201,12 +294,51 @@ const Continue = styled(Press)`
     margin-top: 12px;
     padding: 11px 22px;
   }
+  @media ${MOBILE_LAYOUT} {
+    && {
+      margin-top: 0;
+    }
+  }
 `
 
-/** A thumb's worth of target on a phone, as the mockup's footer has. */
-const Leave = styled(Muted)`
-  @media (max-width: 639.98px) {
-    padding: 14px 12px;
+const Dismiss = styled(Muted)`
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 22px;
+  border-radius: 3px;
+  text-align: center;
+
+  &:hover {
+    background: ${wash.default};
+  }
+`
+
+const Footing = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  @media ${MOBILE_LAYOUT} {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 14px 18px 22px;
+    background: var(--maple-surface-page);
+  }
+`
+
+const Shake = styled.div<{ $asking: boolean }>`
+  flex-shrink: 0;
+  animation: ${({ $asking }) => ($asking ? shake : "none")} 620ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  @media ${MOBILE_LAYOUT} {
+    padding: 0 18px;
+
+    input {
+      scroll-margin-bottom: 96px;
+    }
   }
 `
 
@@ -234,6 +366,10 @@ const PreviewHold = styled.div`
   flex-direction: column;
   max-height: 50%;
   margin-bottom: 20px;
+
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /** The card in a recessed well, as the review step's previews are
@@ -266,20 +402,17 @@ const PreviewName = styled.p`
   color: ${ink.strong};
 `
 
-/** As the cosign row has them: the name line, the account type 4px under
- * it, and 8px under that, in the muted grey, the reader's words as they
- * write them, or the note on a cosign with none. */
+/** As the cosign row has them: the name line, and 8px under it, in the muted
+ * grey, the reader's words as they write them, or the note on a cosign with
+ * none. */
 const PreviewText = styled.div`
   flex: 1;
   min-width: 0;
   > :nth-child(2) {
-    margin-top: 4px;
-  }
-  > :nth-child(3) {
     margin-top: 8px;
   }
-  > :nth-child(3),
-  > :nth-child(3) * {
+  > :nth-child(2),
+  > :nth-child(2) * {
     color: ${ink.mid};
   }
   /* The note on a cosign with none, in the card's own grey for it (Entry's
@@ -424,6 +557,10 @@ const Optional = styled(Cosigned)`
  * disabled until they untick the box. */
 const NoteField = styled(Field)<{ $off: boolean }>`
   ${({ $off }) => ($off ? `background: ${wash.default};` : "")}
+
+  @media ${MOBILE_LAYOUT} {
+    max-height: none;
+  }
 `
 
 /** A refusal the server words for the reader's situation, rather than the
@@ -468,7 +605,6 @@ export function CosignForm({
   onPosted: () => void
 }) {
   const { t } = useTranslation("conferences")
-  const { claims } = useAuth()
   const { profile } = useProfile()
   const { saveDraft, publishTestimony } = edit
 
@@ -548,11 +684,11 @@ export function CosignForm({
         parent={parent}
         problem={problem}
         onAgree={() => onStep("write")}
+        onCancel={onCancel}
       />
     )
 
   const name = profile?.fullName || t("input.anonymous")
-  const type = accountTypeOf(claims?.role ?? "user")
   // How the cosign will look on MAPLE, for the review's preview of it.
   const card = (said: ReactNode) => (
     <Preview>
@@ -565,7 +701,6 @@ export function CosignForm({
           <span>{nameOf(parent)}</span>
           <PositionChip position={parent.position} />
         </PreviewName>
-        <CosignDescriptor>{t(`input.descriptor_${type}`)}</CosignDescriptor>
         {said}
       </PreviewText>
     </Preview>
@@ -624,7 +759,6 @@ export function CosignForm({
           setNoWords(false)
           onStep("write")
         }}
-        onCancel={onCancel}
         onPost={post}
       />
     )
@@ -655,10 +789,7 @@ export function CosignForm({
             setNote(e.target.value)
           }}
         />
-        <NoWordsTick
-          $asked={ask.refused}
-          style={{ marginTop: 8, alignItems: "center" }}
-        >
+        <NoWordsTick $asked={ask.refused} style={{ alignItems: "center" }}>
           <input
             type="checkbox"
             checked={noWords}
@@ -670,13 +801,18 @@ export function CosignForm({
           />
           <span>{t("input.cosign_no_words_label")}</span>
         </NoWordsTick>
-        {noWords && <AreYouSure>{t("input.cosign_no_words_sure")}</AreYouSure>}
+        <AreYouSure $shown={noWords}>
+          {t("input.cosign_no_words_sure")}
+        </AreYouSure>
         {problem}
       </Scroll>
       <Actions>
-        <Leave type="button" onClick={onCancel}>
-          {t("input.cancel")}
-        </Leave>
+        {!edit.publication && (
+          <BackToEditing type="button" onClick={() => onStep("confirm")}>
+            <ChevronLeft size={22} strokeWidth={2.2} />
+            <span className="words">{t("input.back_short")}</span>
+          </BackToEditing>
+        )}
         <Press
           type="button"
           aria-disabled={!ready}
@@ -694,17 +830,41 @@ export function CosignForm({
 function CosignConfirm({
   parent,
   problem,
-  onAgree
+  onAgree,
+  onCancel
 }: {
   parent: ConferenceTestimony
   problem: React.ReactNode
   onAgree: () => void
+  onCancel: () => void
 }) {
   const { t, i18n } = useTranslation("conferences")
   const [agreed, setAgreed] = useState(false)
   const [asked, setAsked] = useState(false)
+  const tick = useRef<HTMLInputElement>(null)
+  const nudge = useAsk(tick)
   const name = nameOf(parent)
   const count = parent.cosignCount ?? 0
+  const agree = (
+    <Shake $asking={nudge.asking} onAnimationEnd={nudge.asked}>
+      <AgreeTick
+        $asked={asked && !agreed}
+        $washed={asked && !agreed}
+        style={{ marginTop: 16 }}
+      >
+        <input
+          ref={tick}
+          type="checkbox"
+          checked={agreed}
+          onChange={() => {
+            setAgreed(v => !v)
+            setAsked(false)
+          }}
+        />
+        <span>{t("input.cosign_agree", { name })}</span>
+      </AgreeTick>
+    </Shake>
+  )
   return (
     <Column $natural>
       <Scroll>
@@ -725,43 +885,41 @@ function CosignConfirm({
               </Tally>
             </Facts>
           </CardHead>
-          <CardSection>
+          <Intro>
             <Para>{t("input.cosign_invite")}</Para>
             <Para>{t("input.cosign_next")}</Para>
-          </CardSection>
+          </Intro>
+          <MobileIntro>
+            <Heading>{t("input.cosign_heading", { name })}</Heading>
+          </MobileIntro>
           <CardSection>
-            <Rules>
+            <CosignRules>
               <li>{t("input.cosign_rule_counts")}</li>
               <li>{t("input.cosign_rule_one")}</li>
               <li>{t("input.rule_public")}</li>
               <li>{t("input.rule_revise")}</li>
               <ConductRule />
-            </Rules>
+            </CosignRules>
           </CardSection>
         </Card>
-        <Tick
-          $asked={asked && !agreed}
-          $washed={asked && !agreed}
-          style={{ marginTop: 16 }}
-        >
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={() => {
-              setAgreed(v => !v)
-              setAsked(false)
+        {agree}
+        <Footing>
+          <Continue
+            type="button"
+            aria-disabled={!agreed}
+            onClick={() => {
+              if (agreed) return onAgree()
+              setAsked(true)
+              nudge.ask()
             }}
-          />
-          <span>{t("input.cosign_agree", { name })}</span>
-        </Tick>
-        <Continue
-          type="button"
-          aria-disabled={!agreed}
-          onClick={() => (agreed ? onAgree() : setAsked(true))}
-        >
-          {t("input.cosign_continue")}
-        </Continue>
-        {problem}
+          >
+            {t("input.cosign_continue")}
+          </Continue>
+          <Dismiss type="button" onClick={onCancel}>
+            {t("input.cancel")}
+          </Dismiss>
+          {problem}
+        </Footing>
       </Scroll>
     </Column>
   )

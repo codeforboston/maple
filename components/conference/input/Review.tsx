@@ -18,7 +18,8 @@ import {
   renderLetter
 } from "functions/src/conferenceLetters/letter"
 import { ConfereeFace } from "../Conferees"
-import { useMyLegislators } from "../hooks"
+import { useMatches, useMyLegislators } from "../hooks"
+import { MOBILE_LAYOUT } from "../styles"
 import { ConfereeView } from "../types"
 import { Entry } from "./Entry"
 import { CalendarDays, CircleCheck, Globe, Info, Mail, Send } from "./icons"
@@ -32,6 +33,85 @@ const Heading = styled.p`
   text-transform: uppercase;
   color: ${ink.mid};
 `
+
+const GoesHeading = styled(Heading)`
+  @media ${MOBILE_LAYOUT} {
+    font-family: var(--maple-font-heading);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: ${ink.strong};
+  }
+`
+
+const PickRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+`
+
+const PickLabel = styled.p`
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  font-family: var(--maple-font-heading);
+  font-size: 1rem;
+  color: ${ink.strong};
+`
+
+const Pill = styled.button`
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid ${line.default};
+  border-radius: 999px;
+  background: var(--maple-surface-base);
+  font-family: var(--maple-font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: ${ink.strong};
+
+  &[aria-pressed="true"] {
+    border-color: ${brand.edge};
+    background: ${brand.soft};
+    color: ${brand.fill};
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const PreviewBand = styled.div`
+  padding: 0 0 16px;
+`
+
+function PhonePreviews({ web, email }: { web?: ReactNode; email?: ReactNode }) {
+  const { t } = useTranslation("conferences")
+  const [open, setOpen] = useState<View | null>(web ? "web" : null)
+  const views = (["web", "email"] as View[]).filter(v =>
+    v === "web" ? !!web : !!email
+  )
+  if (!views.length) return null
+  return (
+    <>
+      <PickRow>
+        <PickLabel>{t("input.preview_label")}</PickLabel>
+        {views.map(v => (
+          <Pill
+            key={v}
+            type="button"
+            aria-pressed={open === v}
+            onClick={() => setOpen(was => (was === v ? null : v))}
+          >
+            {t(`review.preview_${v}`)}
+          </Pill>
+        ))}
+      </PickRow>
+      {open && <PreviewBand>{open === "web" ? web : email}</PreviewBand>}
+    </>
+  )
+}
 
 const Goes = styled.ul`
   list-style: none;
@@ -56,12 +136,22 @@ const PlaceRow = styled.li`
   line-height: 1.45;
   color: ${ink.strong};
 
+  @media ${MOBILE_LAYOUT} {
+    font-size: 0.8125rem;
+    align-items: center;
+  }
+
   /* The row's own icon, centred on the title's line, in the panel's blue
      softened; not those inside the row, such as a legislator's star. */
   > svg {
     margin-top: 2px;
     color: ${brand.ink};
     opacity: 0.75;
+  }
+  @media ${MOBILE_LAYOUT} {
+    > svg {
+      margin-top: 0;
+    }
   }
 `
 
@@ -446,6 +536,16 @@ const WellNote = styled.p`
     color: ${brand.fill};
     text-decoration: underline;
   }
+
+  @media ${MOBILE_LAYOUT} {
+    padding: 0;
+  }
+`
+
+const OnceNote = styled(WellNote)`
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /** What a cosign without words of its own says to its reader, under its
@@ -470,10 +570,10 @@ export function NoLine({ onAdd }: { onAdd: () => void }) {
 export function CountsOnce() {
   const { t } = useTranslation("conferences")
   return (
-    <WellNote>
+    <OnceNote>
       <Info size={16} />
       <span>{t("review.counts_once")}</span>
-    </WellNote>
+    </OnceNote>
   )
 }
 
@@ -558,9 +658,9 @@ export function Delivery({
   )
   return (
     <>
-      <Heading>
+      <GoesHeading>
         {t(cosign ? "review.goes_cosign" : "review.goes_input")}
-      </Heading>
+      </GoesHeading>
       <Goes>
         <Place
           icon={<CircleCheck size={17} strokeWidth={1.8} />}
@@ -686,6 +786,7 @@ export function LetterReview({
   const { representative, senator, faces } = useLegislators(court)
   const email = useAuth().user?.email ?? ""
   const edited = useLetterOnRecord(testimonyId)
+  const phone = useMatches(MOBILE_LAYOUT)
   // Who the letter goes to, for a screen reader: "Rep. A and Sen. B".
   const names = [
     representative && t("review.rep", { name: representative.name }),
@@ -693,6 +794,23 @@ export function LetterReview({
   ]
     .filter(Boolean)
     .join(t("review.and"))
+  const letter = hasLegislators({ representative, senator }) && (
+    <LetterPreview
+      letter={renderLetter({
+        author,
+        email,
+        court,
+        conferenceId,
+        conference,
+        edited,
+        position,
+        content,
+        cosign,
+        representative,
+        senator
+      })}
+    />
+  )
   return (
     <>
       <Delivery
@@ -700,30 +818,16 @@ export function LetterReview({
         representative={representative}
         senator={senator}
       />
-      <Previews
-        web={preview}
-        conferees={conferees}
-        legislators={{ people: faces, label: names }}
-        email={
-          hasLegislators({ representative, senator }) && (
-            <LetterPreview
-              letter={renderLetter({
-                author,
-                email,
-                court,
-                conferenceId,
-                conference,
-                edited,
-                position,
-                content,
-                cosign,
-                representative,
-                senator
-              })}
-            />
-          )
-        }
-      />
+      {phone ? (
+        <PhonePreviews web={preview} email={letter} />
+      ) : (
+        <Previews
+          web={preview}
+          conferees={conferees}
+          legislators={{ people: faces, label: names }}
+          email={letter}
+        />
+      )}
     </>
   )
 }

@@ -18,7 +18,7 @@ export default createPage<ConferencePageProps>({
   Page: props => (
     <>
       {/* On mobile, the tag alone. */}
-      <ConferenceBetaBanner tagOnlyOnMobile />
+      <ConferenceBetaBanner tagOnlyOnMobile tutorial />
       <ConferenceDetails {...props} />
     </>
   )

@@ -66,6 +66,22 @@ const PositionMenu = styled(PickerMenu)`
 `
 
 /** The mockup's account-type icons: a megaphone speaks for an organization. */
+export function TypeIcon({
+  type,
+  size = 16
+}: {
+  type: AccountType
+  size?: number
+}) {
+  const Icon =
+    type === "organization"
+      ? Megaphone
+      : type === "government"
+      ? Lectern
+      : UserRound
+  return <Icon size={size} />
+}
+
 export function AccountTypeIcon({
   type,
   size = 16
@@ -74,18 +90,12 @@ export function AccountTypeIcon({
   size?: number
 }) {
   const { t } = useTranslation("conferences")
-  const Icon =
-    type === "organization"
-      ? Megaphone
-      : type === "government"
-      ? Lectern
-      : UserRound
   return (
     <span
       title={t(`input.type_${type}`)}
       style={{ display: "inline-flex", flexShrink: 0, lineHeight: 1 }}
     >
-      <Icon size={size} />
+      <TypeIcon type={type} size={size} />
     </span>
   )
 }

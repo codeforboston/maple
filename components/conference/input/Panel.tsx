@@ -173,6 +173,10 @@ const Header = styled.header`
   display: flex;
   flex-shrink: 0;
   padding: 24px 18px 4px;
+
+  @media ${MOBILE_LAYOUT} {
+    padding-top: 12px;
+  }
 `
 
 /** The title and its controls. Filling the window, they keep to the form's
@@ -219,6 +223,9 @@ const Beside = styled.div<{ $stacked: boolean; $swiping: boolean }>`
   padding: 12px 18px 8px;
 
   @media ${MOBILE_LAYOUT} {
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
     ${({ $stacked }) => ($stacked ? "flex: none;" : "display: none;")}
   }
   @media ${FULL_LAYOUT} {

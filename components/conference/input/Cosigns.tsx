@@ -5,7 +5,7 @@ import { TABS_H } from "../ConferenceTabs"
 import { ConferenceTestimony } from "components/db"
 import { jumpToSection } from "../navbar"
 import { Pill, useCosign } from "./CosignButton"
-import { Descriptor, Disc, Entry } from "./Entry"
+import { Disc, Entry } from "./Entry"
 import { BadgeCheck, ChevronDown, UsersRound } from "./icons"
 import { brand, ink, line, wash } from "./tokens"
 
@@ -127,7 +127,7 @@ const Count = styled.span`
  * hover, without the links' underline. On a wide card, out over the words'
  * 12px right padding (Entry's Text), to the card's edge. */
 const Collapse = styled(Link)<{ $wide: boolean }>`
-  float: right;
+  float: left;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -137,16 +137,23 @@ const Collapse = styled(Link)<{ $wide: boolean }>`
   text-decoration: none;
 
   &:hover {
+    color: ${ink.mid};
+  }
+  &:hover > b,
+  &:hover > span {
     color: ${ink.strong};
   }
 
+  svg:first-child {
+    margin-right: 2px;
+  }
   /* Out over the empty side of the chevron's box (3.5px at 14px), so the
      chevron itself ends where the date does. */
-  svg {
+  svg:last-child {
     margin-right: -3.5px;
     transition: transform 120ms;
   }
-  &[aria-expanded="true"] svg {
+  &[aria-expanded="true"] svg:last-child {
     transform: rotate(180deg);
   }
 `
@@ -167,23 +174,27 @@ export function Floor({
   onToggle?: () => void
 }) {
   const { t } = useTranslation("conferences")
+  const count = (
+    <>
+      <BadgeCheck size={16} />
+      <b>{testimony.cosignCount}</b>
+      <span>{t("input.cosigned")}</span>
+    </>
+  )
   return (
     <Base>
-      <Count>
-        <BadgeCheck size={16} />
-        <b>{testimony.cosignCount}</b>
-        <span>{t("input.cosigned")}</span>
-      </Count>
-      {onToggle && (
+      {onToggle ? (
         <Collapse
           type="button"
           aria-expanded={open}
           onClick={onToggle}
           $wide={wide}
         >
-          {t(open ? "input.cosigns_hide" : "input.cosigns_show")}
+          {count}
           <ChevronDown size={14} />
         </Collapse>
+      ) : (
+        <Count>{count}</Count>
       )}
     </Base>
   )
@@ -199,8 +210,9 @@ const List = styled.ul<{ $wide: boolean }>`
   margin: 20px -20px 0;
   /* At the foot, the room the last cosign's words no longer keep under
      themselves in context (Entry's Text), so the card ends as it did. */
-  padding: 16px 20px 8px ${({ $wide }) => ($wide ? "78px" : "20px")};
+  padding: 16px 20px 8px ${({ $wide }) => ($wide ? "72px" : "20px")};
   border-top: 1px solid ${line.default};
+  box-shadow: inset 0 6px 6px -6px rgba(20, 20, 19, 0.12);
   list-style: none;
 
   @media (max-width: 450px) {
@@ -258,13 +270,6 @@ export const CosignDisc = styled(Disc)`
   }
 `
 
-/** A cosign's kind of account (Descriptor) where the cosign is drawn on its
- * own, closer under its smaller name: the cosign form's preview. */
-export const CosignDescriptor = styled(Descriptor)`
-  && {
-    margin-top: 2px;
-  }
-`
 
 const More = styled(Link)`
   align-self: flex-start;
