@@ -1,11 +1,13 @@
-import { buildDigestData, CONFERENCE_STANCES } from "./deliverNotifications"
+import { buildDigestData, deliverNotifications } from "./deliverNotifications"
+import { CONFERENCE_STANCES } from "../shared/conferences"
 import { Timestamp } from "../firebase"
 
 // Mock firebase module
 jest.mock("../firebase", () => ({
-  auth: {},
+  auth: { getUser: jest.fn() },
   db: {
-    collection: jest.fn()
+    collection: jest.fn(),
+    batch: jest.fn()
   },
   Timestamp: {
     fromDate: (d: Date) => ({ toDate: () => d, seconds: d.getTime() / 1000 }),
@@ -15,8 +17,13 @@ jest.mock("../firebase", () => ({
 
 // Mock helpers
 jest.mock("./helpers", () => ({
+  convertHtmlToText: jest.fn(() => "digest"),
   getNotificationStartDate: jest.fn((_freq, now) => now),
   getNextDigestAt: jest.fn()
+}))
+
+jest.mock("handlebars", () => ({
+  compile: jest.fn(() => () => "digest")
 }))
 
 // Mock handlebars helpers
@@ -352,10 +359,193 @@ describe("buildDigestData — conference testimony", () => {
   })
 })
 
+describe("buildDigestData — conferences", () => {
+  const conferenceDoc = (overrides: object) => ({
+    type: "testimony",
+    isBillMatch: false,
+    isUserMatch: false,
+    isBallotQuestionMatch: false,
+    isConferenceMatch: true,
+    billId: "S2581",
+    header: "An Act relative to phones",
+    court: "194",
+    position: "passSomething",
+    timestamp: now,
+    authorUid: "author1",
+    subheader: "Alice",
+    bodyText: "",
+    testimonyId: "t1",
+    userRole: "user",
+    delivered: false,
+    ballotQuestionId: null,
+    ballotQuestionCourt: null,
+    conferenceId: "phones",
+    conferenceName: "Phone-Free Schools",
+    ...overrides
+  })
+
+  it("counts a followed conference's testimony by stance, every stance listed", async () => {
+    setupCollection([
+      conferenceDoc({ testimonyId: "t1", position: "passSomething" }),
+      conferenceDoc({ testimonyId: "t2", position: "passSomething" }),
+      conferenceDoc({ testimonyId: "t3", position: "passNothing" })
+    ])
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    expect(result.conferences).toEqual([
+      {
+        conferenceId: "phones",
+        conferenceName: "Phone-Free Schools",
+        court: "194",
+        newTestimonyCount: 3,
+        stances: [
+          { stance: "Pass a final bill", count: 2 },
+          { stance: "Pass the Senate version", count: 0 },
+          { stance: "Pass the House version", count: 0 },
+          { stance: "Don’t pass a final bill", count: 1 }
+        ]
+      }
+    ])
+    expect(result.numConferencesWithNewTestimony).toBe(1)
+    // A conference-only reader has something to send, and nothing else.
+    expect(result.numBillsWithNewTestimony).toBe(0)
+    expect(result.numUsersWithNewTestimony).toBe(0)
+  })
+
+  it("names the conference from the bill's title when it has no name", async () => {
+    setupCollection([conferenceDoc({ conferenceName: null })])
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    expect(result.conferences[0].conferenceName).toBe(
+      "An Act relative to phones"
+    )
+  })
+
+  it("caps conferences at 4, most testimony first, and reports the full count", async () => {
+    setupCollection([
+      ...Array.from({ length: 6 }, (_, i) =>
+        conferenceDoc({ testimonyId: `t${i}`, conferenceId: `c${i}` })
+      ),
+      conferenceDoc({ testimonyId: "extra", conferenceId: "c5" })
+    ])
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    expect(result.conferences).toHaveLength(4)
+    expect(result.conferences[0].conferenceId).toBe("c5")
+    expect(result.numConferencesWithNewTestimony).toBe(6)
+  })
+
+  it("shows testimony matching both the conference and its author in each section", async () => {
+    setupCollection([conferenceDoc({ isUserMatch: true })])
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    expect(result.numConferencesWithNewTestimony).toBe(1)
+    expect(result.users[0].bills).toEqual([
+      {
+        billId: "S2581",
+        court: "194",
+        conferenceId: "phones",
+        stance: "Pass a final bill"
+      }
+    ])
+  })
+})
+
 describe("CONFERENCE_STANCES", () => {
   it("says what the site says", () => {
     const { input } = require("../../../public/locales/en/conferences.json")
     for (const [position, stance] of Object.entries(CONFERENCE_STANCES))
       expect(stance).toBe(input.position[position].long)
+  })
+
+  describe("deliverNotifications", () => {
+    const originalProject = process.env.GCLOUD_PROJECT
+
+    afterEach(() => {
+      if (originalProject === undefined) delete process.env.GCLOUD_PROJECT
+      else process.env.GCLOUD_PROJECT = originalProject
+      jest.clearAllMocks()
+    })
+
+    it.each([
+      ["digital-testimony-prod", "Your Notifications Digest"],
+      ["digital-testimony-dev", "DEV: Your Notifications Digest"],
+      [undefined, "DEV: Your Notifications Digest"]
+    ])(
+      "queues the correct subject for project %s",
+      async (project, subject) => {
+        if (project === undefined) delete process.env.GCLOUD_PROJECT
+        else process.env.GCLOUD_PROJECT = project
+
+        const profile = {
+          id: "user1",
+          ref: {},
+          data: () => ({ notificationFrequency: "Daily" })
+        }
+        const profiles = {
+          where: jest.fn(),
+          limit: jest.fn(),
+          startAfter: jest.fn(),
+          get: jest
+            .fn()
+            .mockResolvedValueOnce({ empty: false, size: 1, docs: [profile] })
+            .mockResolvedValueOnce({ empty: true, size: 0, docs: [] })
+        }
+        profiles.where.mockReturnValue(profiles)
+        profiles.limit.mockReturnValue(profiles)
+        profiles.startAfter.mockReturnValue(profiles)
+
+        const notifications = {
+          where: jest.fn(),
+          get: jest.fn().mockResolvedValue({
+            docs: [
+              makeNotificationDoc({
+                isBillMatch: true,
+                billId: "H1234",
+                header: "A Bill",
+                court: "193",
+                position: "endorse"
+              })
+            ]
+          })
+        }
+        notifications.where.mockReturnValue(notifications)
+        const emailRef = {}
+        const batch = {
+          create: jest.fn(),
+          update: jest.fn(),
+          commit: jest.fn().mockResolvedValue(undefined)
+        }
+        const mockAuth = require("../firebase").auth
+        mockAuth.getUser.mockResolvedValue({
+          email: "reader@example.org",
+          emailVerified: true
+        })
+        mockDb.batch.mockReturnValue(batch)
+        mockDb.collection.mockImplementation((name: string) => {
+          if (name === "profiles") return profiles
+          if (name === "users/user1/userNotificationFeed") return notifications
+          if (name === "emails") return { doc: () => emailRef }
+          throw new Error(`Unexpected collection: ${name}`)
+        })
+
+        await deliverNotifications.run({
+          scheduleTime: new Date().toISOString()
+        })
+
+        expect(batch.create).toHaveBeenCalledWith(
+          emailRef,
+          expect.objectContaining({
+            to: ["reader@example.org"],
+            message: expect.objectContaining({ subject })
+          })
+        )
+        expect(batch.commit).toHaveBeenCalledTimes(1)
+      }
+    )
   })
 })

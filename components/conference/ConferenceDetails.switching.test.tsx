@@ -25,6 +25,16 @@ jest.mock("../featureFlags", () => ({
   useFlags: () => ({ legislators: false, hearingsAndTranscriptions: true })
 }))
 jest.mock("../hooks", () => ({ useAppDispatch: () => jest.fn() }))
+// Following has its own tests; here it is a switch.
+let mockFollowVisible = false
+jest.mock("./FollowConference", () => ({
+  ...jest.requireActual("./FollowConference"),
+  useConferenceFollow: () => ({
+    visible: mockFollowVisible,
+    following: false,
+    toggle: jest.fn()
+  })
+}))
 jest.mock("./input/useFollowedAuthors", () => ({
   useFollowedAuthors: () => new Set()
 }))
@@ -49,6 +59,7 @@ jest.mock("../auth", () => ({
 const mounted: string[] = []
 jest.mock("../db", () => ({
   useProfile: () => ({ profile: {} }),
+  useMember: () => ({ member: undefined }),
   hasDraftChanged: () => false,
   useConferenceTestimony: () => ({ items: [], loading: false }),
   useEditConferenceTestimony: (
@@ -86,7 +97,9 @@ const summary = (id: string, senate: string, house: string) => ({
   canonicalBillId: senate,
   status: "appointed" as const,
   covered: true,
-  reportBillId: null
+  reportBillId: null,
+  confereeCounts: { senate: 3, house: 3 },
+  analysisUpdatedAt: "2026-11-18"
 })
 const phoneFree = summary(
   "student-learning-and-mental-health",
@@ -94,10 +107,14 @@ const phoneFree = summary(
   "H5366"
 )
 const privacy = summary("data-privacy", "S2619", "H5479")
+const notCovered = {
+  ...summary("home-care", "S3183", "H4706"),
+  covered: false
+}
 
 const page = (conference: ConferencePageProps["conference"]) => ({
   conference,
-  conferences: [phoneFree, privacy],
+  conferences: [phoneFree, privacy, notCovered],
   conferees: [],
   hearings: [],
   gist: null,
@@ -125,5 +142,36 @@ describe("moving between conferences", () => {
     expect(field()).toHaveValue("")
     // ...and the draft hook was mounted afresh, so it files on the new one.
     expect(mounted).toEqual([phoneFree.id, privacy.id])
+  })
+
+  describe("the not covered section", () => {
+    // The rail's: the picker's menu holds a copy only once it is opened.
+    const expanded = (c: HTMLElement) =>
+      [...c.querySelectorAll("[data-section] > button")].map(
+        b => b.getAttribute("aria-expanded") === "true"
+      )
+
+    it("starts collapsed on an active conference", () => {
+      const { container } = render(<ConferenceDetails {...page(privacy)} />)
+      expect(expanded(container)).toEqual([false])
+    })
+
+    it("stays collapsed when moving to a conference in it", () => {
+      const { container, rerender } = render(
+        <ConferenceDetails {...page(privacy)} />
+      )
+      rerender(<ConferenceDetails {...page(notCovered)} />)
+      expect(expanded(container)).toEqual([false])
+    })
+
+    it("stays as the user left it when moving between active conferences", () => {
+      const { container, rerender } = render(
+        <ConferenceDetails {...page(privacy)} />
+      )
+      fireEvent.click(container.querySelector("[data-section] > button")!)
+
+      rerender(<ConferenceDetails {...page(phoneFree)} />)
+      expect(expanded(container)).toEqual([true])
+    })
   })
 })
