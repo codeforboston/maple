@@ -74,6 +74,8 @@ function MemberItem({
 
 const BillsBody = styled.div`
   background-color: white;
+  border-left: 1px solid var(--maple-card-edge);
+  border-right: 1px solid var(--maple-card-edge);
   max-height: 672px;
   overflow-y: auto;
 
@@ -99,10 +101,14 @@ const ModalLine = styled.hr`
 
 const SidebarBody = styled.div`
   background-color: white;
+  border-left: 1px solid var(--maple-card-edge);
+  border-right: 1px solid var(--maple-card-edge);
 `
 
 const SidebarBottom = styled.div`
   background-color: white;
+  border: 1px solid var(--maple-card-edge);
+  border-top: 0;
   border-bottom-left-radius: 0.75rem;
   border-bottom-right-radius: 0.75rem;
   height: 11px;
@@ -538,64 +544,64 @@ function VotesModal({
           {votes[selectedVote]?.Vote![0].Favorable?.length ?? 0})
         </div>
         {generalCourtNumber &&
-          (votes[selectedVote]?.Vote![0].Favorable ?? []).map(
-            (element: any, index: number) => (
+          (votes[selectedVote]?.Vote![0].Favorable ?? [])
+            .filter(x => x.MemberCode)
+            .map((element: LegislativeMemberSummary, index: number) => (
               <Vote
                 key={index}
-                element={element}
+                memberCode={element.MemberCode!}
                 generalCourtNumber={generalCourtNumber}
                 value={`yes`}
               />
-            )
-          )}
+            ))}
 
         <div className={`fw-bold`}>
           {t("no", { ns: "hearing" })} (
           {votes[selectedVote].Vote![0].Adverse?.length ?? 0})
         </div>
         {generalCourtNumber &&
-          (votes[selectedVote]?.Vote![0].Adverse ?? []).map(
-            (element: any, index: number) => (
+          (votes[selectedVote]?.Vote![0].Adverse ?? [])
+            .filter(x => x.MemberCode)
+            .map((element: LegislativeMemberSummary, index: number) => (
               <Vote
                 key={index}
-                element={element}
+                memberCode={element.MemberCode!}
                 generalCourtNumber={generalCourtNumber}
                 value={`no`}
               />
-            )
-          )}
+            ))}
 
         <div className={`fw-bold`}>
           {t("no_vote", { ns: "hearing" })} (
           {votes[selectedVote]?.Vote![0].NoVoteRecorded?.length ?? 0})
         </div>
         {generalCourtNumber &&
-          (votes[selectedVote]?.Vote![0].NoVoteRecorded ?? []).map(
-            (element: any, index: number) => (
+          (votes[selectedVote]?.Vote![0].NoVoteRecorded ?? [])
+            .filter(x => x.MemberCode)
+            .map((element: LegislativeMemberSummary, index: number) => (
               <Vote
                 key={index}
-                element={element}
+                memberCode={element.MemberCode!}
                 generalCourtNumber={generalCourtNumber}
                 value={`no_record`}
               />
-            )
-          )}
+            ))}
 
         <div className={`fw-bold`}>
           {t("reserve_right", { ns: "hearing" })} (
           {votes[selectedVote]?.Vote![0].ReserveRight?.length ?? 0})
         </div>
         {generalCourtNumber &&
-          (votes[selectedVote]?.Vote![0].ReserveRight ?? []).map(
-            (element: any, index: number) => (
+          (votes[selectedVote]?.Vote![0].ReserveRight ?? [])
+            .filter(x => x.MemberCode)
+            .map((element: LegislativeMemberSummary, index: number) => (
               <Vote
                 key={index}
-                element={element}
+                memberCode={element.MemberCode!}
                 generalCourtNumber={generalCourtNumber}
                 value={`reserve`}
               />
-            )
-          )}
+            ))}
 
         <ModalLine />
         <div className={`d-flex fs-6 justify-content-end`}>
@@ -624,11 +630,11 @@ const VoteValue = styled.div`
 `
 
 function Vote({
-  element,
+  memberCode,
   generalCourtNumber,
   value
 }: {
-  element: any
+  memberCode: string
   generalCourtNumber: string
   value: string
 }) {
@@ -641,7 +647,7 @@ function Vote({
     const memberList = await getDoc(
       doc(
         firestore,
-        `generalCourts/${generalCourtNumber}/members/${element.MemberCode}`
+        `generalCourts/${generalCourtNumber}/members/${memberCode}`
       )
     )
     const docData = memberList.data()
@@ -649,11 +655,11 @@ function Vote({
     setBranch(docData?.content.Branch)
     setMemberName(docData?.content.Name)
     setParty(docData?.content.Party)
-  }, [])
+  }, [memberCode])
 
   useEffect(() => {
     memberData()
-  }, [])
+  }, [memberCode])
 
   return (
     <VoteRow className={`d-flex justify-content-between`}>
@@ -661,7 +667,7 @@ function Vote({
       <Col className={`d-block justify-content-start `} xs={5}>
         <Row>
           <links.External
-            href={`https://malegislature.gov/Legislators/Profile/${element.MemberCode}`}
+            href={`https://malegislature.gov/Legislators/Profile/${memberCode}`}
           >
             {memberName}
           </links.External>

@@ -13,6 +13,7 @@ import {
   BallotQuestionDigest,
   BillDigest,
   BillResult,
+  ConferenceDigest,
   NotificationEmailDigest,
   Position,
   UserDigest
@@ -20,21 +21,16 @@ import {
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
+import { CONFERENCE_STANCES } from "../shared/conferences"
+import { isProduction } from "../environment"
 
 const PROFILE_BATCH_SIZE = 50
 const NUM_BILLS_TO_DISPLAY = 4
 const NUM_USERS_TO_DISPLAY = 4
 const NUM_TESTIMONIES_TO_DISPLAY = 6
 const NUM_BALLOT_QUESTIONS_TO_DISPLAY = 4
+const NUM_CONFERENCES_TO_DISPLAY = 4
 const EMAIL_TEMPLATE_PATH = "../email/digestEmail.handlebars"
-
-// The site's wording, conferences input.position.*.long; a test holds them equal.
-export const CONFERENCE_STANCES: Record<ConferencePosition, string> = {
-  passSomething: "Please pass something",
-  passSenateVersion: "Pass the Senate version",
-  passHouseVersion: "Pass the House version",
-  passNothing: "Don't pass anything"
-}
 
 const path = require("path")
 
@@ -117,7 +113,8 @@ const deliverEmailNotifications = async () => {
       if (
         digestData.numBillsWithNewTestimony === 0 &&
         digestData.numUsersWithNewTestimony === 0 &&
-        digestData.numBallotQuestionsWithNewTestimony === 0
+        digestData.numBallotQuestionsWithNewTestimony === 0 &&
+        digestData.numConferencesWithNewTestimony === 0
       ) {
         console.log(
           `No new notifications for ${profileDoc.id} - not sending email`
@@ -131,7 +128,9 @@ const deliverEmailNotifications = async () => {
         const email = {
           to: [verifiedEmail],
           message: {
-            subject: "Your Notifications Digest",
+            subject: `${
+              isProduction() ? "" : "DEV: "
+            }Your Notifications Digest`,
             text: convertHtmlToText(htmlString), // TODO: Just make a text template for this
             html: htmlString
           },
@@ -181,10 +180,14 @@ export const buildDigestData = async (
   const billsById: { [billId: string]: BillDigest } = {}
   const usersById: { [userId: string]: UserDigest } = {}
   const ballotQuestionsById: { [bqId: string]: BallotQuestionDigest } = {}
+  const conferencesById: { [conferenceId: string]: ConferenceDigest } = {}
 
   notificationsSnapshot.docs.forEach(notificationDoc => {
     const { notification } =
       notificationDoc.data() as TestimonySubmissionNotificationFields
+    // Read only for conference testimony; a bill position has no stance.
+    const stance =
+      CONFERENCE_STANCES[notification.position as ConferencePosition]
 
     if (notification.isBillMatch) {
       if (billsById[notification.billId]) {
@@ -223,8 +226,7 @@ export const buildDigestData = async (
         ...(notification.conferenceId
           ? {
               conferenceId: notification.conferenceId,
-              stance:
-                CONFERENCE_STANCES[notification.position as ConferencePosition]
+              stance
             }
           : { position: notification.position as Position })
       }
@@ -270,6 +272,25 @@ export const buildDigestData = async (
         }
       }
     }
+
+    if (notification.isConferenceMatch && notification.conferenceId) {
+      const id = notification.conferenceId
+      const conference = (conferencesById[id] ??= {
+        conferenceId: id,
+        conferenceName: notification.conferenceName || notification.header,
+        court: notification.court,
+        newTestimonyCount: 0,
+        stances: Object.values(CONFERENCE_STANCES).map(stance => ({
+          stance,
+          count: 0
+        }))
+      })
+      const row = conference.stances.find(s => s.stance === stance)
+      if (row) row.count++
+      else
+        console.error(`Unknown conference position: ${notification.position}`)
+      conference.newTestimonyCount++
+    }
   })
 
   const bills = Object.values(billsById).sort((a, b) => {
@@ -299,6 +320,10 @@ export const buildDigestData = async (
     )
   })
 
+  const conferences = Object.values(conferencesById).sort(
+    (a, b) => b.newTestimonyCount - a.newTestimonyCount
+  )
+
   return {
     notificationFrequency,
     startDate: startDate.toDate(),
@@ -308,7 +333,9 @@ export const buildDigestData = async (
     users: users.slice(0, NUM_USERS_TO_DISPLAY),
     numUsersWithNewTestimony: users.length,
     ballotQuestions: ballotQuestions.slice(0, NUM_BALLOT_QUESTIONS_TO_DISPLAY),
-    numBallotQuestionsWithNewTestimony: ballotQuestions.length
+    numBallotQuestionsWithNewTestimony: ballotQuestions.length,
+    conferences: conferences.slice(0, NUM_CONFERENCES_TO_DISPLAY),
+    numConferencesWithNewTestimony: conferences.length
   }
 }
 
@@ -327,7 +354,8 @@ const renderToHtmlString = (digestData: NotificationEmailDigest) => {
 export const deliverNotifications = onSchedule(
   {
     schedule: "47 9 * * *", // 9:47 AM every day
-    timeZone: "America/New_York"
+    timeZone: "America/New_York",
+    memory: "1GiB"
   },
   deliverEmailNotifications
 )
