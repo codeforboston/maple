@@ -531,13 +531,15 @@ function Details({
   // Cosigning is the reader's one input here, so it is offered only while they
   // have posted none.
   const offerCosign = taking && !mine
+  // Asks the feed to show the reader what they filed (PublicInput's `seek`).
+  const [seek, setSeek] = useState(0)
   // Posting puts the panel away and takes the reader to what they filed, once
   // it has arrived in the feed.
   const [landing, setLanding] = useState(false)
   useEffect(() => {
     if (!landing || !mine) return
     setLanding(false)
-    jumpToSection("your-input")
+    setSeek(n => n + 1)
   }, [landing, mine])
   const posted = () => {
     setOpen(false)
@@ -597,7 +599,7 @@ function Details({
     }
     if (mine) {
       setRefusal("filed")
-      done().then(() => jumpToSection("your-input"))
+      done().then(() => setSeek(n => n + 1))
       return
     }
     startCosign(parent)
@@ -721,7 +723,10 @@ function Details({
                         <FollowConferenceTopicButton conference={conference} />
                       )}
                       {taking && (
-                        <ShareButton onClick={share} disabled={Boolean(mine)} />
+                        <ShareButton
+                          onClick={mine ? () => setSeek(n => n + 1) : share}
+                          filed={Boolean(mine)}
+                        />
                       )}
                     </TitleShare>
                   )}
@@ -787,7 +792,12 @@ function Details({
               )}
               {heard && (
                 <Section>
-                  <PublicInput items={items} loading={loading} focus={focus} />
+                  <PublicInput
+                    items={items}
+                    loading={loading}
+                    focus={focus}
+                    seek={seek}
+                  />
                 </Section>
               )}
               <Section id="text">
@@ -808,7 +818,7 @@ function Details({
                 {taking &&
                   !open &&
                   (mine ? (
-                    <ViewFab onClick={() => jumpToSection("your-input")} />
+                    <ViewFab onClick={() => setSeek(n => n + 1)} />
                   ) : (
                     <ShareFab onClick={share} />
                   ))}

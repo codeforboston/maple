@@ -28,6 +28,7 @@ const Note = styled(SlimBanner)<{ $tagOnly: boolean }>`
     margin-right: 0.5rem;
   }
   .words {
+    width: fit-content;
     min-width: 0;
     text-align: left;
   }

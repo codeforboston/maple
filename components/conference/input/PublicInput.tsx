@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { usePhone } from "../hooks"
-import { CardTitle } from "../styles"
+import { CardTitle, MOBILE_LAYOUT } from "../styles"
 import { ConferenceTestimony } from "components/db"
 import { useInputContext } from "./context"
 import { CosignButton } from "./CosignButton"
-import { jumpTo } from "../navbar"
+import { jumpTo, jumpToSection } from "../navbar"
 import { Band, CosignList, Floor, parked } from "./Cosigns"
 import { Entry } from "./Entry"
 import { EntryModal } from "./EntryModal"
@@ -27,17 +26,6 @@ const PAGE_SIZE = 5
 /** A card with the cosigns of it the feed holds, newest first. A cosign whose
  * card is not here stands as a unit of its own. */
 type Unit = { lead: ConferenceTestimony; cosigns: ConferenceTestimony[] }
-
-/** The unit with only the cosigns that have words, unless all are asked for.
- * The reader's own stays whatever it says. */
-const withWords = (
-  u: Unit,
-  wordless: boolean,
-  mine?: ConferenceTestimony
-): Unit =>
-  wordless
-    ? u
-    : { ...u, cosigns: u.cosigns.filter(c => c.content || c === mine) }
 
 const millis = (t?: { toDate: () => Date }) => (t ? t.toDate().getTime() : 0)
 
@@ -78,6 +66,12 @@ const Controls = styled.div`
   align-items: center;
   gap: 8px 12px;
   margin-bottom: 28px;
+`
+
+const End = styled.div`
+  @media ${MOBILE_LAYOUT} {
+    margin-left: auto;
+  }
 `
 
 const Feed = styled.div`
@@ -142,12 +136,15 @@ const ClearFilters = styled.button`
 export function PublicInput({
   items,
   loading,
-  focus
+  focus,
+  seek = 0
 }: {
   items: ConferenceTestimony[]
   loading: boolean
   /** A card to bring into view, as a link to it asks. */
   focus?: string
+  /** Counts up each time the page asks to show the reader their own. */
+  seek?: number
 }) {
   const { t } = useTranslation("conferences")
   const [type, setType] = useState<AccountTypeFilter>("all")
@@ -155,17 +152,17 @@ export function PublicInput({
   const [page, setPage] = useState(0)
   const [pickedAuthors, setPickedAuthors] = useState<string[]>([])
   const [opened, setOpened] = useState<ConferenceTestimony>()
-  // Cosigns with no words of their own are listed unless the reader hides
-  // them (MoreFilters); their cards count them either way.
   const [wordless, setWordless] = useState(false)
+  const [hushed, setHushed] = useState<Set<string>>(() => new Set())
   // The cards whose cosigns the reader has shown or hidden (Floor), by card
-  // id. Cosigns start hidden on a phone and shown wider.
+  // id. Cosigns start hidden.
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set())
-  const phone = usePhone()
+  const [narrowed, setNarrowed] = useState<
+    Partial<Record<string, "individual" | "organization">>
+  >({})
   const { uid, followed } = useInputContext()
 
-  // The reader's own filing stands first whatever the controls say, so it is
-  // set apart from what they narrow.
+  // The reader's own filing, whose card stands first.
   const mine = useMemo(
     () => (uid ? items.find(x => x.authorUid === uid) : undefined),
     [items, uid]
@@ -174,36 +171,28 @@ export function PublicInput({
   // Ranked with every cosign, so one without words still brings its card up.
   const ranked = useMemo(() => unitsOf(items), [items])
   // The reader's own card stands first with the cosigns under it, if it has
-  // any. If theirs is a cosign, the card it cosigns stands first, with theirs
-  // first under it; a cosign whose card is not here stands alone.
+  // any. If theirs is a cosign, the card it cosigns stands first; a cosign
+  // whose card is not here stands alone.
   const { ownUnit, others } = useMemo(() => {
     if (!mine) return { ownUnit: undefined, others: ranked }
     const ownUnit = ranked.find(
       u => u.lead === mine || u.cosigns.includes(mine)
     ) ?? { lead: mine, cosigns: [] }
-    return {
-      ownUnit: {
-        ...ownUnit,
-        cosigns: [
-          ...ownUnit.cosigns.filter(c => c === mine),
-          ...ownUnit.cosigns.filter(c => c !== mine)
-        ]
-      },
-      others: ranked.filter(u => u.lead !== ownUnit.lead)
-    }
+    return { ownUnit, others: ranked.filter(u => u.lead !== ownUnit.lead) }
   }, [ranked, mine])
-  const units = useMemo(
-    () => others.map(u => withWords(u, !wordless)),
-    [others, wordless]
-  )
   // A card and its cosigns are narrowed as one: either matching keeps both.
-  const shown = useMemo(() => {
-    const matches = (x: ConferenceTestimony) =>
-      (position === "all" || x.position === position) &&
-      (type === "all" || accountTypeOf(x.authorRole) === type) &&
-      (pickedAuthors.length === 0 || pickedAuthors.includes(x.authorUid))
-    return units.filter(u => matches(u.lead) || u.cosigns.some(matches))
-  }, [units, position, type, pickedAuthors])
+  const matches = useCallback(
+    (u: Unit) => {
+      const one = (x: ConferenceTestimony) =>
+        (position === "all" || x.position === position) &&
+        (type === "all" || accountTypeOf(x.authorRole) === type) &&
+        (pickedAuthors.length === 0 || pickedAuthors.includes(x.authorUid))
+      return one(u.lead) || u.cosigns.some(one)
+    },
+    [position, type, pickedAuthors]
+  )
+  const shown = useMemo(() => others.filter(matches), [others, matches])
+  const ownShown = ownUnit && matches(ownUnit) ? ownUnit : undefined
   const cosigned = useMemo(() => items.some(x => x.cosignOfId), [items])
 
   // The accounts being followed that have filed here, which is what the
@@ -242,7 +231,7 @@ export function PublicInput({
   useEffect(() => {
     if (!focus || loading) return
     clearFilters()
-    const i = units.findIndex(u => u.lead.id === focus)
+    const i = others.findIndex(u => u.lead.id === focus)
     setPage(ownUnit?.lead.id === focus || i < 0 ? 0 : Math.floor(i / PAGE_SIZE))
     setSought(focus)
     // Once per link; the feed changing under it is no reason to land again.
@@ -255,16 +244,116 @@ export function PublicInput({
     setSought(undefined)
   }, [sought])
 
+  // Taking the reader to their own: whatever hides it lets go, the list it is
+  // in opens, and once that is drawn the list and the window scroll to it.
+  const [landing, setLanding] = useState(0)
+  const viewMine = () => {
+    if (!mine) return
+    if (position !== "all" && mine.position !== position) setPosition("all")
+    if (type !== "all" && accountTypeOf(mine.authorRole) !== type)
+      setType("all")
+    if (pickedAuthors.length > 0 && !pickedAuthors.includes(mine.authorUid))
+      setPickedAuthors([])
+    const id = ownUnit && ownUnit.lead !== mine ? ownUnit.lead.id : undefined
+    if (id) {
+      setFlipped(was => new Set(was).add(id))
+      const k = narrowed[id]
+      if (k && accountTypeOf(mine.authorRole) !== k)
+        setNarrowed(was => ({ ...was, [id]: undefined }))
+      if (!mine.content && wordless) {
+        setWordless(false)
+        setHushed(new Set())
+      } else if (!mine.content && hushed.has(id)) {
+        setHushed(was => {
+          const next = new Set(was)
+          next.delete(id)
+          return next
+        })
+      }
+    }
+    setLanding(n => n + 1)
+  }
+  useEffect(() => {
+    if (seek) viewMine()
+    // Once per ask.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seek])
+  useEffect(() => {
+    if (!landing) return
+    const row = document.getElementById("your-input")
+    const rows = row?.closest<HTMLElement>("[data-rows]")
+    if (row && rows)
+      rows.scrollTop +=
+        row.getBoundingClientRect().top - rows.getBoundingClientRect().top - 8
+    jumpToSection("your-input")
+  }, [landing])
+
   const card = ({ lead: x, cosigns }: Unit, id?: string) => {
     const banded = !!x.cosignCount && !x.cosignOfId
-    const open = flipped.has(x.id) === phone
-    const toggle = () =>
+    const kinds = items
+      .filter(c => c.cosignOfId === x.id)
+      .map(c => accountTypeOf(c.authorRole))
+    const only =
+      kinds.length > 0 && kinds.every(k => k === kinds[0]) ? kinds[0] : null
+    const kind =
+      only === "individual" || only === "organization"
+        ? only
+        : kinds.length > 0 &&
+          kinds.every(k => k === "individual" || k === "organization")
+        ? "mixed"
+        : undefined
+    const open = flipped.has(x.id)
+    const sel = narrowed[x.id]
+    const hush = wordless || hushed.has(x.id)
+    const typed = cosigns.filter(
+      c => !sel || accountTypeOf(c.authorRole) === sel
+    )
+    const hushable = typed.some(c => c.content) && typed.some(c => !c.content)
+    const wordsOn = hush && hushable
+    const listed = typed.filter(c => !wordsOn || !!c.content)
+    const unhush = () =>
+      setHushed(was => {
+        const next = new Set(was)
+        next.delete(x.id)
+        return next
+      })
+    const toggleHush = () => {
+      if (wordless) {
+        setWordless(false)
+        setHushed(new Set())
+        return
+      }
+      setHushed(was => {
+        const next = new Set(was)
+        if (next.has(x.id)) next.delete(x.id)
+        else next.add(x.id)
+        return next
+      })
+    }
+    const narrow = (k?: "individual" | "organization") =>
+      setNarrowed(was => ({ ...was, [x.id]: k }))
+    const flip = () =>
       setFlipped(was => {
         const next = new Set(was)
         if (next.has(x.id)) next.delete(x.id)
         else next.add(x.id)
         return next
       })
+    const toggle = () => {
+      flip()
+      narrow()
+      unhush()
+    }
+    const filter = (k: "individual" | "organization") => {
+      if (sel === k) {
+        if (open) flip()
+        unhush()
+        narrow()
+        return
+      }
+      if (!open) flip()
+      narrow(k)
+    }
     return (
       <Spot key={`${x.authorUid}-${x.id}`} id={id} data-input={x.id}>
         <Entry
@@ -272,7 +361,17 @@ export function PublicInput({
           own={x === mine}
           lead={!banded && <CosignButton testimony={x} />}
           band={
-            banded && <Band testimony={x} yours={mine?.cosignOfId === x.id} />
+            banded && (
+              <Band
+                testimony={x}
+                yours={mine?.cosignOfId === x.id}
+                onView={viewMine}
+                org={
+                  !!mine && accountTypeOf(mine.authorRole) === "organization"
+                }
+                kind={kind}
+              />
+            )
           }
           floor={
             banded
@@ -282,6 +381,14 @@ export function PublicInput({
                     wide={wide}
                     open={open}
                     onToggle={cosigns.length > 0 ? toggle : undefined}
+                    individuals={
+                      only ? 0 : kinds.filter(k => k === "individual").length
+                    }
+                    organizations={
+                      only ? 0 : kinds.filter(k => k === "organization").length
+                    }
+                    filter={sel}
+                    onFilter={cosigns.length > 0 ? filter : undefined}
                   />
                 )
               : undefined
@@ -292,7 +399,11 @@ export function PublicInput({
           {wide =>
             open && (
               <CosignList
-                cosigns={cosigns}
+                cosigns={listed}
+                heading={sel && t(`input.cosigns_showing_${sel}`)}
+                written={typed.filter(c => c.content).length}
+                hushed={wordsOn}
+                onHush={sel && hushable ? toggleHush : undefined}
                 mine={mine}
                 wide={wide}
                 actions={c => (
@@ -316,26 +427,31 @@ export function PublicInput({
         <AccountTypePicker value={type} onChange={narrowing(setType)} />
         <PositionPicker value={position} onChange={narrowing(setPosition)} />
         {(followable.length > 0 || cosigned) && (
-          <MoreFilters
-            followable={followable}
-            picked={pickedAuthors}
-            onPick={narrowing(setPickedAuthors)}
-            cosigns={cosigned}
-            wordless={wordless}
-            onWordless={narrowing(setWordless)}
-          />
+          <End>
+            <MoreFilters
+              followable={followable}
+              picked={pickedAuthors}
+              onPick={narrowing(setPickedAuthors)}
+              cosigns={cosigned}
+              wordless={wordless}
+              onWordless={narrowing((on: boolean) => {
+                setWordless(on)
+                setHushed(new Set())
+              })}
+            />
+          </End>
         )}
       </Controls>
       {loading ? null : (
         <>
-          {(ownUnit || paged.length > 0) && (
+          {(ownShown || paged.length > 0) && (
             <Feed>
               {/* The jump lands on the reader's own: their card, or their
                   cosign in the group under the card it cosigns. */}
-              {ownUnit &&
+              {ownShown &&
                 card(
-                  withWords(ownUnit, !wordless, mine),
-                  ownUnit.lead === mine ? "your-input" : undefined
+                  ownShown,
+                  ownShown.lead === mine ? "your-input" : undefined
                 )}
               {paged.map(u => card(u))}
             </Feed>
@@ -348,8 +464,8 @@ export function PublicInput({
                 onPage={setPage}
               />
             )
-          ) : others.length > 0 || !mine ? (
-            <Empty $after={Boolean(mine)}>
+          ) : others.length > 0 || !ownShown ? (
+            <Empty $after={Boolean(ownShown)}>
               <EmptyTitle>
                 {t(
                   items.length === 0

@@ -49,13 +49,25 @@ const Card = styled.article<{
 /** The portrait and who it is, the two centred on each other at every
  * width; the corner keeps to the top (Corner). */
 const Head = styled.div<{ $wide: boolean }>`
+  --avatar: ${sc(40)};
+  --face: ${sc(40)};
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: ${({ $wide }) => ($wide ? sc(18) : sc(14))};
 
+  @media (max-width: 767px) {
+    --avatar: ${sc(34)};
+    --face: ${sc(34)};
+  }
   @media (max-width: 450px) {
+    --avatar: ${sc(26)};
+    --face: ${sc(26)};
     column-gap: ${({ $wide }) => ($wide ? sc(18) : sc(9))};
+  }
+
+  &[data-ringed] {
+    margin: calc(var(--face) * -0.1) 0 calc(var(--face) * 0.1);
   }
 `
 
@@ -157,21 +169,10 @@ const YouBand = styled.span`
  * (sc). Doubled (&&) so each holds over Disc's own size whatever order the
  * styles load in. */
 const AvatarSlot = styled.div`
-  --avatar: ${sc(34)};
-  --face: ${sc(40)};
   position: relative;
   flex-shrink: 0;
   width: var(--avatar);
   height: var(--avatar);
-
-  @media (max-width: 767px) {
-    --avatar: ${sc(30)};
-    --face: ${sc(34)};
-  }
-  @media (max-width: 450px) {
-    --avatar: ${sc(22)};
-    --face: ${sc(26)};
-  }
 
   [data-beside] > & {
     grid-row: span 2;
@@ -446,7 +447,7 @@ export function YouMark() {
 /** The kind of account, under the name and close to it: one line, cut
  * rather than wrapped, so no taller than its letters need. */
 export const Descriptor = styled.p`
-  margin: ${sc(4)} 0 0;
+  margin: ${sc(3)} 0 ${sc(1)};
   font-size: ${sc(13)};
   line-height: 1.2;
   color: ${ink.faint};
@@ -492,7 +493,12 @@ const Indent = styled.div`
 
 /** The words. Flush (a cosign row, Cosigns.tsx), with no room under them,
  * so the line between cosigns has as much over it as under it. */
-const Text = styled.div<{ $wide: boolean; $banded: boolean; $flush: boolean }>`
+const Text = styled.div<{
+  $wide: boolean
+  $banded: boolean
+  $flush: boolean
+  $empty?: boolean
+}>`
   flex: 1;
   min-width: 0;
   padding: ${({ $wide, $banded }) =>
@@ -504,6 +510,7 @@ const Text = styled.div<{ $wide: boolean; $banded: boolean; $flush: boolean }>`
       ? `${sc(8)} ${sc(12)} ${sc(8)} 0`
       : `${sc(12)} 0 ${sc(4)}`};
   ${({ $flush }) => ($flush ? "padding-bottom: 0;" : "")}
+  ${({ $empty }) => ($empty ? "padding-top: 0;" : "")}
 
   [data-beside] > & {
     grid-column: 2 / -1;
@@ -517,9 +524,16 @@ const FloorCell = styled.div`
 
 const FloorRow = styled.div`
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: center;
-  gap: ${sc(12)};
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 20px;
+  container-type: inline-size;
+
+  > ${When} {
+    margin-left: auto;
+  }
 
   > :first-child {
     flex: 1;
@@ -535,6 +549,9 @@ const FootDate = styled.div`
   justify-content: flex-end;
   gap: ${sc(6)};
   margin-top: ${sc(12)};
+  &:first-child {
+    margin-top: 0;
+  }
   font-size: ${sc(13)};
   color: ${ink.muted};
 `
@@ -559,6 +576,19 @@ const threeLetterMonth = (d: string) =>
     m => m.slice(0, 3)
   )
 
+const WideDate = styled.span`
+  @media (max-width: 399.98px) {
+    display: none;
+  }
+`
+
+const NarrowDate = styled.span`
+  display: none;
+  @media (max-width: 399.98px) {
+    display: inline;
+  }
+`
+
 export function FiledOn({
   testimony
 }: {
@@ -566,9 +596,17 @@ export function FiledOn({
 }) {
   const { i18n } = useTranslation("conferences")
   const date = filedOn(testimony, i18n.language)
+  const numeric = testimony.publishedAt
+    .toDate()
+    .toLocaleDateString(i18n.language, {
+      year: "2-digit",
+      month: "2-digit",
+      day: "2-digit"
+    })
   return (
     <>
-      <span aria-hidden>{threeLetterMonth(date)}</span>
+      <WideDate aria-hidden>{threeLetterMonth(date)}</WideDate>
+      <NarrowDate aria-hidden>{numeric}</NarrowDate>
       <span className="visually-hidden">{date}</span>
     </>
   )
@@ -646,7 +684,13 @@ export function Entry({
       // Under its input, a cosign without words says nothing, unless
       // asked to (showNoWords).
       (!inContext || showNoWords) && (
-        <NoWords $small={!wide}>{t("input.cosign_no_words")}</NoWords>
+        <NoWords $small={!wide}>
+          {t(
+            type === "organization"
+              ? "input.cosign_no_words_organization"
+              : "input.cosign_no_words"
+          )}
+        </NoWords>
       )
     ) : fullBody ? (
       <Body $small={!wide}>{testimony.content}</Body>
@@ -669,7 +713,11 @@ export function Entry({
   return (
     <Card ref={ref} $bare={bare || inContext} $small={small} $flush={inContext}>
       {band}
-      <Head $wide={wide} data-beside={beside ? "" : undefined}>
+      <Head
+        $wide={wide}
+        data-beside={beside ? "" : undefined}
+        data-ringed={own && !words ? "" : undefined}
+      >
         <AvatarSlot>
           <Portrait $own={own}>
             <Initials>{initialsOf(name)}</Initials>
@@ -706,6 +754,9 @@ export function Entry({
             {!inContext && <PositionChip position={testimony.position} />}
             {own && <YouMark />}
           </NameRow>
+          {!inContext && (
+            <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>
+          )}
         </Who>
         <Corner>
           {lead}
@@ -726,7 +777,12 @@ export function Entry({
       {!beside && (
         <Words>
           {wide && <Indent aria-hidden />}
-          <Text $wide={wide} $banded={!!band} $flush={inContext}>
+          <Text
+            $wide={wide}
+            $banded={!!band}
+            $flush={inContext}
+            $empty={!words}
+          >
             {words}
             {!wide && !undated && !below && (
               <FootDate>

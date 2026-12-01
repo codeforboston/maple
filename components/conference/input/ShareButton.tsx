@@ -42,25 +42,20 @@ const ShareCta = styled(Button)`
   }
 `
 
-/** The way in, beside the title. Drawn disabled once the reader has filed. */
+/** The way in, beside the title. Once the reader has filed, the way to what
+ * they filed, as on mobile (ViewFab). */
 export function ShareButton({
   onClick,
-  disabled
+  filed = false
 }: {
   onClick: () => void
-  disabled?: boolean
+  filed?: boolean
 }) {
   const { t } = useTranslation("conferences")
   return (
-    <ShareCta
-      variant="primary"
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={disabled ? t("input.shared") : undefined}
-    >
-      <Plus size={16} />
-      {t("input.share")}
+    <ShareCta variant="primary" type="button" onClick={onClick}>
+      {filed ? <SquareCheck size={16} /> : <Plus size={16} />}
+      {t(filed ? "input.view_yours" : "input.share")}
     </ShareCta>
   )
 }

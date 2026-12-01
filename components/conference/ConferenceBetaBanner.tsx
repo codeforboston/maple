@@ -25,8 +25,11 @@ const Wrap = styled.div<{ $stacked: boolean }>`
       : ""}
 `
 
+const Gap = styled.span`
+  word-spacing: 0.6em;
+`
+
 const Link = styled(Internal)`
-  margin-left: 0.875rem;
   white-space: nowrap;
 
   && {
@@ -69,22 +72,25 @@ export function ConferenceBetaBanner({
         tagOnlyOnMobile={tagOnlyOnMobile}
         after={
           tutorial ? (
-            <Link
-              href={maple.conferenceTutorial()}
-              onClick={openTutorial}
-              aria-haspopup="dialog"
-            >
-              <FontAwesomeIcon
-                icon={faPlay}
-                aria-hidden
-                style={{
-                  fontSize: "0.7em",
-                  marginRight: "0.4em",
-                  verticalAlign: "baseline"
-                }}
-              />
-              {t("tutorial.link")}
-            </Link>
+            <>
+              <Gap>{" "}</Gap>
+              <Link
+                href={maple.conferenceTutorial()}
+                onClick={openTutorial}
+                aria-haspopup="dialog"
+              >
+                <FontAwesomeIcon
+                  icon={faPlay}
+                  aria-hidden
+                  style={{
+                    fontSize: "0.7em",
+                    marginRight: "0.4em",
+                    verticalAlign: "baseline"
+                  }}
+                />
+                {t("tutorial.link")}
+              </Link>
+            </>
           ) : undefined
         }
       >

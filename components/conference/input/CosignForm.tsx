@@ -2,6 +2,7 @@ import { ChangeEvent, ReactNode, useEffect, useRef, useState } from "react"
 import { FunctionsError } from "firebase/functions"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
+import { useAuth } from "components/auth"
 import {
   ConferenceTestimony,
   UseEditConferenceTestimony,
@@ -11,7 +12,7 @@ import type { RefusalDetails } from "functions/src/testimony/types"
 import { MOBILE_LAYOUT } from "../styles"
 import type { ConfereeView } from "../types"
 import { Body as Words } from "./ClampedText"
-import { initialsOf, nameOf } from "./accounts"
+import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { CosignDisc } from "./Cosigns"
 import { Cosigned, filedOn, NoWords, PositionChip } from "./Entry"
 import {
@@ -606,7 +607,10 @@ export function CosignForm({
 }) {
   const { t } = useTranslation("conferences")
   const { profile } = useProfile()
+  const { claims } = useAuth()
   const { saveDraft, publishTestimony } = edit
+  const org = accountTypeOf(claims?.role ?? "user") === "organization"
+  const forOrg = (key: string) => (org ? `${key}_organization` : key)
 
   const [note, setNote] = useState("")
   const [noWords, setNoWords] = useState(false)
@@ -714,12 +718,12 @@ export function CosignForm({
       <div aria-hidden>
         {card(
           <NoWords $small ref={setHeld}>
-            {t("input.cosign_no_words")}
+            {t(forOrg("input.cosign_no_words"))}
           </NoWords>
         )}
       </div>
       {noWords ? (
-        card(<NoWords $small>{t("input.cosign_no_words")}</NoWords>)
+        card(<NoWords $small>{t(forOrg("input.cosign_no_words"))}</NoWords>)
       ) : note.trim() ? (
         // The reader's words as they write them.
         card(
@@ -799,10 +803,10 @@ export function CosignForm({
               ask.settle()
             }}
           />
-          <span>{t("input.cosign_no_words_label")}</span>
+          <span>{t(forOrg("input.cosign_no_words_label"))}</span>
         </NoWordsTick>
         <AreYouSure $shown={noWords}>
-          {t("input.cosign_no_words_sure")}
+          {t(forOrg("input.cosign_no_words_sure"))}
         </AreYouSure>
         {problem}
       </Scroll>

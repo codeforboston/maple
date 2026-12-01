@@ -68,10 +68,12 @@ const PositionMenu = styled(PickerMenu)`
 /** The mockup's account-type icons: a megaphone speaks for an organization. */
 export function TypeIcon({
   type,
-  size = 16
+  size = 16,
+  strokeWidth
 }: {
   type: AccountType
   size?: number
+  strokeWidth?: number
 }) {
   const Icon =
     type === "organization"
@@ -79,7 +81,7 @@ export function TypeIcon({
       : type === "government"
       ? Lectern
       : UserRound
-  return <Icon size={size} />
+  return <Icon size={size} strokeWidth={strokeWidth} />
 }
 
 export function AccountTypeIcon({

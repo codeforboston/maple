@@ -21,6 +21,7 @@ import { ConfereeFace } from "../Conferees"
 import { useMatches, useMyLegislators } from "../hooks"
 import { MOBILE_LAYOUT } from "../styles"
 import { ConfereeView } from "../types"
+import { accountTypeOf } from "./accounts"
 import { Entry } from "./Entry"
 import { CalendarDays, CircleCheck, Globe, Info, Mail, Send } from "./icons"
 import { brand, ink, line, recess, sunken, wash } from "./tokens"
@@ -552,13 +553,14 @@ const OnceNote = styled(WellNote)`
  * card: it still counts, and a line would carry more weight. */
 export function NoLine({ onAdd }: { onAdd: () => void }) {
   const { t } = useTranslation("conferences")
+  const org = accountTypeOf(useAuth().claims?.role ?? "user") === "organization"
   return (
     <WellNote>
       <Send size={16} />
       <span>
-        {t("review.no_line")}{" "}
+        {t(org ? "review.no_line_organization" : "review.no_line")}{" "}
         <button type="button" onClick={onAdd}>
-          {t("review.add_line")}
+          {t(org ? "review.add_line_organization" : "review.add_line")}
         </button>
       </span>
     </WellNote>
@@ -649,6 +651,7 @@ export function Delivery({
   senator?: LetterMember
 }) {
   const { t } = useTranslation("conferences")
+  const org = accountTypeOf(useAuth().claims?.role ?? "user") === "organization"
   const known = hasLegislators({ representative, senator })
   const weekly = (
     <Place
@@ -669,7 +672,9 @@ export function Delivery({
         {/* Where it goes before where it doesn't yet: emailed, then the
             weekly update; or the weekly update, then the way to have it
             emailed too. */}
-        {known ? (
+        {org ? (
+          weekly
+        ) : known ? (
           <>
             <Place
               icon={<Mail size={17} strokeWidth={1.8} />}

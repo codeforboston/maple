@@ -1,12 +1,14 @@
-import { ReactNode, useState } from "react"
+import { ReactNode } from "react"
 import { useTranslation } from "next-i18next"
 import styled, { css } from "styled-components"
 import { TABS_H } from "../ConferenceTabs"
 import { ConferenceTestimony } from "components/db"
 import { jumpToSection } from "../navbar"
+import { MOBILE_LAYOUT } from "../styles"
 import { Pill, useCosign } from "./CosignButton"
 import { Disc, Entry } from "./Entry"
-import { BadgeCheck, ChevronDown, UsersRound } from "./icons"
+import { TypeIcon } from "./Pickers"
+import { BadgeCheck, ChevronDown, SquareText, UsersRound, X } from "./icons"
 import { brand, ink, line, wash } from "./tokens"
 
 /** Where a jump to a block of Public Input parks it: under the bars. */
@@ -15,9 +17,6 @@ export const parked = css`
     var(--maple-navbar-height) + var(--title-h, 5rem) + ${TABS_H} + 1.5rem
   );
 `
-
-/** Cosigns shown under a card before the rest wait behind a control. */
-const COSIGNS_SHOWN = 3
 
 const Strip = styled.p`
   display: flex;
@@ -72,11 +71,17 @@ const BandPill = styled(Pill)`
  */
 export function Band({
   testimony,
-  yours
+  yours,
+  org = false,
+  kind,
+  onView
 }: {
   testimony: ConferenceTestimony
   /** The reader has cosigned it. */
   yours: boolean
+  org?: boolean
+  kind?: "individual" | "organization" | "mixed"
+  onView?: () => void
 }) {
   const { t } = useTranslation("conferences")
   const cosign = useCosign(testimony)
@@ -85,11 +90,21 @@ export function Band({
     <Strip>
       <UsersRound size={16} />
       <span>
-        <b>{count}</b> {t("input.cosign_count", { count })}
+        <b>{count}</b>{" "}
+        {kind
+          ? t(`input.cosign_count_${kind}`, { count })
+          : t("input.cosign_count", { count })}
         {yours && (
           <>
-            {t("input.cosign_including_you")}
-            <Link type="button" onClick={() => jumpToSection("your-input")}>
+            {t(
+              org
+                ? "input.cosign_including_you_organization"
+                : "input.cosign_including_you"
+            )}
+            <Link
+              type="button"
+              onClick={onView ?? (() => jumpToSection("your-input"))}
+            >
               {t("input.cosign_view_yours")}
             </Link>
           </>
@@ -109,10 +124,28 @@ const Base = styled.div`
   margin-top: 20px;
   font-size: 0.8125rem;
   color: ${ink.mid};
+
+  @media (max-width: 450px) {
+    &[data-spread] {
+      display: contents;
+    }
+  }
 `
 
 const Count = styled.span`
   float: left;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  @media (max-width: 450px) {
+    [data-spread] & {
+      display: contents;
+    }
+  }
+`
+
+const Total = styled.span`
   display: flex;
   align-items: center;
   gap: 4px;
@@ -127,34 +160,121 @@ const Count = styled.span`
  * hover, without the links' underline. On a wide card, out over the words'
  * 12px right padding (Entry's Text), to the card's edge. */
 const Collapse = styled(Link)<{ $wide: boolean }>`
-  float: left;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-right: ${({ $wide }) => ($wide ? "-12px" : "0")};
-  font-weight: 400;
+  font-weight: 600;
+  white-space: nowrap;
   color: ${ink.mid};
   text-decoration: none;
 
   &:hover {
     color: ${ink.mid};
   }
-  &:hover > b,
-  &:hover > span {
-    color: ${ink.strong};
-  }
 
-  svg:first-child {
+  svg {
     margin-right: 2px;
-  }
-  /* Out over the empty side of the chevron's box (3.5px at 14px), so the
-     chevron itself ends where the date does. */
-  svg:last-child {
-    margin-right: -3.5px;
     transition: transform 120ms;
   }
-  &[aria-expanded="true"] svg:last-child {
+  &[aria-expanded="true"] svg {
     transform: rotate(180deg);
+  }
+
+  @media ${MOBILE_LAYOUT} {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -12px -8px;
+    }
+  }
+`
+
+/** Both labels in one place, the one not in use hidden, so the toggle keeps
+ * the wider one's width and what follows it stays put. */
+const Swap = styled.span`
+  display: inline-grid;
+  justify-items: start;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+  > [data-off] {
+    visibility: hidden;
+  }
+`
+
+const Kinds = styled.span`
+  display: flex;
+  gap: 5px;
+  margin-left: 17px;
+
+  &&:first-child {
+    margin-left: 0;
+  }
+  @media (hover: hover) {
+    &&:first-child {
+      margin-left: -12px;
+    }
+    &&:first-child:has(> :first-child[aria-pressed="true"]) {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 450px) {
+    [data-spread] & {
+      gap: 12px;
+      margin-left: auto;
+    }
+  }
+`
+
+const Kind = styled.button`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 3.8em;
+  margin-block: -4px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: inherit;
+
+  @media (max-width: 450px) {
+    [data-spread] & {
+      min-width: max(3.8em, 3.8em + (100cqi - 320px) / 3);
+    }
+  }
+  svg:last-child {
+    margin: 0 -0.5px 0 3.5px;
+  }
+  @media (hover: hover) {
+    &:enabled:hover {
+      background: ${wash.default};
+      color: ${ink.strong};
+    }
+  }
+  @media (hover: none) {
+    &:enabled {
+      border-color: ${line.default};
+    }
+  }
+  &&[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--maple-brand-primary);
+    color: #fff;
+  }
+
+  @media ${MOBILE_LAYOUT} {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -9px 0;
+    }
   }
 `
 
@@ -164,7 +284,11 @@ export function Floor({
   testimony,
   wide = false,
   open,
-  onToggle
+  onToggle,
+  individuals,
+  organizations,
+  filter,
+  onFilter
 }: {
   testimony: ConferenceTestimony
   /** The card is wide (Entry's `wide`). */
@@ -172,9 +296,13 @@ export function Floor({
   /** The cosigns under the card are shown. */
   open?: boolean
   onToggle?: () => void
+  individuals?: number
+  organizations?: number
+  filter?: "individual" | "organization"
+  onFilter?: (kind: "individual" | "organization") => void
 }) {
   const { t } = useTranslation("conferences")
-  const count = (
+  const total = (
     <>
       <BadgeCheck size={16} />
       <b>{testimony.cosignCount}</b>
@@ -182,42 +310,94 @@ export function Floor({
     </>
   )
   return (
-    <Base>
-      {onToggle ? (
-        <Collapse
-          type="button"
-          aria-expanded={open}
-          onClick={onToggle}
-          $wide={wide}
-        >
-          {count}
-          <ChevronDown size={14} />
-        </Collapse>
-      ) : (
-        <Count>{count}</Count>
-      )}
+    <Base data-spread={wide ? undefined : ""}>
+      <Count>
+        {!!individuals || !!organizations ? null : onToggle ? (
+          <Collapse
+            type="button"
+            aria-expanded={open}
+            onClick={onToggle}
+            $wide={wide}
+          >
+            <ChevronDown size={16} />
+            <Swap>
+              <span data-off={open ? undefined : ""}>
+                {t("input.cosigns_hide")}
+              </span>
+              <span data-off={open ? "" : undefined}>
+                {t("input.cosigns_show")}
+              </span>
+            </Swap>
+          </Collapse>
+        ) : (
+          <Total>{total}</Total>
+        )}
+        {(!!individuals || !!organizations) && (
+          <Kinds>
+            {!!individuals && (
+              <Kind
+                type="button"
+                disabled={!onFilter}
+                aria-pressed={filter === "individual"}
+                onClick={() => onFilter?.("individual")}
+              >
+                <TypeIcon type="individual" size={16} />
+                <b>{individuals}</b>
+                <span className="visually-hidden">
+                  {t("input.cosigners_individual", { count: individuals })}
+                </span>
+                {filter === "individual" && <X size={13} />}
+              </Kind>
+            )}
+            {!!organizations && (
+              <Kind
+                type="button"
+                disabled={!onFilter}
+                aria-pressed={filter === "organization"}
+                onClick={() => onFilter?.("organization")}
+              >
+                <TypeIcon type="organization" size={17} strokeWidth={1.88} />
+                <b>{organizations}</b>
+                <span className="visually-hidden">
+                  {t("input.cosigners_organization", { count: organizations })}
+                </span>
+                {filter === "organization" && <X size={13} />}
+              </Kind>
+            )}
+          </Kinds>
+        )}
+      </Count>
     </Base>
   )
 }
 
 /** The cosigns under a card, each a cosign in the context of that card's
  * input (Entry's `inContext`), under a hairline. */
-const List = styled.ul<{ $wide: boolean }>`
-  /* No gap: the line between cosigns holds their room (Row), and the way
-     to the rest its own (MoreItem). */
-  display: flex;
-  flex-direction: column;
+const List = styled.div<{ $wide: boolean }>`
   margin: 20px -20px 0;
   /* At the foot, the room the last cosign's words no longer keep under
      themselves in context (Entry's Text), so the card ends as it did. */
-  padding: 16px 20px 8px ${({ $wide }) => ($wide ? "72px" : "20px")};
+  padding: 16px 20px 8px ${({ $wide }) => ($wide ? "78px" : "20px")};
   border-top: 1px solid ${line.default};
   box-shadow: inset 0 6px 6px -6px rgba(20, 20, 19, 0.12);
-  list-style: none;
 
   @media (max-width: 450px) {
     margin: 16px -14px 0;
     padding: 14px 14px 4px;
+  }
+`
+
+const Rows = styled.ul<{ $wide: boolean }>`
+  display: flex;
+  flex-direction: column;
+  max-height: ${({ $wide }) => ($wide ? "35rem" : "41rem")};
+  margin: -8px;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+
+  &:has([data-expanded]) {
+    max-height: none;
   }
 `
 
@@ -244,11 +424,6 @@ const Row = styled.li`
   }
 `
 
-/** The way to the rest, 14px under the last cosign shown. */
-const MoreItem = styled.li`
-  margin-top: 14px;
-`
-
 /** A cosign's initials (Disc) where the cosign is drawn on its own, as the
  * cosign form's preview draws it: a step under the card's (Entry's
  * Portrait) on its 6px scale, where each step takes 2px off the letters:
@@ -270,21 +445,45 @@ export const CosignDisc = styled(Disc)`
   }
 `
 
-
-const More = styled(Link)`
-  align-self: flex-start;
-  font-size: 0.8125rem;
+const Heading = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: -4px 0 18px;
+  font-family: var(--maple-font-heading);
+  font-size: 1rem;
+  color: ${ink.mid};
 `
 
-/** The cosigns listed under the card they cosign, newest first, the first
- * few shown and the rest a press away. */
+const Soft = styled(Kind)`
+  font-family: var(--maple-font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+
+  &&&[aria-pressed="true"] {
+    border-color: transparent;
+    background: ${brand.soft};
+    color: var(--maple-brand-primary);
+  }
+`
+
+/** The cosigns listed under the card they cosign, newest first. */
 export function CosignList({
   cosigns,
   mine,
   wide,
   actions,
-  showNoWords = false
+  showNoWords = false,
+  heading,
+  written = 0,
+  hushed = false,
+  onHush
 }: {
+  heading?: ReactNode
+  written?: number
+  hushed?: boolean
+  onHush?: () => void
   cosigns: ConferenceTestimony[]
   /** The reader's own filing: if it is one of these, its row is theirs. */
   mine?: ConferenceTestimony
@@ -297,35 +496,40 @@ export function CosignList({
   showNoWords?: boolean
 }) {
   const { t } = useTranslation("conferences")
-  const [all, setAll] = useState(false)
   if (cosigns.length === 0) return null
-  const hidden = cosigns.length - COSIGNS_SHOWN
-  const shown = all ? cosigns : cosigns.slice(0, COSIGNS_SHOWN)
   return (
     <List $wide={wide}>
-      {shown.map(c => (
-        <Row
-          key={`${c.authorUid}-${c.id}`}
-          id={c === mine ? "your-input" : undefined}
-        >
-          <Entry
-            testimony={c}
-            inContext
-            showNoWords={showNoWords}
-            own={c === mine}
-            actions={actions(c)}
-          />
-        </Row>
-      ))}
-      {hidden > 0 && (
-        <MoreItem>
-          <More type="button" onClick={() => setAll(x => !x)}>
-            {all
-              ? t("input.cosign_fewer")
-              : t("input.cosign_more", { count: hidden })}
-          </More>
-        </MoreItem>
+      {heading && (
+        <Heading>
+          <span>{heading}</span>
+          {onHush && (
+            <Soft type="button" aria-pressed={hushed} onClick={onHush}>
+              <SquareText size={16} />
+              <b>{written}</b>
+              <span className="visually-hidden">
+                {t("input.cosigns_with_input")}
+              </span>
+              {hushed && <X size={13} />}
+            </Soft>
+          )}
+        </Heading>
       )}
+      <Rows $wide={wide} data-rows="">
+        {cosigns.map(c => (
+          <Row
+            key={`${c.authorUid}-${c.id}`}
+            id={c === mine ? "your-input" : undefined}
+          >
+            <Entry
+              testimony={c}
+              inContext
+              showNoWords={showNoWords}
+              own={c === mine}
+              actions={actions(c)}
+            />
+          </Row>
+        ))}
+      </Rows>
     </List>
   )
 }
