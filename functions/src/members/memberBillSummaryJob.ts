@@ -7,7 +7,7 @@ import { FieldValue, db } from "../firebase"
 import { currentGeneralCourt } from "../shared"
 
 export const buildMemberBillSummaries = onSchedule(
-  { schedule: "every 24 hours", timeoutSeconds: 540 },
+  { schedule: "every 24 hours", memory: "512MiB", timeoutSeconds: 540 },
   async () => {
     const court = currentGeneralCourt
     const [memberSnapshot, billSnapshot] = await Promise.all([
@@ -57,12 +57,11 @@ function toBillSummaryInput(
 
   const rawTopics: unknown = snapshot.get("topics")
   const topics = Array.isArray(rawTopics)
-    ? rawTopics
-        .filter(
-          (topic): topic is { topic: string } =>
-            typeof topic?.topic === "string"
-        )
-        .map(({ topic }) => ({ topic }))
+    ? rawTopics.filter(
+        (topic): topic is { category: string; topic: string } =>
+          typeof topic?.category === "string" &&
+          typeof topic?.topic === "string"
+      )
     : undefined
 
   return {
