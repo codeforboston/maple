@@ -885,6 +885,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "lenitpx",
+      "name": "LeniTarzwell",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12420532?v=4",
+      "profile": "https://github.com/lenitpx",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"
