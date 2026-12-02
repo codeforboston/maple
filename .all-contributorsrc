@@ -894,6 +894,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "dasanchez",
+      "name": "Dante Sanchez",
+      "avatar_url": "https://avatars.githubusercontent.com/u/2331903?v=4",
+      "profile": "https://dasanchez.github.io",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"
