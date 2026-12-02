@@ -57,7 +57,7 @@ export function DistrictTab({
 }: {
   district?: District
   loading?: boolean
-  /** Present only for districts made up of whole municipalities. */
+  /** The district data panel is shown when this is present. */
   profile?: DistrictProfile
 }) {
   const { t } = useTranslation("legislators")

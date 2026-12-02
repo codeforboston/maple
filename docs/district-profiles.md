@@ -1,14 +1,17 @@
 # District profiles ("About This District")
 
-The District tab of a legislator's profile shows who lives in the district and how it compares with Massachusetts: residents, households, age, housing, commuting and town budgets. The figures come from [MAPC DataCommon](https://datacommon.mapc.org), which republishes U.S. Census Bureau and Massachusetts Division of Local Services data for each of the state's 351 cities and towns.
+The District tab of a legislator's profile shows who lives in the district's cities and towns and how they compare with Massachusetts: residents, households, age, housing, commuting and town budgets. The figures come from [MAPC DataCommon](https://datacommon.mapc.org), which republishes U.S. Census Bureau and Massachusetts Division of Local Services data for each of the state's 351 cities and towns.
 
 The legislator profile page is behind the `legislators` feature flag.
 
-## Which districts have a profile
+## Every district has a profile, but not every profile is exact
 
-Only districts made up of whole municipalities. Adding up town figures gives exact district figures when the district follows town lines. A district that takes some wards or precincts of a city or town would need smaller-area data and a crosswalk, which is not built yet. Those districts have no profile, and their District tab is unchanged.
+The data is by municipality, so a profile adds up the figures for every city and town the district includes, **in whole or in part**, each counted in full.
 
-When this was written, 18 of the 40 Senate districts and 17 of the 160 House districts followed town lines.
+- **A district that follows town lines** gets figures that are the district's own. The panel is headed "About This District". When this was written, 18 of the 40 Senate districts and 17 of the 160 House districts followed town lines.
+- **A district that takes only some wards or precincts of a city or town** gets figures for those communities as a whole. This can be far from the district itself: a House district of about 44,000 people inside a large city shows the whole city's figures. So the panel never calls these the district's numbers. It is headed "The Communities in This District", opens with a note naming the municipalities that are only partly in the district, labels its figures "in these communities", and marks each town "Whole" or "Part".
+
+Do not relabel the second kind as district figures. Real district figures for split districts would need tract- or precinct-level data and a crosswalk, which is not built.
 
 ## Data model
 
@@ -16,7 +19,8 @@ One document per eligible district at `/generalCourts/{court}/districtProfiles/{
 
 - `totals` and `statewide` hold **counts**, never percentages. The page works out each percentage from the counts, so a percentage is always a sum divided by a sum and never an average of town percentages.
 - `statewide` is the sum of all 351 municipalities.
-- `municipalities` lists each city or town with its residents, households, renter households, median household income, total revenue and state aid.
+- `municipalities` lists each city or town with its residents, households, renter households, median household income, total revenue and state aid, and `partial`: true when only some of its wards or precincts are in the district.
+- `totals` is the sum over those municipalities, each counted in full, whether or not it is `partial`.
 - `vintages` records which American Community Survey period and fiscal year the figures are from.
 
 The collection is public and read-only, under the existing `/generalCourts/{document=**}` rule.
@@ -24,6 +28,7 @@ The collection is public and read-only, under the existing `/generalCourts/{docu
 ## Rules the numbers follow
 
 - **Sum, then divide.** Counts are added across the district's municipalities and percentages are worked out from the sums.
+- **A partly included municipality is counted in full,** and the page says so.
 - **Medians are not combined.** A median household income cannot be added or averaged, so the page shows the lowest and highest town medians. The Census Bureau reports a median above $250,000 as `250001`; the page shows it as "$250,000+".
 - **Only municipal rows are summed.** DataCommon tables also contain rows for counties, planning regions and the state, with `muni_id` above 351. Including them would count people twice.
 - **Population change** compares the latest five-year period with the one ten years earlier, because overlapping five-year estimates should not be compared.
@@ -61,11 +66,11 @@ The script:
 
 1. reads the districts for the current general court;
 2. picks the latest American Community Survey period that all five tables have, the period ten years earlier, and the latest fiscal year in which every municipality reports revenue;
-3. prints how many House and Senate districts get a profile and how many are skipped because they split a municipality;
+3. prints how many House and Senate districts follow town lines and how many include part of a municipality;
 4. stops without writing anything if a district names a municipality DataCommon does not have. When this was written, all 351 names matched exactly.
 
 Running it against production is a maintainer's step, like any other production data change.
 
 ## Credit and terms
 
-The page credits the source in text: "Source: MAPC DataCommon, from U.S. Census Bureau and Massachusetts Division of Local Services data. District totals calculated by MAPLE." DataCommon publishes no terms of use or data license, so check with MAPC before changing how its data is used or credited. Do not add MAPC's logo without written permission, and do not commit a logo file to this repository.
+The page credits the source in text: "Source: MAPC DataCommon, from U.S. Census Bureau and Massachusetts Division of Local Services data. Totals calculated by MAPLE." DataCommon publishes no terms of use or data license, so check with MAPC before changing how its data is used or credited. Do not add MAPC's logo without written permission, and do not commit a logo file to this repository.

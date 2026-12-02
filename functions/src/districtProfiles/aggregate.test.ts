@@ -2,8 +2,8 @@ import {
   baselineAcsPeriod,
   buildDistrictProfile,
   buildDistrictProfiles,
+  followsTownLines,
   indexMunicipalRows,
-  isWholeMunicipalityDistrict,
   latestAcsPeriod,
   municipalityKey,
   municipalRows,
@@ -177,34 +177,6 @@ describe("sumMetrics", () => {
   })
 })
 
-describe("isWholeMunicipalityDistrict", () => {
-  it("accepts a district of whole municipalities only", () => {
-    expect(
-      isWholeMunicipalityDistrict(
-        district([
-          { name: "Example Town", subdivisions: [] },
-          { name: "Example City", subdivisions: [] }
-        ])
-      )
-    ).toBe(true)
-  })
-
-  it("rejects a district that takes part of a municipality", () => {
-    expect(
-      isWholeMunicipalityDistrict(
-        district([
-          { name: "Example Town", subdivisions: [] },
-          { name: "Example City", subdivisions: ["Ward 1"] }
-        ])
-      )
-    ).toBe(false)
-  })
-
-  it("rejects a district with no municipalities", () => {
-    expect(isWholeMunicipalityDistrict(district([]))).toBe(false)
-  })
-})
-
 describe("buildDistrictProfile", () => {
   it("keeps each town's median and marks the Census top-code", () => {
     const data = dataOf([
@@ -235,18 +207,48 @@ describe("buildDistrictProfile", () => {
     ])
   })
 
-  it("refuses a district that splits a municipality", () => {
+  it("counts a partly included municipality in full and marks it", () => {
+    const data = dataOf([
+      town("Example Town", { pop: 100 }),
+      town("Example City", { pop: 900 })
+    ])
+
+    const profile = buildDistrictProfile(
+      district([
+        { name: "Example Town", subdivisions: [] },
+        { name: "Example City", subdivisions: ["Ward 1", "Ward 2"] }
+      ]),
+      data
+    )
+
+    // The data is by municipality, so the whole city is counted even though
+    // only two of its wards are in the district.
+    expect(profile.totals.residents).toBe(1000)
+    expect(profile.municipalities.map(m => [m.name, m.partial])).toEqual([
+      ["Example City", true],
+      ["Example Town", false]
+    ])
+    expect(followsTownLines(profile)).toBe(false)
+  })
+
+  it("knows when a district follows town lines", () => {
+    const profile = buildDistrictProfile(
+      district([{ name: "Example Town", subdivisions: [] }]),
+      dataOf([town("Example Town")])
+    )
+
+    expect(followsTownLines(profile)).toBe(true)
+  })
+
+  it("refuses a district with no municipalities", () => {
     expect(() =>
-      buildDistrictProfile(
-        district([{ name: "Example City", subdivisions: ["Ward 1"] }]),
-        dataOf([town("Example City")])
-      )
-    ).toThrow("splits a municipality")
+      buildDistrictProfile(district([]), dataOf([town("Example Town")]))
+    ).toThrow("lists no municipalities")
   })
 })
 
 describe("buildDistrictProfiles", () => {
-  it("builds whole districts, skips split ones and reports unknown names", () => {
+  it("builds every district, including split ones, and reports unknown names", () => {
     const data = dataOf([town("Example Town"), town("Example City")])
     const whole = {
       ...district([{ name: "Example Town", subdivisions: [] }]),
@@ -260,11 +262,15 @@ describe("buildDistrictProfiles", () => {
       ...district([{ name: "Example Village", subdivisions: [] }]),
       id: "house-3-example"
     }
+    const empty = { ...district([]), id: "house-4-example" }
 
-    const build = buildDistrictProfiles([whole, split, unknown], data)
+    const build = buildDistrictProfiles([whole, split, unknown, empty], data)
 
-    expect(build.profiles.map(p => p.id)).toEqual(["house-1-example"])
-    expect(build.skipped.map(d => d.id)).toEqual(["house-2-example"])
+    expect(build.profiles.map(p => [p.id, followsTownLines(p)])).toEqual([
+      ["house-1-example", true],
+      ["house-2-example", false]
+    ])
+    expect(build.skipped.map(d => d.id)).toEqual(["house-4-example"])
     expect(build.unmatched).toEqual([
       { district: unknown, names: ["Example Village"] }
     ])

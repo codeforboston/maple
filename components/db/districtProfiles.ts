@@ -7,8 +7,8 @@ import { loadDoc } from "./common"
 export type DistrictProfile = DistrictProfileContent
 
 /**
- * The "About This District" figures for a district. Only districts made up of
- * whole municipalities have one, so `undefined` is an ordinary result.
+ * The "About This District" figures for a district. `undefined` until the
+ * profiles have been built for the general court.
  */
 async function getDistrictProfile(
   court: number,

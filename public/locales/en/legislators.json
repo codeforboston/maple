@@ -16,6 +16,7 @@
     "budgets": {
       "caveat": "Aid the state pays directly to regional school districts is not included.",
       "note": "Share of municipal government revenue in fiscal year {{year}}, which totals {{total}} for this district. Statewide is all 351 cities and towns.",
+      "noteCommunities": "Share of municipal government revenue in fiscal year {{year}}, which totals {{total}} for these communities. Statewide is all 351 cities and towns.",
       "range": "State aid ranges from {{low}} of revenue in {{lowName}} to {{high}} in {{highName}}.",
       "title": "Town Budgets"
     },
@@ -24,16 +25,18 @@
       "title": "Getting to Work"
     },
     "credit": {
-      "after": ", from U.S. Census Bureau and Massachusetts Division of Local Services data. District totals calculated by MAPLE.",
+      "after": ", from U.S. Census Bureau and Massachusetts Division of Local Services data. Totals calculated by MAPLE.",
       "before": "Source: "
     },
     "housing": {
       "note": "Share of households, except the last row, which is a share of renting households.",
       "title": "Housing"
     },
+    "inTheseCommunities": "in these communities",
     "inThisDistrict": "in this district",
     "keyFigures": {
       "households": "Households",
+      "householdsCommunities": "Households in These Communities",
       "householdsTenure": "{{owners}} own their home and {{renters}} rent.",
       "medianIncome": "Median Household Income",
       "medianIncomeNote": "Lowest and highest of the town medians. Medians can't be combined into one district figure.",
@@ -42,18 +45,23 @@
       "medianIncomeUnavailable": "Not available for this district.",
       "municipalities": "Cities and Towns",
       "municipalitiesNote": "The district follows town lines. No city or town is split with another district.",
+      "municipalitiesPartialNote": "{{whole}} in whole and {{part}} in part.",
       "residents": "Residents",
       "residentsChange": "{{change}} since {{baseline}}. Massachusetts: {{statewide}}.",
+      "residentsCommunities": "Residents of These Communities",
       "residentsNote": "Estimate for {{period}}."
     },
+    "legendCommunities": "These communities",
     "legendDistrict": "This district",
     "legendStatewide": "Massachusetts",
     "method": {
       "estimates": "Population, housing and commuting figures are American Community Survey five-year estimates for {{period}}. They are survey estimates with margins of error, which are not shown.",
       "source": "Every figure in this section comes from MAPC DataCommon, which republishes U.S. Census Bureau and Massachusetts Division of Local Services data for each of the state's 351 cities and towns.",
       "title": "How These Figures Are Made",
-      "totals": "MAPLE adds up the counts for this district's cities and towns and works out each percentage from those totals. That is exact because the district follows town lines."
+      "totals": "MAPLE adds up the counts for this district's cities and towns and works out each percentage from those totals. That is exact because the district follows town lines.",
+      "totalsCommunities": "MAPLE adds up the counts for these cities and towns, each counted in full, and works out each percentage from those totals. Because the district includes only part of some of them, the figures describe the communities the district touches, not the district alone."
     },
+    "partialNote": "This district includes part of {{names}}. The figures below cover each city and town as a whole, not only the part inside the district.",
     "rows": {
       "age18to34": "18 to 34",
       "age35to64": "35 to 64",
@@ -74,14 +82,19 @@
     },
     "statewide": "statewide",
     "title": "About This District",
+    "titleCommunities": "The Communities in This District",
     "towns": {
+      "inDistrict": "In District",
       "medianIncome": "Median Household Income",
       "name": "City or Town",
+      "part": "Part",
       "renters": "Renters",
       "residents": "Residents",
       "share": "Share of District",
+      "shareCommunities": "Share of Total",
       "stateAid": "State Aid Share of Revenue",
-      "title": "Cities and Towns"
+      "title": "Cities and Towns",
+      "whole": "Whole"
     }
   },
   "editBio": "Edit your biography",

@@ -200,14 +200,23 @@ export function statewideMetrics(data: DistrictProfileData) {
 }
 
 /**
- * A district's totals are exact only when it follows town lines. A district
- * that takes some wards or precincts of a city needs smaller-area data.
+ * True when a district takes only some wards or precincts of this
+ * municipality. The data is by municipality, so a split one is counted whole.
  */
-export function isWholeMunicipalityDistrict(district: DistrictForProfile) {
-  return (
-    district.municipalities.length > 0 &&
-    district.municipalities.every(m => m.subdivisions.length === 0)
-  )
+export function isPartialMunicipality(municipality: {
+  subdivisions: string[]
+}) {
+  return municipality.subdivisions.length > 0
+}
+
+/**
+ * True when a profile's district follows town lines, so its totals are the
+ * district's own. Otherwise they describe the communities it touches.
+ */
+export function followsTownLines(profile: {
+  municipalities: { partial: boolean }[]
+}) {
+  return profile.municipalities.every(m => !m.partial)
 }
 
 /** The district's municipalities that DataCommon has no row for. */
@@ -221,9 +230,10 @@ export function unmatchedMunicipalities(
 }
 
 function municipalityProfile(
-  name: string,
+  municipality: DistrictForProfile["municipalities"][number],
   data: DistrictProfileData
 ): DistrictProfileMunicipality {
+  const { name } = municipality
   const key = municipalityKey(name)
   const tenure = row(data.tenure, key, name)
   const finance = row(data.finance, key, name)
@@ -233,6 +243,7 @@ function municipalityProfile(
 
   return {
     name,
+    partial: isPartialMunicipality(municipality),
     residents: count(row(data.population, key, name), "pop", name),
     households: count(tenure, "hh", name),
     renterHouseholds: count(tenure, "r_hh", name),
@@ -248,8 +259,8 @@ export function buildDistrictProfile(
   data: DistrictProfileData,
   statewide: DistrictMetrics = statewideMetrics(data)
 ): DistrictProfileContent {
-  if (!isWholeMunicipalityDistrict(district)) {
-    throw Error(`${district.id} splits a municipality; no profile is built`)
+  if (district.municipalities.length === 0) {
+    throw Error(`${district.id} lists no municipalities`)
   }
   const missing = unmatchedMunicipalities(district, data)
   if (missing.length > 0) {
@@ -267,8 +278,8 @@ export function buildDistrictProfile(
     district: district.district,
     totals: sumMetrics(data, names),
     statewide,
-    municipalities: names
-      .map(name => municipalityProfile(name, data))
+    municipalities: district.municipalities
+      .map(municipality => municipalityProfile(municipality, data))
       .sort(
         (a, b) => b.residents - a.residents || a.name.localeCompare(b.name)
       ),
@@ -280,9 +291,9 @@ export function buildDistrictProfile(
 
 export type DistrictProfileBuild = {
   profiles: DistrictProfileContent[]
-  /** Districts that split a municipality, so have no profile. */
+  /** Districts that list no municipalities, so have no profile. */
   skipped: DistrictForProfile[]
-  /** Whole-municipality districts with a name DataCommon doesn't have. */
+  /** Districts with a municipality name DataCommon doesn't have. */
   unmatched: { district: DistrictForProfile; names: string[] }[]
 }
 
@@ -298,7 +309,7 @@ export function buildDistrictProfiles(
   }
 
   districts.forEach(district => {
-    if (!isWholeMunicipalityDistrict(district)) {
+    if (district.municipalities.length === 0) {
       build.skipped.push(district)
       return
     }

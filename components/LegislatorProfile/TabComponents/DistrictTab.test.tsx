@@ -90,9 +90,7 @@ describe("DistrictTab", () => {
       <DistrictTab
         district={{
           ...baseDistrict,
-          municipalities: [
-            { name: "Springfield", subdivisions: ["Ward 8 Precinct A"] }
-          ]
+          municipalities: [{ name: "West Springfield", subdivisions: [] }]
         }}
       />
     )

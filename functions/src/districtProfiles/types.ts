@@ -2,8 +2,9 @@
 export type DataCommonRow = Record<string, string | number | null | undefined>
 
 /**
- * Counts for one area: a district, or the whole state. Only counts are stored,
- * so every percentage shown is worked out from sums and never averaged.
+ * Counts for one area: the cities and towns of a district, or the whole
+ * state. Only counts are stored, so every percentage shown is worked out from
+ * sums and never averaged.
  */
 export type DistrictMetrics = {
   residents: number
@@ -46,6 +47,11 @@ export type DistrictMetrics = {
 
 export type DistrictProfileMunicipality = {
   name: string
+  /**
+   * True when only some of the municipality's wards or precincts are in the
+   * district. Its figures are still for the whole municipality.
+   */
+  partial: boolean
   residents: number
   households: number
   renterHouseholds: number
@@ -66,8 +72,12 @@ export type DistrictProfileVintages = {
 }
 
 /**
- * What the District tab shows about the people and towns in a district.
+ * What the District tab shows about the cities and towns in a district.
  * Stored at /generalCourts/{court}/districtProfiles/{districtId}.
+ *
+ * `totals` covers every municipality the district includes in whole or in
+ * part, each counted in full. When any is `partial`, the totals describe
+ * those communities and not the district alone.
  */
 export type DistrictProfileContent = {
   id: string

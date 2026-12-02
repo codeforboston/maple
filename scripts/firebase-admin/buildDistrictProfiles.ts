@@ -3,6 +3,7 @@ import { Timestamp } from "../../functions/src/firebase"
 import {
   buildDistrictProfiles,
   DATACOMMON_API_URL,
+  followsTownLines,
   loadDistrictProfileData,
   queryParams
 } from "../../functions/src/districtProfiles"
@@ -16,7 +17,8 @@ import type { Script, ScriptContext } from "./types"
 
 /**
  * Builds the "About This District" profiles shown on the legislator profile's
- * District tab, from MAPC DataCommon data.
+ * District tab, from MAPC DataCommon data. Every district gets one, covering
+ * each city and town it includes in whole or in part.
  *
  *   yarn firebase-admin run-script buildDistrictProfiles --env dev --dry-run
  *   yarn firebase-admin run-script buildDistrictProfiles --env dev
@@ -78,12 +80,25 @@ export const script: Script = async ({ db, args }) => {
         : " (no ten-year baseline)") +
       `, fiscal year ${data.vintages.fiscalYear}`
   )
+  const exact = profiles.filter(followsTownLines)
+  const approximate = profiles.filter(profile => !followsTownLines(profile))
   console.log(
-    `Whole-municipality districts with a profile: ${countByBranch(profiles)}`
+    `Districts that follow town lines (figures are the district's own): ${countByBranch(
+      exact
+    )}`
   )
   console.log(
-    `Districts that split a municipality, skipped: ${countByBranch(skipped)}`
+    `Districts that include part of a municipality (figures cover its communities in full): ${countByBranch(
+      approximate
+    )}`
   )
+  if (skipped.length > 0) {
+    console.warn(
+      `Districts with no municipalities, skipped: ${skipped
+        .map(d => d.id)
+        .join(", ")}`
+    )
+  }
 
   if (unmatched.length > 0) {
     unmatched.forEach(({ district, names }) =>
