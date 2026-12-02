@@ -2,11 +2,22 @@ import "@testing-library/jest-dom"
 import { render, screen } from "@testing-library/react"
 import { DistrictTab } from "./DistrictTab"
 import type { District } from "components/db"
+import { buildDistrictProfile } from "functions/src/districtProfiles/aggregate"
+import {
+  referenceData,
+  referenceDistrict,
+  referenceStatewide
+} from "functions/src/districtProfiles/referenceDistrict.fixture"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => {
     const legislators = require("../../../public/locales/en/legislators.json")
-    return { t: (key: string) => legislators[key] ?? key }
+    return {
+      t: (key: string) =>
+        key
+          .split(".")
+          .reduce((node: any, part: string) => node?.[part], legislators) ?? key
+    }
   }
 }))
 
@@ -72,6 +83,44 @@ describe("DistrictTab", () => {
     expect(
       screen.getByText("Springfield: Ward 8 Precinct B")
     ).toBeInTheDocument()
+  })
+
+  it("shows no district data panel when the district has no profile", () => {
+    render(
+      <DistrictTab
+        district={{
+          ...baseDistrict,
+          municipalities: [
+            { name: "Springfield", subdivisions: ["Ward 8 Precinct A"] }
+          ]
+        }}
+      />
+    )
+
+    expect(screen.queryByText("About This District")).not.toBeInTheDocument()
+    expect(screen.queryByText("MAPC DataCommon")).not.toBeInTheDocument()
+  })
+
+  it("shows the district data panel when the district has a profile", () => {
+    render(
+      <DistrictTab
+        district={{
+          ...baseDistrict,
+          municipalities: [{ name: "West Springfield", subdivisions: [] }]
+        }}
+        profile={buildDistrictProfile(
+          referenceDistrict,
+          referenceData(),
+          referenceStatewide
+        )}
+      />
+    )
+
+    expect(
+      screen.getByText("Source: MA Secretary of the Commonwealth district data")
+    ).toBeInTheDocument()
+    expect(screen.getByText("About This District")).toBeInTheDocument()
+    expect(screen.getByText("MAPC DataCommon")).toBeInTheDocument()
   })
 
   it("renders a fallback when district data is missing", () => {
