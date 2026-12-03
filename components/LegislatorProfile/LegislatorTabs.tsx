@@ -14,7 +14,7 @@ import { PrioritiesTab } from "./TabComponents/PrioritiesTab"
 import { TestimonyTab } from "./TabComponents/TestimonyTab"
 import { VotesTab } from "./TabComponents/VotesTab"
 
-import { District } from "components/db"
+import { District, DistrictProfile } from "components/db"
 import {
   StyledTabContent,
   TabNavWrapper,
@@ -78,6 +78,7 @@ export function LegislatorTabs({
   court,
   district,
   districtLoading,
+  districtProfile,
   legislatorData,
   legislatorId,
   member,
@@ -88,6 +89,7 @@ export function LegislatorTabs({
   court: number
   district?: District | undefined
   districtLoading?: boolean
+  districtProfile?: DistrictProfile
   legislatorData: any[]
   legislatorId: string
   member: MemberContent
@@ -150,7 +152,13 @@ export function LegislatorTabs({
     {
       title: t("tabs.district"),
       eventKey: tabCategories.district,
-      content: <DistrictTab district={district} loading={districtLoading} />
+      content: (
+        <DistrictTab
+          district={district}
+          loading={districtLoading}
+          profile={districtProfile}
+        />
+      )
     },
     {
       title: t("tabs.testimony"),
