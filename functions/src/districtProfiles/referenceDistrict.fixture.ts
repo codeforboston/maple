@@ -1,18 +1,24 @@
-import { municipalityKey } from "./aggregate"
+import { buildDistrictProfile, municipalityKey } from "./aggregate"
 import type {
+  CensusData,
+  CensusMetrics,
   DataCommonRow,
   DistrictForProfile,
-  DistrictMetrics,
-  DistrictProfileData,
+  MunicipalData,
+  MunicipalRevenue,
   MunicipalTable
 } from "./types"
 
 /**
- * Test data: the eleven towns of the Senate district "Norfolk, Worcester and
- * Middlesex", with the figures MAPC DataCommon published for them on
- * 2 December 2026 (American Community Survey 2020-24 and 2010-14, fiscal year
- * 2026). These are public statistics, kept exact so tests can check the
- * district's totals against known values.
+ * Test data: the Senate district "Norfolk, Worcester and Middlesex" and its
+ * eleven towns, with the figures published on 2 and 3 December 2026 by the
+ * Census Bureau (American Community Survey 2020-24) and MAPC DataCommon
+ * (the same survey by town, and fiscal year 2026 municipal revenue). These
+ * are public statistics, kept exact so tests can check against known values.
+ *
+ * The district follows town lines, so the Census Bureau's district figures
+ * equal the sums of the town rows below. That was the check that the two
+ * sources agree.
  */
 export const referenceRows: (DataCommonRow & {
   municipal: string
@@ -338,10 +344,43 @@ export const referenceDistrict: DistrictForProfile = {
   }))
 }
 
-/** The same statistics summed over all 351 cities and towns. */
-export const referenceStatewide: DistrictMetrics = {
+/** The Census Bureau's figures for the district itself. */
+export const referenceCensus: CensusMetrics = {
+  residents: 179680,
+  residentsMoe: 87,
+  age: {
+    under18: 41341,
+    age18to34: 31306,
+    age35to64: 75798,
+    age65plus: 31235
+  },
+  housing: {
+    households: 64962,
+    ownerHouseholds: 51453,
+    renterHouseholds: 13509,
+    singleFamilyHouseholds: 50808,
+    costBurdenUniverse: 64030,
+    costBurdened: 18726,
+    renterCostBurdenUniverse: 12779,
+    renterCostBurdened: 6959
+  },
+  commute: {
+    commuters: 69058,
+    driveAlone: 57323,
+    carpool: 4531,
+    transit: 3124,
+    walk: 1097,
+    hourOrMore: 11489
+  },
+  medianHouseholdIncome: 145297,
+  medianHouseholdIncomeMoe: 2992,
+  medianIncomeTopCoded: false
+}
+
+/** The Census Bureau's figures for Massachusetts. */
+export const referenceStatewideCensus: CensusMetrics = {
   residents: 7044056,
-  residentsBaseline: 6657291,
+  residentsMoe: null,
   age: {
     under18: 1364181,
     age18to34: 1682019,
@@ -366,11 +405,24 @@ export const referenceStatewide: DistrictMetrics = {
     walk: 149600,
     hourOrMore: 341951
   },
-  revenue: {
-    total: 41904919377.86,
-    propertyTax: 24027060816.16,
-    stateAid: 8140192299,
-    localReceipts: 3815087860.52
+  medianHouseholdIncome: 103960,
+  medianHouseholdIncomeMoe: 527,
+  medianIncomeTopCoded: false
+}
+
+/** Combined fiscal year 2026 revenue of all 351 municipal governments. */
+export const referenceStatewideRevenue: MunicipalRevenue = {
+  total: 41904919377.86,
+  propertyTax: 24027060816.16,
+  stateAid: 8140192299,
+  localReceipts: 3815087860.52
+}
+
+export function referenceCensusData(): CensusData {
+  return {
+    acs: "2020-24",
+    districts: new Map([[referenceDistrict.id, referenceCensus]]),
+    statewide: referenceStatewideCensus
   }
 }
 
@@ -378,22 +430,25 @@ function tableOf(rows: DataCommonRow[]): MunicipalTable {
   return new Map(rows.map(row => [municipalityKey(String(row.municipal)), row]))
 }
 
-/** The reference rows arranged as loaded DataCommon data. */
-export function referenceData(): DistrictProfileData {
-  const current = tableOf(referenceRows)
+/** The town rows arranged as loaded DataCommon data. */
+export function referenceMunicipalData(): MunicipalData {
+  const table = tableOf(referenceRows)
   return {
-    population: current,
-    populationBaseline: tableOf(
-      referenceRows.map(row => ({
-        municipal: row.municipal,
-        pop: row.popBaseline
-      }))
-    ),
-    tenure: current,
-    costBurden: current,
-    commute: current,
-    income: current,
-    finance: current,
-    vintages: { acs: "2020-24", acsBaseline: "2010-14", fiscalYear: 2026 }
+    population: table,
+    tenure: table,
+    income: table,
+    finance: table,
+    acs: "2020-24",
+    fiscalYear: 2026
   }
+}
+
+/** The reference district's profile, as the script would build it. */
+export function referenceProfile() {
+  return buildDistrictProfile(
+    referenceDistrict,
+    referenceMunicipalData(),
+    referenceCensusData(),
+    referenceStatewideRevenue
+  )
 }

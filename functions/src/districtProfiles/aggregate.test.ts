@@ -1,5 +1,4 @@
 import {
-  baselineAcsPeriod,
   buildDistrictProfile,
   buildDistrictProfiles,
   followsTownLines,
@@ -9,18 +8,22 @@ import {
   municipalRows,
   MUNICIPALITY_COUNT,
   share,
-  statewideMetrics,
-  sumMetrics
+  statewideRevenue,
+  sumRevenue
 } from "./aggregate"
 import {
-  referenceData,
+  referenceCensus,
+  referenceCensusData,
   referenceDistrict,
-  referenceStatewide
+  referenceMunicipalData,
+  referenceStatewideCensus,
+  referenceStatewideRevenue
 } from "./referenceDistrict.fixture"
 import type {
+  CensusData,
   DataCommonRow,
   DistrictForProfile,
-  DistrictProfileData,
+  MunicipalData,
   MunicipalTable
 } from "./types"
 
@@ -32,24 +35,8 @@ function town(name: string, values: Partial<DataCommonRow> = {}) {
   return {
     municipal: name,
     pop: 100,
-    pop_u18: 20,
-    pop1834: 30,
-    pop3564: 40,
-    pop65ov: 10,
     hh: 40,
-    o_hh: 30,
     r_hh: 10,
-    sf: 25,
-    occv2: 40,
-    cb: 10,
-    r_occv2: 10,
-    r_cb: 5,
-    wrk16ovr: 50,
-    c1: 40,
-    cp: 4,
-    pub: 3,
-    walk: 2,
-    m60o: 5,
     mhi: 80000,
     src_taxlvy: 600,
     src_state: 200,
@@ -59,37 +46,35 @@ function town(name: string, values: Partial<DataCommonRow> = {}) {
   } as DataCommonRow
 }
 
-function dataOf(
-  rows: DataCommonRow[],
-  baseline?: DataCommonRow[]
-): DistrictProfileData {
-  const table = (list: DataCommonRow[]): MunicipalTable =>
-    new Map(list.map(r => [municipalityKey(String(r.municipal)), r]))
-  const current = table(rows)
+function municipalOf(rows: DataCommonRow[]): MunicipalData {
+  const table: MunicipalTable = new Map(
+    rows.map(r => [municipalityKey(String(r.municipal)), r])
+  )
   return {
-    population: current,
-    populationBaseline: baseline ? table(baseline) : null,
-    tenure: current,
-    costBurden: current,
-    commute: current,
-    income: current,
-    finance: current,
-    vintages: {
-      acs: "2020-24",
-      acsBaseline: baseline ? "2010-14" : null,
-      fiscalYear: 2026
-    }
+    population: table,
+    tenure: table,
+    income: table,
+    finance: table,
+    acs: "2020-24",
+    fiscalYear: 2026
   }
 }
 
 function district(
-  municipalities: DistrictForProfile["municipalities"]
+  municipalities: DistrictForProfile["municipalities"],
+  id = "house-1-example"
 ): DistrictForProfile {
+  return { id, branch: "House", district: "1st Example", municipalities }
+}
+
+/** Census data with the same placeholder figures for each given district. */
+function censusOf(...ids: string[]): CensusData {
   return {
-    id: "house-1-example",
-    branch: "House",
-    district: "1st Example",
-    municipalities
+    acs: "2020-24",
+    districts: new Map(
+      ids.map(id => [id, { ...referenceCensus, residents: 44000 }])
+    ),
+    statewide: referenceStatewideCensus
   }
 }
 
@@ -130,68 +115,110 @@ describe("indexMunicipalRows", () => {
   })
 })
 
-describe("ACS periods", () => {
+describe("latestAcsPeriod", () => {
   it("picks the latest period", () => {
     expect(latestAcsPeriod(["2010-14", "2020-24", "2019-23"])).toBe("2020-24")
   })
-
-  it("finds the period ten years earlier", () => {
-    expect(baselineAcsPeriod("2020-24")).toBe("2010-14")
-    expect(baselineAcsPeriod("2015-19")).toBe("2005-09")
-  })
 })
 
-describe("sumMetrics", () => {
-  it("adds counts so percentages come from the sums, not an average", () => {
-    const data = dataOf([
-      town("Example Small", { hh: 100, r_hh: 50 }),
-      town("Example Large", { hh: 900, r_hh: 90 })
+describe("sumRevenue", () => {
+  it("adds revenue so shares come from the sums, not an average", () => {
+    const data = municipalOf([
+      town("Example Small", { src_totrc: 100, src_state: 50 }),
+      town("Example Large", { src_totrc: 900, src_state: 90 })
     ])
 
-    const { housing } = sumMetrics(data, ["Example Small", "Example Large"])
+    const revenue = sumRevenue(data, ["Example Small", "Example Large"])
 
-    // 50% and 10% average to 30%, but 140 of 1,000 households rent: 14%.
-    expect(housing.households).toBe(1000)
-    expect(housing.renterHouseholds).toBe(140)
-    expect(share(housing.renterHouseholds, housing.households)).toBe(0.14)
+    // 50% and 10% average to 30%, but 140 of 1,000 dollars is state aid: 14%.
+    expect(revenue.total).toBe(1000)
+    expect(revenue.stateAid).toBe(140)
+    expect(share(revenue.stateAid, revenue.total)).toBe(0.14)
   })
 
   it("matches names whatever their case or punctuation", () => {
-    const data = dataOf([town("Example-by-the-Sea", { pop: 7 })])
+    const data = municipalOf([town("Example-by-the-Sea", { src_totrc: 7 })])
 
-    expect(sumMetrics(data, ["example by the sea"]).residents).toBe(7)
+    expect(sumRevenue(data, ["example by the sea"]).total).toBe(7)
   })
 
-  it("fails on a blank count instead of treating it as zero", () => {
-    const data = dataOf([town("Example Town", { cb: null })])
+  it("fails on a blank figure instead of treating it as zero", () => {
+    const data = municipalOf([town("Example Town", { src_state: null })])
 
-    expect(() => sumMetrics(data, ["Example Town"])).toThrow(
-      "Missing cb for Example Town"
+    expect(() => sumRevenue(data, ["Example Town"])).toThrow(
+      "Missing src_state for Example Town"
     )
-  })
-
-  it("leaves the baseline empty when the earlier period is unavailable", () => {
-    const data = dataOf([town("Example Town")])
-
-    expect(sumMetrics(data, ["Example Town"]).residentsBaseline).toBeNull()
   })
 })
 
 describe("buildDistrictProfile", () => {
-  it("keeps each town's median and marks the Census top-code", () => {
-    const data = dataOf([
-      town("Example Low", { pop: 300, mhi: 60000 }),
-      town("Example High", { pop: 200, mhi: 250001 }),
-      town("Example Tiny", { pop: 100, mhi: null })
+  it("takes the district's figures from the Census Bureau, not from its towns", () => {
+    const municipal = municipalOf([
+      town("Example Town", { pop: 100 }),
+      town("Example City", { pop: 900 })
     ])
 
+    const profile = buildDistrictProfile(
+      district([
+        { name: "Example Town", subdivisions: [] },
+        { name: "Example City", subdivisions: ["Ward 1", "Ward 2"] }
+      ]),
+      municipal,
+      censusOf("house-1-example")
+    )
+
+    // The towns have 1,000 residents between them, but only part of the
+    // city is in the district. The Census Bureau's district figure stands.
+    expect(profile.census.residents).toBe(44000)
+    expect(profile.statewideCensus).toBe(referenceStatewideCensus)
+  })
+
+  it("shows a partly included municipality in full and marks it", () => {
+    const profile = buildDistrictProfile(
+      district([
+        { name: "Example Town", subdivisions: [] },
+        { name: "Example City", subdivisions: ["Ward 1", "Ward 2"] }
+      ]),
+      municipalOf([
+        town("Example Town", { pop: 100, src_totrc: 1000 }),
+        town("Example City", { pop: 900, src_totrc: 9000 })
+      ]),
+      censusOf("house-1-example")
+    )
+
+    expect(
+      profile.municipalities.map(m => [m.name, m.partial, m.residents])
+    ).toEqual([
+      ["Example City", true, 900],
+      ["Example Town", false, 100]
+    ])
+    expect(profile.revenue.total).toBe(10000)
+    expect(followsTownLines(profile)).toBe(false)
+  })
+
+  it("knows when a district follows town lines", () => {
+    const profile = buildDistrictProfile(
+      district([{ name: "Example Town", subdivisions: [] }]),
+      municipalOf([town("Example Town")]),
+      censusOf("house-1-example")
+    )
+
+    expect(followsTownLines(profile)).toBe(true)
+  })
+
+  it("keeps each town's median and marks the Census top-code", () => {
     const profile = buildDistrictProfile(
       district([
         { name: "Example Tiny", subdivisions: [] },
         { name: "Example High", subdivisions: [] },
         { name: "Example Low", subdivisions: [] }
       ]),
-      data
+      municipalOf([
+        town("Example Low", { pop: 300, mhi: 60000 }),
+        town("Example High", { pop: 200, mhi: 250001 }),
+        town("Example Tiny", { pop: 100, mhi: null })
+      ]),
+      censusOf("house-1-example")
     )
 
     expect(
@@ -207,160 +234,163 @@ describe("buildDistrictProfile", () => {
     ])
   })
 
-  it("counts a partly included municipality in full and marks it", () => {
-    const data = dataOf([
-      town("Example Town", { pop: 100 }),
-      town("Example City", { pop: 900 })
-    ])
-
-    const profile = buildDistrictProfile(
-      district([
-        { name: "Example Town", subdivisions: [] },
-        { name: "Example City", subdivisions: ["Ward 1", "Ward 2"] }
-      ]),
-      data
-    )
-
-    // The data is by municipality, so the whole city is counted even though
-    // only two of its wards are in the district.
-    expect(profile.totals.residents).toBe(1000)
-    expect(profile.municipalities.map(m => [m.name, m.partial])).toEqual([
-      ["Example City", true],
-      ["Example Town", false]
-    ])
-    expect(followsTownLines(profile)).toBe(false)
-  })
-
-  it("knows when a district follows town lines", () => {
-    const profile = buildDistrictProfile(
-      district([{ name: "Example Town", subdivisions: [] }]),
-      dataOf([town("Example Town")])
-    )
-
-    expect(followsTownLines(profile)).toBe(true)
+  it("refuses a district the Census Bureau has no figures for", () => {
+    expect(() =>
+      buildDistrictProfile(
+        district([{ name: "Example Town", subdivisions: [] }]),
+        municipalOf([town("Example Town")]),
+        censusOf("house-2-example")
+      )
+    ).toThrow("the Census Bureau has no such district")
   })
 
   it("refuses a district with no municipalities", () => {
     expect(() =>
-      buildDistrictProfile(district([]), dataOf([town("Example Town")]))
+      buildDistrictProfile(
+        district([]),
+        municipalOf([town("Example Town")]),
+        censusOf("house-1-example")
+      )
     ).toThrow("lists no municipalities")
   })
 })
 
 describe("buildDistrictProfiles", () => {
-  it("builds every district, including split ones, and reports unknown names", () => {
-    const data = dataOf([town("Example Town"), town("Example City")])
-    const whole = {
-      ...district([{ name: "Example Town", subdivisions: [] }]),
-      id: "house-1-example"
-    }
-    const split = {
-      ...district([{ name: "Example City", subdivisions: ["Ward 1"] }]),
-      id: "house-2-example"
-    }
-    const unknown = {
-      ...district([{ name: "Example Village", subdivisions: [] }]),
-      id: "house-3-example"
-    }
-    const empty = { ...district([]), id: "house-4-example" }
+  it("builds every district and reports what it could not match", () => {
+    const municipal = municipalOf([town("Example Town"), town("Example City")])
+    const whole = district(
+      [{ name: "Example Town", subdivisions: [] }],
+      "house-1-example"
+    )
+    const split = district(
+      [{ name: "Example City", subdivisions: ["Ward 1"] }],
+      "house-2-example"
+    )
+    const unknownTown = district(
+      [{ name: "Example Village", subdivisions: [] }],
+      "house-3-example"
+    )
+    const empty = district([], "house-4-example")
+    const noCensus = district(
+      [{ name: "Example Town", subdivisions: [] }],
+      "house-5-example"
+    )
 
-    const build = buildDistrictProfiles([whole, split, unknown, empty], data)
+    const build = buildDistrictProfiles(
+      [whole, split, unknownTown, empty, noCensus],
+      municipal,
+      censusOf(
+        "house-1-example",
+        "house-2-example",
+        "house-3-example",
+        "house-4-example",
+        "house-6-example"
+      )
+    )
 
     expect(build.profiles.map(p => [p.id, followsTownLines(p)])).toEqual([
       ["house-1-example", true],
       ["house-2-example", false]
     ])
-    expect(build.skipped.map(d => d.id)).toEqual(["house-4-example"])
     expect(build.unmatched).toEqual([
-      { district: unknown, names: ["Example Village"] }
+      { district: unknownTown, names: ["Example Village"] }
     ])
+    expect(build.skipped.map(d => d.id)).toEqual(["house-4-example"])
+    expect(build.withoutCensus.map(d => d.id)).toEqual(["house-5-example"])
+    expect(build.unusedCensus).toEqual(["house-6-example"])
   })
 
-  it("compares every district with the same statewide totals", () => {
-    const data = dataOf([
-      town("Example Town", { pop: 100 }),
-      town("Example City", { pop: 900 })
+  it("compares every district with the same statewide revenue", () => {
+    const municipal = municipalOf([
+      town("Example Town", { src_totrc: 100 }),
+      town("Example City", { src_totrc: 900 })
     ])
 
     const build = buildDistrictProfiles(
       [district([{ name: "Example Town", subdivisions: [] }])],
-      data
+      municipal,
+      censusOf("house-1-example")
     )
 
-    expect(build.profiles[0].totals.residents).toBe(100)
-    expect(build.profiles[0].statewide.residents).toBe(1000)
-    expect(statewideMetrics(data).residents).toBe(1000)
+    expect(build.profiles[0].revenue.total).toBe(100)
+    expect(build.profiles[0].statewideRevenue.total).toBe(1000)
+    expect(statewideRevenue(municipal).total).toBe(1000)
   })
 })
 
-describe("the reference district, with DataCommon's published figures", () => {
+describe("the reference district, with the published figures", () => {
   const profile = buildDistrictProfile(
     referenceDistrict,
-    referenceData(),
-    referenceStatewide
+    referenceMunicipalData(),
+    referenceCensusData(),
+    referenceStatewideRevenue
   )
-  const { totals, statewide } = profile
+  const {
+    census,
+    statewideCensus,
+    revenue,
+    statewideRevenue: stateRevenue
+  } = profile
 
-  it("totals residents and households", () => {
-    expect(totals.residents).toBe(179680)
-    expect(totals.residentsBaseline).toBe(168149)
-    expect(percent(totals.residents - 168149, 168149)).toBe(6.9)
-    expect(totals.housing.households).toBe(64962)
-  })
-
-  it("works out the district's percentages", () => {
-    expect(percent(totals.age.under18, totals.residents)).toBe(23.0)
-    expect(percent(totals.age.age65plus, totals.residents)).toBe(17.4)
+  it("has the Census Bureau's district figures", () => {
+    expect(census.residents).toBe(179680)
+    expect(census.housing.households).toBe(64962)
+    expect(census.medianHouseholdIncome).toBe(145297)
+    expect(percent(census.age.under18, census.residents)).toBe(23.0)
+    expect(percent(census.age.age65plus, census.residents)).toBe(17.4)
     expect(
-      percent(totals.housing.renterHouseholds, totals.housing.households)
+      percent(census.housing.renterHouseholds, census.housing.households)
     ).toBe(20.8)
     expect(
-      percent(totals.housing.costBurdened, totals.housing.costBurdenUniverse)
+      percent(census.housing.costBurdened, census.housing.costBurdenUniverse)
     ).toBe(29.2)
-    expect(percent(totals.commute.driveAlone, totals.commute.commuters)).toBe(
+    expect(percent(census.commute.driveAlone, census.commute.commuters)).toBe(
       83.0
     )
-    expect(percent(totals.commute.hourOrMore, totals.commute.commuters)).toBe(
+    expect(percent(census.commute.hourOrMore, census.commute.commuters)).toBe(
       16.6
     )
-    expect(percent(totals.revenue.stateAid, totals.revenue.total)).toBe(13.8)
   })
 
-  it("works out the statewide percentages", () => {
+  it("has the statewide figures to compare with", () => {
+    expect(statewideCensus.medianHouseholdIncome).toBe(103960)
     expect(
       percent(
-        statewide.residents - (statewide.residentsBaseline ?? 0),
-        statewide.residentsBaseline ?? 1
+        statewideCensus.housing.renterHouseholds,
+        statewideCensus.housing.households
       )
-    ).toBe(5.8)
-    expect(percent(statewide.age.under18, statewide.residents)).toBe(19.4)
-    expect(
-      percent(statewide.housing.renterHouseholds, statewide.housing.households)
     ).toBe(37.5)
     expect(
       percent(
-        statewide.housing.costBurdened,
-        statewide.housing.costBurdenUniverse
+        statewideCensus.commute.driveAlone,
+        statewideCensus.commute.commuters
       )
-    ).toBe(35.7)
-    expect(
-      percent(statewide.commute.driveAlone, statewide.commute.commuters)
     ).toBe(75.2)
-    expect(percent(statewide.revenue.stateAid, statewide.revenue.total)).toBe(
-      19.4
-    )
   })
 
-  it("lists towns largest first, with the range of their medians", () => {
+  it("agrees with the towns added up, because the district follows town lines", () => {
+    const towns = profile.municipalities
+    const sum = (pick: (t: (typeof towns)[number]) => number) =>
+      towns.reduce((total, t) => total + pick(t), 0)
+
+    expect(followsTownLines(profile)).toBe(true)
+    expect(sum(t => t.residents)).toBe(census.residents)
+    expect(sum(t => t.households)).toBe(census.housing.households)
+    expect(sum(t => t.renterHouseholds)).toBe(census.housing.renterHouseholds)
+  })
+
+  it("works out the town budget shares", () => {
+    expect(percent(revenue.stateAid, revenue.total)).toBe(13.8)
+    expect(percent(revenue.propertyTax, revenue.total)).toBe(64.1)
+    expect(percent(stateRevenue.stateAid, stateRevenue.total)).toBe(19.4)
+  })
+
+  it("lists towns largest first", () => {
     expect(profile.municipalities.map(m => m.name).slice(0, 3)).toEqual([
       "Franklin",
       "Needham",
       "Milford"
     ])
-    const medians = profile.municipalities.map(
-      m => m.medianHouseholdIncome ?? 0
-    )
-    expect(Math.min(...medians)).toBe(96365)
     expect(
       profile.municipalities
         .filter(m => m.medianIncomeTopCoded)

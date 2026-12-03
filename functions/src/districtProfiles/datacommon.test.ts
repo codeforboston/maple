@@ -2,7 +2,7 @@ import { MUNICIPALITY_COUNT } from "./aggregate"
 import {
   acsTables,
   financeTable,
-  loadDistrictProfileData,
+  loadMunicipalData,
   queryParams
 } from "./datacommon"
 import type { FetchRows, TableQuery } from "./datacommon"
@@ -39,7 +39,7 @@ function fakeApi(options: {
         muni_id: i + 1,
         municipal: `Example Town ${i + 1}`,
         [yearColumn]: year,
-        pop: year === "2010-14" ? 90 : 100,
+        pop: 100,
         src_totrc:
           options.incompleteFiscalYears?.includes(Number(year)) && i === 0
             ? null
@@ -76,39 +76,41 @@ describe("queryParams", () => {
   })
 })
 
-describe("loadDistrictProfileData", () => {
-  it("uses the latest period, its ten-year baseline and the latest fiscal year", async () => {
+describe("loadMunicipalData", () => {
+  it("uses the latest period and the latest fiscal year", async () => {
     const { fetchRows } = fakeApi({
       acsPeriods: everyTable(["2010-14", "2019-23", "2020-24"]),
       fiscalYears: [2024, 2025, 2026]
     })
 
-    const data = await loadDistrictProfileData(fetchRows)
+    const data = await loadMunicipalData(fetchRows)
 
-    expect(data.vintages).toEqual({
-      acs: "2020-24",
-      acsBaseline: "2010-14",
-      fiscalYear: 2026
-    })
+    expect(data.acs).toBe("2020-24")
+    expect(data.fiscalYear).toBe(2026)
     expect(data.population.size).toBe(MUNICIPALITY_COUNT)
     expect(data.population.get("exampletown1")?.pop).toBe(100)
-    expect(data.populationBaseline?.get("exampletown1")?.pop).toBe(90)
+  })
+
+  it("uses the period of the district figures when DataCommon has it", async () => {
+    const { fetchRows } = fakeApi({
+      acsPeriods: everyTable(["2019-23", "2020-24"]),
+      fiscalYears: [2026]
+    })
+
+    expect((await loadMunicipalData(fetchRows, "2019-23")).acs).toBe("2019-23")
+    expect((await loadMunicipalData(fetchRows, "2021-25")).acs).toBe("2020-24")
   })
 
   it("uses the latest period that every table has", async () => {
     const { fetchRows } = fakeApi({
       acsPeriods: {
         ...everyTable(["2019-23", "2020-24"]),
-        [acsTables.commute.table]: ["2019-23"]
+        [acsTables.income.table]: ["2019-23"]
       },
       fiscalYears: [2026]
     })
 
-    const data = await loadDistrictProfileData(fetchRows)
-
-    expect(data.vintages.acs).toBe("2019-23")
-    expect(data.vintages.acsBaseline).toBeNull()
-    expect(data.populationBaseline).toBeNull()
+    expect((await loadMunicipalData(fetchRows)).acs).toBe("2019-23")
   })
 
   it("falls back a year when a municipality has not reported revenue", async () => {
@@ -118,9 +120,7 @@ describe("loadDistrictProfileData", () => {
       incompleteFiscalYears: [2026]
     })
 
-    const data = await loadDistrictProfileData(fetchRows)
-
-    expect(data.vintages.fiscalYear).toBe(2025)
+    expect((await loadMunicipalData(fetchRows)).fiscalYear).toBe(2025)
   })
 
   it("asks only for the columns it uses", async () => {
@@ -129,24 +129,14 @@ describe("loadDistrictProfileData", () => {
       fiscalYears: [2026]
     })
 
-    await loadDistrictProfileData(fetchRows)
+    await loadMunicipalData(fetchRows)
 
-    const commute = queries.find(
-      q => q.table === acsTables.commute.table && q.columns.length > 1
+    const tenure = queries.find(
+      q => q.table === acsTables.tenure.table && q.columns.length > 1
     )
-    expect(commute).toEqual({
-      table: acsTables.commute.table,
-      columns: [
-        "muni_id",
-        "municipal",
-        "acs_year",
-        "wrk16ovr",
-        "c1",
-        "cp",
-        "pub",
-        "walk",
-        "m60o"
-      ],
+    expect(tenure).toEqual({
+      table: acsTables.tenure.table,
+      columns: ["muni_id", "municipal", "acs_year", "hh", "r_hh"],
       filters: ["acs_year:2020-24"]
     })
   })

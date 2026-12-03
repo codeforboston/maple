@@ -2,12 +2,7 @@ import "@testing-library/jest-dom"
 import { render, screen } from "@testing-library/react"
 import { DistrictTab } from "./DistrictTab"
 import type { District } from "components/db"
-import { buildDistrictProfile } from "functions/src/districtProfiles/aggregate"
-import {
-  referenceData,
-  referenceDistrict,
-  referenceStatewide
-} from "functions/src/districtProfiles/referenceDistrict.fixture"
+import { referenceProfile } from "functions/src/districtProfiles/referenceDistrict.fixture"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => {
@@ -96,7 +91,7 @@ describe("DistrictTab", () => {
     )
 
     expect(screen.queryByText("About This District")).not.toBeInTheDocument()
-    expect(screen.queryByText("MAPC DataCommon")).not.toBeInTheDocument()
+    expect(screen.queryByText("U.S. Census Bureau")).not.toBeInTheDocument()
   })
 
   it("shows the district data panel when the district has a profile", () => {
@@ -106,11 +101,7 @@ describe("DistrictTab", () => {
           ...baseDistrict,
           municipalities: [{ name: "West Springfield", subdivisions: [] }]
         }}
-        profile={buildDistrictProfile(
-          referenceDistrict,
-          referenceData(),
-          referenceStatewide
-        )}
+        profile={referenceProfile()}
       />
     )
 
@@ -118,7 +109,7 @@ describe("DistrictTab", () => {
       screen.getByText("Source: MA Secretary of the Commonwealth district data")
     ).toBeInTheDocument()
     expect(screen.getByText("About This District")).toBeInTheDocument()
-    expect(screen.getByText("MAPC DataCommon")).toBeInTheDocument()
+    expect(screen.getByText("U.S. Census Bureau")).toBeInTheDocument()
   })
 
   it("renders a fallback when district data is missing", () => {

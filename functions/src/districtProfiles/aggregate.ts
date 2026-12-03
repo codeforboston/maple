@@ -1,21 +1,19 @@
+import { TOP_CODED_MEDIAN_INCOME } from "./census"
 import type {
+  CensusData,
   DataCommonRow,
   DistrictForProfile,
-  DistrictMetrics,
   DistrictProfileContent,
-  DistrictProfileData,
   DistrictProfileMunicipality,
+  MunicipalData,
+  MunicipalRevenue,
   MunicipalTable
 } from "./types"
 
-export const SOURCE_NAME = "MAPC DataCommon"
-export const SOURCE_URL = "https://datacommon.mapc.org"
+export const DATACOMMON_SOURCE_URL = "https://datacommon.mapc.org"
 
 /** Massachusetts has 351 cities and towns; DataCommon numbers them 1 to 351. */
 export const MUNICIPALITY_COUNT = 351
-
-/** The Census Bureau reports a median above $250,000 as this value. */
-export const TOP_CODED_MEDIAN_INCOME = 250001
 
 /** A municipality name with case, spacing and punctuation removed. */
 export function municipalityKey(name: string) {
@@ -28,7 +26,7 @@ export function municipalityKey(name: string) {
 /**
  * Keeps a table's city and town rows. DataCommon tables also carry rows for
  * counties, planning regions and the state, numbered above 351; adding those
- * to a sum would count people twice.
+ * to a sum would count a town twice.
  */
 export function municipalRows(rows: DataCommonRow[]) {
   return rows.filter(row => {
@@ -59,31 +57,17 @@ export function indexMunicipalRows(
   return index
 }
 
-function acsStartYear(period: string) {
-  const match = /^(\d{4})-(\d{2})$/.exec(period.trim())
-  return match ? Number(match[1]) : undefined
-}
-
 /** The most recent period in a list such as ["2019-23", "2020-24"]. */
 export function latestAcsPeriod(periods: string[]) {
   const dated = periods
-    .map(period => ({ period, start: acsStartYear(period) }))
-    .filter((p): p is { period: string; start: number } => p.start != null)
+    .map(period => ({
+      period,
+      start: Number(/^(\d{4})-\d{2}$/.exec(period.trim())?.[1])
+    }))
+    .filter(p => Number.isFinite(p.start))
     .sort((a, b) => b.start - a.start)
   if (dated.length === 0) throw Error("No ACS periods found")
   return dated[0].period
-}
-
-/**
- * The period ten years before the given one: "2020-24" gives "2010-14". Five-
- * year estimates should only be compared when their periods do not overlap.
- */
-export function baselineAcsPeriod(period: string) {
-  const start = acsStartYear(period)
-  if (start == null) throw Error(`Not an ACS period: ${period}`)
-  const baselineStart = start - 10
-  const baselineEnd = String((baselineStart + 4) % 100).padStart(2, "0")
-  return `${baselineStart}-${baselineEnd}`
 }
 
 /** A count from a row. DataCommon leaves no counts blank; a blank is an error. */
@@ -96,33 +80,6 @@ function count(row: DataCommonRow, column: string, where: string) {
   return number
 }
 
-function emptyMetrics(hasBaseline: boolean): DistrictMetrics {
-  return {
-    residents: 0,
-    residentsBaseline: hasBaseline ? 0 : null,
-    age: { under18: 0, age18to34: 0, age35to64: 0, age65plus: 0 },
-    housing: {
-      households: 0,
-      ownerHouseholds: 0,
-      renterHouseholds: 0,
-      singleFamilyHouseholds: 0,
-      costBurdenUniverse: 0,
-      costBurdened: 0,
-      renterCostBurdenUniverse: 0,
-      renterCostBurdened: 0
-    },
-    commute: {
-      commuters: 0,
-      driveAlone: 0,
-      carpool: 0,
-      transit: 0,
-      walk: 0,
-      hourOrMore: 0
-    },
-    revenue: { total: 0, propertyTax: 0, stateAid: 0, localReceipts: 0 }
-  }
-}
-
 function row(table: MunicipalTable, key: string, name: string) {
   const found = table.get(key)
   if (!found) throw Error(`No DataCommon row for ${name}`)
@@ -130,78 +87,35 @@ function row(table: MunicipalTable, key: string, name: string) {
 }
 
 /**
- * Adds up the counts for a set of municipalities. Percentages are worked out
- * from these sums when they are shown, never averaged across towns.
+ * Adds up the revenue of a set of municipal governments. Shares are worked
+ * out from these sums when they are shown, never averaged across towns.
  */
-export function sumMetrics(
-  data: DistrictProfileData,
+export function sumRevenue(
+  data: MunicipalData,
   names: string[]
-): DistrictMetrics {
-  const totals = emptyMetrics(data.populationBaseline != null)
-
+): MunicipalRevenue {
+  const totals = { total: 0, propertyTax: 0, stateAid: 0, localReceipts: 0 }
   names.forEach(name => {
-    const key = municipalityKey(name)
-    const population = row(data.population, key, name)
-    const tenure = row(data.tenure, key, name)
-    const costBurden = row(data.costBurden, key, name)
-    const commute = row(data.commute, key, name)
-    const finance = row(data.finance, key, name)
-
-    totals.residents += count(population, "pop", name)
-    if (data.populationBaseline && totals.residentsBaseline != null) {
-      totals.residentsBaseline += count(
-        row(data.populationBaseline, key, name),
-        "pop",
-        name
-      )
-    }
-    totals.age.under18 += count(population, "pop_u18", name)
-    totals.age.age18to34 += count(population, "pop1834", name)
-    totals.age.age35to64 += count(population, "pop3564", name)
-    totals.age.age65plus += count(population, "pop65ov", name)
-
-    totals.housing.households += count(tenure, "hh", name)
-    totals.housing.ownerHouseholds += count(tenure, "o_hh", name)
-    totals.housing.renterHouseholds += count(tenure, "r_hh", name)
-    totals.housing.singleFamilyHouseholds += count(tenure, "sf", name)
-    totals.housing.costBurdenUniverse += count(costBurden, "occv2", name)
-    totals.housing.costBurdened += count(costBurden, "cb", name)
-    totals.housing.renterCostBurdenUniverse += count(
-      costBurden,
-      "r_occv2",
-      name
-    )
-    totals.housing.renterCostBurdened += count(costBurden, "r_cb", name)
-
-    totals.commute.commuters += count(commute, "wrk16ovr", name)
-    totals.commute.driveAlone += count(commute, "c1", name)
-    totals.commute.carpool += count(commute, "cp", name)
-    totals.commute.transit += count(commute, "pub", name)
-    totals.commute.walk += count(commute, "walk", name)
-    totals.commute.hourOrMore += count(commute, "m60o", name)
-
-    totals.revenue.total += count(finance, "src_totrc", name)
-    totals.revenue.propertyTax += count(finance, "src_taxlvy", name)
-    totals.revenue.stateAid += count(finance, "src_state", name)
-    totals.revenue.localReceipts += count(finance, "src_locrpt", name)
+    const finance = row(data.finance, municipalityKey(name), name)
+    totals.total += count(finance, "src_totrc", name)
+    totals.propertyTax += count(finance, "src_taxlvy", name)
+    totals.stateAid += count(finance, "src_state", name)
+    totals.localReceipts += count(finance, "src_locrpt", name)
   })
-
   return totals
 }
 
-/** Every municipality in the data, by its DataCommon name. */
-export function allMunicipalityNames(data: DistrictProfileData) {
-  return Array.from(data.population.values()).map(r => String(r.municipal))
-}
-
-/** Counts for all 351 cities and towns, for the statewide comparison. */
-export function statewideMetrics(data: DistrictProfileData) {
-  return sumMetrics(data, allMunicipalityNames(data))
+/** Combined revenue of all 351 municipal governments. */
+export function statewideRevenue(data: MunicipalData) {
+  return sumRevenue(
+    data,
+    Array.from(data.finance.values()).map(r => String(r.municipal))
+  )
 }
 
 /**
  * True when a district takes only some wards or precincts of this
- * municipality. The data is by municipality, so a split one is counted whole.
+ * municipality. Town figures are by municipality, so it is shown whole.
  */
 export function isPartialMunicipality(municipality: {
   subdivisions: string[]
@@ -209,10 +123,7 @@ export function isPartialMunicipality(municipality: {
   return municipality.subdivisions.length > 0
 }
 
-/**
- * True when a profile's district follows town lines, so its totals are the
- * district's own. Otherwise they describe the communities it touches.
- */
+/** True when a profile's district follows town lines. */
 export function followsTownLines(profile: {
   municipalities: { partial: boolean }[]
 }) {
@@ -222,16 +133,16 @@ export function followsTownLines(profile: {
 /** The district's municipalities that DataCommon has no row for. */
 export function unmatchedMunicipalities(
   district: DistrictForProfile,
-  data: DistrictProfileData
+  data: MunicipalData
 ) {
   return district.municipalities
     .map(m => m.name)
-    .filter(name => !data.population.has(municipalityKey(name)))
+    .filter(name => !data.finance.has(municipalityKey(name)))
 }
 
 function municipalityProfile(
   municipality: DistrictForProfile["municipalities"][number],
-  data: DistrictProfileData
+  data: MunicipalData
 ): DistrictProfileMunicipality {
   const { name } = municipality
   const key = municipalityKey(name)
@@ -254,19 +165,27 @@ function municipalityProfile(
   }
 }
 
+/**
+ * Builds one district's profile: the Census Bureau's figures for the
+ * district itself, and DataCommon's figures for each city and town in it.
+ */
 export function buildDistrictProfile(
   district: DistrictForProfile,
-  data: DistrictProfileData,
-  statewide: DistrictMetrics = statewideMetrics(data)
+  municipal: MunicipalData,
+  census: CensusData,
+  statewide: MunicipalRevenue = statewideRevenue(municipal)
 ): DistrictProfileContent {
   if (district.municipalities.length === 0) {
     throw Error(`${district.id} lists no municipalities`)
   }
-  const missing = unmatchedMunicipalities(district, data)
+  const districtCensus = census.districts.get(district.id)
+  if (!districtCensus) {
+    throw Error(`${district.id}: the Census Bureau has no such district`)
+  }
+  const missing = unmatchedMunicipalities(district, municipal)
   if (missing.length > 0) {
     throw Error(`${district.id}: no DataCommon row for ${missing.join(", ")}`)
   }
-
   const names = district.municipalities.map(m => m.name)
   if (new Set(names.map(municipalityKey)).size !== names.length) {
     throw Error(`${district.id} lists a municipality more than once`)
@@ -276,16 +195,20 @@ export function buildDistrictProfile(
     id: district.id,
     branch: district.branch,
     district: district.district,
-    totals: sumMetrics(data, names),
-    statewide,
+    census: districtCensus,
+    statewideCensus: census.statewide,
+    revenue: sumRevenue(municipal, names),
+    statewideRevenue: statewide,
     municipalities: district.municipalities
-      .map(municipality => municipalityProfile(municipality, data))
+      .map(municipality => municipalityProfile(municipality, municipal))
       .sort(
         (a, b) => b.residents - a.residents || a.name.localeCompare(b.name)
       ),
-    vintages: data.vintages,
-    sourceName: SOURCE_NAME,
-    sourceUrl: SOURCE_URL
+    vintages: {
+      acs: census.acs,
+      municipalAcs: municipal.acs,
+      fiscalYear: municipal.fiscalYear
+    }
   }
 }
 
@@ -295,17 +218,25 @@ export type DistrictProfileBuild = {
   skipped: DistrictForProfile[]
   /** Districts with a municipality name DataCommon doesn't have. */
   unmatched: { district: DistrictForProfile; names: string[] }[]
+  /** Districts the Census Bureau has no figures for under that name. */
+  withoutCensus: DistrictForProfile[]
+  /** Census districts that match none of MAPLE's. */
+  unusedCensus: string[]
 }
 
 export function buildDistrictProfiles(
   districts: DistrictForProfile[],
-  data: DistrictProfileData
+  municipal: MunicipalData,
+  census: CensusData
 ): DistrictProfileBuild {
-  const statewide = statewideMetrics(data)
+  const statewide = statewideRevenue(municipal)
+  const ids = new Set(districts.map(d => d.id))
   const build: DistrictProfileBuild = {
     profiles: [],
     skipped: [],
-    unmatched: []
+    unmatched: [],
+    withoutCensus: [],
+    unusedCensus: Array.from(census.districts.keys()).filter(id => !ids.has(id))
   }
 
   districts.forEach(district => {
@@ -313,12 +244,18 @@ export function buildDistrictProfiles(
       build.skipped.push(district)
       return
     }
-    const names = unmatchedMunicipalities(district, data)
+    if (!census.districts.has(district.id)) {
+      build.withoutCensus.push(district)
+      return
+    }
+    const names = unmatchedMunicipalities(district, municipal)
     if (names.length > 0) {
       build.unmatched.push({ district, names })
       return
     }
-    build.profiles.push(buildDistrictProfile(district, data, statewide))
+    build.profiles.push(
+      buildDistrictProfile(district, municipal, census, statewide)
+    )
   })
 
   return build

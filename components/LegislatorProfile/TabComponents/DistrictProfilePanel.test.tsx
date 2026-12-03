@@ -1,11 +1,6 @@
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
-import { buildDistrictProfile } from "functions/src/districtProfiles/aggregate"
-import {
-  referenceData,
-  referenceDistrict,
-  referenceStatewide
-} from "functions/src/districtProfiles/referenceDistrict.fixture"
+import { referenceProfile } from "functions/src/districtProfiles/referenceDistrict.fixture"
 import { DistrictProfilePanel } from "./DistrictProfilePanel"
 
 jest.mock("next-i18next", () => ({
@@ -24,13 +19,9 @@ jest.mock("next-i18next", () => ({
   }
 }))
 
-// The Senate district "Norfolk, Worcester and Middlesex", with the figures
-// MAPC DataCommon published for its eleven towns.
-const profile = buildDistrictProfile(
-  referenceDistrict,
-  referenceData(),
-  referenceStatewide
-)
+// The Senate district "Norfolk, Worcester and Middlesex", with the figures the
+// Census Bureau and MAPC DataCommon published for it and its eleven towns.
+const profile = referenceProfile()
 
 /** The block for one comparison: its label and the two bars under it. */
 const comparison = (label: string) =>
@@ -41,32 +32,40 @@ describe("DistrictProfilePanel", () => {
     render(<DistrictProfilePanel profile={profile} />)
   })
 
-  it("presents a district that follows town lines as the district's own figures", () => {
+  it("shows the district's key figures with their margins of error", () => {
     expect(screen.getByText("About This District")).toBeInTheDocument()
-    expect(
-      screen.queryByText("Residents of These Communities")
-    ).not.toBeInTheDocument()
-    expect(screen.getByText("This district")).toBeInTheDocument()
-    expect(
-      screen.queryByText(/This district includes part of/)
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText("In District")).not.toBeInTheDocument()
-  })
-
-  it("shows the key figures", () => {
     expect(screen.getByText("179,680")).toBeInTheDocument()
     expect(
-      screen.getByText("+6.9% since 2010–14. Massachusetts: +5.8%.")
+      screen.getByText("Estimate for 2020–24, give or take 87.")
     ).toBeInTheDocument()
     expect(screen.getByText("64,962")).toBeInTheDocument()
     expect(
       screen.getByText("79.2% own their home and 20.8% rent.")
     ).toBeInTheDocument()
+    expect(screen.getByText("$145,297")).toBeInTheDocument()
+    expect(
+      screen.getByText("Give or take $2,992. Massachusetts: $103,960.")
+    ).toBeInTheDocument()
     expect(screen.getByText("11")).toBeInTheDocument()
-    expect(screen.getByText("$96,365 to $250,000+")).toBeInTheDocument()
   })
 
-  it("lists the towns largest first", () => {
+  it.each([
+    ["Under 18", "23.0%", "19.4%"],
+    ["65 and over", "17.4%", "17.9%"],
+    ["Households that rent", "20.8%", "37.5%"],
+    ["Households in single-family homes", "78.2%", "57.1%"],
+    ["Households paying 30% or more of income for housing", "29.2%", "35.7%"],
+    ["Drive alone", "83.0%", "75.2%"],
+    ["Commute of an hour or more", "16.6%", "11.6%"]
+  ])("compares %s in the district with the state", (label, district, state) => {
+    const row = comparison(label)
+
+    expect(row.getByText(district)).toBeInTheDocument()
+    expect(row.getByText("in this district")).toBeInTheDocument()
+    expect(row.getByText(`${state} statewide`)).toBeInTheDocument()
+  })
+
+  it("lists the towns largest first, with each one's share of the district", () => {
     const rows = screen.getAllByRole("row").slice(1)
 
     expect(rows).toHaveLength(11)
@@ -78,58 +77,44 @@ describe("DistrictProfilePanel", () => {
     expect(within(rows[0]).getByText("19.2%")).toBeInTheDocument()
     expect(within(rows[10]).getByText("Sherborn")).toBeInTheDocument()
     expect(within(rows[10]).getByText("$250,000+")).toBeInTheDocument()
+    expect(screen.queryByText("In District")).not.toBeInTheDocument()
+    expect(screen.queryByText(/includes only part of/)).not.toBeInTheDocument()
   })
 
-  it.each([
-    ["Under 18", "23.0%", "19.4%"],
-    ["65 and over", "17.4%", "17.9%"],
-    ["Households that rent", "20.8%", "37.5%"],
-    ["Households paying 30% or more of income for housing", "29.2%", "35.7%"],
-    ["Drive alone", "83.0%", "75.2%"],
-    ["Commute of an hour or more", "16.6%", "11.6%"],
-    ["State aid", "13.8%", "19.4%"]
-  ])("compares %s with the state", (label, district, statewide) => {
-    const row = comparison(label)
+  it("presents town budgets as the towns' figures, not the district's", () => {
+    const row = comparison("State aid")
 
-    expect(row.getByText(district)).toBeInTheDocument()
-    expect(row.getByText("in this district")).toBeInTheDocument()
-    expect(row.getByText(`${statewide} statewide`)).toBeInTheDocument()
-  })
-
-  it("explains the town budget figures", () => {
+    expect(row.getByText("13.8%")).toBeInTheDocument()
+    expect(row.getByText("in its cities and towns")).toBeInTheDocument()
+    expect(row.getByText("19.4% statewide")).toBeInTheDocument()
     expect(
       screen.getByText(
-        /fiscal year 2026, which totals \$1\.16 billion for this district.*State aid ranges from 3\.1% of revenue in Dover to 32\.7% in Milford.*regional school districts is not included/
+        /fiscal year 2026, which totals \$1\.16 billion\..*State aid ranges from 3\.1% of revenue in Dover to 32\.7% in Milford.*regional school districts is not included/
       )
     ).toBeInTheDocument()
+    expect(screen.queryByText(/counted in full/)).not.toBeInTheDocument()
   })
 
-  it("credits and links the source", () => {
+  it("credits and links both sources", () => {
+    expect(
+      screen.getByRole("link", { name: "U.S. Census Bureau" })
+    ).toHaveAttribute("href", "https://data.census.gov")
     expect(
       screen.getByRole("link", { name: "MAPC DataCommon" })
     ).toHaveAttribute("href", "https://datacommon.mapc.org")
-    expect(screen.getByText(/Totals calculated by MAPLE\./)).toBeInTheDocument()
-  })
-})
-
-describe("DistrictProfilePanel for a single-town district", () => {
-  it("shows one median and no range of state aid", () => {
-    const [town] = profile.municipalities.filter(m => m.name === "Milford")
-    render(
-      <DistrictProfilePanel profile={{ ...profile, municipalities: [town] }} />
-    )
-
-    expect(screen.getAllByText("$96,365")).toHaveLength(2)
-    expect(screen.getByText("The median for Milford.")).toBeInTheDocument()
-    expect(screen.queryByText(/State aid ranges/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/Budget totals calculated by MAPLE\./)
+    ).toBeInTheDocument()
   })
 })
 
 describe("DistrictProfilePanel for a district that splits a municipality", () => {
-  // The same towns, but with only some precincts of two of them in the
-  // district. The data is by municipality, so the totals do not change.
+  // A district with only some precincts of two of its towns. The Census
+  // Bureau's figures are for the district itself, so they are far smaller
+  // than the towns added up.
   const split = {
     ...profile,
+    census: { ...profile.census, residents: 150000, residentsMoe: 2100 },
     municipalities: profile.municipalities.map(m => ({
       ...m,
       partial: m.name === "Milford" || m.name === "Franklin"
@@ -140,39 +125,71 @@ describe("DistrictProfilePanel for a district that splits a municipality", () =>
     render(<DistrictProfilePanel profile={split} />)
   })
 
-  it("says the figures are for the communities, not the district", () => {
+  it("still shows the district's own figures", () => {
+    expect(screen.getByText("About This District")).toBeInTheDocument()
+    expect(screen.getByText("150,000")).toBeInTheDocument()
     expect(
-      screen.getByText("The Communities in This District")
+      screen.getByText("Estimate for 2020–24, give or take 2,100.")
     ).toBeInTheDocument()
-    expect(screen.queryByText("About This District")).not.toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "This district includes part of Franklin and Milford. The figures below cover each city and town as a whole, not only the part inside the district."
-      )
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText("Residents of These Communities")
-    ).toBeInTheDocument()
-    expect(screen.getByText("179,680")).toBeInTheDocument()
-    expect(screen.getByText("These communities")).toBeInTheDocument()
-    expect(screen.queryByText("in this district")).not.toBeInTheDocument()
-    expect(screen.getAllByText("in these communities").length).toBeGreaterThan(
-      0
-    )
-    expect(
-      screen.getByText(/totals \$1\.16 billion for these communities/)
-    ).toBeInTheDocument()
-    expect(screen.getByText(/not the district alone\./)).toBeInTheDocument()
+    expect(screen.getAllByText("in this district").length).toBeGreaterThan(0)
   })
 
-  it("marks each town as in the district in whole or in part", () => {
+  it("says which towns are only partly in the district", () => {
     const rows = screen.getAllByRole("row").slice(1)
 
-    expect(screen.getByText("In District")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "This district includes only part of Franklin and Milford. Each city and town below is shown as a whole."
+      )
+    ).toBeInTheDocument()
     expect(screen.getByText("9 in whole and 2 in part.")).toBeInTheDocument()
+    expect(screen.getByText("In District")).toBeInTheDocument()
     expect(within(rows[0]).getByText("Franklin")).toBeInTheDocument()
     expect(within(rows[0]).getByText("Part")).toBeInTheDocument()
     expect(within(rows[1]).getByText("Needham")).toBeInTheDocument()
     expect(within(rows[1]).getByText("Whole")).toBeInTheDocument()
+  })
+
+  it("does not show a town's share of a district it is only partly in", () => {
+    expect(screen.queryByText("Share of District")).not.toBeInTheDocument()
+    expect(screen.queryByText("18.5%")).not.toBeInTheDocument()
+  })
+
+  it("says the town budgets count each town in full", () => {
+    expect(
+      screen.getByText(
+        /A city or town that is only partly in the district is counted in full\./
+      )
+    ).toBeInTheDocument()
+  })
+})
+
+describe("DistrictProfilePanel edge cases", () => {
+  it("shows a top-coded district median without a margin of error", () => {
+    render(
+      <DistrictProfilePanel
+        profile={{
+          ...profile,
+          census: {
+            ...profile.census,
+            medianHouseholdIncome: 250001,
+            medianHouseholdIncomeMoe: null,
+            medianIncomeTopCoded: true
+          }
+        }}
+      />
+    )
+
+    expect(screen.getAllByText("$250,000+").length).toBe(3)
+    expect(screen.getByText("Massachusetts: $103,960.")).toBeInTheDocument()
+  })
+
+  it("shows no range of state aid for a single-town district", () => {
+    const [town] = profile.municipalities.filter(m => m.name === "Milford")
+    render(
+      <DistrictProfilePanel profile={{ ...profile, municipalities: [town] }} />
+    )
+
+    expect(screen.queryByText(/State aid ranges/)).not.toBeInTheDocument()
   })
 })

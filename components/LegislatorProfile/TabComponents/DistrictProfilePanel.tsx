@@ -1,11 +1,13 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import {
+  DATACOMMON_SOURCE_URL,
   followsTownLines,
   share
 } from "functions/src/districtProfiles/aggregate"
+import { CENSUS_SOURCE_URL } from "functions/src/districtProfiles/census"
 import type {
-  DistrictMetrics,
+  CensusMetrics,
   DistrictProfileMunicipality
 } from "functions/src/districtProfiles/types"
 import { TabBlock } from "../LegislatorComponents"
@@ -90,31 +92,23 @@ const largeDollars = (value: number) =>
 const percent = (fraction: number | null) =>
   fraction == null ? "–" : `${(fraction * 100).toFixed(1)}%`
 
-const signedPercent = (fraction: number) =>
-  `${fraction >= 0 ? "+" : "−"}${(Math.abs(fraction) * 100).toFixed(1)}%`
-
 /** "2020-24" as "2020–24". */
 const period = (value: string) => value.replace("-", "–")
-
-const medianIncome = (m: DistrictProfileMunicipality) =>
-  m.medianHouseholdIncome == null
-    ? "–"
-    : m.medianIncomeTopCoded
-    ? "$250,000+"
-    : dollars(m.medianHouseholdIncome)
-
-const change = (metrics: DistrictMetrics) =>
-  metrics.residentsBaseline == null
-    ? null
-    : share(
-        metrics.residents - metrics.residentsBaseline,
-        metrics.residentsBaseline
-      )
 
 const nameList = (names: string[]) =>
   new Intl.ListFormat("en-US", { style: "long", type: "conjunction" }).format(
     names
   )
+
+const medianIncome = (area: {
+  medianHouseholdIncome: number | null
+  medianIncomeTopCoded: boolean
+}) =>
+  area.medianHouseholdIncome == null
+    ? "–"
+    : area.medianIncomeTopCoded
+    ? "$250,000+"
+    : dollars(area.medianHouseholdIncome)
 
 type Comparison = {
   label: string
@@ -131,7 +125,7 @@ function ComparisonCard({
   title: string
   rows: Comparison[]
   note: string
-  /** "in this district", or "in these communities" for a split district. */
+  /** What the darker bar measures: "in this district", for example. */
   areaLabel: string
 }) {
   const { t } = useTranslation("legislators")
@@ -187,40 +181,22 @@ function KeyFigure({
   )
 }
 
-function useMedianIncomeFigure(municipalities: DistrictProfileMunicipality[]) {
+function useMedianIncomeNote(district: CensusMetrics, state: CensusMetrics) {
   const { t } = useTranslation("legislators")
-  const known = municipalities
-    .filter(m => m.medianHouseholdIncome != null)
-    .sort(
-      (a, b) => (a.medianHouseholdIncome ?? 0) - (b.medianHouseholdIncome ?? 0)
-    )
+  const statewide = t("districtProfile.keyFigures.medianIncomeStatewide", {
+    statewide: medianIncome(state)
+  })
 
-  if (known.length === 0) {
-    return {
-      figure: "–",
-      note: t("districtProfile.keyFigures.medianIncomeUnavailable")
-    }
+  if (district.medianHouseholdIncome == null) {
+    return t("districtProfile.keyFigures.medianIncomeUnavailable")
   }
-  const low = known[0]
-  const high = known[known.length - 1]
-  if (known.length === 1 || medianIncome(low) === medianIncome(high)) {
-    return {
-      figure: medianIncome(low),
-      note:
-        municipalities.length === 1
-          ? t("districtProfile.keyFigures.medianIncomeSingleNote", {
-              name: low.name
-            })
-          : t("districtProfile.keyFigures.medianIncomeNote")
-    }
-  }
-  return {
-    figure: t("districtProfile.keyFigures.medianIncomeRange", {
-      low: medianIncome(low),
-      high: medianIncome(high)
+  if (district.medianHouseholdIncomeMoe == null) return statewide
+  return [
+    t("districtProfile.keyFigures.marginOfError", {
+      margin: dollars(district.medianHouseholdIncomeMoe)
     }),
-    note: t("districtProfile.keyFigures.medianIncomeNote")
-  }
+    statewide
+  ].join(" ")
 }
 
 function useStateAidNote(municipalities: DistrictProfileMunicipality[]) {
@@ -242,12 +218,12 @@ function useStateAidNote(municipalities: DistrictProfileMunicipality[]) {
 }
 
 /**
- * Who lives in a district's cities and towns and how they compare with
- * Massachusetts, from MAPC DataCommon. The data is by municipality. For a
- * district that follows town lines the totals are the district's own. For one
- * that takes only part of a city or town, that municipality is counted in
- * full, and the panel says its figures describe the communities, not the
- * district.
+ * Who lives in a legislative district and how it compares with
+ * Massachusetts. The district's own figures are the Census Bureau's, which
+ * it publishes for every state legislative district. The cities and towns
+ * table and Town Budgets are by municipality, from MAPC DataCommon; a city or
+ * town that is only partly in the district is shown in full, and the panel
+ * says so.
  */
 export function DistrictProfilePanel({
   profile
@@ -255,40 +231,44 @@ export function DistrictProfilePanel({
   profile: DistrictProfile
 }) {
   const { t } = useTranslation("legislators")
-  const { totals, statewide, municipalities, vintages } = profile
+  const { census, statewideCensus, municipalities, vintages } = profile
   const exact = followsTownLines(profile)
   const partial = municipalities.filter(m => m.partial)
-  const areaLabel = exact
-    ? t("districtProfile.inThisDistrict")
-    : t("districtProfile.inTheseCommunities")
-  const districtChange = change(totals)
-  const statewideChange = change(statewide)
-  const median = useMedianIncomeFigure(municipalities)
+  const medianNote = useMedianIncomeNote(census, statewideCensus)
   const stateAidNote = useStateAidNote(municipalities)
+  const inThisDistrict = t("districtProfile.inThisDistrict")
 
   const compare = (
     key: string,
-    pick: (metrics: DistrictMetrics) => [number, number]
+    pick: (metrics: CensusMetrics) => [number, number]
   ): Comparison => ({
     label: t(`districtProfile.rows.${key}`),
-    district: share(...pick(totals)),
-    statewide: share(...pick(statewide))
+    district: share(...pick(census)),
+    statewide: share(...pick(statewideCensus))
+  })
+
+  const compareRevenue = (
+    key: string,
+    pick: (revenue: DistrictProfile["revenue"]) => number
+  ): Comparison => ({
+    label: t(`districtProfile.rows.${key}`),
+    district: share(pick(profile.revenue), profile.revenue.total),
+    statewide: share(
+      pick(profile.statewideRevenue),
+      profile.statewideRevenue.total
+    )
   })
 
   return (
     <section className="mt-4" aria-labelledby="district-profile-title">
       <div className="d-flex flex-wrap align-items-end gap-3 mb-3">
         <h2 id="district-profile-title" className="h3 fw-bold mb-0 flex-grow-1">
-          {exact
-            ? t("districtProfile.title")
-            : t("districtProfile.titleCommunities")}
+          {t("districtProfile.title")}
         </h2>
         <div className="d-flex flex-wrap gap-3 small">
           <span className="d-flex align-items-center gap-2">
             <Swatch aria-hidden="true" $color={districtColor} />
-            {exact
-              ? t("districtProfile.legendDistrict")
-              : t("districtProfile.legendCommunities")}
+            {t("districtProfile.legendDistrict")}
           </span>
           <span className="d-flex align-items-center gap-2">
             <Swatch aria-hidden="true" $color={statewideColor} />
@@ -297,51 +277,37 @@ export function DistrictProfilePanel({
         </div>
       </div>
 
-      {!exact && (
-        <PartialNote>
-          {t("districtProfile.partialNote", {
-            names: nameList(partial.map(m => m.name).sort())
-          })}
-        </PartialNote>
-      )}
-
       <div className="row row-cols-1 row-cols-sm-2 g-3 mb-3">
         <KeyFigure
-          label={
-            exact
-              ? t("districtProfile.keyFigures.residents")
-              : t("districtProfile.keyFigures.residentsCommunities")
-          }
-          figure={count(totals.residents)}
+          label={t("districtProfile.keyFigures.residents")}
+          figure={count(census.residents)}
           note={
-            districtChange != null &&
-            statewideChange != null &&
-            vintages.acsBaseline
-              ? t("districtProfile.keyFigures.residentsChange", {
-                  change: signedPercent(districtChange),
-                  baseline: period(vintages.acsBaseline),
-                  statewide: signedPercent(statewideChange)
-                })
-              : t("districtProfile.keyFigures.residentsNote", {
+            census.residentsMoe == null
+              ? t("districtProfile.keyFigures.residentsNote", {
                   period: period(vintages.acs)
+                })
+              : t("districtProfile.keyFigures.residentsNoteMargin", {
+                  period: period(vintages.acs),
+                  margin: count(census.residentsMoe)
                 })
           }
         />
         <KeyFigure
-          label={
-            exact
-              ? t("districtProfile.keyFigures.households")
-              : t("districtProfile.keyFigures.householdsCommunities")
-          }
-          figure={count(totals.housing.households)}
+          label={t("districtProfile.keyFigures.households")}
+          figure={count(census.housing.households)}
           note={t("districtProfile.keyFigures.householdsTenure", {
             owners: percent(
-              share(totals.housing.ownerHouseholds, totals.housing.households)
+              share(census.housing.ownerHouseholds, census.housing.households)
             ),
             renters: percent(
-              share(totals.housing.renterHouseholds, totals.housing.households)
+              share(census.housing.renterHouseholds, census.housing.households)
             )
           })}
+        />
+        <KeyFigure
+          label={t("districtProfile.keyFigures.medianIncome")}
+          figure={medianIncome(census)}
+          note={medianNote}
         />
         <KeyFigure
           label={t("districtProfile.keyFigures.municipalities")}
@@ -355,86 +321,12 @@ export function DistrictProfilePanel({
                 })
           }
         />
-        <KeyFigure
-          label={t("districtProfile.keyFigures.medianIncome")}
-          figure={median.figure}
-          note={median.note}
-        />
       </div>
-
-      <TabBlock className="mb-3">
-        <h3 className="h5 fw-bold mb-3">{t("districtProfile.towns.title")}</h3>
-        <div className="table-responsive">
-          <table className="table table-sm align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col">{t("districtProfile.towns.name")}</th>
-                {!exact && (
-                  <th scope="col">{t("districtProfile.towns.inDistrict")}</th>
-                )}
-                <th scope="col" className="text-end">
-                  {t("districtProfile.towns.residents")}
-                </th>
-                <th scope="col" style={{ minWidth: "9rem" }}>
-                  {exact
-                    ? t("districtProfile.towns.share")
-                    : t("districtProfile.towns.shareCommunities")}
-                </th>
-                <th scope="col" className="text-end">
-                  {t("districtProfile.towns.medianIncome")}
-                </th>
-                <th scope="col" className="text-end">
-                  {t("districtProfile.towns.renters")}
-                </th>
-                <th scope="col" className="text-end">
-                  {t("districtProfile.towns.stateAid")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {municipalities.map(m => {
-                const residentShare = share(m.residents, totals.residents)
-                return (
-                  <tr key={m.name}>
-                    <th scope="row">{m.name}</th>
-                    {!exact && (
-                      <td>
-                        {m.partial
-                          ? t("districtProfile.towns.part")
-                          : t("districtProfile.towns.whole")}
-                      </td>
-                    )}
-                    <td className="text-end">{count(m.residents)}</td>
-                    <td>
-                      <div className="d-flex align-items-center gap-2">
-                        <Track aria-hidden="true">
-                          <Fill
-                            $color={districtColor}
-                            $fraction={residentShare ?? 0}
-                          />
-                        </Track>
-                        <span className="small">{percent(residentShare)}</span>
-                      </div>
-                    </td>
-                    <td className="text-end">{medianIncome(m)}</td>
-                    <td className="text-end">
-                      {percent(share(m.renterHouseholds, m.households))}
-                    </td>
-                    <td className="text-end">
-                      {percent(share(m.stateAid, m.revenueTotal))}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </TabBlock>
 
       <div className="row row-cols-1 row-cols-xl-2 g-3 mb-3">
         <ComparisonCard
           title={t("districtProfile.age.title")}
-          areaLabel={areaLabel}
+          areaLabel={inThisDistrict}
           note={t("districtProfile.age.note")}
           rows={[
             compare("under18", m => [m.age.under18, m.residents]),
@@ -445,7 +337,7 @@ export function DistrictProfilePanel({
         />
         <ComparisonCard
           title={t("districtProfile.housing.title")}
-          areaLabel={areaLabel}
+          areaLabel={inThisDistrict}
           note={t("districtProfile.housing.note")}
           rows={[
             compare("renters", m => [
@@ -468,7 +360,7 @@ export function DistrictProfilePanel({
         />
         <ComparisonCard
           title={t("districtProfile.commute.title")}
-          areaLabel={areaLabel}
+          areaLabel={inThisDistrict}
           note={t("districtProfile.commute.note")}
           rows={[
             compare("driveAlone", m => [
@@ -486,57 +378,135 @@ export function DistrictProfilePanel({
         />
         <ComparisonCard
           title={t("districtProfile.budgets.title")}
-          areaLabel={areaLabel}
+          areaLabel={t("districtProfile.inItsCommunities")}
           note={[
-            t(
-              exact
-                ? "districtProfile.budgets.note"
-                : "districtProfile.budgets.noteCommunities",
-              {
-                year: vintages.fiscalYear,
-                total: largeDollars(totals.revenue.total)
-              }
-            ),
+            t("districtProfile.budgets.note", {
+              year: vintages.fiscalYear,
+              total: largeDollars(profile.revenue.total)
+            }),
+            exact ? "" : t("districtProfile.budgets.partial"),
             stateAidNote,
             t("districtProfile.budgets.caveat")
           ]
             .filter(Boolean)
             .join(" ")}
           rows={[
-            compare("propertyTax", m => [
-              m.revenue.propertyTax,
-              m.revenue.total
-            ]),
-            compare("stateAid", m => [m.revenue.stateAid, m.revenue.total]),
-            compare("localReceipts", m => [
-              m.revenue.localReceipts,
-              m.revenue.total
-            ])
+            compareRevenue("propertyTax", r => r.propertyTax),
+            compareRevenue("stateAid", r => r.stateAid),
+            compareRevenue("localReceipts", r => r.localReceipts)
           ]}
         />
       </div>
 
       <TabBlock className="mb-3">
+        <h3 className="h5 fw-bold mb-3">{t("districtProfile.towns.title")}</h3>
+        {!exact && (
+          <PartialNote>
+            {t("districtProfile.towns.partialNote", {
+              names: nameList(partial.map(m => m.name).sort())
+            })}
+          </PartialNote>
+        )}
+        <div className="table-responsive">
+          <table className="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{t("districtProfile.towns.name")}</th>
+                {!exact && (
+                  <th scope="col">{t("districtProfile.towns.inDistrict")}</th>
+                )}
+                <th scope="col" className="text-end">
+                  {t("districtProfile.towns.residents")}
+                </th>
+                {exact && (
+                  <th scope="col" style={{ minWidth: "9rem" }}>
+                    {t("districtProfile.towns.share")}
+                  </th>
+                )}
+                <th scope="col" className="text-end">
+                  {t("districtProfile.towns.medianIncome")}
+                </th>
+                <th scope="col" className="text-end">
+                  {t("districtProfile.towns.renters")}
+                </th>
+                <th scope="col" className="text-end">
+                  {t("districtProfile.towns.stateAid")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {municipalities.map(m => {
+                const residentShare = share(m.residents, census.residents)
+                return (
+                  <tr key={m.name}>
+                    <th scope="row">{m.name}</th>
+                    {!exact && (
+                      <td>
+                        {m.partial
+                          ? t("districtProfile.towns.part")
+                          : t("districtProfile.towns.whole")}
+                      </td>
+                    )}
+                    <td className="text-end">{count(m.residents)}</td>
+                    {exact && (
+                      <td>
+                        <div className="d-flex align-items-center gap-2">
+                          <Track aria-hidden="true">
+                            <Fill
+                              $color={districtColor}
+                              $fraction={residentShare ?? 0}
+                            />
+                          </Track>
+                          <span className="small">
+                            {percent(residentShare)}
+                          </span>
+                        </div>
+                      </td>
+                    )}
+                    <td className="text-end">{medianIncome(m)}</td>
+                    <td className="text-end">
+                      {percent(share(m.renterHouseholds, m.households))}
+                    </td>
+                    <td className="text-end">
+                      {percent(share(m.stateAid, m.revenueTotal))}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </TabBlock>
+
+      <TabBlock className="mb-3">
         <h3 className="h6 fw-bold text-uppercase">
           {t("districtProfile.method.title")}
         </h3>
-        <p>{t("districtProfile.method.source")}</p>
         <p>
-          {exact
-            ? t("districtProfile.method.totals")
-            : t("districtProfile.method.totalsCommunities")}
-        </p>
-        <p className="mb-0">
-          {t("districtProfile.method.estimates", {
+          {t("districtProfile.method.district", {
             period: period(vintages.acs)
           })}
+        </p>
+        <p className="mb-0">
+          {[
+            t("districtProfile.method.towns", {
+              period: period(vintages.municipalAcs)
+            }),
+            exact ? "" : t("districtProfile.method.partial")
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
       </TabBlock>
 
       <SourceBox>
         {t("districtProfile.credit.before")}
-        <a href={profile.sourceUrl} target="_blank" rel="noreferrer">
-          {profile.sourceName}
+        <a href={CENSUS_SOURCE_URL} target="_blank" rel="noreferrer">
+          {t("districtProfile.credit.census")}
+        </a>
+        {t("districtProfile.credit.between")}
+        <a href={DATACOMMON_SOURCE_URL} target="_blank" rel="noreferrer">
+          {t("districtProfile.credit.datacommon")}
         </a>
         {t("districtProfile.credit.after")}
       </SourceBox>

@@ -1,15 +1,12 @@
-import {
-  baselineAcsPeriod,
-  indexMunicipalRows,
-  latestAcsPeriod,
-  municipalRows
-} from "./aggregate"
-import type { DataCommonRow, DistrictProfileData } from "./types"
+import { indexMunicipalRows, latestAcsPeriod, municipalRows } from "./aggregate"
+import type { DataCommonRow, MunicipalData } from "./types"
 
 /**
  * MAPC DataCommon's public query API, documented at
  * https://datacommon.mapc.org/developers. The token is the public one that
- * page gives to every caller; it is not a secret.
+ * page gives to every caller; it is not a secret. DataCommon supplies the
+ * figures that exist only by municipality: each town's own numbers and
+ * municipal revenue.
  */
 export const DATACOMMON_API_URL = "https://datacommon.mapc.org/api"
 export const DATACOMMON_PUBLIC_TOKEN = "datacommon"
@@ -41,22 +38,12 @@ export const acsTables = {
   population: {
     table: "b01001_population_by_age_gender_acs_m",
     yearColumn: "acs_year",
-    columns: ["pop", "pop_u18", "pop1834", "pop3564", "pop65ov"]
+    columns: ["pop"]
   },
   tenure: {
     table: "b25032_hu_tenure_by_units_acs_m",
     yearColumn: "acs_year",
-    columns: ["hh", "o_hh", "r_hh", "sf"]
-  },
-  costBurden: {
-    table: "b25091_b25070_costburden_acs_m",
-    yearColumn: "acs_year",
-    columns: ["occv2", "cb", "r_occv2", "r_cb"]
-  },
-  commute: {
-    table: "b08134_means_by_traveltime_to_work_acs_m",
-    yearColumn: "acs_year",
-    columns: ["wrk16ovr", "c1", "cp", "pub", "walk", "m60o"]
+    columns: ["hh", "r_hh"]
   },
   income: {
     table: "b25119_mhi_tenure_acs_m",
@@ -111,13 +98,14 @@ async function latestCompleteFinanceYear(fetchRows: FetchRows) {
 }
 
 /**
- * Fetches everything a district profile needs: the latest American Community
- * Survey period that all five tables share, the period ten years before it
- * for population change, and the latest complete fiscal year.
+ * Fetches the town-level data a district profile needs. The town tables use
+ * `preferredAcs`, the period of the district figures, when DataCommon has
+ * it, and otherwise the latest period all three tables share.
  */
-export async function loadDistrictProfileData(
-  fetchRows: FetchRows
-): Promise<DistrictProfileData> {
+export async function loadMunicipalData(
+  fetchRows: FetchRows,
+  preferredAcs?: string
+): Promise<MunicipalData> {
   const names = Object.keys(acsTables) as (keyof typeof acsTables)[]
   const periods = await Promise.all(
     names.map(name => yearsOf(fetchRows, acsTables[name]))
@@ -125,38 +113,30 @@ export async function loadDistrictProfileData(
   const shared = periods[0].filter(period =>
     periods.every(list => list.includes(period))
   )
-  const acs = latestAcsPeriod(shared)
-  const baseline = baselineAcsPeriod(acs)
-  const hasBaseline = periods[names.indexOf("population")].includes(baseline)
+  const acs =
+    preferredAcs && shared.includes(preferredAcs)
+      ? preferredAcs
+      : latestAcsPeriod(shared)
 
-  const load = async (name: keyof typeof acsTables, period: string) =>
+  const load = async (name: keyof typeof acsTables) =>
     indexMunicipalRows(
-      await yearOf(fetchRows, acsTables[name], period),
+      await yearOf(fetchRows, acsTables[name], acs),
       acsTables[name].table
     )
 
-  const [population, tenure, costBurden, commute, income, finance] =
-    await Promise.all([
-      load("population", acs),
-      load("tenure", acs),
-      load("costBurden", acs),
-      load("commute", acs),
-      load("income", acs),
-      latestCompleteFinanceYear(fetchRows)
-    ])
+  const [population, tenure, income, finance] = await Promise.all([
+    load("population"),
+    load("tenure"),
+    load("income"),
+    latestCompleteFinanceYear(fetchRows)
+  ])
 
   return {
     population,
-    populationBaseline: hasBaseline ? await load("population", baseline) : null,
     tenure,
-    costBurden,
-    commute,
     income,
     finance: finance.table,
-    vintages: {
-      acs,
-      acsBaseline: hasBaseline ? baseline : null,
-      fiscalYear: finance.fiscalYear
-    }
+    acs,
+    fiscalYear: finance.fiscalYear
   }
 }

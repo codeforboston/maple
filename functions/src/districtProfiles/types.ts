@@ -2,14 +2,14 @@
 export type DataCommonRow = Record<string, string | number | null | undefined>
 
 /**
- * Counts for one area: the cities and towns of a district, or the whole
- * state. Only counts are stored, so every percentage shown is worked out from
- * sums and never averaged.
+ * American Community Survey figures for one area: a legislative district, or
+ * the state. Only counts are stored, apart from the median, so every
+ * percentage shown is worked out from the counts.
  */
-export type DistrictMetrics = {
+export type CensusMetrics = {
   residents: number
-  /** Residents ten years before `residents`; null if that year is missing. */
-  residentsBaseline: number | null
+  /** 90% margin of error; null where the Census Bureau gives none. */
+  residentsMoe: number | null
   age: {
     under18: number
     age18to34: number
@@ -36,60 +36,67 @@ export type DistrictMetrics = {
     walk: number
     hourOrMore: number
   }
-  /** Municipal government revenue by source, in dollars. */
-  revenue: {
-    total: number
-    propertyTax: number
-    stateAid: number
-    localReceipts: number
-  }
+  medianHouseholdIncome: number | null
+  /** 90% margin of error; null where the Census Bureau gives none. */
+  medianHouseholdIncomeMoe: number | null
+  /** True when the Census Bureau reports the median only as "$250,000+". */
+  medianIncomeTopCoded: boolean
+}
+
+/** Municipal government revenue by source, in dollars. */
+export type MunicipalRevenue = {
+  total: number
+  propertyTax: number
+  stateAid: number
+  localReceipts: number
 }
 
 export type DistrictProfileMunicipality = {
   name: string
   /**
    * True when only some of the municipality's wards or precincts are in the
-   * district. Its figures are still for the whole municipality.
+   * district. Its figures here are still for the whole municipality.
    */
   partial: boolean
   residents: number
   households: number
   renterHouseholds: number
-  /** A median is never combined across towns, so it stays per town. */
   medianHouseholdIncome: number | null
-  /** True when the Census Bureau reports the median only as "$250,000+". */
   medianIncomeTopCoded: boolean
   revenueTotal: number
   stateAid: number
 }
 
 export type DistrictProfileVintages = {
-  /** American Community Survey five-year period, e.g. "2020-24". */
+  /** ACS five-year period of the district figures, e.g. "2020-24". */
   acs: string
-  /** The period ten years earlier, e.g. "2010-14"; null if unavailable. */
-  acsBaseline: string | null
+  /** ACS five-year period of the town figures. Normally the same. */
+  municipalAcs: string
   fiscalYear: number
 }
 
 /**
- * What the District tab shows about the cities and towns in a district.
+ * What the District tab shows about a district and its cities and towns.
  * Stored at /generalCourts/{court}/districtProfiles/{districtId}.
  *
- * `totals` covers every municipality the district includes in whole or in
- * part, each counted in full. When any is `partial`, the totals describe
- * those communities and not the district alone.
+ * `census` and `statewideCensus` are the Census Bureau's own figures for the
+ * district and the state. `municipalities`, `revenue` and `statewideRevenue`
+ * are by municipality, from MAPC DataCommon: a city or town that is only
+ * partly in the district is included in full.
  */
 export type DistrictProfileContent = {
   id: string
   branch: "House" | "Senate"
   district: string
-  totals: DistrictMetrics
-  statewide: DistrictMetrics
+  census: CensusMetrics
+  statewideCensus: CensusMetrics
+  /** Combined revenue of the district's municipal governments. */
+  revenue: MunicipalRevenue
+  /** Combined revenue of all 351 municipal governments. */
+  statewideRevenue: MunicipalRevenue
   /** Largest first. */
   municipalities: DistrictProfileMunicipality[]
   vintages: DistrictProfileVintages
-  sourceName: string
-  sourceUrl: string
 }
 
 /** The fields of a district that a profile is built from. */
@@ -103,13 +110,22 @@ export type DistrictForProfile = {
 /** DataCommon rows for one year, keyed by normalized municipality name. */
 export type MunicipalTable = Map<string, DataCommonRow>
 
-export type DistrictProfileData = {
+/** Town-level data from MAPC DataCommon. */
+export type MunicipalData = {
   population: MunicipalTable
-  populationBaseline: MunicipalTable | null
   tenure: MunicipalTable
-  costBurden: MunicipalTable
-  commute: MunicipalTable
   income: MunicipalTable
   finance: MunicipalTable
-  vintages: DistrictProfileVintages
+  /** ACS five-year period of the population, tenure and income tables. */
+  acs: string
+  fiscalYear: number
+}
+
+/** District-level data from the Census Bureau. */
+export type CensusData = {
+  /** ACS five-year period, e.g. "2020-24". */
+  acs: string
+  /** Keyed by MAPLE district id, e.g. "senate-norfolk-worcester-middlesex". */
+  districts: Map<string, CensusMetrics>
+  statewide: CensusMetrics
 }

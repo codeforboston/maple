@@ -15,8 +15,8 @@
     },
     "budgets": {
       "caveat": "Aid the state pays directly to regional school districts is not included.",
-      "note": "Share of municipal government revenue in fiscal year {{year}}, which totals {{total}} for this district. Statewide is all 351 cities and towns.",
-      "noteCommunities": "Share of municipal government revenue in fiscal year {{year}}, which totals {{total}} for these communities. Statewide is all 351 cities and towns.",
+      "note": "Share of the combined revenue of the municipal governments of the cities and towns in this district in fiscal year {{year}}, which totals {{total}}. Statewide is all 351 cities and towns.",
+      "partial": "A city or town that is only partly in the district is counted in full.",
       "range": "State aid ranges from {{low}} of revenue in {{lowName}} to {{high}} in {{highName}}.",
       "title": "Town Budgets"
     },
@@ -25,43 +25,40 @@
       "title": "Getting to Work"
     },
     "credit": {
-      "after": ", from U.S. Census Bureau and Massachusetts Division of Local Services data. Totals calculated by MAPLE.",
-      "before": "Source: "
+      "after": " (cities and towns and town budgets, from Census Bureau and Massachusetts Division of Local Services data). Budget totals calculated by MAPLE.",
+      "before": "Sources: ",
+      "between": " (district figures) and ",
+      "census": "U.S. Census Bureau",
+      "datacommon": "MAPC DataCommon"
     },
     "housing": {
       "note": "Share of households, except the last row, which is a share of renting households.",
       "title": "Housing"
     },
-    "inTheseCommunities": "in these communities",
+    "inItsCommunities": "in its cities and towns",
     "inThisDistrict": "in this district",
     "keyFigures": {
       "households": "Households",
-      "householdsCommunities": "Households in These Communities",
       "householdsTenure": "{{owners}} own their home and {{renters}} rent.",
+      "marginOfError": "Give or take {{margin}}.",
       "medianIncome": "Median Household Income",
-      "medianIncomeNote": "Lowest and highest of the town medians. Medians can't be combined into one district figure.",
-      "medianIncomeRange": "{{low}} to {{high}}",
-      "medianIncomeSingleNote": "The median for {{name}}.",
+      "medianIncomeStatewide": "Massachusetts: {{statewide}}.",
       "medianIncomeUnavailable": "Not available for this district.",
       "municipalities": "Cities and Towns",
       "municipalitiesNote": "The district follows town lines. No city or town is split with another district.",
       "municipalitiesPartialNote": "{{whole}} in whole and {{part}} in part.",
       "residents": "Residents",
-      "residentsChange": "{{change}} since {{baseline}}. Massachusetts: {{statewide}}.",
-      "residentsCommunities": "Residents of These Communities",
-      "residentsNote": "Estimate for {{period}}."
+      "residentsNote": "Estimate for {{period}}.",
+      "residentsNoteMargin": "Estimate for {{period}}, give or take {{margin}}."
     },
-    "legendCommunities": "These communities",
     "legendDistrict": "This district",
     "legendStatewide": "Massachusetts",
     "method": {
-      "estimates": "Population, housing and commuting figures are American Community Survey five-year estimates for {{period}}. They are survey estimates with margins of error, which are not shown.",
-      "source": "Every figure in this section comes from MAPC DataCommon, which republishes U.S. Census Bureau and Massachusetts Division of Local Services data for each of the state's 351 cities and towns.",
+      "district": "The figures for this district are the U.S. Census Bureau's American Community Survey five-year estimates for {{period}}, which the Bureau publishes for every state legislative district. They are survey estimates, so each has a margin of error. It is shown here for residents and median income.",
+      "partial": "A city or town that is only partly in the district is shown, and its budget counted, in full.",
       "title": "How These Figures Are Made",
-      "totals": "MAPLE adds up the counts for this district's cities and towns and works out each percentage from those totals. That is exact because the district follows town lines.",
-      "totalsCommunities": "MAPLE adds up the counts for these cities and towns, each counted in full, and works out each percentage from those totals. Because the district includes only part of some of them, the figures describe the communities the district touches, not the district alone."
+      "towns": "The cities and towns table and Town Budgets are by municipality. They come from MAPC DataCommon, which republishes Census Bureau estimates for {{period}} and Massachusetts Division of Local Services data. MAPLE adds up the town budgets."
     },
-    "partialNote": "This district includes part of {{names}}. The figures below cover each city and town as a whole, not only the part inside the district.",
     "rows": {
       "age18to34": "18 to 34",
       "age35to64": "35 to 64",
@@ -82,18 +79,17 @@
     },
     "statewide": "statewide",
     "title": "About This District",
-    "titleCommunities": "The Communities in This District",
     "towns": {
       "inDistrict": "In District",
       "medianIncome": "Median Household Income",
       "name": "City or Town",
       "part": "Part",
+      "partialNote": "This district includes only part of {{names}}. Each city and town below is shown as a whole.",
       "renters": "Renters",
       "residents": "Residents",
       "share": "Share of District",
-      "shareCommunities": "Share of Total",
       "stateAid": "State Aid Share of Revenue",
-      "title": "Cities and Towns",
+      "title": "Cities and Towns in This District",
       "whole": "Whole"
     }
   },
