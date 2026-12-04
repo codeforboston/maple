@@ -1,11 +1,16 @@
 import "@testing-library/jest-dom"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { useRouter } from "next/router"
+import qs from "qs"
 import { useState } from "react"
 import { useAuth } from "components/auth/redux"
 import { useAppDispatch } from "components/hooks"
 import type { TopicKey } from "components/homepage/TopicChips"
-import { topicBillsHref } from "components/homepage/topicSubtopics"
+import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
+import {
+  pathToSearchState,
+  searchStateToUrl
+} from "components/search/routingHelpers"
 import { currentGeneralCourt } from "functions/src/shared"
 import {
   GuidedSignUp,
@@ -451,17 +456,30 @@ describe("GuidedSignUp", () => {
 
 describe("topicBillsHref", () => {
   it("selects the subtopics in the entry the bills page reads at any width", () => {
-    const params = new URLSearchParams(
-      topicBillsHref("housing", 194).split("?")[1]
-    )
-    expect(params.getAll("bills[refinementList][court][]")).toEqual(["194"])
-    expect(params.getAll("bills[refinementList][topics.lvl1][]")).toContain(
+    const { bills } = qs.parse(topicBillsHref("housing", 194).split("?")[1], {
+      arrayLimit: 500
+    }) as any
+    expect(bills.refinementList.court).toEqual(["194"])
+    expect(bills.refinementList["topics.lvl1"]).toContain(
       "Housing and Community Development > Landlord and tenant"
     )
     // The Topics filter's own entry is read only while its panel is on the
     // page, which on a phone it is not.
-    expect(
-      params.getAll("bills[multiselectHierarchicalMenu][topics.lvl1][]")
-    ).toEqual([])
+    expect(bills.multiselectHierarchicalMenu).toBeUndefined()
+  })
+
+  it("spells the address as the bills page does, so the page does not rewrite it", () => {
+    // Rewritten, the address becomes a second entry in the browser's history
+    // and Back takes two presses to leave the bills page.
+    for (const topic of TOPIC_KEYS) {
+      const location = new URL(
+        topicBillsHref(topic, 194),
+        "https://example.org"
+      ) as unknown as Location
+      const routeState = pathToSearchState({ location, qsModule: qs })
+      expect(searchStateToUrl({ location, qsModule: qs, routeState })).toBe(
+        location.href
+      )
+    }
   })
 })

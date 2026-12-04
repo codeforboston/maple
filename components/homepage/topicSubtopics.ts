@@ -386,14 +386,27 @@ const indexValues = (topic: TopicKey) =>
 /** The homepage topics' keys, in the order the homepage lists them. */
 export const TOPIC_KEYS = Object.keys(SUBTOPICS) as TopicKey[]
 
+/** A name or a value in an address, escaped as the bills page escapes its own
+ * (the qs library: everything but letters, digits and "-._~"). */
+const escaped = (text: string) =>
+  encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+  )
+
 /**
  * The bills page with a topic's subtopics selected in its Topics filter, and
  * the current session, as the page opens by default. The bills page keeps its
  * filters in the address (components/search/bills/BillSearch.tsx), under its
  * index, "bills" (billsDefaultIndex in components/search/bills/useBillSort.tsx,
  * not imported here so the homepage does not load the search components).
- * Lists use "[]" rather than numbered entries, which the page would read as an
- * object, not a list, past 20 (components/search/routingHelpers.ts).
+ *
+ * The address is spelled as the page spells its own, with numbered entries
+ * (components/search/routingHelpers.ts), and at phone width the page leaves
+ * it as it is. Given any other spelling the page rewrites it as a second
+ * entry in the browser's history, and Back then takes two presses to leave
+ * the page. (Wider, where the filter panel is up, the page adds the panel's
+ * own entry, below, and so rewrites the address whatever its spelling.)
  *
  * The subtopics go under "refinementList", which the page reads at any width
  * (VirtualFilters in components/search/common.tsx). The Topics filter's own
@@ -403,9 +416,10 @@ export const TOPIC_KEYS = Object.keys(SUBTOPICS) as TopicKey[]
  * panel is up.
  */
 export const topicBillsHref = (topic: TopicKey, court: number) => {
-  const params = new URLSearchParams()
-  params.append("bills[refinementList][court][]", String(court))
-  for (const value of indexValues(topic))
-    params.append("bills[refinementList][topics.lvl1][]", value)
-  return `/bills?${params.toString()}`
+  const entry = (list: string, i: number, value: string) =>
+    `${escaped(`bills[refinementList][${list}][${i}]`)}=${escaped(value)}`
+  return `/bills?${[
+    entry("court", 0, String(court)),
+    ...indexValues(topic).map((value, i) => entry("topics.lvl1", i, value))
+  ].join("&")}`
 }
