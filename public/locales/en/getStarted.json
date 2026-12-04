@@ -6,6 +6,7 @@
   "continue": "Continue",
   "welcome": {
     "heading": "What You Will Do",
+    "what": "Testimony is a short statement telling legislators what you think about a bill. Anyone can submit it.",
     "items": [
       "Pick a topic you care about",
       "See how a bill becomes law",
@@ -13,12 +14,13 @@
       "Create your account",
       "Choose your legislators"
     ],
-    "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
-    "start": "Get Started"
+    "note": "MAPLE is free and nonpartisan. You won't need an account until step 4.",
+    "start": "Get Started",
+    "skip": "Skip to creating an account"
   },
   "topic": {
     "heading": "Pick a Topic",
-    "lead": "Choose one topic to start with. At the end you will get a link to this session's bills on it. You can skip this step."
+    "lead": "Choose a topic to start with. At the end you will get a link to bills on it. Choosing one is optional."
   },
   "process": {
     "heading": "How a Bill Becomes Law",
@@ -27,11 +29,40 @@
   },
   "practice": {
     "heading": "Practice Writing Testimony",
-    "lead": "Try it here first. Nothing you type on this page is saved or sent.",
-    "position": "Your position",
+    "lead": "Think of something you want the Legislature to act on.",
+    "leadTopic": "Think of something about {{topic}} that you want the Legislature to act on.",
+    "notSaved": "This is practice: nothing you type here is saved or sent, and you can leave any part blank.",
+    "position": "Where you stand",
     "endorse": "Endorse",
     "neutral": "Neutral",
     "oppose": "Oppose",
+    "parts": {
+      "about": {
+        "label": "What it is about",
+        "help": "An issue or a bill, in your own words."
+      },
+      "who": {
+        "label": "Who you are and where you live",
+        "help": "Your name and your city or town."
+      },
+      "why": {
+        "label": "Why you care",
+        "help": "How it affects your life, your work or your community."
+      },
+      "ask": {
+        "label": "What you want done",
+        "help": "Pass it, reject it or change it. If change it, say how."
+      }
+    },
+    "letter": {
+      "heading": "Your Practice Testimony",
+      "endorse": "I am writing in support of {{about}}.",
+      "oppose": "I am writing in opposition to {{about}}.",
+      "neutral": "I am writing about {{about}}.",
+      "thisBill": "this bill",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
     "after": "When you find a bill, MAPLE's testimony form walks you through these same parts.",
     "tipsLink": "Read more testimony writing tips"
   },
@@ -42,7 +73,11 @@
     "signIn": "I Already Have an Account",
     "org": "Sign up as an organization instead",
     "skip": "Skip for Now",
-    "signedIn": "You are signed in."
+    "signedIn": "You are signed in.",
+    "privacyHeading": "What MAPLE Keeps and Shows",
+    "privateProfile": "As an individual you can set your profile page to private. Your name still appears on testimony you publish.",
+    "verify": "After you sign up, MAPLE emails you a link to verify your address. You need to verify it before you can submit testimony.",
+    "privacyLink": "Read the privacy policy"
   },
   "legislators": {
     "heading": "Choose Your Legislators",
@@ -52,11 +87,16 @@
   },
   "done": {
     "heading": "You're Set Up",
+    "headingNoAccount": "That's the Tour",
+    "noAccount": "You haven't created an account yet. You need one to publish testimony.",
     "verify": "Check your inbox for a link to verify your email address.",
     "next": "Where to Go Next",
     "topicBills": "Browse bills on {{topic}}",
     "allBills": "Browse all bills",
+    "hearings": "Browse hearings",
+    "testimony": "Read what others have said",
     "profile": "Finish your profile",
-    "learn": "Keep learning"
+    "learn": "Keep learning",
+    "startOver": "Start Over"
   }
 }

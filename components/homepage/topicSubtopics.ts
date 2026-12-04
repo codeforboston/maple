@@ -394,11 +394,18 @@ export const TOPIC_KEYS = Object.keys(SUBTOPICS) as TopicKey[]
  * not imported here so the homepage does not load the search components).
  * Lists use "[]" rather than numbered entries, which the page would read as an
  * object, not a list, past 20 (components/search/routingHelpers.ts).
+ *
+ * The subtopics go under "refinementList", which the page reads at any width
+ * (VirtualFilters in components/search/common.tsx). The Topics filter's own
+ * entry, "multiselectHierarchicalMenu", is read only while the filter panel
+ * is on the page, and on a phone it is not until it is opened, so a link that
+ * used it showed every bill there. The page adds that entry itself once the
+ * panel is up.
  */
 export const topicBillsHref = (topic: TopicKey, court: number) => {
   const params = new URLSearchParams()
   params.append("bills[refinementList][court][]", String(court))
   for (const value of indexValues(topic))
-    params.append("bills[multiselectHierarchicalMenu][topics.lvl1][]", value)
+    params.append("bills[refinementList][topics.lvl1][]", value)
   return `/bills?${params.toString()}`
 }
