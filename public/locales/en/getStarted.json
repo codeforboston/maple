@@ -61,7 +61,8 @@
       "neutral": "I am writing about {{about}}.",
       "thisBill": "this bill",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "failed": "Copy did not work in this browser. The text above is selected so you can copy it yourself."
     },
     "after": "When you find a bill, MAPLE's testimony form walks you through these same parts.",
     "tipsLink": "Read more testimony writing tips"
@@ -81,7 +82,7 @@
   },
   "legislators": {
     "heading": "Choose Your Legislators",
-    "lead": "Pick your state representative and senator. They are saved to your profile.",
+    "lead": "Pick your state representative and senator. They are saved to your profile. Not sure who they are? The link under the two boxes finds them from your address.",
     "needAccount": "Create an account or sign in to save your legislators.",
     "toAccount": "Back to the Account Step"
   },
@@ -90,6 +91,7 @@
     "headingNoAccount": "That's the Tour",
     "noAccount": "You haven't created an account yet. You need one to publish testimony.",
     "verify": "Check your inbox for a link to verify your email address.",
+    "findBill": "Next, find a bill you care about. You can add your testimony from the bill's page.",
     "next": "Where to Go Next",
     "topicBills": "Browse bills on {{topic}}",
     "allBills": "Browse all bills",

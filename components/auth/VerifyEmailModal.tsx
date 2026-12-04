@@ -1,6 +1,7 @@
 import type { ModalProps } from "react-bootstrap"
 import { Alert, Button, Image, Col, Modal, Row, Stack } from "../bootstrap"
-import { Internal } from "components/links"
+import { Internal, maple } from "components/links"
+import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { useRecheckEmailVerified } from "./hooks"
 
@@ -9,6 +10,10 @@ export default function VerifyEmailModal({
   onHide
 }: Pick<ModalProps, "show" | "onHide">) {
   const { t } = useTranslation("auth")
+  // Signing up from the guided sign-up, the next step (the legislators, which
+  // are part of the profile) is on the page beneath this window: carry on
+  // there, where "set up your profile" would lead off to another page.
+  const onTour = useRouter().pathname === maple.guidedSignUp()
   // For an email verified in another tab, which this one can't see by itself.
   const recheck = useRecheckEmailVerified()
   // A failed check shows its error below; the button is there to try again.
@@ -44,9 +49,15 @@ export default function VerifyEmailModal({
                 {recheck.error.message}
               </Alert>
             )}
-            <Internal href="/edit-profile" className="view-edit-profile">
-              <Button onClick={onHide}>{t("setUpProfile")}</Button>
-            </Internal>
+            {onTour ? (
+              <Button className="align-self-center" onClick={onHide}>
+                {t("continue")}
+              </Button>
+            ) : (
+              <Internal href="/edit-profile" className="view-edit-profile">
+                <Button onClick={onHide}>{t("setUpProfile")}</Button>
+              </Internal>
+            )}
           </Stack>
         </Col>
       </Modal.Body>

@@ -34,10 +34,8 @@ const NUMBERED: readonly Step[] = STEPS.slice(1, -1)
 export const isStep = (value: unknown): value is Step =>
   STEPS.includes(value as Step)
 
-/** Where the step and the topic are kept for the life of the tab, so a reload
- * or a trip to the inbox to verify an email returns to the same place. What
- * is typed in the practice step is never kept. */
-export const STORAGE_KEY = "maple.getStarted"
+export const isTopic = (value: unknown): value is TopicKey =>
+  TOPIC_KEYS.includes(value as TopicKey)
 
 /** The stage of the legislative process (learn.json's process.chapters) where
  * the public testifies: the public hearing. */
@@ -287,6 +285,12 @@ const LinkList = styled.ul`
 `
 
 export type GuidedSignUpViewProps = {
+  /** The step showing and the topic chosen, if one is. The page keeps both
+   * in its address. */
+  step: Step
+  topic: TopicKey | null
+  /** Asks for another step, another topic, or both. */
+  onChange: (to: { step?: Step; topic?: TopicKey | null }) => void
   authenticated: boolean
   /** False when the signed-in person has not yet confirmed their email. */
   emailVerified?: boolean
@@ -295,13 +299,8 @@ export type GuidedSignUpViewProps = {
   onOrgSignUp: () => void
   /** The pickers for a representative and a senator, shown once signed in. */
   legislatorPicker: ReactNode
-  /** The step to open on, from the address (?step=account). It wins over a
-   * step kept from earlier in the tab. */
-  initialStep?: Step
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
-  /** Where the step and the topic are kept: the tab's session storage. */
-  storage?: Pick<Storage, "getItem" | "setItem">
 }
 
 /**
@@ -313,77 +312,66 @@ export type GuidedSignUpViewProps = {
  * this view only asks for it.
  */
 export function GuidedSignUpView({
+  step,
+  topic,
+  onChange,
   authenticated,
   emailVerified,
   onSignUp,
   onSignIn,
   onOrgSignUp,
   legislatorPicker,
-  initialStep,
-  showHearings = false,
-  storage
+  showHearings = false
 }: GuidedSignUpViewProps) {
   const { t } = useTranslation("getStarted")
   const { t: tLearn } = useTranslation("learn")
   const { t: tHome } = useTranslation("homepage")
   const { t: tAuth } = useTranslation("auth")
-  const [step, setStep] = useState<Step>(initialStep ?? "welcome")
-  const [topic, setTopic] = useState<TopicKey | null>(null)
+  // What is typed in the practice step lives here and nowhere else: it is
+  // kept while the tour is open and is never stored or sent.
   const [position, setPosition] = useState<Position | null>(null)
   const [parts, setParts] = useState(NO_PARTS)
-  const [copied, setCopied] = useState(false)
-  const [restored, setRestored] = useState(false)
+  const [copied, setCopied] = useState<"copied" | "failed" | null>(null)
   const fieldId = useId()
   const topRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const letterRef = useRef<HTMLDivElement>(null)
   const firstStep = useRef(true)
 
   const index = STEPS.indexOf(step)
   const numbered = NUMBERED.indexOf(step)
-  const go = (to: Step) => setStep(to)
+  const go = (to: Step) => onChange({ step: to })
   const next = () => go(STEPS[Math.min(index + 1, STEPS.length - 1)])
   const back = () => go(STEPS[Math.max(index - 1, 0)])
 
-  // Pick up where the tab left off, unless the address named a step.
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? "null")
-      if (saved) {
-        if (!initialStep && isStep(saved.step)) setStep(saved.step)
-        if (TOPIC_KEYS.includes(saved.topic)) setTopic(saved.topic)
-      }
-    } catch {
-      // Storage that is blocked or holds something else: start from the top.
-    }
-    setRestored(true)
-    // Once, when the page opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (!restored) return
-    try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify({ step, topic }))
-    } catch {
-      // Without storage the tour still works; it restarts on a reload.
-    }
-  }, [restored, step, topic, storage])
-
   // A new step starts at its top, with its heading announced. Without this a
   // person who scrolled down to Continue lands partway down the next step,
-  // or past its end.
+  // or past its end. The page jumps there, as it does for a new page; left to
+  // the site's smooth scrolling, the new step would slide past first.
   useEffect(() => {
     if (firstStep.current) {
       firstStep.current = false
       return
     }
-    topRef.current?.scrollIntoView?.({ block: "start" })
+    topRef.current?.scrollIntoView?.({ block: "start", behavior: "instant" })
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
 
+  // That holds for a step reached with the browser's Back or Forward too.
+  // Left to itself the browser puts the page back where it was scrolled to
+  // when the step was left, which is usually its last lines.
+  useEffect(() => {
+    if (!("scrollRestoration" in window.history)) return
+    const previous = window.history.scrollRestoration
+    window.history.scrollRestoration = "manual"
+    return () => {
+      window.history.scrollRestoration = previous
+    }
+  }, [])
+
   // Signing up or in from the account step moves on to the legislators.
   useEffect(() => {
-    if (authenticated && step === "account") setStep("legislators")
+    if (authenticated && step === "account") go("legislators")
     // Only when the person signs in, not each time they return to the step.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated])
@@ -393,6 +381,14 @@ export function GuidedSignUpView({
     returnObjects: true
   }) as Chapter[]
   const topicName = topic ? tHome(`topics.${topic}`) : null
+  // Where the tour sends a person to find a bill: the chosen topic's bills,
+  // or all of them.
+  const billsHref = topic
+    ? topicBillsHref(topic, currentGeneralCourt)
+    : maple.billSearch()
+  const billsLabel = topicName
+    ? t("done.topicBills", { topic: topicName })
+    : t("done.allBills")
 
   // The practice letter: where the person stands, why, what they want done,
   // then who they are, as a letter is signed.
@@ -409,25 +405,28 @@ export function GuidedSignUpView({
 
   const write = (part: Part, value: string) => {
     setParts({ ...parts, [part]: value })
-    setCopied(false)
+    setCopied(null)
   }
 
   const copyLetter = async () => {
     try {
       await navigator.clipboard.writeText(letter.join("\n\n"))
-      setCopied(true)
+      setCopied("copied")
     } catch {
-      // No clipboard here (an older browser, or permission refused): the
-      // letter is on the page to select by hand.
+      // No clipboard here (an older browser, or permission refused). Select
+      // the letter, so it is a step from copied by hand, and say so: a button
+      // that does nothing gets pressed again.
+      if (letterRef.current)
+        window.getSelection()?.selectAllChildren(letterRef.current)
+      setCopied("failed")
     }
   }
 
   const startOver = () => {
-    setTopic(null)
     setPosition(null)
     setParts(NO_PARTS)
-    setCopied(false)
-    go("welcome")
+    setCopied(null)
+    onChange({ step: "welcome", topic: null })
   }
 
   const heading = (text: string) => (
@@ -502,7 +501,9 @@ export function GuidedSignUpView({
                     key={key}
                     type="button"
                     aria-pressed={topic === key}
-                    onClick={() => setTopic(topic === key ? null : key)}
+                    onClick={() =>
+                      onChange({ topic: topic === key ? null : key })
+                    }
                   >
                     {topic === key && <CheckIcon aria-hidden="true" />}
                     {tHome(`topics.${key}`)}
@@ -582,7 +583,7 @@ export function GuidedSignUpView({
                       checked={position === p}
                       onChange={() => {
                         setPosition(p)
-                        setCopied(false)
+                        setCopied(null)
                       }}
                     />
                   ))}
@@ -613,7 +614,7 @@ export function GuidedSignUpView({
                   <h3 className="subheading" id={`${fieldId}-letter`}>
                     {t("practice.letter.heading")}
                   </h3>
-                  <Letter>
+                  <Letter ref={letterRef}>
                     {letter.map((paragraph, i) => (
                       <p key={i}>{paragraph}</p>
                     ))}
@@ -627,7 +628,7 @@ export function GuidedSignUpView({
                       {t("practice.letter.copy")}
                     </Button>
                     <span role="status">
-                      {copied ? t("practice.letter.copied") : ""}
+                      {copied ? t(`practice.letter.${copied}`) : ""}
                     </span>
                   </Actions>
                 </section>
@@ -721,10 +722,21 @@ export function GuidedSignUpView({
               {heading(
                 authenticated ? t("done.heading") : t("done.headingNoAccount")
               )}
-              {authenticated && emailVerified === false && (
-                <p className="lead-text">{t("done.verify")}</p>
-              )}
-              {!authenticated && (
+              {/* One thing to do next: for a person with an account, find a
+                  bill; for one without, make the account. */}
+              {authenticated ? (
+                <>
+                  {emailVerified === false && (
+                    <p className="lead-text">{t("done.verify")}</p>
+                  )}
+                  <p className="lead-text">{t("done.findBill")}</p>
+                  <Actions className="mt-0">
+                    <Internal href={billsHref} className="btn btn-primary">
+                      {billsLabel}
+                    </Internal>
+                  </Actions>
+                </>
+              ) : (
                 <>
                   <p className="lead-text">{t("done.noAccount")}</p>
                   <Actions className="mt-0">
@@ -736,17 +748,11 @@ export function GuidedSignUpView({
               )}
               <h3 className="subheading">{t("done.next")}</h3>
               <LinkList>
-                <li>
-                  {topic && topicName ? (
-                    <Internal href={topicBillsHref(topic, currentGeneralCourt)}>
-                      {t("done.topicBills", { topic: topicName })}
-                    </Internal>
-                  ) : (
-                    <Internal href={maple.billSearch()}>
-                      {t("done.allBills")}
-                    </Internal>
-                  )}
-                </li>
+                {!authenticated && (
+                  <li>
+                    <Internal href={billsHref}>{billsLabel}</Internal>
+                  </li>
+                )}
                 {showHearings && (
                   <li>
                     <Internal href="/hearings">{t("done.hearings")}</Internal>
@@ -782,32 +788,52 @@ export function GuidedSignUpView({
   )
 }
 
-/** The tab's session storage, where there is one. */
-const sessionStore = () => {
-  try {
-    return typeof window === "undefined" ? undefined : window.sessionStorage
-  } catch {
-    return undefined
-  }
-}
-
 /** The guided sign-up with the site's own sign-up and legislator pickers. */
 export function GuidedSignUp() {
   const dispatch = useAppDispatch()
   const { authenticated, user } = useAuth()
   const { hearingsAndTranscriptions } = useFlags()
-  const { step } = useRouter().query
+  const router = useRouter()
+  const { step: stepNamed, topic: topicNamed, ...others } = router.query
+  const step = isStep(stepNamed) ? stepNamed : "welcome"
+  const topic = isTopic(topicNamed) ? topicNamed : null
+
+  // The step and the topic are kept in the address. A new step is a new entry
+  // in the browser's history, so Back and Forward move a step at a time
+  // rather than out of the tour; a reload stays where it is; and the link in
+  // the verification email, which leads back to the address it was sent
+  // from, returns to the account step. Whatever else the address carries
+  // (such as ?guidedSignUp=enabled) is kept.
+  const change: GuidedSignUpViewProps["onChange"] = to => {
+    const toStep = to.step ?? step
+    const toTopic = to.topic === undefined ? topic : to.topic
+    const url = {
+      pathname: router.pathname,
+      query: {
+        ...others,
+        ...(toStep !== "welcome" && { step: toStep }),
+        ...(toTopic && { topic: toTopic })
+      }
+    }
+    // Shallow, so the page is not fetched again; and without the router's
+    // scroll to the top of the page, since the tour scrolls to its own top.
+    const options = { shallow: true, scroll: false }
+    if (toStep === step) router.replace(url, undefined, options)
+    else router.push(url, undefined, options)
+  }
+
   return (
     <GuidedSignUpView
+      step={step}
+      topic={topic}
+      onChange={change}
       authenticated={authenticated}
       emailVerified={user?.emailVerified}
       onSignUp={() => dispatch(authStepChanged("userSignUp"))}
       onSignIn={() => dispatch(authStepChanged("signIn"))}
       onOrgSignUp={() => dispatch(authStepChanged("orgSignUp"))}
       legislatorPicker={authenticated ? <YourLegislators /> : null}
-      initialStep={isStep(step) ? step : undefined}
       showHearings={hearingsAndTranscriptions}
-      storage={sessionStore()}
     />
   )
 }

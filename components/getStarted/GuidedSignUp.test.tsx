@@ -1,11 +1,17 @@
 import "@testing-library/jest-dom"
 import { act, fireEvent, render, screen } from "@testing-library/react"
+import { useRouter } from "next/router"
+import { useState } from "react"
+import { useAuth } from "components/auth/redux"
+import { useAppDispatch } from "components/hooks"
+import type { TopicKey } from "components/homepage/TopicChips"
 import { topicBillsHref } from "components/homepage/topicSubtopics"
 import { currentGeneralCourt } from "functions/src/shared"
 import {
+  GuidedSignUp,
   GuidedSignUpView,
   GuidedSignUpViewProps,
-  STORAGE_KEY
+  Step
 } from "./GuidedSignUp"
 
 // The view takes the sign-up and the pickers as props; the pieces that reach
@@ -18,6 +24,10 @@ jest.mock("components/hooks", () => ({ useAppDispatch: jest.fn() }))
 jest.mock("components/EditProfilePage/YourLegislators", () => ({
   YourLegislators: () => null
 }))
+jest.mock("components/featureFlags", () => ({
+  useFlags: () => ({ hearingsAndTranscriptions: false })
+}))
+jest.mock("next/router", () => ({ useRouter: jest.fn() }))
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -37,33 +47,40 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
-const view = (props: Partial<GuidedSignUpViewProps> = {}) => (
-  <GuidedSignUpView
-    authenticated={false}
-    onSignUp={jest.fn()}
-    onSignIn={jest.fn()}
-    onOrgSignUp={jest.fn()}
-    legislatorPicker={<div data-testid="pickers" />}
-    {...props}
-  />
-)
+/** The view with a stand-in for the page, which keeps the step and the topic
+ * (the page keeps them in its address). `step` and `topic` are where it
+ * opens. */
+const Tour = ({
+  step = "welcome",
+  topic = null,
+  ...props
+}: Partial<GuidedSignUpViewProps>) => {
+  const [at, setAt] = useState<{ step: Step; topic: TopicKey | null }>({
+    step,
+    topic
+  })
+  return (
+    <GuidedSignUpView
+      authenticated={false}
+      onSignUp={jest.fn()}
+      onSignIn={jest.fn()}
+      onOrgSignUp={jest.fn()}
+      legislatorPicker={<div data-testid="pickers" />}
+      {...props}
+      step={at.step}
+      topic={at.topic}
+      onChange={to => setAt(was => ({ ...was, ...to }))}
+    />
+  )
+}
+
+const view = (props: Partial<GuidedSignUpViewProps> = {}) => <Tour {...props} />
 
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }))
 
 const stepHeading = (name: string) =>
   screen.getByRole("heading", { level: 2, name })
-
-/** A stand-in for the tab's session storage. */
-const fakeStorage = (saved?: object) => {
-  const items = new Map<string, string>()
-  if (saved) items.set(STORAGE_KEY, JSON.stringify(saved))
-  return {
-    items,
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value)
-  }
-}
 
 describe("GuidedSignUpView", () => {
   it("opens on what the tour covers, under the page's one h1", () => {
@@ -104,6 +121,11 @@ describe("GuidedSignUpView", () => {
     expect(scrollIntoView).not.toHaveBeenCalled()
     click("welcome.start")
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    // A jump, not the site's smooth scroll.
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: "start",
+      behavior: "instant"
+    })
     expect(stepHeading("topic.heading")).toHaveFocus()
     click("continue")
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
@@ -117,7 +139,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("marks one topic as chosen, and none when it is pressed again", () => {
-    render(view({ initialStep: "topic" }))
+    render(view({ step: "topic" }))
     const pressed = () =>
       screen
         .getAllByRole("button", { pressed: true })
@@ -132,7 +154,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("lists the six stages from the Learn pages and marks the hearing", () => {
-    render(view({ initialStep: "process" }))
+    render(view({ step: "process" }))
     expect(screen.getAllByRole("listitem")).toHaveLength(6)
     expect(screen.getAllByText("process.yourMoment")).toHaveLength(1)
     expect(screen.getByText("chapter.2.title").closest("li")).toHaveTextContent(
@@ -144,7 +166,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("puts what is typed together as a letter, and keeps it across steps", () => {
-    render(view({ initialStep: "practice" }))
+    render(view({ step: "practice" }))
     // Nothing typed, no letter.
     expect(
       screen.queryByRole("heading", { name: "practice.letter.heading" })
@@ -177,7 +199,7 @@ describe("GuidedSignUpView", () => {
   it("copies the letter, and says so", async () => {
     const writeText = jest.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })
-    render(view({ initialStep: "practice" }))
+    render(view({ step: "practice" }))
     fireEvent.change(screen.getByLabelText("practice.parts.ask.label"), {
       target: { value: "Please pass it." }
     })
@@ -190,8 +212,27 @@ describe("GuidedSignUpView", () => {
     )
   })
 
+  it("selects the letter and says so where it cannot be copied", async () => {
+    const writeText = jest.fn().mockRejectedValue(new Error("not allowed"))
+    Object.assign(navigator, { clipboard: { writeText } })
+    render(view({ step: "practice" }))
+    fireEvent.change(screen.getByLabelText("practice.parts.ask.label"), {
+      target: { value: "Please pass it." }
+    })
+    await act(async () => click("practice.letter.copy"))
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "practice.letter.failed"
+    )
+    expect(window.getSelection()?.toString()).toContain("Please pass it.")
+    // Typing again clears the message with the letter it was about.
+    fireEvent.change(screen.getByLabelText("practice.parts.ask.label"), {
+      target: { value: "Please pass it this session." }
+    })
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
   it("ties the practice to the topic chosen, when there is one", () => {
-    render(view({ initialStep: "topic" }))
+    render(view({ step: "topic" }))
     click("topics.housing")
     click("continue")
     click("continue")
@@ -203,7 +244,7 @@ describe("GuidedSignUpView", () => {
   it("says what MAPLE keeps and shows before asking for an account", () => {
     const onSignUp = jest.fn()
     const onSignIn = jest.fn()
-    render(view({ initialStep: "account", onSignUp, onSignIn }))
+    render(view({ step: "account", onSignUp, onSignIn }))
     // The sign-up's own privacy lines (auth.json), not a second copy.
     expect(screen.getByText("infoStored")).toBeInTheDocument()
     expect(screen.getByText("infoShared")).toBeInTheDocument()
@@ -219,8 +260,8 @@ describe("GuidedSignUpView", () => {
   })
 
   it("moves on to the legislators once the person has signed in", () => {
-    const { rerender } = render(view({ initialStep: "account" }))
-    rerender(view({ initialStep: "account", authenticated: true }))
+    const { rerender } = render(view({ step: "account" }))
+    rerender(view({ step: "account", authenticated: true }))
     expect(stepHeading("legislators.heading")).toBeInTheDocument()
     expect(screen.getByTestId("pickers")).toBeInTheDocument()
     // Back at the account step, a signed-in person is told so and goes on.
@@ -230,14 +271,14 @@ describe("GuidedSignUpView", () => {
   })
 
   it("sends a signed-out person back to the account step for the pickers", () => {
-    render(view({ initialStep: "legislators" }))
+    render(view({ step: "legislators" }))
     expect(screen.queryByTestId("pickers")).not.toBeInTheDocument()
     click("legislators.toAccount")
     expect(stepHeading("account.heading")).toBeInTheDocument()
   })
 
   it("does not tell a person without an account that they are set up", () => {
-    render(view({ initialStep: "account" }))
+    render(view({ step: "account" }))
     click("account.skip")
     expect(stepHeading("done.headingNoAccount")).toBeInTheDocument()
     expect(screen.getByText("done.noAccount")).toBeInTheDocument()
@@ -246,7 +287,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("ends with the chosen topic's bills, or all bills with none chosen", () => {
-    const { unmount } = render(view({ initialStep: "topic" }))
+    const { unmount } = render(view({ step: "topic" }))
     click("topics.housing")
     // Process, practice, then the account step, skipped.
     click("continue")
@@ -258,20 +299,36 @@ describe("GuidedSignUpView", () => {
     ).toHaveAttribute("href", topicBillsHref("housing", currentGeneralCourt))
     unmount()
 
-    render(view({ initialStep: "done" }))
+    render(view({ step: "done" }))
     expect(screen.getByRole("link", { name: "done.allBills" })).toHaveAttribute(
       "href",
       "/bills"
     )
   })
 
+  it("gives a person with an account one thing to do next: find a bill", () => {
+    render(view({ step: "done", topic: "housing", authenticated: true }))
+    expect(stepHeading("done.heading")).toBeInTheDocument()
+    expect(screen.getByText("done.findBill")).toBeInTheDocument()
+    // Once, as the page's button, and not again in the list beneath.
+    const bills = screen.getAllByRole("link", {
+      name: "done.topicBills(topics.housing)"
+    })
+    expect(bills).toHaveLength(1)
+    expect(bills[0]).toHaveClass("btn-primary")
+    expect(bills[0]).toHaveAttribute(
+      "href",
+      topicBillsHref("housing", currentGeneralCourt)
+    )
+  })
+
   it("links to the hearings only where the hearings page is on", () => {
-    const { unmount } = render(view({ initialStep: "done" }))
+    const { unmount } = render(view({ step: "done" }))
     expect(
       screen.queryByRole("link", { name: "done.hearings" })
     ).not.toBeInTheDocument()
     unmount()
-    render(view({ initialStep: "done", showHearings: true }))
+    render(view({ step: "done", showHearings: true }))
     expect(screen.getByRole("link", { name: "done.hearings" })).toHaveAttribute(
       "href",
       "/hearings"
@@ -279,9 +336,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("reminds a signed-in person to verify their email", () => {
-    render(
-      view({ initialStep: "done", authenticated: true, emailVerified: false })
-    )
+    render(view({ step: "done", authenticated: true, emailVerified: false }))
     expect(stepHeading("done.heading")).toBeInTheDocument()
     expect(screen.getByText("done.verify")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "done.profile" })).toHaveAttribute(
@@ -290,42 +345,107 @@ describe("GuidedSignUpView", () => {
     )
   })
 
-  it("returns to the step and the topic the tab left off at", () => {
-    const storage = fakeStorage({ step: "practice", topic: "housing" })
-    render(view({ storage }))
+  it("starts over with nothing chosen and nothing typed", () => {
+    render(view({ step: "practice", topic: "housing" }))
+    fireEvent.change(screen.getByLabelText("practice.parts.why.label"), {
+      target: { value: "I work Sundays." }
+    })
+    click("continue")
+    click("account.skip")
+    click("done.startOver")
+    expect(stepHeading("welcome.heading")).toBeInTheDocument()
+    click("welcome.start")
+    expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0)
+    click("continue")
+    click("continue")
+    expect(screen.getByLabelText("practice.parts.why.label")).toHaveValue("")
+  })
+})
+
+describe("GuidedSignUp", () => {
+  /** The page at an address: /get-started with this query. */
+  const address = (query: Record<string, string>) => {
+    const push = jest.fn()
+    const replace = jest.fn()
+    jest.mocked(useRouter).mockReturnValue({
+      pathname: "/get-started",
+      query,
+      push,
+      replace
+    } as any)
+    return { push, replace }
+  }
+  const quietly = { shallow: true, scroll: false }
+
+  beforeEach(() => {
+    jest.mocked(useAuth).mockReturnValue({ authenticated: false } as any)
+    jest.mocked(useAppDispatch).mockReturnValue(jest.fn())
+  })
+
+  it("takes the step and the topic from the address", () => {
+    address({ step: "practice", topic: "housing" })
+    render(<GuidedSignUp />)
     expect(stepHeading("practice.heading")).toBeInTheDocument()
     expect(
       screen.getByText(/practice\.leadTopic\(topics\.housing\)/)
     ).toBeInTheDocument()
+  })
+
+  it("opens on the welcome when the address names no step it knows", () => {
+    address({ step: "nowhere", topic: "weather" })
+    render(<GuidedSignUp />)
+    expect(stepHeading("welcome.heading")).toBeInTheDocument()
+  })
+
+  it("makes each step an entry in the browser's history, so Back goes back a step", () => {
+    // What else the address carries, such as the flag's switch, is kept.
+    const { push, replace } = address({
+      guidedSignUp: "enabled",
+      step: "topic"
+    })
+    render(<GuidedSignUp />)
     click("continue")
-    expect(JSON.parse(storage.items.get(STORAGE_KEY)!)).toEqual({
-      step: "account",
-      topic: "housing"
-    })
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { guidedSignUp: "enabled", step: "process" }
+      },
+      undefined,
+      quietly
+    )
+    expect(replace).not.toHaveBeenCalled()
   })
 
-  it("opens on the step the address names, over one kept in the tab", () => {
-    const storage = fakeStorage({ step: "practice", topic: "housing" })
-    render(view({ storage, initialStep: "account" }))
-    expect(stepHeading("account.heading")).toBeInTheDocument()
+  it("changes the topic in place, without a new entry", () => {
+    const { push, replace } = address({ step: "topic" })
+    render(<GuidedSignUp />)
+    click("topics.housing")
+    expect(replace).toHaveBeenCalledWith(
+      { pathname: "/get-started", query: { step: "topic", topic: "housing" } },
+      undefined,
+      quietly
+    )
+    expect(push).not.toHaveBeenCalled()
   })
 
-  it("starts from the top when what the tab kept cannot be read", () => {
-    const storage = fakeStorage()
-    storage.items.set(STORAGE_KEY, "not json")
-    render(view({ storage }))
-    expect(stepHeading("welcome.heading")).toBeInTheDocument()
-  })
-
-  it("starts over with nothing chosen", () => {
-    const storage = fakeStorage({ step: "done", topic: "housing" })
-    render(view({ storage }))
+  it("carries the topic from step to step, and drops it on starting over", () => {
+    const { push } = address({ step: "done", topic: "housing" })
+    render(<GuidedSignUp />)
+    click("back")
+    expect(push).toHaveBeenLastCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "legislators", topic: "housing" }
+      },
+      undefined,
+      quietly
+    )
     click("done.startOver")
-    expect(stepHeading("welcome.heading")).toBeInTheDocument()
-    expect(JSON.parse(storage.items.get(STORAGE_KEY)!)).toEqual({
-      step: "welcome",
-      topic: null
-    })
+    expect(push).toHaveBeenLastCalledWith(
+      { pathname: "/get-started", query: {} },
+      undefined,
+      quietly
+    )
   })
 })
 
