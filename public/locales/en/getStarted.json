@@ -1,0 +1,62 @@
+{
+  "title": "Get Started With MAPLE",
+  "subhead": "A short tour of how testimony works in Massachusetts, ending with your own MAPLE account.",
+  "progress": "Step {{current}} of {{total}}",
+  "back": "Back",
+  "continue": "Continue",
+  "welcome": {
+    "heading": "What You Will Do",
+    "items": [
+      "Pick a topic you care about",
+      "See how a bill becomes law",
+      "Practice writing testimony",
+      "Create your account",
+      "Choose your legislators"
+    ],
+    "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
+    "start": "Get Started"
+  },
+  "topic": {
+    "heading": "Pick a Topic",
+    "lead": "Choose one topic to start with. At the end you will get a link to this session's bills on it. You can skip this step."
+  },
+  "process": {
+    "heading": "How a Bill Becomes Law",
+    "yourMoment": "Where you come in",
+    "fullGuide": "Read the full guide to the legislative process"
+  },
+  "practice": {
+    "heading": "Practice Writing Testimony",
+    "lead": "Try it here first. Nothing you type on this page is saved or sent.",
+    "position": "Your position",
+    "endorse": "Endorse",
+    "neutral": "Neutral",
+    "oppose": "Oppose",
+    "after": "When you find a bill, MAPLE's testimony form walks you through these same parts.",
+    "tipsLink": "Read more testimony writing tips"
+  },
+  "account": {
+    "heading": "Create Your Account",
+    "lead": "An account lets you publish testimony and save your legislators to your profile.",
+    "create": "Create Account",
+    "signIn": "I Already Have an Account",
+    "org": "Sign up as an organization instead",
+    "skip": "Skip for Now",
+    "signedIn": "You are signed in."
+  },
+  "legislators": {
+    "heading": "Choose Your Legislators",
+    "lead": "Pick your state representative and senator. They are saved to your profile.",
+    "needAccount": "Create an account or sign in to save your legislators.",
+    "toAccount": "Back to the Account Step"
+  },
+  "done": {
+    "heading": "You're Set Up",
+    "verify": "Check your inbox for a link to verify your email address.",
+    "next": "Where to Go Next",
+    "topicBills": "Browse bills on {{topic}}",
+    "allBills": "Browse all bills",
+    "profile": "Finish your profile",
+    "learn": "Keep learning"
+  }
+}

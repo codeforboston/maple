@@ -383,6 +383,9 @@ const indexValues = (topic: TopicKey) =>
     subtopics.map(subtopic => `${category} > ${subtopic}`)
   )
 
+/** The homepage topics' keys, in the order the homepage lists them. */
+export const TOPIC_KEYS = Object.keys(SUBTOPICS) as TopicKey[]
+
 /**
  * The bills page with a topic's subtopics selected in its Topics filter, and
  * the current session, as the page opens by default. The bills page keeps its
