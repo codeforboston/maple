@@ -136,9 +136,14 @@ describe("mentionPattern", () => {
 })
 
 describe("excerptAt", () => {
-  it("quotes a short paragraph whole", () => {
-    expect(excerptAt("I support  H.94.\nThank you.", 10)).toBe(
+  it("quotes from the sentence that names the bill", () => {
+    expect(excerptAt("I support  H.94.\nThank you.", 11)).toBe(
       "I support H.94. Thank you."
+    )
+    // What a speaker says of themselves first stays out.
+    const text = "I live at 12 Example St.  Apt 3. I support H.94 today."
+    expect(excerptAt(text, text.indexOf("H.94"))).toBe(
+      "… I support H.94 today."
     )
   })
 
@@ -185,15 +190,37 @@ describe("mentions", () => {
     expect(findMentions(transcripts, "HD9")).toEqual([])
   })
 
-  it("quotes moments a while apart, or in another video, the fullest of each stretch", () => {
+  it("quotes moments a while apart, or in another video, one of each stretch", () => {
     const chosen = spreadOut(findMentions(transcripts, "H94"), 3)
-    // 60s and 70s are one stretch; the longer paragraph stands for it.
+    // 60s and 70s are one stretch; the one that takes a side stands for it.
     expect(chosen.map(m => [m.video, m.start])).toEqual([
-      [0, 70_000],
+      [0, 60_000],
       [0, 400_000],
       [0, 900_000]
     ])
     expect(spreadOut(findMentions(transcripts, "H94"), 9)).toHaveLength(4)
+  })
+
+  it("quotes people taking a side before the bill named in passing", () => {
+    const heard = [
+      {
+        video: 0,
+        paragraphs: [
+          paragraph(10_000, "Next on the agenda, H.94, filed by Rep. Example."),
+          paragraph(500_000, "H.94 would change the rules."),
+          paragraph(900_000, "We oppose H.94 as written."),
+          paragraph(1_500_000, "I urge you to pass H.94.")
+        ]
+      }
+    ]
+    const mentions = findMentions(heard, "H94")
+    // Both sides' speakers, then the first named in passing, in time order.
+    expect(spreadOut(mentions, 3).map(m => m.start)).toEqual([
+      10_000, 900_000, 1_500_000
+    ])
+    expect(spreadOut(mentions, 2).map(m => m.start)).toEqual([
+      900_000, 1_500_000
+    ])
   })
 
   it("counts how often each bill was named", () => {

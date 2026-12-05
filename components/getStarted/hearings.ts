@@ -327,26 +327,27 @@ const APART = 90 * 1000
 
 /**
  * The words around a place in a paragraph: from the start of its sentence,
- * as far as an excerpt goes, cut at a word. A paragraph short enough is
- * quoted whole.
+ * as far as an excerpt goes, cut at a word. Starting at the sentence that
+ * names the bill, rather than the paragraph, keeps out what a speaker said
+ * about themselves first, such as where they live.
  */
 export const excerptAt = (text: string, index: number) => {
   const words = text.replace(/\s+/g, " ").trim()
-  if (words.length <= EXCERPT_LENGTH) return words
+  // The place, counted in the text as its spaces were just tidied.
+  const at = text.slice(0, index).replace(/\s+/g, " ").replace(/^ /, "").length
   // The sentence the place is in starts after the last full stop before it.
   const sentence = Math.max(
-    words.lastIndexOf(". ", index),
-    words.lastIndexOf("? ", index),
-    words.lastIndexOf("! ", index)
+    words.lastIndexOf(". ", at),
+    words.lastIndexOf("? ", at),
+    words.lastIndexOf("! ", at)
   )
   const from = sentence < 0 ? 0 : sentence + 2
+  const lead = from > 0 ? "… " : ""
   const rest = words.slice(from)
-  if (rest.length <= EXCERPT_LENGTH) return `${from > 0 ? "… " : ""}${rest}`
+  if (rest.length <= EXCERPT_LENGTH) return `${lead}${rest}`
   const cut = rest.slice(0, EXCERPT_LENGTH)
   const end = cut.lastIndexOf(" ")
-  return `${from > 0 ? "… " : ""}${cut
-    .slice(0, end > 0 ? end : EXCERPT_LENGTH)
-    .trimEnd()}…`
+  return `${lead}${cut.slice(0, end > 0 ? end : EXCERPT_LENGTH).trimEnd()}…`
 }
 
 /** Every paragraph of a hearing's transcripts that names a bill, in order. */
@@ -374,12 +375,20 @@ export const findMentions = (
 }
 
 /**
+ * Words that mark a speaker taking a side on a bill, rather than naming it in
+ * passing (as a chair reading the agenda does).
+ */
+const STANCE =
+  /\b(support|supports|supporting|oppose|opposes|opposed|opposition|testify|testifying|urge|urging|in favor|favorabl[ey]|concerns?|against|ask you|asking you|pass this|report)\b/i
+
+/**
  * A few of a bill's mentions to quote, from different stretches of the
- * hearing. Mentions close together (within a minute and a half of the first,
- * in the same video) are one stretch, usually one speaker, and the fullest
- * of them stands for it: the first is often the chair calling a witness
- * ("Is Deb here? You're testifying on S.51?"), and the next the witness
- * saying who they are and why they came.
+ * hearing, in the order they were said. Mentions close together (within a
+ * minute and a half of the first, in the same video) are one stretch,
+ * usually one speaker, and one of them stands for it: one where the speaker
+ * takes a side, and the fullest, since the first is often the chair calling
+ * a witness ("Is Deb here?"). Stretches where someone takes a side come
+ * before those where the bill is only named, such as the agenda read aloud.
  */
 export const spreadOut = (mentions: Mention[], count: number) => {
   const stretches: Mention[][] = []
@@ -393,13 +402,19 @@ export const spreadOut = (mentions: Mention[], count: number) => {
       stretch.push(mention)
     else stretches.push([mention])
   }
-  return stretches
-    .slice(0, count)
-    .map(stretch =>
-      stretch.reduce((best, mention) =>
-        mention.excerpt.length > best.excerpt.length ? mention : best
-      )
+  // In each stretch, the paragraph that takes a side, and the fullest.
+  const weight = (mention: Mention) =>
+    (STANCE.test(mention.excerpt) ? 1e6 : 0) + mention.excerpt.length
+  const fullest = stretches.map(stretch =>
+    stretch.reduce((best, mention) =>
+      weight(mention) > weight(best) ? mention : best
     )
+  )
+  const sided = fullest.filter(mention => STANCE.test(mention.excerpt))
+  const named = fullest.filter(mention => !STANCE.test(mention.excerpt))
+  return [...sided, ...named]
+    .slice(0, count)
+    .sort((a, b) => a.video - b.video || a.start - b.start)
 }
 
 /** How many times each of some bills was named at a hearing. */
