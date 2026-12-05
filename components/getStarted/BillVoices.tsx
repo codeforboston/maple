@@ -71,10 +71,13 @@ export const pickVoices = (
       : []
   })
 
+/* Doubled, to outrank the bill card's own rule for the lists inside it. */
 const Quotes = styled.ul`
-  list-style: none;
-  margin: 0 0 0.5rem;
-  padding: 0;
+  && {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+  }
   display: grid;
   row-gap: 0.5rem;
 
