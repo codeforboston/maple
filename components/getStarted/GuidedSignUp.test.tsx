@@ -17,6 +17,7 @@ import { currentGeneralCourt } from "functions/src/shared"
 import {
   billIdFrom,
   followIdsFrom,
+  hearingFrom,
   GuidedSignUp,
   GuidedSignUpView,
   GuidedSignUpViewProps,
@@ -24,6 +25,7 @@ import {
   Step,
   TourBill
 } from "./GuidedSignUp"
+import type { IssueKey } from "./issues"
 
 // The view takes the sign-up and the pickers as props; the pieces that reach
 // Firebase are not loaded here.
@@ -67,12 +69,42 @@ jest.mock("./FollowPicker", () => ({
     )
   }
 }))
-// The bill search is its own chunk, with the search libraries. On the page a
-// stand-in that chooses H100 takes its place.
-jest.mock("next/dynamic", () => () => {
+// The bill search, the issues, a hearing's bills and what was said at a
+// hearing are their own chunks, with the search libraries. On the page a
+// stand-in takes the place of each, told apart by the file it would load:
+// the search chooses H100; the issues choose housing, hearing 5367 or the
+// search; a hearing's bills choose H200 or go back; and each shows what else
+// it was handed.
+jest.mock("next/dynamic", () => (load: () => unknown) => {
   const { createElement } = jest.requireActual("react")
+  const file = String(load)
+  const handed = (testid: string, props: object) =>
+    createElement("div", { "data-testid": testid }, JSON.stringify(props))
+  const button = (name: string, onClick: () => void) =>
+    createElement("button", { onClick }, name)
+  if (file.includes("IssuePicker"))
+    return ({ onIssue, onHearing, onSearch, ...props }: any) =>
+      createElement(
+        "div",
+        null,
+        handed("issue-picker", props),
+        button("stub.issue", () => onIssue("housing")),
+        button("stub.hearing", () => onHearing(5367)),
+        button("stub.search", () => onSearch())
+      )
+  if (file.includes("HearingBills"))
+    return ({ onChoose, onBack, ...props }: any) =>
+      createElement(
+        "div",
+        null,
+        handed("hearing-bills", props),
+        button("stub.heard", () => onChoose("H200")),
+        button("stub.groups", () => onBack())
+      )
+  if (file.includes("HearingVoices"))
+    return (props: object) => handed("hearing-voices", props)
   return ({ onChoose }: { onChoose: (id: string) => void }) =>
-    createElement("button", { onClick: () => onChoose("H100") }, "stub.pick")
+    button("stub.pick", () => onChoose("H100"))
 })
 
 jest.mock("next-i18next", () => ({
@@ -95,8 +127,12 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
-/** What the stand-in for the bill search is called: one button. */
+/** What the stand-ins for the bill search, the issues and a hearing's bills
+ * are called: a button each. */
 const PICK = "stub.pick"
+const ISSUE = "stub.issue"
+const HEARING = "stub.hearing"
+const HEARD = "stub.heard"
 
 /** A bill as the page hands it to the view once it has loaded. */
 const BILL: TourBill = {
@@ -121,25 +157,33 @@ const BILL: TourBill = {
 /** A day in the middle of the bill's session, when nothing is ending. */
 const MIDSESSION = new Date(2026, 1, 15)
 
-/** The view with a stand-in for the page, which keeps the step, the topic
- * and the bill (the page keeps them in its address, and loads the bill).
- * `step`, `topic` and `bill` are where it opens. Its bill search is one
- * button, which chooses H100. */
+/** The view with a stand-in for the page, which keeps the step, the topic,
+ * the issue and its hearing, and the bill (the page keeps them in its
+ * address, and loads the bill). `step`, `topic`, `issue`, `hearing` and
+ * `bill` are where it opens. Its bill search is one button, which chooses
+ * H100; its issues are two, which choose housing and hearing 5367; and a
+ * hearing's bills are one, which chooses H200. */
 const Tour = ({
   step = "welcome",
   topic = null,
+  issue = null,
+  hearing = null,
   bill = null,
   ...props
 }: Partial<GuidedSignUpViewProps>) => {
   const [at, setAt] = useState<{
     step: Step
     topic: TopicKey | null
+    issue: IssueKey | null
+    hearing: number | "all" | null
     bill: TourBill | null
-  }>({ step, topic, bill })
+  }>({ step, topic, issue, hearing, bill })
   const onChange: GuidedSignUpViewProps["onChange"] = to =>
     setAt(was => ({
       step: to.step ?? was.step,
       topic: to.topic === undefined ? was.topic : to.topic,
+      issue: to.issue === undefined ? was.issue : to.issue,
+      hearing: to.hearing === undefined ? was.hearing : to.hearing,
       bill:
         to.bill === undefined
           ? was.bill
@@ -160,8 +204,27 @@ const Tour = ({
       {...props}
       step={at.step}
       topic={at.topic}
+      issue={at.issue}
+      hearing={at.hearing}
       bill={at.bill}
       onChange={onChange}
+      issuePicker={
+        <>
+          <button onClick={() => onChange({ issue: "housing" })}>
+            {ISSUE}
+          </button>
+          <button
+            onClick={() =>
+              onChange({ step: "bill", hearing: 5367, bill: null })
+            }
+          >
+            {HEARING}
+          </button>
+        </>
+      }
+      hearingBills={
+        <button onClick={() => onChange({ bill: "H200" })}>{HEARD}</button>
+      }
       billPicker={
         <button onClick={() => onChange({ bill: "H100" })}>{PICK}</button>
       }
@@ -252,19 +315,28 @@ describe("GuidedSignUpView", () => {
     expect(stepHeading("account.heading")).toBeInTheDocument()
   })
 
-  it("marks one topic as chosen, and none when it is pressed again", () => {
+  it("offers the issues, and leaves a chosen one to introduce its parts", () => {
     render(view({ step: "topic" }))
-    const pressed = () =>
-      screen
-        .getAllByRole("button", { pressed: true })
-        .map(button => button.textContent)
-    expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0)
-    click("topics.housing")
-    expect(pressed()).toEqual(["topics.housing"])
-    click("topics.health")
-    expect(pressed()).toEqual(["topics.health"])
-    click("topics.health")
-    expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0)
+    expect(screen.getByText("topic.lead")).toBeInTheDocument()
+    click(ISSUE)
+    expect(screen.queryByText("topic.lead")).not.toBeInTheDocument()
+    expect(screen.getByText(ISSUE)).toBeInTheDocument()
+  })
+
+  it("goes from a part of an issue to its bills, in place of the search", () => {
+    render(view({ step: "topic", issue: "housing" }))
+    click(HEARING)
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    // The part introduces its own bills.
+    expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
+    click(HEARD)
+    expect(
+      screen.getByRole("heading", { level: 3, name: /^H\.200/ })
+    ).toBeInTheDocument()
+    // Another bill is chosen from the same part.
+    click("bill.change")
+    expect(screen.getByText(HEARD)).toBeInTheDocument()
   })
 
   it("lists the six stages from the Learn pages and marks the hearing", () => {
@@ -366,14 +438,15 @@ describe("GuidedSignUpView", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement()
   })
 
-  it("ties the practice to the topic chosen, when no bill is", () => {
-    render(view({ step: "topic" }))
-    click("topics.housing")
-    click("continue")
-    click("continue")
-    click("continue")
+  it("ties the practice to the issue or the topic chosen, when no bill is", () => {
+    const { unmount } = render(view({ step: "practice", topic: "housing" }))
     expect(
       screen.getByText(/practice\.leadTopic\(topics\.housing\)/)
+    ).toBeInTheDocument()
+    unmount()
+    render(view({ step: "practice", topic: "housing", issue: "taxes" }))
+    expect(
+      screen.getByText(/practice\.leadTopic\(issues\.taxes\)/)
     ).toBeInTheDocument()
   })
 
@@ -443,6 +516,34 @@ describe("GuidedSignUpView", () => {
     expect(screen.getByText(/bill\.pageHas/)).toBeInTheDocument()
     // Mid-session, nothing is said about the session ending.
     expect(screen.queryByText(/^bill\.session/)).not.toBeInTheDocument()
+  })
+
+  it("puts what was said at the bill's hearing ahead of what is on MAPLE", () => {
+    const { unmount } = render(
+      view({
+        step: "bill",
+        bill: BILL,
+        hearingVoices: <div data-testid="hearing" />
+      })
+    )
+    const headings = screen
+      .getAllByRole("heading", { level: 4 })
+      .map(heading => heading.textContent)
+    expect(headings.indexOf("hearing.heading")).toBe(
+      headings.indexOf("bill.saying") - 1
+    )
+    expect(screen.getByTestId("hearing")).toBeInTheDocument()
+    unmount()
+    // A bill that has had no hearing has no such part.
+    render(view({ step: "bill", bill: BILL }))
+    expect(screen.queryByText("hearing.heading")).not.toBeInTheDocument()
+  })
+
+  it("says what issue a link was set to look at", () => {
+    render(view({ issue: "technology", hearing: 5349 }))
+    expect(
+      screen.getByText("welcome.setTopic(issues.technology)")
+    ).toBeInTheDocument()
   })
 
   it("says so when no one has weighed in, or no one else has signed on", () => {
@@ -696,14 +797,7 @@ describe("GuidedSignUpView", () => {
   })
 
   it("ends with the chosen topic's bills, or all bills with none chosen", () => {
-    const { unmount } = render(view({ step: "topic" }))
-    click("topics.housing")
-    // The process, a bill, the draft, then the account step, skipped.
-    click("continue")
-    click("continue")
-    click("continue")
-    click("continue")
-    click("account.skip")
+    const { unmount } = render(view({ step: "done", topic: "housing" }))
     expect(
       screen.getByRole("link", { name: "done.topicBills(topics.housing)" })
     ).toHaveAttribute("href", topicBillsHref("housing", currentGeneralCourt))
@@ -826,9 +920,7 @@ describe("GuidedSignUpView", () => {
     expect(stepHeading("welcome.heading")).toBeInTheDocument()
     // In a session the topic and the bill may be the facilitator's.
     click("welcome.start")
-    expect(screen.getByRole("button", { pressed: true })).toHaveTextContent(
-      "topics.housing"
-    )
+    expect(stepHeading("topic.heading")).toBeInTheDocument()
     click("continue")
     expect(
       screen.getByRole("heading", { level: 3, name: /^H\.100/ })
@@ -927,16 +1019,125 @@ describe("GuidedSignUp", () => {
     expect(replace).not.toHaveBeenCalled()
   })
 
-  it("changes the topic in place, without a new entry", () => {
-    const { push, replace } = address({ step: "topic" })
+  it("chooses an issue in place, without a new entry", () => {
+    const { push, replace } = address({ step: "topic", topic: "housing" })
     render(<GuidedSignUp />)
-    click("topics.housing")
+    // The issues are handed the topic a link names, to list its own first.
+    expect(screen.getByTestId("issue-picker")).toHaveTextContent(
+      JSON.stringify({ topic: "housing", issue: null })
+    )
+    click(ISSUE)
     expect(replace).toHaveBeenCalledWith(
-      { pathname: "/get-started", query: { step: "topic", topic: "housing" } },
+      {
+        pathname: "/get-started",
+        query: { step: "topic", topic: "housing", issue: "housing" }
+      },
       undefined,
       quietly
     )
     expect(push).not.toHaveBeenCalled()
+  })
+
+  it("goes to a hearing's bills as a new step, and starts fresh on them", () => {
+    const { push } = address({ step: "topic", issue: "taxes", bill: "H100" })
+    render(<GuidedSignUp />)
+    click(HEARING)
+    // The bill chosen before belonged to another part.
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "taxes", hearing: "5367" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("leaves the issues for the search, without a hearing", () => {
+    const { push } = address({ step: "topic", issue: "taxes", hearing: "5367" })
+    render(<GuidedSignUp />)
+    click("stub.search")
+    expect(push).toHaveBeenCalledWith(
+      { pathname: "/get-started", query: { step: "bill", issue: "taxes" } },
+      undefined,
+      quietly
+    )
+  })
+
+  it("shows the bills of the hearing the address names, or of all the issue's", () => {
+    address({ step: "bill", issue: "housing", hearing: "5367" })
+    const { unmount } = render(<GuidedSignUp />)
+    expect(screen.getByTestId("hearing-bills")).toHaveTextContent(
+      JSON.stringify({ issue: "housing", hearing: 5367 })
+    )
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
+    unmount()
+    address({ step: "bill", issue: "housing", hearing: "all" })
+    render(<GuidedSignUp />)
+    expect(screen.getByTestId("hearing-bills")).toHaveTextContent(
+      JSON.stringify({ issue: "housing", hearing: "all" })
+    )
+  })
+
+  it("chooses a bill from a hearing in place, and goes back to the issue's parts", () => {
+    const { push, replace } = address({
+      step: "bill",
+      issue: "housing",
+      hearing: "5367"
+    })
+    render(<GuidedSignUp />)
+    click(HEARD)
+    expect(replace).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "housing", hearing: "5367", bill: "H200" }
+      },
+      undefined,
+      quietly
+    )
+    click("stub.groups")
+    expect(push).toHaveBeenCalledWith(
+      { pathname: "/get-started", query: { step: "topic", issue: "housing" } },
+      undefined,
+      quietly
+    )
+  })
+
+  it("quotes the hearing a person came through, or the last the bill was on", async () => {
+    jest.mocked(getBill).mockResolvedValue({
+      ...record,
+      hearingIds: ["hearing-5100", "hearing-5367", "hearing-5400"]
+    } as any)
+    address({ step: "bill", hearing: "5367", bill: "H100" })
+    const { unmount } = render(<GuidedSignUp />)
+    expect(await screen.findByTestId("hearing-voices")).toHaveTextContent(
+      JSON.stringify({ billId: "H100", hearingId: 5367 })
+    )
+    unmount()
+    // Reached by the search or a link, the bill says which hearings it had.
+    address({ step: "bill", bill: "H100" })
+    render(<GuidedSignUp />)
+    expect(await screen.findByTestId("hearing-voices")).toHaveTextContent(
+      JSON.stringify({ billId: "H100", hearingId: 5400 })
+    )
+  })
+
+  it("quotes no hearing for a bill that has had none", async () => {
+    address({ step: "bill", bill: "H100" })
+    render(<GuidedSignUp />)
+    await screen.findByRole("heading", { level: 3, name: /^H\.100/ })
+    expect(screen.queryByTestId("hearing-voices")).not.toBeInTheDocument()
+    expect(screen.queryByText("hearing.heading")).not.toBeInTheDocument()
+  })
+
+  it('takes a hearing\'s number or "all" for a part of an issue, and nothing else', () => {
+    expect(hearingFrom("5367")).toBe(5367)
+    expect(hearingFrom("all")).toBe("all")
+    expect(hearingFrom("0")).toBeNull()
+    expect(hearingFrom("53.6")).toBeNull()
+    expect(hearingFrom("hearing-5367")).toBeNull()
+    expect(hearingFrom(["5367"])).toBeNull()
+    expect(hearingFrom(undefined)).toBeNull()
   })
 
   it("loads the bill the address names, as a facilitator's link would", async () => {

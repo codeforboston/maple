@@ -1,5 +1,5 @@
 import { useTranslation } from "next-i18next"
-import { useId, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import {
   InstantSearch,
   useConfigure,
@@ -8,175 +8,62 @@ import {
   useSearchBox,
   useSortBy
 } from "react-instantsearch"
-import styled from "styled-components"
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter"
 import { Form, Spinner } from "components/bootstrap"
-import { formatBillId } from "components/formatting"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { topicIndexValues } from "components/homepage/topicSubtopics"
 import { billsRelevanceIndex } from "components/search/bills/useBillSort"
 import { getServerConfig } from "components/search/common"
-import { billsSearchParams } from "components/search/searchParams"
+import {
+  billsRelevanceSort,
+  billsSearchParams
+} from "components/search/searchParams"
 import { currentGeneralCourt } from "functions/src/shared"
+import { BillChoice, ChoiceList } from "./BillChoice"
+import { BillRecord, countUpcomingHearings } from "./hearings"
+
+export { BillChoice }
 
 /** A bill as the search returns it: the fields a choice shows. */
-export type BillChoiceRecord = {
-  number: string
-  title: string
-  /** The plain-language description written by AI, where a bill has one. */
-  summary?: string
-  currentCommittee?: string
-  /** In milliseconds. */
-  nextHearingAt?: number
-  testimonyCount: number
-  /** How many pieces of its testimony take each position. */
-  endorseCount?: number
-  opposeCount?: number
-  neutralCount?: number
-  primarySponsor?: string
-  /** How many legislators have signed on besides the lead sponsor. */
-  cosponsorCount?: number
-}
+export type BillChoiceRecord = BillRecord
 
 /** How many bills to offer at once: a phone's screen or two, to read and
  * choose from, rather than a list to page through. */
 const CHOICES = 5
 
-/** As long a summary as a choice shows. */
-const SUMMARY_LENGTH = 180
-
-// The site's bill search, ranked as Browse Bills ranks it under "Relevance":
-// by how well a bill matches what is typed, and with nothing typed, by how
-// much testimony it has. That is the tour's "most talked about".
+// The site's bill search, with the weights Browse Bills gives a bill's number,
+// title and text. The order comes from the index named below.
 const searchClient = new TypesenseInstantSearchAdapter({
   server: getServerConfig(),
   additionalSearchParameters: billsSearchParams
 }).searchClient
 
-const ChoiceList = styled.ul`
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  row-gap: 0.75rem;
-`
-
-/** A bill to choose: the whole card is the button. */
-const Choice = styled.button`
-  display: grid;
-  row-gap: 0.25rem;
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--maple-surface-border);
-  border-radius: var(--maple-radius-lg);
-  background: var(--maple-surface-base);
-  color: var(--maple-text-body);
-  text-align: left;
-
-  @media (hover: hover) {
-    &:hover {
-      background: var(--maple-color-blue-subtle-bg);
-      border-color: var(--maple-color-blue-subtle-border);
-    }
-  }
-  &:focus-visible {
-    outline: 2px solid var(--maple-brand-primary);
-    outline-offset: 2px;
-  }
-  .name {
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--maple-text-strong);
-  }
-  .summary,
-  .facts {
-    font-size: 0.9375rem;
-  }
-  .facts {
-    color: var(--maple-text-muted);
-  }
-  .voices {
-    color: var(--maple-text-strong);
-  }
-  .choose {
-    font-weight: 700;
-    color: var(--maple-brand-primary);
-  }
-`
-
-/** Browse Bills' own sort by the next hearing, soonest first. The tour pairs
+/** Browse Bills' sort by the next hearing, soonest first. The tour pairs
  * it with a filter to hearings still to come, as that page does. */
 const hearingsIndex = "bills/sort/nextHearingAt:asc"
 
-/** The two orders the tour offers. */
+/**
+ * Browse Bills' "Relevance" with the number of co-sponsors, not of testimony,
+ * settling ties. With nothing typed every bill ties, so the most co-sponsored
+ * come first; with words typed, the best matches still lead.
+ */
+export const cosponsoredIndex = `bills/sort/${billsRelevanceSort.replace(
+  "testimonyCount:desc",
+  "cosponsorCount:desc"
+)}`
+
+/**
+ * The orders the tour offers. Co-sponsors come first because every bill has
+ * that count from the day it is filed; testimony on MAPLE is still sparse,
+ * and hearings come in seasons, so that order is offered only while a bill
+ * has one coming.
+ */
 const ORDERS = [
+  { key: "cosponsored", index: cosponsoredIndex },
   { key: "talked", index: billsRelevanceIndex },
   { key: "hearings", index: hearingsIndex }
 ] as const
 type Order = (typeof ORDERS)[number]["key"]
-
-/** A summary cut to the length a choice shows. */
-const abridged = (text: string) =>
-  text.length > SUMMARY_LENGTH
-    ? `${text.slice(0, SUMMARY_LENGTH).trimEnd()}…`
-    : text
-
-/** One bill from the search, as a button that chooses it. */
-export function BillChoice({
-  bill,
-  onChoose
-}: {
-  bill: BillChoiceRecord
-  onChoose: (id: string) => void
-}) {
-  const { t } = useTranslation("getStarted")
-  const { t: tCommon } = useTranslation("common")
-  // A hearing still to come; one already held is the bill's history.
-  const hearing =
-    bill.nextHearingAt && bill.nextHearingAt >= Date.now()
-      ? new Date(bill.nextHearingAt)
-      : null
-  return (
-    <Choice type="button" onClick={() => onChoose(bill.number)}>
-      <span className="name">
-        {formatBillId(bill.number)}: {bill.title}
-      </span>
-      {bill.summary && (
-        <span className="summary">{abridged(bill.summary)}</span>
-      )}
-      {/* Who is weighing in, where anyone has: the point of looking. */}
-      {bill.testimonyCount > 0 && (
-        <span className="facts voices">
-          {t("bill.voicesShort", { count: bill.testimonyCount })}{" "}
-          {t("bill.positions", {
-            endorse: bill.endorseCount ?? 0,
-            oppose: bill.opposeCount ?? 0,
-            neutral: bill.neutralCount ?? 0
-          })}
-        </span>
-      )}
-      {/* The sponsor as Browse Bills words it. */}
-      {bill.primarySponsor && (
-        <span className="facts">
-          {tCommon("sponsor")}: {bill.primarySponsor}
-          {(bill.cosponsorCount ?? 0) > 0 &&
-            ` ${tCommon("bill.and_others", { count: bill.cosponsorCount })}`}
-        </span>
-      )}
-      {bill.currentCommittee && (
-        <span className="facts">
-          {tCommon("bill.committee")}: {bill.currentCommittee}
-        </span>
-      )}
-      {hearing && (
-        <span className="facts">
-          {tCommon("bill.hearing_scheduled_for", { date: hearing })}
-        </span>
-      )}
-      <span className="choose">{t("bill.choose")}</span>
-    </Choice>
-  )
-}
 
 function Search({
   topic,
@@ -191,14 +78,42 @@ function Search({
   // The search starts on the chosen topic's bills. A person whose bill is
   // filed under another topic can look through all of them.
   const [onTopic, setOnTopic] = useState(true)
-  // Which bills come first: the ones with the most testimony, or the ones
-  // with a hearing coming up, which is when a committee asks to hear from
-  // the public.
-  const [order, setOrder] = useState<Order>("talked")
+  // Which bills come first. See ORDERS.
+  const [order, setOrder] = useState<Order>("cosponsored")
   const { refine: sortBy } = useSortBy({
     items: ORDERS.map(({ key, index }) => ({ label: key, value: index }))
   })
   const [now] = useState(() => Date.now())
+  // Whether any bill here has a hearing still to come, which decides whether
+  // that order is offered. Late in a session few do, and those are bills
+  // filed late; asked for and found empty, the order reads as a dead end.
+  const topics = useMemo(
+    () => (topic && onTopic ? topicIndexValues(topic) : []),
+    [topic, onTopic]
+  )
+  const [hasHearings, setHasHearings] = useState(false)
+  useEffect(() => {
+    let wanted = true
+    countUpcomingHearings(currentGeneralCourt, topics).then(
+      count => wanted && setHasHearings(count > 0),
+      () => wanted && setHasHearings(false)
+    )
+    return () => {
+      wanted = false
+    }
+  }, [topics])
+  const choose = (to: Order) => {
+    setOrder(to)
+    sortBy(ORDERS.find(o => o.key === to)!.index)
+  }
+  // Left on hearings when the bills in view no longer have any, the search
+  // goes back to its first order.
+  useEffect(() => {
+    if (order === "hearings" && !hasHearings) choose("cosponsored")
+    // Only when the answer changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasHearings])
+  const orders = ORDERS.filter(({ key }) => key !== "hearings" || hasHearings)
   // The adapter turns these into the search's own filter, escaping the
   // subtopics' names. (Cast as the site's other searches cast theirs: the
   // hook's type leaves out the number of results.)
@@ -206,17 +121,13 @@ function Search({
     hitsPerPage: CHOICES,
     facetFilters: [
       `court:${currentGeneralCourt}`,
-      ...(topic && onTopic
-        ? [topicIndexValues(topic).map(value => `topics.lvl1:${value}`)]
+      ...(topics.length > 0
+        ? [topics.map(value => `topics.lvl1:${value}`)]
         : [])
     ],
     // Hearings still to come only, when those are asked for first.
     numericFilters: order === "hearings" ? [`nextHearingAt>=${now}`] : []
   } as any)
-  const choose = (to: Order) => {
-    setOrder(to)
-    sortBy(ORDERS.find(o => o.key === to)!.index)
-  }
   const { query, refine } = useSearchBox()
   const { hits } = useHits<BillChoiceRecord>()
   const { status, error } = useInstantSearch({ catchError: true })
@@ -249,7 +160,7 @@ function Search({
         <Form.Label as="legend" className="h6">
           {t("bill.search.order")}
         </Form.Label>
-        {ORDERS.map(({ key }) => (
+        {orders.map(({ key }) => (
           <Form.Check
             key={key}
             inline
@@ -308,7 +219,7 @@ export default function BillPicker(props: {
   onChoose: (id: string) => void
 }) {
   return (
-    <InstantSearch indexName={billsRelevanceIndex} searchClient={searchClient}>
+    <InstantSearch indexName={cosponsoredIndex} searchClient={searchClient}>
       <Search {...props} />
     </InstantSearch>
   )

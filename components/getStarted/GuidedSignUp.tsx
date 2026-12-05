@@ -14,9 +14,9 @@ import { formatBillId } from "components/formatting"
 import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
-import { CheckIcon } from "components/learn/icons"
 import BillVoices from "./BillVoices"
 import FollowPicker from "./FollowPicker"
+import { isIssue, IssueKey } from "./issues"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
 import { Internal, maple } from "components/links"
@@ -51,6 +51,15 @@ export const isTopic = (value: unknown): value is TopicKey =>
 export const billIdFrom = (value: unknown) =>
   typeof value === "string" && /^[a-z]{1,3}\d{1,6}$/i.test(value)
     ? value.toUpperCase()
+    : null
+
+/** The part of an issue named in the address: a hearing, by the
+ * Legislature's number for it, or "all" for every bill heard on the issue. */
+export const hearingFrom = (value: unknown): number | "all" | null =>
+  value === "all"
+    ? "all"
+    : typeof value === "string" && /^[1-9]\d{0,8}$/.test(value)
+    ? Number(value)
     : null
 
 /** How many people or organizations a link can suggest following. */
@@ -97,6 +106,9 @@ export type TourBill = {
   sponsor?: string
   sponsorId?: string
   cosponsorIds?: string[]
+  /** The hearings it has been on the agenda of, by the Legislature's number
+   * for each, in the order MAPLE learned of them. */
+  hearingIds?: number[]
 }
 
 /** One of a person's own legislators, and where the chosen bill's list of
@@ -248,55 +260,6 @@ const BulletList = styled.ul`
   color: var(--maple-text-body);
 `
 
-const TopicGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 0.75rem;
-
-  @media (min-width: 48rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`
-
-/** A topic to choose. Chosen, it is filled and carries a check, so it reads
- * as chosen without colour alone. Hovering only tints it, and only where
- * there is a pointer to hover with: on a phone a tap leaves "hover" behind,
- * which a filled hover would show as a second choice. */
-const TopicButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 3.5rem;
-  padding: 0.625rem 0.75rem;
-  border: 2px solid var(--maple-brand-primary);
-  border-radius: var(--maple-radius-lg);
-  background: var(--maple-surface-base);
-  color: var(--maple-brand-primary);
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-
-  &[aria-pressed="true"] {
-    background: var(--maple-brand-primary);
-    color: var(--maple-text-inverse);
-  }
-  @media (hover: hover) {
-    &[aria-pressed="false"]:hover {
-      background: var(--maple-color-blue-subtle-bg);
-    }
-  }
-  &:focus-visible {
-    outline: 2px solid var(--maple-brand-primary);
-    outline-offset: 2px;
-  }
-  svg {
-    flex: none;
-    font-size: 1.125rem;
-  }
-`
-
 const StageList = styled.ol`
   list-style: none;
   margin: 0;
@@ -422,18 +385,32 @@ export type GuidedSignUpViewProps = {
    * in its address. */
   step: Step
   topic: TopicKey | null
+  /** The issue chosen and the part of it: a hearing, by its number, or
+   * "all" of the issue's. Both are kept in the address too. */
+  issue?: IssueKey | null
+  hearing?: number | "all" | null
   /** The bill chosen, or the session's from the link, if there is one. It is
    * kept in the address too, by its id. */
   bill: TourBill | null
-  /** Asks for another step, topic or bill (by id), or any of them at once. */
+  /** Asks for another step, topic, issue, hearing or bill (by id), or any of
+   * them at once. */
   onChange: (to: {
     step?: Step
     topic?: TopicKey | null
+    issue?: IssueKey | null
+    hearing?: number | "all" | null
     bill?: string | null
   }) => void
-  /** The bill search, shown while no bill is chosen. */
+  /** The issues and their parts to choose from. */
+  issuePicker?: ReactNode
+  /** The bills of the chosen part of an issue, shown while no bill is. */
+  hearingBills?: ReactNode
+  /** The bill search, shown while neither a part nor a bill is chosen. */
   billPicker: ReactNode
-  /** What people have said about the chosen bill, in their own words. */
+  /** What was said about the chosen bill at its committee hearing. */
+  hearingVoices?: ReactNode
+  /** What people have said about the chosen bill on MAPLE, in their own
+   * words. */
   billVoices?: ReactNode
   authenticated: boolean
   /** False when the signed-in person has not yet confirmed their email. */
@@ -457,22 +434,29 @@ export type GuidedSignUpViewProps = {
 
 /**
  * The guided sign-up, a step at a time. It starts from what a person cares
- * about, not from the process: a topic; a bill on it, with where the bill
- * stands and who is weighing in; how a bill is decided and what a person can
- * do along the way; their own testimony on the bill; then the account, their
+ * about, not from the process: an issue, and the part of it they mean, which
+ * is a group of bills a committee heard together; a bill from the group,
+ * with where it stands, what was said about it at the hearing and who is
+ * weighing in on MAPLE; how a bill is decided and what a person can do along
+ * the way; their own testimony on the bill; then the account, their
  * legislators and where those stand on the bill, and what to follow. Its
- * stages of the process come from the Learn page's text (learn.json), its
- * topics from the homepage's and its privacy lines from the sign-up's
- * (auth.json), so there is one copy of each. Creating the account opens the
- * site's own sign-up, and the testimony is added on the bill's own page;
- * this view only leads to them.
+ * stages of the process come from the Learn page's text (learn.json), the
+ * topics its issues are listed under from the homepage's, and its privacy
+ * lines from the sign-up's (auth.json), so there is one copy of each.
+ * Creating the account opens the site's own sign-up, and the testimony is
+ * added on the bill's own page; this view only leads to them.
  */
 export function GuidedSignUpView({
   step,
   topic,
+  issue = null,
+  hearing = null,
   bill,
   onChange,
+  issuePicker,
+  hearingBills,
   billPicker,
+  hearingVoices,
   billVoices,
   authenticated,
   emailVerified,
@@ -552,6 +536,7 @@ export function GuidedSignUpView({
   // order.
   const acts = t("process.acts", { returnObjects: true }) as string[]
   const topicName = topic ? tHome(`topics.${topic}`) : null
+  const issueName = issue ? t(`issues.${issue}`) : null
   // Where the tour sends a person to find a bill: the chosen topic's bills,
   // or all of them.
   const billsHref = topic
@@ -599,8 +584,8 @@ export function GuidedSignUpView({
     const link = address.toString()
     const text = onBill
       ? t("done.share.textBill", { bill: billName })
-      : topicName
-      ? t("done.share.textTopic", { topic: topicName })
+      : issueName ?? topicName
+      ? t("done.share.textTopic", { topic: issueName ?? topicName })
       : t("done.share.text")
     try {
       if (navigator.share) {
@@ -738,11 +723,11 @@ export function GuidedSignUpView({
               {/* A link from a session, or one a friend sent on, names a
                   topic or a bill: say so, so the person knows what they
                   were handed. */}
-              {(onBill || topicName) && (
+              {(onBill || issueName || topicName) && (
                 <p className="lead-text">
                   {onBill
                     ? t("welcome.setBill", { bill: billName })
-                    : t("welcome.setTopic", { topic: topicName })}
+                    : t("welcome.setTopic", { topic: issueName ?? topicName })}
                 </p>
               )}
               <PlainList>
@@ -763,22 +748,9 @@ export function GuidedSignUpView({
           {step === "topic" && (
             <>
               {heading(t("topic.heading"))}
-              <p className="lead-text">{t("topic.lead")}</p>
-              <TopicGrid role="group" aria-labelledby={`${fieldId}-heading`}>
-                {TOPIC_KEYS.map(key => (
-                  <TopicButton
-                    key={key}
-                    type="button"
-                    aria-pressed={topic === key}
-                    onClick={() =>
-                      onChange({ topic: topic === key ? null : key })
-                    }
-                  >
-                    {topic === key && <CheckIcon aria-hidden="true" />}
-                    {tHome(`topics.${key}`)}
-                  </TopicButton>
-                ))}
-              </TopicGrid>
+              {/* A chosen issue introduces its own parts. */}
+              {!issue && <p className="lead-text">{t("topic.lead")}</p>}
+              {issuePicker}
               {nav}
             </>
           )}
@@ -786,13 +758,16 @@ export function GuidedSignUpView({
           {step === "bill" && (
             <>
               {heading(t("bill.heading"))}
-              <p className="lead-text">
-                {onBill
-                  ? t("bill.leadChosen")
-                  : topicName
-                  ? t("bill.leadTopic", { topic: topicName })
-                  : t("bill.lead")}
-              </p>
+              {/* A part of an issue introduces its own bills. */}
+              {(onBill || !hearing) && (
+                <p className="lead-text">
+                  {onBill
+                    ? t("bill.leadChosen")
+                    : topicName
+                    ? t("bill.leadTopic", { topic: topicName })
+                    : t("bill.lead")}
+                </p>
+              )}
               {onBill ? (
                 <>
                   <BillCard>
@@ -858,6 +833,12 @@ export function GuidedSignUpView({
                             </p>
                           </>
                         )}
+                        {hearingVoices && (
+                          <>
+                            <h4>{t("hearing.heading")}</h4>
+                            {hearingVoices}
+                          </>
+                        )}
                         <h4>{t("bill.saying")}</h4>
                         {(bill.testimonyCount ?? 0) > 0 ? (
                           <>
@@ -905,7 +886,7 @@ export function GuidedSignUpView({
                       {t("bill.missing", { bill: billNumber })}
                     </p>
                   )}
-                  {billPicker}
+                  {hearing ? hearingBills : billPicker}
                   <p className="note">{t("bill.optional")}</p>
                 </>
               )}
@@ -976,8 +957,8 @@ export function GuidedSignUpView({
               <p className="lead-text">
                 {onBill
                   ? t("practice.leadBill", { bill: billNumber })
-                  : topicName
-                  ? t("practice.leadTopic", { topic: topicName })
+                  : issueName ?? topicName
+                  ? t("practice.leadTopic", { topic: issueName ?? topicName })
                   : t("practice.lead")}{" "}
                 {t("practice.term")}
               </p>
@@ -1362,7 +1343,11 @@ function useTourBill(id: string | null): TourBill | null {
     // the others.
     cosponsorIds: (loaded.bill.content.Cosponsors ?? [])
       .map(member => member.Id)
-      .filter(id => id !== primary?.Id)
+      .filter(id => id !== primary?.Id),
+    // The bill keeps its hearings as the events' ids, "hearing-5349".
+    hearingIds: (loaded.bill.hearingIds ?? [])
+      .map(id => Number(id.replace(/^hearing-/, "")))
+      .filter(id => Number.isInteger(id) && id > 0)
   }
 }
 
@@ -1376,6 +1361,11 @@ const stanceOn = (bill: TourBill, memberId: string) =>
 
 /** The bill search: its own chunk, loaded when the tour reaches the step. */
 const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
+/** The issues, a hearing's bills and what was said at a hearing: their own
+ * chunks too, since each asks the search server or reads a transcript. */
+const IssuePicker = dynamic(() => import("./IssuePicker"), { ssr: false })
+const HearingBills = dynamic(() => import("./HearingBills"), { ssr: false })
+const HearingVoices = dynamic(() => import("./HearingVoices"), { ssr: false })
 
 /** The guided sign-up with the site's own sign-up, bill search and legislator
  * pickers. */
@@ -1387,13 +1377,27 @@ export function GuidedSignUp() {
   const {
     step: stepNamed,
     topic: topicNamed,
+    issue: issueNamed,
+    hearing: hearingNamed,
     bill: billNamed,
     ...others
   } = router.query
   const step = isStep(stepNamed) ? stepNamed : "welcome"
   const topic = isTopic(topicNamed) ? topicNamed : null
+  const issue = isIssue(issueNamed) ? issueNamed : null
+  const hearing = hearingFrom(hearingNamed)
   const billId = billIdFrom(billNamed)
   const bill = useTourBill(billId)
+  // The hearing to quote for the chosen bill: the one the person came
+  // through if the bill was on it (or does not say which it was on), and
+  // otherwise the last one the bill lists.
+  const billHearing =
+    bill?.status !== "found"
+      ? null
+      : typeof hearing === "number" &&
+        (!bill.hearingIds?.length || bill.hearingIds.includes(hearing))
+      ? hearing
+      : last(bill.hearingIds) ?? null
   // People or organizations a facilitator's link suggests following
   // (?follow=id,id). Left in the address with the rest, so they stay there
   // from step to step.
@@ -1416,17 +1420,20 @@ export function GuidedSignUp() {
       : []
   })
 
-  // The step, the topic and the bill are kept in the address. A new step is
-  // a new entry in the browser's history, so Back and Forward move a step at
-  // a time rather than out of the tour; a reload stays where it is; and the
-  // link in the verification email, which leads back to the address it was
-  // sent from, returns to the account step. A facilitator can share a link
-  // that names the session's topic and bill (?topic=housing&bill=H1234).
-  // Whatever else the address carries (such as ?guidedSignUp=enabled, or the
-  // profiles to suggest following, ?follow=…) is kept.
+  // The step, the topic, the issue and its part, and the bill are kept in the
+  // address. A new step is a new entry in the browser's history, so Back and
+  // Forward move a step at a time rather than out of the tour; a reload stays
+  // where it is; and the link in the verification email, which leads back to
+  // the address it was sent from, returns to the account step. A facilitator
+  // can share a link that names the session's issue, hearing and bill
+  // (?issue=housing&hearing=5367&bill=H1234). Whatever else the address
+  // carries (such as ?guidedSignUp=enabled, or the profiles to suggest
+  // following, ?follow=…) is kept.
   const change: GuidedSignUpViewProps["onChange"] = to => {
     const toStep = to.step ?? step
     const toTopic = to.topic === undefined ? topic : to.topic
+    const toIssue = to.issue === undefined ? issue : to.issue
+    const toHearing = to.hearing === undefined ? hearing : to.hearing
     const toBill = to.bill === undefined ? billId : to.bill
     const url = {
       pathname: router.pathname,
@@ -1434,6 +1441,8 @@ export function GuidedSignUp() {
         ...others,
         ...(toStep !== "welcome" && { step: toStep }),
         ...(toTopic && { topic: toTopic }),
+        ...(toIssue && { issue: toIssue }),
+        ...(toHearing && { hearing: String(toHearing) }),
         ...(toBill && { bill: toBill })
       }
     }
@@ -1448,10 +1457,38 @@ export function GuidedSignUp() {
     <GuidedSignUpView
       step={step}
       topic={topic}
+      issue={issue}
+      hearing={hearing}
       bill={bill}
       onChange={change}
+      issuePicker={
+        <IssuePicker
+          topic={topic}
+          issue={issue}
+          // Another issue, or another part of one, is a fresh start on its
+          // bills.
+          onIssue={key => change({ issue: key, hearing: null, bill: null })}
+          onHearing={id => change({ step: "bill", hearing: id, bill: null })}
+          onSearch={() => change({ step: "bill", hearing: null, bill: null })}
+        />
+      }
+      hearingBills={
+        hearing ? (
+          <HearingBills
+            issue={issue}
+            hearing={hearing}
+            onChoose={id => change({ bill: id })}
+            onBack={() => change({ step: "topic", hearing: null })}
+          />
+        ) : null
+      }
       billPicker={
         <BillPicker topic={topic} onChoose={id => change({ bill: id })} />
+      }
+      hearingVoices={
+        bill && billHearing ? (
+          <HearingVoices billId={bill.id} hearingId={billHearing} />
+        ) : null
       }
       billVoices={
         bill?.status === "found" ? (
