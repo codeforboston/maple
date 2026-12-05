@@ -735,6 +735,16 @@ export function GuidedSignUpView({
             <>
               {heading(t("welcome.heading"))}
               <p className="lead-text">{t("welcome.what")}</p>
+              {/* A link from a session, or one a friend sent on, names a
+                  topic or a bill: say so, so the person knows what they
+                  were handed. */}
+              {(onBill || topicName) && (
+                <p className="lead-text">
+                  {onBill
+                    ? t("welcome.setBill", { bill: billName })
+                    : t("welcome.setTopic", { topic: topicName })}
+                </p>
+              )}
               <PlainList>
                 {welcomeItems.map((item, i) => (
                   <li key={i}>{item}</li>

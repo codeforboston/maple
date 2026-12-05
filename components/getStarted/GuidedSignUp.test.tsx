@@ -188,6 +188,19 @@ describe("GuidedSignUpView", () => {
     expect(screen.queryByText(/^progress/)).not.toBeInTheDocument()
   })
 
+  it("says what a link was set to look at, for the person it was sent to", () => {
+    const { unmount } = render(view({ topic: "housing" }))
+    expect(
+      screen.getByText("welcome.setTopic(topics.housing)")
+    ).toBeInTheDocument()
+    unmount()
+    render(view({ topic: "housing", bill: BILL }))
+    expect(
+      screen.getByText("welcome.setBill(H.100, An Act relative to testing)")
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^welcome\.setTopic/)).not.toBeInTheDocument()
+  })
+
   it("numbers the steps as the welcome lists them, one to seven", () => {
     render(view())
     click("welcome.start")

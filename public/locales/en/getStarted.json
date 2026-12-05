@@ -7,6 +7,8 @@
   "welcome": {
     "heading": "How It Works",
     "what": "Every two years the Massachusetts Legislature takes up thousands of bills. Some are about things you care about. This tour helps you find one, see who is weighing in, and tell your legislators what you think.",
+    "setBill": "This link is set to look at {{bill}}. You can change that along the way.",
+    "setTopic": "This link is set to look at bills on {{topic}}. You can change that along the way.",
     "items": [
       "Pick something you care about",
       "See what's happening on it",
