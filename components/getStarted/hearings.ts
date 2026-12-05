@@ -41,7 +41,8 @@ export type BillRecord = {
   opposeCount?: number
   neutralCount?: number
   primarySponsor?: string
-  /** How many legislators have signed on besides the lead sponsor. */
+  /** How many have signed on, the lead sponsor included (the bill's list of
+   * co-sponsors has the lead sponsor in it). */
   cosponsorCount?: number
 }
 

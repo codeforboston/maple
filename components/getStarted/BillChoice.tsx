@@ -77,6 +77,7 @@ export function BillChoice({
 }) {
   const { t } = useTranslation("getStarted")
   const { t: tCommon } = useTranslation("common")
+  const others = Math.max((bill.cosponsorCount ?? 0) - 1, 0)
   // A hearing still to come; one already held is the bill's history.
   const hearing =
     bill.nextHearingAt && bill.nextHearingAt >= Date.now()
@@ -106,12 +107,13 @@ export function BillChoice({
           })}
         </span>
       )}
-      {/* The sponsor as Browse Bills words it. */}
+      {/* The sponsor as Browse Bills words it. The search's count of
+          co-sponsors includes the lead sponsor, so the others are one fewer,
+          as the bill's brief counts them. */}
       {bill.primarySponsor && (
         <span className="facts">
           {tCommon("sponsor")}: {bill.primarySponsor}
-          {(bill.cosponsorCount ?? 0) > 0 &&
-            ` ${tCommon("bill.and_others", { count: bill.cosponsorCount })}`}
+          {others > 0 && ` ${tCommon("bill.and_others", { count: others })}`}
         </span>
       )}
       {bill.currentCommittee && (

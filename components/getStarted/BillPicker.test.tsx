@@ -76,7 +76,20 @@ describe("BillChoice", () => {
     expect(choice).toHaveTextContent(
       "bill.voicesShort(3) bill.positions(2,1,0)"
     )
-    expect(choice).toHaveTextContent("sponsor: Pat Example bill.and_others(4)")
+    // The count includes the lead sponsor.
+    expect(choice).toHaveTextContent("sponsor: Pat Example bill.and_others(3)")
+  })
+
+  it("names the lead sponsor alone where no one else has signed on", () => {
+    render(
+      <BillChoice
+        bill={{ ...bill, primarySponsor: "Pat Example", cosponsorCount: 1 }}
+        onChoose={jest.fn()}
+      />
+    )
+    const choice = screen.getByRole("button")
+    expect(choice).toHaveTextContent("sponsor: Pat Example")
+    expect(choice).not.toHaveTextContent("bill.and_others")
   })
 
   it("leaves out voices and sponsors where there are none", () => {
