@@ -10,28 +10,56 @@
     "items": [
       "Pick a topic you care about",
       "See how a bill becomes law",
-      "Practice writing testimony",
+      "Find a bill",
+      "Draft your testimony on it",
       "Create your account",
       "Choose your legislators"
     ],
-    "note": "MAPLE is free and nonpartisan. You won't need an account until step 4.",
+    "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
     "start": "Get Started",
     "skip": "Skip to creating an account"
   },
   "topic": {
     "heading": "Pick a Topic",
-    "lead": "Choose a topic to start with. At the end you will get a link to bills on it. Choosing one is optional."
+    "lead": "Choose a topic to start with. The tour uses it to suggest bills. Choosing one is optional."
   },
   "process": {
     "heading": "How a Bill Becomes Law",
     "yourMoment": "Where you come in",
     "fullGuide": "Read the full guide to the legislative process"
   },
+  "bill": {
+    "heading": "Find a Bill",
+    "lead": "Testimony is always about one bill. Search for one you care about and choose it.",
+    "leadChosen": "Testimony is always about one bill. This is the one the rest of the tour works on.",
+    "loading": "Loading the bill.",
+    "aiSummary": "This summary was written by AI and may not be accurate. The bill's page has the details.",
+    "testimony_one": "{{count}} piece of testimony on MAPLE so far",
+    "testimony_other": "{{count}} pieces of testimony on MAPLE so far",
+    "page": "Read the bill on MAPLE",
+    "pageBack": "Your browser's Back button brings you back to this step.",
+    "change": "Choose a different bill",
+    "missing": "MAPLE could not load {{bill}}. It may not be a bill in this session. Choose another one, or go on without.",
+    "optional": "You can go on without a bill and practice on an issue of your own.",
+    "choose": "Choose this bill",
+    "search": {
+      "label": "Search for a bill",
+      "help": "Type a few words, such as \"rent\" or \"school lunch\", or a bill number.",
+      "onTopic": "Only bills on {{topic}}",
+      "loading": "Searching",
+      "none": "No bills match. Try other words.",
+      "failed": "The bill search is not answering. Try again in a moment, or go on without a bill.",
+      "more": "Showing up to {{count}} bills. Type in the box to find others. Summaries are written by AI and may not be accurate."
+    }
+  },
   "practice": {
     "heading": "Practice Writing Testimony",
+    "headingBill": "Draft Your Testimony on {{bill}}",
     "lead": "Think of something you want the Legislature to act on.",
     "leadTopic": "Think of something about {{topic}} that you want the Legislature to act on.",
+    "leadBill": "Say where you stand on {{bill}} and why.",
     "notSaved": "This is practice: nothing you type here is saved or sent, and you can leave any part blank.",
+    "notSavedBill": "Nothing you type here is saved or sent, and you can leave any part blank. At the end you take it to the bill's page on MAPLE, where you can publish it.",
     "position": "Where you stand",
     "endorse": "Endorse",
     "neutral": "Neutral",
@@ -56,6 +84,7 @@
     },
     "letter": {
       "heading": "Your Practice Testimony",
+      "headingBill": "Your Draft Testimony",
       "endorse": "I am writing in support of {{about}}.",
       "oppose": "I am writing in opposition to {{about}}.",
       "neutral": "I am writing about {{about}}.",
@@ -65,6 +94,7 @@
       "failed": "Copy did not work in this browser. The text above is selected so you can copy it yourself."
     },
     "after": "When you find a bill, MAPLE's testimony form walks you through these same parts.",
+    "afterBill": "At the end of the tour you take this draft to the bill's page.",
     "tipsLink": "Read more testimony writing tips"
   },
   "account": {
@@ -90,8 +120,11 @@
     "heading": "You're Set Up",
     "headingNoAccount": "That's the Tour",
     "noAccount": "You haven't created an account yet. You need one to publish testimony.",
-    "verify": "Check your inbox for a link to verify your email address.",
+    "verify": "Check your inbox for a link to verify your email address. MAPLE needs that before you can add testimony.",
     "findBill": "Next, find a bill you care about. You can add your testimony from the bill's page.",
+    "addToBill": "Next, add your testimony to {{bill}}. On the bill's page, press Create Testimony, choose your position, and write or paste your testimony.",
+    "toBill": "Go to {{bill}}",
+    "billPage": "Open {{bill}} on MAPLE",
     "next": "Where to Go Next",
     "topicBills": "Browse bills on {{topic}}",
     "allBills": "Browse all bills",

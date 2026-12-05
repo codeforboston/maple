@@ -378,7 +378,7 @@ const SUBTOPICS: Record<TopicKey, Record<string, string[]>> = {
 
 /** Each topic's subtopics as the search index spells them, "Category >
  * Subtopic" (functions/src/bills/search.ts). */
-const indexValues = (topic: TopicKey) =>
+export const topicIndexValues = (topic: TopicKey) =>
   Object.entries(SUBTOPICS[topic]).flatMap(([category, subtopics]) =>
     subtopics.map(subtopic => `${category} > ${subtopic}`)
   )
@@ -420,6 +420,6 @@ export const topicBillsHref = (topic: TopicKey, court: number) => {
     `${escaped(`bills[refinementList][${list}][${i}]`)}=${escaped(value)}`
   return `/bills?${[
     entry("court", 0, String(court)),
-    ...indexValues(topic).map((value, i) => entry("topics.lvl1", i, value))
+    ...topicIndexValues(topic).map((value, i) => entry("topics.lvl1", i, value))
   ].join("&")}`
 }

@@ -1,11 +1,14 @@
+import dynamic from "next/dynamic"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useEffect, useId, useRef, useState } from "react"
 import styled from "styled-components"
 import { authStepChanged, useAuth } from "components/auth/redux"
 import { Button, Form } from "components/bootstrap"
+import { Bill, getBill } from "components/db/bills"
 import { YourLegislators } from "components/EditProfilePage/YourLegislators"
 import { useFlags } from "components/featureFlags"
+import { formatBillId } from "components/formatting"
 import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
@@ -21,6 +24,7 @@ export const STEPS = [
   "welcome",
   "topic",
   "process",
+  "bill",
   "practice",
   "account",
   "legislators",
@@ -36,6 +40,29 @@ export const isStep = (value: unknown): value is Step =>
 
 export const isTopic = (value: unknown): value is TopicKey =>
   TOPIC_KEYS.includes(value as TopicKey)
+
+/** A bill's id as MAPLE writes it, "H1234" or "SD56", from one typed into a
+ * link in either case; or nothing, for anything else. */
+export const billIdFrom = (value: unknown) =>
+  typeof value === "string" && /^[a-z]{1,3}\d{1,6}$/i.test(value)
+    ? value.toUpperCase()
+    : null
+
+/** The bill a person chose, or the session's, named in the link. Its title
+ * and the rest arrive once it has loaded. */
+export type TourBill = {
+  id: string
+  court: number
+  /** "missing" is a bill MAPLE does not have in this session. */
+  status: "loading" | "found" | "missing"
+  title?: string
+  /** The plain-language description written by AI, where a bill has one. */
+  summary?: string
+  committee?: string
+  /** The next hearing, when it is still to come. */
+  hearing?: Date
+  testimonyCount?: number
+}
 
 /** The stage of the legislative process (learn.json's process.chapters) where
  * the public testifies: the public hearing. */
@@ -277,6 +304,41 @@ const Letter = styled.div`
   }
 `
 
+/** The chosen bill, set apart from the step's own text. */
+const BillCard = styled.div`
+  padding: 0.75rem;
+  border: 1px solid var(--maple-color-blue-subtle-border);
+  border-radius: var(--maple-radius-lg);
+  background: var(--maple-color-blue-subtle-bg);
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--maple-text-strong);
+  }
+  p,
+  ul {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--maple-text-body);
+  }
+  ul {
+    padding-left: 1.25rem;
+  }
+  .fine {
+    font-size: 0.8125rem;
+    color: var(--maple-text-muted);
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+`
+
+/** As much of a bill's summary as its card shows; its page has the rest. */
+const SUMMARY_LENGTH = 360
+
 const LinkList = styled.ul`
   margin: 0;
   padding-left: 1.25rem;
@@ -289,8 +351,17 @@ export type GuidedSignUpViewProps = {
    * in its address. */
   step: Step
   topic: TopicKey | null
-  /** Asks for another step, another topic, or both. */
-  onChange: (to: { step?: Step; topic?: TopicKey | null }) => void
+  /** The bill chosen, or the session's from the link, if there is one. It is
+   * kept in the address too, by its id. */
+  bill: TourBill | null
+  /** Asks for another step, topic or bill (by id), or any of them at once. */
+  onChange: (to: {
+    step?: Step
+    topic?: TopicKey | null
+    bill?: string | null
+  }) => void
+  /** The bill search, shown while no bill is chosen. */
+  billPicker: ReactNode
   authenticated: boolean
   /** False when the signed-in person has not yet confirmed their email. */
   emailVerified?: boolean
@@ -304,17 +375,20 @@ export type GuidedSignUpViewProps = {
 }
 
 /**
- * The guided sign-up, a step at a time: a topic, how a bill becomes law,
- * practice testimony, then the account and the legislators. Its stages of the
- * process come from the Learn page's text (learn.json), its topics from the
- * homepage's and its privacy lines from the sign-up's (auth.json), so there
- * is one copy of each. Creating the account opens the site's own sign-up;
- * this view only asks for it.
+ * The guided sign-up, a step at a time: a topic, how a bill becomes law, a
+ * bill to testify on, a draft of that testimony, then the account and the
+ * legislators. Its stages of the process come from the Learn page's text
+ * (learn.json), its topics from the homepage's and its privacy lines from the
+ * sign-up's (auth.json), so there is one copy of each. Creating the account
+ * opens the site's own sign-up, and the testimony is added on the bill's own
+ * page; this view only leads to them.
  */
 export function GuidedSignUpView({
   step,
   topic,
+  bill,
   onChange,
+  billPicker,
   authenticated,
   emailVerified,
   onSignUp,
@@ -327,6 +401,7 @@ export function GuidedSignUpView({
   const { t: tLearn } = useTranslation("learn")
   const { t: tHome } = useTranslation("homepage")
   const { t: tAuth } = useTranslation("auth")
+  const { t: tCommon } = useTranslation("common")
   // What is typed in the practice step lives here and nowhere else: it is
   // kept while the tour is open and is never stored or sent.
   const [position, setPosition] = useState<Position | null>(null)
@@ -390,18 +465,36 @@ export function GuidedSignUpView({
     ? t("done.topicBills", { topic: topicName })
     : t("done.allBills")
 
-  // The practice letter: where the person stands, why, what they want done,
-  // then who they are, as a letter is signed.
+  // The chosen bill as the tour names it: "H.1234", and in a letter its title
+  // too once it has loaded. A bill MAPLE could not load is as good as none.
+  const onBill = bill !== null && bill.status !== "missing"
+  const billNumber = bill ? formatBillId(bill.id) : null
+  const billName =
+    onBill && bill.title ? `${billNumber}, ${bill.title}` : billNumber
+  // The bill's own page, where testimony is added.
+  const billHref =
+    bill?.status === "found"
+      ? maple.bill({ court: bill.court, id: bill.id })
+      : null
+
+  // The letter: where the person stands, why, what they want done, then who
+  // they are, as a letter is signed. With a bill chosen it is about that
+  // bill; with none, about whatever the person typed.
   const letter = [
     t(`practice.letter.${position ?? "neutral"}`, {
-      about: parts.about.trim() || t("practice.letter.thisBill")
+      about: onBill
+        ? billName
+        : parts.about.trim() || t("practice.letter.thisBill")
     }),
     parts.why.trim(),
     parts.ask.trim(),
     parts.who.trim()
   ].filter(Boolean)
   const hasLetter =
-    position !== null || PARTS.some(part => parts[part].trim() !== "")
+    position !== null ||
+    PARTS.some(
+      part => !(onBill && part === "about") && parts[part].trim() !== ""
+    )
 
   const write = (part: Part, value: string) => {
     setParts({ ...parts, [part]: value })
@@ -422,11 +515,14 @@ export function GuidedSignUpView({
     }
   }
 
+  // Starting over clears what was typed. The topic and the bill stay: in a
+  // session they may be the facilitator's, from the link, and each can be
+  // changed at its own step.
   const startOver = () => {
     setPosition(null)
     setParts(NO_PARTS)
     setCopied(null)
-    onChange({ step: "welcome", topic: null })
+    go("welcome")
   }
 
   const heading = (text: string) => (
@@ -442,6 +538,29 @@ export function GuidedSignUpView({
       </Button>
       <Button onClick={next}>{t("continue")}</Button>
     </Actions>
+  )
+
+  // The letter as it reads, with a button to copy it: under the form where
+  // it is written, and again at the end, on the way to the bill's page.
+  const letterBlock = hasLetter && (
+    <section aria-labelledby={`${fieldId}-letter`}>
+      <h3 className="subheading" id={`${fieldId}-letter`}>
+        {t(onBill ? "practice.letter.headingBill" : "practice.letter.heading")}
+      </h3>
+      <Letter ref={letterRef}>
+        {letter.map((paragraph, i) => (
+          <p key={i}>{paragraph}</p>
+        ))}
+      </Letter>
+      <Actions className="mt-2">
+        <Button variant="outline-secondary" size="sm" onClick={copyLetter}>
+          {t("practice.letter.copy")}
+        </Button>
+        <span role="status">
+          {copied ? t(`practice.letter.${copied}`) : ""}
+        </span>
+      </Actions>
+    </section>
   )
 
   return (
@@ -545,29 +664,118 @@ export function GuidedSignUpView({
             </>
           )}
 
+          {step === "bill" && (
+            <>
+              {heading(t("bill.heading"))}
+              <p className="lead-text">
+                {t(onBill ? "bill.leadChosen" : "bill.lead")}
+              </p>
+              {onBill ? (
+                <>
+                  <BillCard>
+                    <h3>
+                      {billNumber}
+                      {bill.title && `: ${bill.title}`}
+                    </h3>
+                    {bill.status === "loading" && <p>{t("bill.loading")}</p>}
+                    {bill.summary && (
+                      <>
+                        <p>
+                          {bill.summary.length > SUMMARY_LENGTH
+                            ? `${bill.summary
+                                .slice(0, SUMMARY_LENGTH)
+                                .trimEnd()}…`
+                            : bill.summary}
+                        </p>
+                        <p className="fine">{t("bill.aiSummary")}</p>
+                      </>
+                    )}
+                    {bill.status === "found" && (
+                      <ul>
+                        {bill.committee && (
+                          <li>
+                            {tCommon("bill.committee")}: {bill.committee}
+                          </li>
+                        )}
+                        {bill.hearing && (
+                          <li>
+                            {tCommon("bill.hearing_scheduled_for", {
+                              date: bill.hearing
+                            })}
+                          </li>
+                        )}
+                        <li>
+                          {t("bill.testimony", {
+                            count: bill.testimonyCount ?? 0
+                          })}
+                        </li>
+                      </ul>
+                    )}
+                    {billHref && (
+                      <p>
+                        <Internal href={billHref}>{t("bill.page")}</Internal>
+                        {". "}
+                        {t("bill.pageBack")}
+                      </p>
+                    )}
+                  </BillCard>
+                  <p className="note">
+                    <Button
+                      variant="link"
+                      className="p-0"
+                      onClick={() => onChange({ bill: null })}
+                    >
+                      {t("bill.change")}
+                    </Button>
+                  </p>
+                </>
+              ) : (
+                <>
+                  {bill && (
+                    <p className="lead-text" role="alert">
+                      {t("bill.missing", { bill: billNumber })}
+                    </p>
+                  )}
+                  {billPicker}
+                  <p className="note">{t("bill.optional")}</p>
+                </>
+              )}
+              {nav}
+            </>
+          )}
+
           {step === "practice" && (
             <>
-              {heading(t("practice.heading"))}
+              {heading(
+                onBill
+                  ? t("practice.headingBill", { bill: billNumber })
+                  : t("practice.heading")
+              )}
               <p className="lead-text">
-                {topicName
+                {onBill
+                  ? t("practice.leadBill", { bill: billName })
+                  : topicName
                   ? t("practice.leadTopic", { topic: topicName })
                   : t("practice.lead")}{" "}
-                {t("practice.notSaved")}
+                {t(onBill ? "practice.notSavedBill" : "practice.notSaved")}
               </p>
               <Form onSubmit={e => e.preventDefault()}>
-                <Form.Group className="mb-3" controlId={`${fieldId}-about`}>
-                  <Form.Label className="h6">
-                    {t("practice.parts.about.label")}
-                  </Form.Label>
-                  <Form.Text as="p" className="mt-0 mb-2">
-                    {t("practice.parts.about.help")}
-                  </Form.Text>
-                  <Form.Control
-                    type="text"
-                    value={parts.about}
-                    onChange={e => write("about", e.target.value)}
-                  />
-                </Form.Group>
+                {/* With a bill chosen, the bill is what it is about. */}
+                {!onBill && (
+                  <Form.Group className="mb-3" controlId={`${fieldId}-about`}>
+                    <Form.Label className="h6">
+                      {t("practice.parts.about.label")}
+                    </Form.Label>
+                    <Form.Text as="p" className="mt-0 mb-2">
+                      {t("practice.parts.about.help")}
+                    </Form.Text>
+                    <Form.Control
+                      type="text"
+                      value={parts.about}
+                      onChange={e => write("about", e.target.value)}
+                    />
+                  </Form.Group>
+                )}
                 <Form.Group as="fieldset" className="mb-3">
                   <Form.Label as="legend" className="h6">
                     {t("practice.position")}
@@ -609,32 +817,9 @@ export function GuidedSignUpView({
                   </Form.Group>
                 ))}
               </Form>
-              {hasLetter && (
-                <section aria-labelledby={`${fieldId}-letter`}>
-                  <h3 className="subheading" id={`${fieldId}-letter`}>
-                    {t("practice.letter.heading")}
-                  </h3>
-                  <Letter ref={letterRef}>
-                    {letter.map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
-                  </Letter>
-                  <Actions className="mt-2">
-                    <Button
-                      variant="outline-secondary"
-                      size="sm"
-                      onClick={copyLetter}
-                    >
-                      {t("practice.letter.copy")}
-                    </Button>
-                    <span role="status">
-                      {copied ? t(`practice.letter.${copied}`) : ""}
-                    </span>
-                  </Actions>
-                </section>
-              )}
+              {letterBlock}
               <p className="note">
-                {t("practice.after")}{" "}
+                {t(onBill ? "practice.afterBill" : "practice.after")}{" "}
                 <Internal href="/learn/testimony">
                   {t("practice.tipsLink")}
                 </Internal>
@@ -722,19 +907,37 @@ export function GuidedSignUpView({
               {heading(
                 authenticated ? t("done.heading") : t("done.headingNoAccount")
               )}
-              {/* One thing to do next: for a person with an account, find a
-                  bill; for one without, make the account. */}
+              {/* One thing to do next. For a person with an account it is to
+                  take the testimony to the bill's page, or with no bill
+                  chosen, to find one; for a person without an account, to
+                  make the account. */}
               {authenticated ? (
                 <>
                   {emailVerified === false && (
                     <p className="lead-text">{t("done.verify")}</p>
                   )}
-                  <p className="lead-text">{t("done.findBill")}</p>
-                  <Actions className="mt-0">
-                    <Internal href={billsHref} className="btn btn-primary">
-                      {billsLabel}
-                    </Internal>
-                  </Actions>
+                  {billHref ? (
+                    <>
+                      <p className="lead-text">
+                        {t("done.addToBill", { bill: billNumber })}
+                      </p>
+                      {letterBlock}
+                      <Actions>
+                        <Internal href={billHref} className="btn btn-primary">
+                          {t("done.toBill", { bill: billNumber })}
+                        </Internal>
+                      </Actions>
+                    </>
+                  ) : (
+                    <>
+                      <p className="lead-text">{t("done.findBill")}</p>
+                      <Actions className="mt-0">
+                        <Internal href={billsHref} className="btn btn-primary">
+                          {billsLabel}
+                        </Internal>
+                      </Actions>
+                    </>
+                  )}
                 </>
               ) : (
                 <>
@@ -748,7 +951,16 @@ export function GuidedSignUpView({
               )}
               <h3 className="subheading">{t("done.next")}</h3>
               <LinkList>
-                {!authenticated && (
+                {/* Whichever of the bill's page and the topic's bills is not
+                    already the page's button. */}
+                {!authenticated && billHref && (
+                  <li>
+                    <Internal href={billHref}>
+                      {t("done.billPage", { bill: billNumber })}
+                    </Internal>
+                  </li>
+                )}
+                {(!authenticated || billHref) && (
                   <li>
                     <Internal href={billsHref}>{billsLabel}</Internal>
                   </li>
@@ -788,31 +1000,82 @@ export function GuidedSignUpView({
   )
 }
 
-/** The guided sign-up with the site's own sign-up and legislator pickers. */
+/**
+ * The chosen bill, loaded from the record its own page reads. Until it
+ * arrives the bill is known by its id alone; one that is not there, or does
+ * not load, is "missing".
+ */
+function useTourBill(id: string | null): TourBill | null {
+  const [loaded, setLoaded] = useState<{ id: string; bill?: Bill }>()
+  useEffect(() => {
+    if (!id) return
+    let wanted = true
+    getBill(currentGeneralCourt, id).then(
+      bill => wanted && setLoaded({ id, bill }),
+      () => wanted && setLoaded({ id })
+    )
+    return () => {
+      wanted = false
+    }
+  }, [id])
+
+  if (!id) return null
+  const base = { id, court: currentGeneralCourt }
+  if (loaded?.id !== id) return { ...base, status: "loading" }
+  if (!loaded.bill) return { ...base, status: "missing" }
+  const hearing = loaded.bill.nextHearingAt?.toDate()
+  return {
+    ...base,
+    status: "found",
+    title: loaded.bill.content.Title,
+    summary: loaded.bill.summary,
+    committee: loaded.bill.currentCommittee?.name,
+    // A hearing still to come; one already held is the bill's history.
+    hearing: hearing && hearing.getTime() >= Date.now() ? hearing : undefined,
+    testimonyCount: loaded.bill.testimonyCount
+  }
+}
+
+/** The bill search: its own chunk, loaded when the tour reaches the step. */
+const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
+
+/** The guided sign-up with the site's own sign-up, bill search and legislator
+ * pickers. */
 export function GuidedSignUp() {
   const dispatch = useAppDispatch()
   const { authenticated, user } = useAuth()
   const { hearingsAndTranscriptions } = useFlags()
   const router = useRouter()
-  const { step: stepNamed, topic: topicNamed, ...others } = router.query
+  const {
+    step: stepNamed,
+    topic: topicNamed,
+    bill: billNamed,
+    ...others
+  } = router.query
   const step = isStep(stepNamed) ? stepNamed : "welcome"
   const topic = isTopic(topicNamed) ? topicNamed : null
+  const billId = billIdFrom(billNamed)
+  const bill = useTourBill(billId)
 
-  // The step and the topic are kept in the address. A new step is a new entry
-  // in the browser's history, so Back and Forward move a step at a time
-  // rather than out of the tour; a reload stays where it is; and the link in
-  // the verification email, which leads back to the address it was sent
-  // from, returns to the account step. Whatever else the address carries
-  // (such as ?guidedSignUp=enabled) is kept.
+  // The step, the topic and the bill are kept in the address. A new step is
+  // a new entry in the browser's history, so Back and Forward move a step at
+  // a time rather than out of the tour; a reload stays where it is; and the
+  // link in the verification email, which leads back to the address it was
+  // sent from, returns to the account step. A facilitator can share a link
+  // that names the session's topic and bill (?topic=housing&bill=H1234).
+  // Whatever else the address carries (such as ?guidedSignUp=enabled) is
+  // kept.
   const change: GuidedSignUpViewProps["onChange"] = to => {
     const toStep = to.step ?? step
     const toTopic = to.topic === undefined ? topic : to.topic
+    const toBill = to.bill === undefined ? billId : to.bill
     const url = {
       pathname: router.pathname,
       query: {
         ...others,
         ...(toStep !== "welcome" && { step: toStep }),
-        ...(toTopic && { topic: toTopic })
+        ...(toTopic && { topic: toTopic }),
+        ...(toBill && { bill: toBill })
       }
     }
     // Shallow, so the page is not fetched again; and without the router's
@@ -826,7 +1089,11 @@ export function GuidedSignUp() {
     <GuidedSignUpView
       step={step}
       topic={topic}
+      bill={bill}
       onChange={change}
+      billPicker={
+        <BillPicker topic={topic} onChoose={id => change({ bill: id })} />
+      }
       authenticated={authenticated}
       emailVerified={user?.emailVerified}
       onSignUp={() => dispatch(authStepChanged("userSignUp"))}
