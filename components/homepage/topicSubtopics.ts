@@ -378,9 +378,20 @@ const SUBTOPICS: Record<TopicKey, Record<string, string[]>> = {
 
 /** Each topic's subtopics as the search index spells them, "Category >
  * Subtopic" (functions/src/bills/search.ts). */
-const indexValues = (topic: TopicKey) =>
+export const topicIndexValues = (topic: TopicKey) =>
   Object.entries(SUBTOPICS[topic]).flatMap(([category, subtopics]) =>
     subtopics.map(subtopic => `${category} > ${subtopic}`)
+  )
+
+/** The homepage topics' keys, in the order the homepage lists them. */
+export const TOPIC_KEYS = Object.keys(SUBTOPICS) as TopicKey[]
+
+/** A name or a value in an address, escaped as the bills page escapes its own
+ * (the qs library: everything but letters, digits and "-._~"). */
+const escaped = (text: string) =>
+  encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
   )
 
 /**
@@ -389,13 +400,26 @@ const indexValues = (topic: TopicKey) =>
  * filters in the address (components/search/bills/BillSearch.tsx), under its
  * index, "bills" (billsDefaultIndex in components/search/bills/useBillSort.tsx,
  * not imported here so the homepage does not load the search components).
- * Lists use "[]" rather than numbered entries, which the page would read as an
- * object, not a list, past 20 (components/search/routingHelpers.ts).
+ *
+ * The address is spelled as the page spells its own, with numbered entries
+ * (components/search/routingHelpers.ts), and at phone width the page leaves
+ * it as it is. Given any other spelling the page rewrites it as a second
+ * entry in the browser's history, and Back then takes two presses to leave
+ * the page. (Wider, where the filter panel is up, the page adds the panel's
+ * own entry, below, and so rewrites the address whatever its spelling.)
+ *
+ * The subtopics go under "refinementList", which the page reads at any width
+ * (VirtualFilters in components/search/common.tsx). The Topics filter's own
+ * entry, "multiselectHierarchicalMenu", is read only while the filter panel
+ * is on the page, and on a phone it is not until it is opened, so a link that
+ * used it showed every bill there. The page adds that entry itself once the
+ * panel is up.
  */
 export const topicBillsHref = (topic: TopicKey, court: number) => {
-  const params = new URLSearchParams()
-  params.append("bills[refinementList][court][]", String(court))
-  for (const value of indexValues(topic))
-    params.append("bills[multiselectHierarchicalMenu][topics.lvl1][]", value)
-  return `/bills?${params.toString()}`
+  const entry = (list: string, i: number, value: string) =>
+    `${escaped(`bills[refinementList][${list}][${i}]`)}=${escaped(value)}`
+  return `/bills?${[
+    entry("court", 0, String(court)),
+    ...topicIndexValues(topic).map((value, i) => entry("topics.lvl1", i, value))
+  ].join("&")}`
 }

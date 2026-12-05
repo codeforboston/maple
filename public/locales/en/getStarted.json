@@ -1,0 +1,157 @@
+{
+  "title": "Get Started With MAPLE",
+  "subhead": "A short tour of how testimony works in Massachusetts, ending with your own MAPLE account.",
+  "progress": "Step {{current}} of {{total}}",
+  "back": "Back",
+  "continue": "Continue",
+  "welcome": {
+    "heading": "What You Will Do",
+    "what": "Testimony is a short statement telling legislators what you think about a bill. Anyone can submit it.",
+    "items": [
+      "Pick a topic you care about",
+      "See how a bill becomes law",
+      "Find a bill",
+      "Draft your testimony on it",
+      "Create your account",
+      "Choose your legislators",
+      "Follow the bill and organizations"
+    ],
+    "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
+    "start": "Get Started",
+    "skip": "Skip to creating an account"
+  },
+  "topic": {
+    "heading": "Pick a Topic",
+    "lead": "Choose a topic to start with. The tour uses it to suggest bills. Choosing one is optional."
+  },
+  "process": {
+    "heading": "How a Bill Becomes Law",
+    "yourMoment": "Where you come in",
+    "fullGuide": "Read the full guide to the legislative process"
+  },
+  "bill": {
+    "heading": "Find a Bill",
+    "lead": "Testimony is always about one bill. Search for one you care about and choose it.",
+    "leadChosen": "Testimony is always about one bill. This is the one the rest of the tour works on.",
+    "loading": "Loading the bill.",
+    "aiSummary": "This summary was written by AI and may not be accurate. The bill's page has the details.",
+    "testimony_one": "{{count}} piece of testimony on MAPLE so far",
+    "testimony_other": "{{count}} pieces of testimony on MAPLE so far",
+    "page": "Read the bill on MAPLE",
+    "newTab": "It opens in a new tab, and this one stays open.",
+    "change": "Choose a different bill",
+    "missing": "MAPLE could not load {{bill}}. It may not be a bill in this session. Choose another one, or go on without.",
+    "optional": "You can go on without a bill and practice on an issue of your own.",
+    "choose": "Choose this bill",
+    "search": {
+      "label": "Search for a bill",
+      "help": "Type a few words, such as \"rent\" or \"school lunch\", or a bill number.",
+      "onTopic": "Only bills on {{topic}}",
+      "loading": "Searching",
+      "none": "No bills match. Try other words.",
+      "failed": "The bill search is not answering. Try again in a moment, or go on without a bill.",
+      "more": "Showing up to {{count}} bills. Type in the box to find others. Summaries are written by AI and may not be accurate."
+    }
+  },
+  "practice": {
+    "heading": "Practice Writing Testimony",
+    "headingBill": "Draft Your Testimony on {{bill}}",
+    "lead": "Think of something you want the Legislature to act on.",
+    "leadTopic": "Think of something about {{topic}} that you want the Legislature to act on.",
+    "leadBill": "Say where you stand on {{bill}} and why.",
+    "notSaved": "This is practice: nothing you type here is saved or sent, and you can leave any part blank.",
+    "notSavedBill": "Nothing you type here is saved or sent, and you can leave any part blank. At the end you take it to the bill's page on MAPLE, where you can publish it.",
+    "position": "Where you stand",
+    "endorse": "Endorse",
+    "neutral": "Neutral",
+    "oppose": "Oppose",
+    "parts": {
+      "about": {
+        "label": "What it is about",
+        "help": "An issue or a bill, in your own words."
+      },
+      "who": {
+        "label": "Who you are and where you live",
+        "help": "Your name and your city or town."
+      },
+      "why": {
+        "label": "Why you care",
+        "help": "How it affects your life, your work or your community."
+      },
+      "ask": {
+        "label": "What you want done",
+        "help": "Pass it, reject it or change it. If change it, say how."
+      }
+    },
+    "letter": {
+      "heading": "Your Practice Testimony",
+      "headingBill": "Your Draft Testimony",
+      "endorse": "I am writing in support of {{about}}.",
+      "oppose": "I am writing in opposition to {{about}}.",
+      "neutral": "I am writing about {{about}}.",
+      "thisBill": "this bill",
+      "copy": "Copy",
+      "copied": "Copied",
+      "failed": "Copy did not work in this browser. The text above is selected so you can copy it yourself."
+    },
+    "after": "When you find a bill, MAPLE's testimony form walks you through these same parts.",
+    "afterBill": "At the end of the tour you take this draft to the bill's page.",
+    "tipsLink": "Read more testimony writing tips"
+  },
+  "account": {
+    "heading": "Create Your Account",
+    "lead": "An account lets you publish testimony and save your legislators to your profile.",
+    "create": "Create Account",
+    "signIn": "I Already Have an Account",
+    "org": "Sign up as an organization instead",
+    "skip": "Skip for Now",
+    "signedIn": "You are signed in.",
+    "privacyHeading": "What MAPLE Keeps and Shows",
+    "privateProfile": "As an individual you can set your profile page to private. Your name still appears on testimony you publish.",
+    "verify": "After you sign up, MAPLE emails you a link to verify your address. You need to verify it before you can submit testimony.",
+    "privacyLink": "Read the privacy policy"
+  },
+  "legislators": {
+    "heading": "Choose Your Legislators",
+    "lead": "Pick your state representative and senator. They are saved to your profile. Not sure who they are? The link under the two boxes finds them from your address.",
+    "needAccount": "Create an account or sign in to save your legislators.",
+    "toAccount": "Back to the Account Step"
+  },
+  "follow": {
+    "heading": "Follow a Bill and Organizations",
+    "lead": "Following is how MAPLE keeps you up to date. Follow a bill to hear when it moves. Follow an organization or a person to hear when they publish testimony.",
+    "billHeading": "Your Bill",
+    "billFacts": "Updates when it moves",
+    "suggested": "Suggested for This Session",
+    "suggestedMissing": "MAPLE could not load the organizations this link suggests. You can follow them later from their profile pages.",
+    "organizations": "Organizations That Testified on {{bill}}",
+    "organizationsNote": "Newest first, whatever position they took. Following an organization shows you what it publishes; it does not mean you agree with it.",
+    "noOrganizations": "No organizations have testified on {{bill}} on MAPLE yet.",
+    "position": "Testimony: {{position}}",
+    "loading": "Loading",
+    "failed": "MAPLE could not load the organizations that testified. You can follow them later from their profile pages.",
+    "where": "Updates appear on your Newsfeed and in an email, weekly unless you change it in your profile settings.",
+    "anyTime": "Following is optional. You can follow or unfollow any bill from its page, and any person or organization from their profile, at any time.",
+    "needAccount": "Create an account or sign in to follow bills and organizations."
+  },
+  "done": {
+    "heading": "You're Set Up",
+    "headingNoAccount": "That's the Tour",
+    "noAccount": "You haven't created an account yet. You need one to publish testimony.",
+    "verify": "Check your inbox for a link to verify your email address. MAPLE needs that before you can add testimony.",
+    "findBill": "Next, find a bill you care about. You can add your testimony from the bill's page.",
+    "addToBill": "Next, add your testimony to {{bill}}. On the bill's page, press Create Testimony, choose your position, and write or paste your testimony.",
+    "toBill": "Go to {{bill}}",
+    "newTab": "The bill's page opens in a new tab. Your draft stays in this one until you close it, so you can come back and copy it.",
+    "billPage": "Open {{bill}} on MAPLE",
+    "next": "Where to Go Next",
+    "topicBills": "Browse bills on {{topic}}",
+    "allBills": "Browse all bills",
+    "hearings": "Browse hearings",
+    "testimony": "Read what others have said",
+    "profile": "Finish your profile",
+    "learn": "Keep learning",
+    "startOver": "Start Over",
+    "newsfeed": "See updates from what you follow"
+  }
+}
