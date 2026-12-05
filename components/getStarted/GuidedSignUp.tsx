@@ -13,6 +13,7 @@ import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { CheckIcon } from "components/learn/icons"
+import FollowPicker from "./FollowPicker"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
 import { Internal, maple } from "components/links"
@@ -28,6 +29,7 @@ export const STEPS = [
   "practice",
   "account",
   "legislators",
+  "follow",
   "done"
 ] as const
 export type Step = (typeof STEPS)[number]
@@ -47,6 +49,27 @@ export const billIdFrom = (value: unknown) =>
   typeof value === "string" && /^[a-z]{1,3}\d{1,6}$/i.test(value)
     ? value.toUpperCase()
     : null
+
+/** How many people or organizations a link can suggest following. */
+const SUGGESTED = 3
+
+/**
+ * The profiles a facilitator's link suggests following, as in
+ * ?follow=id,id: MAPLE's ids, which are letters, digits, "-" and "_". Up to
+ * three, each once; anything else is left out.
+ */
+export const followIdsFrom = (value: unknown): string[] => {
+  const named = Array.isArray(value)
+    ? value.join(",")
+    : typeof value === "string"
+    ? value
+    : ""
+  const ids = named
+    .split(",")
+    .map(id => id.trim())
+    .filter(id => /^[A-Za-z0-9_-]{6,128}$/.test(id))
+  return Array.from(new Set(ids)).slice(0, SUGGESTED)
+}
 
 /** The bill a person chose, or the session's, named in the link. Its title
  * and the rest arrive once it has loaded. */
@@ -370,14 +393,17 @@ export type GuidedSignUpViewProps = {
   onOrgSignUp: () => void
   /** The pickers for a representative and a senator, shown once signed in. */
   legislatorPicker: ReactNode
+  /** What to follow: the bill, the people or organizations the link suggests,
+   * and the organizations that testified on the bill. Shown once signed in. */
+  followPicker: ReactNode
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
 }
 
 /**
  * The guided sign-up, a step at a time: a topic, how a bill becomes law, a
- * bill to testify on, a draft of that testimony, then the account and the
- * legislators. Its stages of the process come from the Learn page's text
+ * bill to testify on, a draft of that testimony, then the account, the
+ * legislators, and what to follow. Its stages of the process come from the Learn page's text
  * (learn.json), its topics from the homepage's and its privacy lines from the
  * sign-up's (auth.json), so there is one copy of each. Creating the account
  * opens the site's own sign-up, and the testimony is added on the bill's own
@@ -395,6 +421,7 @@ export function GuidedSignUpView({
   onSignIn,
   onOrgSignUp,
   legislatorPicker,
+  followPicker,
   showHearings = false
 }: GuidedSignUpViewProps) {
   const { t } = useTranslation("getStarted")
@@ -907,6 +934,30 @@ export function GuidedSignUpView({
             </>
           )}
 
+          {step === "follow" && (
+            <>
+              {heading(t("follow.heading"))}
+              {authenticated ? (
+                <>
+                  <p className="lead-text">{t("follow.lead")}</p>
+                  {followPicker}
+                  <p className="note">{t("follow.where")}</p>
+                  <p className="note">{t("follow.anyTime")}</p>
+                  {nav}
+                </>
+              ) : (
+                <>
+                  <p className="lead-text">{t("follow.needAccount")}</p>
+                  <Actions>
+                    <Button onClick={() => go("account")}>
+                      {t("legislators.toAccount")}
+                    </Button>
+                  </Actions>
+                </>
+              )}
+            </>
+          )}
+
           {step === "done" && (
             <>
               {heading(
@@ -983,6 +1034,11 @@ export function GuidedSignUpView({
                 <li>
                   <Internal href="/testimony">{t("done.testimony")}</Internal>
                 </li>
+                {authenticated && (
+                  <li>
+                    <Internal href="/newsfeed">{t("done.newsfeed")}</Internal>
+                  </li>
+                )}
                 {authenticated && (
                   <li>
                     <Internal href="/edit-profile">
@@ -1066,6 +1122,10 @@ export function GuidedSignUp() {
   const topic = isTopic(topicNamed) ? topicNamed : null
   const billId = billIdFrom(billNamed)
   const bill = useTourBill(billId)
+  // People or organizations a facilitator's link suggests following
+  // (?follow=id,id). Left in the address with the rest, so they stay there
+  // from step to step.
+  const suggested = followIdsFrom(router.query.follow)
 
   // The step, the topic and the bill are kept in the address. A new step is
   // a new entry in the browser's history, so Back and Forward move a step at
@@ -1073,8 +1133,8 @@ export function GuidedSignUp() {
   // link in the verification email, which leads back to the address it was
   // sent from, returns to the account step. A facilitator can share a link
   // that names the session's topic and bill (?topic=housing&bill=H1234).
-  // Whatever else the address carries (such as ?guidedSignUp=enabled) is
-  // kept.
+  // Whatever else the address carries (such as ?guidedSignUp=enabled, or the
+  // profiles to suggest following, ?follow=…) is kept.
   const change: GuidedSignUpViewProps["onChange"] = to => {
     const toStep = to.step ?? step
     const toTopic = to.topic === undefined ? topic : to.topic
@@ -1110,6 +1170,18 @@ export function GuidedSignUp() {
       onSignIn={() => dispatch(authStepChanged("signIn"))}
       onOrgSignUp={() => dispatch(authStepChanged("orgSignUp"))}
       legislatorPicker={authenticated ? <YourLegislators /> : null}
+      followPicker={
+        authenticated ? (
+          <FollowPicker
+            bill={
+              bill?.status === "found"
+                ? { id: bill.id, court: bill.court }
+                : null
+            }
+            suggested={suggested}
+          />
+        ) : null
+      }
       showHearings={hearingsAndTranscriptions}
     />
   )

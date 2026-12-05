@@ -20,7 +20,10 @@ export const conferenceTopicName = (court: number, id: string) =>
 /** What following a conference needs to know of it. */
 export type ConferenceRef = { id: string; court: number }
 
-export const followBill = async (uid: string | undefined, bill: Bill) => {
+export const followBill = async (
+  uid: string | undefined,
+  bill: Pick<Bill, "id" | "court">
+) => {
   const topicName = billTopicName(bill.court, bill.id)
   await setDoc(getTopicRef(uid, topicName), {
     topicName,

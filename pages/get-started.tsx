@@ -25,7 +25,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "editProfile",
       "getStarted",
       "homepage",
-      "learn"
+      "learn",
+      "profile"
     ])
   }
 }

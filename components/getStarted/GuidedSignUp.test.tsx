@@ -15,6 +15,7 @@ import {
 import { currentGeneralCourt } from "functions/src/shared"
 import {
   billIdFrom,
+  followIdsFrom,
   GuidedSignUp,
   GuidedSignUpView,
   GuidedSignUpViewProps,
@@ -37,6 +38,19 @@ jest.mock("components/featureFlags", () => ({
 }))
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
 jest.mock("components/db/bills", () => ({ getBill: jest.fn() }))
+// What to follow reaches Firebase too. On the page a stand-in shows what it
+// was handed.
+jest.mock("./FollowPicker", () => ({
+  __esModule: true,
+  default: (props: object) => {
+    const { createElement } = jest.requireActual("react")
+    return createElement(
+      "div",
+      { "data-testid": "follow-picker" },
+      JSON.stringify(props)
+    )
+  }
+}))
 // The bill search is its own chunk, with the search libraries. On the page a
 // stand-in that chooses H100 takes its place.
 jest.mock("next/dynamic", () => () => {
@@ -51,10 +65,10 @@ jest.mock("next-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (!opts) return key
       if (!opts.returnObjects) return `${key}(${Object.values(opts).join(",")})`
-      // The lists the view reads: the welcome's six lines and the process's
-      // six stages.
+      // The lists the view reads: the welcome's seven lines and the
+      // process's six stages.
       if (key === "welcome.items")
-        return Array.from({ length: 6 }, (_, i) => `${key}.${i}`)
+        return Array.from({ length: 7 }, (_, i) => `${key}.${i}`)
       return Array.from({ length: 6 }, (_, i) => ({
         title: `chapter.${i}.title`,
         lead: `chapter.${i}.lead`
@@ -111,6 +125,7 @@ const Tour = ({
       onSignIn={jest.fn()}
       onOrgSignUp={jest.fn()}
       legislatorPicker={<div data-testid="pickers" />}
+      followPicker={<div data-testid="follow" />}
       {...props}
       step={at.step}
       topic={at.topic}
@@ -137,22 +152,22 @@ describe("GuidedSignUpView", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     expect(stepHeading("welcome.heading")).toBeInTheDocument()
     expect(screen.getByText("welcome.what")).toBeInTheDocument()
-    expect(screen.getAllByRole("listitem")).toHaveLength(6)
+    expect(screen.getAllByRole("listitem")).toHaveLength(7)
     // The welcome is not a numbered step.
     expect(screen.queryByText(/^progress/)).not.toBeInTheDocument()
   })
 
-  it("numbers the steps as the welcome lists them, one to six", () => {
+  it("numbers the steps as the welcome lists them, one to seven", () => {
     render(view())
     click("welcome.start")
-    expect(screen.getByText("progress(1,6)")).toBeInTheDocument()
+    expect(screen.getByText("progress(1,7)")).toBeInTheDocument()
     // The process, a bill, the draft, then the account.
     click("continue")
     click("continue")
     click("continue")
     click("continue")
     expect(stepHeading("account.heading")).toBeInTheDocument()
-    expect(screen.getByText("progress(5,6)")).toBeInTheDocument()
+    expect(screen.getByText("progress(5,7)")).toBeInTheDocument()
   })
 
   it("moves a step at a time, forward and back", () => {
@@ -369,7 +384,9 @@ describe("GuidedSignUpView", () => {
     fireEvent.change(screen.getByLabelText("practice.parts.why.label"), {
       target: { value: "I work Sundays." }
     })
-    // The account step, already signed in; the legislators; the end.
+    // The account step, already signed in; the legislators; what to follow;
+    // the end.
+    click("continue")
     click("continue")
     click("continue")
     click("continue")
@@ -433,6 +450,40 @@ describe("GuidedSignUpView", () => {
     expect(screen.queryByTestId("pickers")).not.toBeInTheDocument()
     click("legislators.toAccount")
     expect(stepHeading("account.heading")).toBeInTheDocument()
+  })
+
+  it("goes from the legislators to what to follow, the last numbered step", () => {
+    render(view({ step: "legislators", authenticated: true }))
+    click("continue")
+    expect(stepHeading("follow.heading")).toBeInTheDocument()
+    expect(screen.getByTestId("follow")).toBeInTheDocument()
+    expect(screen.getByText("progress(7,7)")).toBeInTheDocument()
+    // Where updates go, and that following is optional.
+    expect(screen.getByText("follow.where")).toBeInTheDocument()
+    expect(screen.getByText("follow.anyTime")).toBeInTheDocument()
+    click("continue")
+    expect(stepHeading("done.heading")).toBeInTheDocument()
+  })
+
+  it("sends a signed-out person back to the account step to follow", () => {
+    render(view({ step: "follow" }))
+    expect(screen.queryByTestId("follow")).not.toBeInTheDocument()
+    expect(screen.getByText("follow.needAccount")).toBeInTheDocument()
+    click("legislators.toAccount")
+    expect(stepHeading("account.heading")).toBeInTheDocument()
+  })
+
+  it("points a signed-in person to their Newsfeed at the end", () => {
+    const { unmount } = render(view({ step: "done", authenticated: true }))
+    expect(screen.getByRole("link", { name: "done.newsfeed" })).toHaveAttribute(
+      "href",
+      "/newsfeed"
+    )
+    unmount()
+    render(view({ step: "done" }))
+    expect(
+      screen.queryByRole("link", { name: "done.newsfeed" })
+    ).not.toBeInTheDocument()
   })
 
   it("does not tell a person without an account that they are set up", () => {
@@ -656,6 +707,48 @@ describe("GuidedSignUp", () => {
     expect(push).not.toHaveBeenCalled()
   })
 
+  it("hands the follow step the bill and the profiles the link suggests", async () => {
+    jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+    address({ step: "follow", bill: "H100", follow: "orgAAA111,orgBBB222" })
+    render(<GuidedSignUp />)
+    // Until the bill has loaded there is none to follow.
+    expect(screen.getByTestId("follow-picker")).toHaveTextContent('"bill":null')
+    expect(
+      await screen.findByText(
+        `{"bill":{"id":"H100","court":${currentGeneralCourt}},"suggested":["orgAAA111","orgBBB222"]}`
+      )
+    ).toBeInTheDocument()
+  })
+
+  it("keeps the profiles to suggest in the address from step to step", () => {
+    jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+    const { push } = address({ step: "legislators", follow: "orgAAA111" })
+    render(<GuidedSignUp />)
+    click("continue")
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { follow: "orgAAA111", step: "follow" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("takes up to three profile ids to suggest, each once", () => {
+    expect(followIdsFrom("orgAAA111, orgBBB222")).toEqual([
+      "orgAAA111",
+      "orgBBB222"
+    ])
+    expect(followIdsFrom(["orgAAA111", "orgAAA111,orgCCC333"])).toEqual([
+      "orgAAA111",
+      "orgCCC333"
+    ])
+    expect(followIdsFrom("a1b2c3d4,e5f6g7h8,i9j0k1l2,m3n4o5p6")).toHaveLength(3)
+    expect(followIdsFrom("orgAAA111;drop,../profiles,x")).toEqual([])
+    expect(followIdsFrom(undefined)).toEqual([])
+  })
+
   it("carries the topic and the bill from step to step, and through starting over", async () => {
     const { push } = address({ step: "done", topic: "housing", bill: "H100" })
     render(<GuidedSignUp />)
@@ -664,7 +757,7 @@ describe("GuidedSignUp", () => {
     expect(push).toHaveBeenLastCalledWith(
       {
         pathname: "/get-started",
-        query: { step: "legislators", topic: "housing", bill: "H100" }
+        query: { step: "follow", topic: "housing", bill: "H100" }
       },
       undefined,
       quietly

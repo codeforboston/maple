@@ -13,7 +13,8 @@
       "Find a bill",
       "Draft your testimony on it",
       "Create your account",
-      "Choose your legislators"
+      "Choose your legislators",
+      "Follow the bill and organizations"
     ],
     "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
     "start": "Get Started",
@@ -116,6 +117,23 @@
     "needAccount": "Create an account or sign in to save your legislators.",
     "toAccount": "Back to the Account Step"
   },
+  "follow": {
+    "heading": "Follow a Bill and Organizations",
+    "lead": "Following is how MAPLE keeps you up to date. Follow a bill to hear when it moves. Follow an organization or a person to hear when they publish testimony.",
+    "billHeading": "Your Bill",
+    "billFacts": "Updates when it moves",
+    "suggested": "Suggested for This Session",
+    "suggestedMissing": "MAPLE could not load the organizations this link suggests. You can follow them later from their profile pages.",
+    "organizations": "Organizations That Testified on {{bill}}",
+    "organizationsNote": "Newest first, whatever position they took. Following an organization shows you what it publishes; it does not mean you agree with it.",
+    "noOrganizations": "No organizations have testified on {{bill}} on MAPLE yet.",
+    "position": "Testimony: {{position}}",
+    "loading": "Loading",
+    "failed": "MAPLE could not load the organizations that testified. You can follow them later from their profile pages.",
+    "where": "Updates appear on your Newsfeed and in an email, weekly unless you change it in your profile settings.",
+    "anyTime": "Following is optional. You can follow or unfollow any bill from its page, and any person or organization from their profile, at any time.",
+    "needAccount": "Create an account or sign in to follow bills and organizations."
+  },
   "done": {
     "heading": "You're Set Up",
     "headingNoAccount": "That's the Tour",
@@ -133,6 +151,7 @@
     "testimony": "Read what others have said",
     "profile": "Finish your profile",
     "learn": "Keep learning",
-    "startOver": "Start Over"
+    "startOver": "Start Over",
+    "newsfeed": "See updates from what you follow"
   }
 }
