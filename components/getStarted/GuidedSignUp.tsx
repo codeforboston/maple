@@ -753,7 +753,7 @@ export function GuidedSignUpView({
               )}
               <p className="lead-text">
                 {onBill
-                  ? t("practice.leadBill", { bill: billName })
+                  ? t("practice.leadBill", { bill: billNumber })
                   : topicName
                   ? t("practice.leadTopic", { topic: topicName })
                   : t("practice.lead")}{" "}
