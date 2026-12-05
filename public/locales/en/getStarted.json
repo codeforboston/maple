@@ -1,52 +1,89 @@
 {
-  "title": "Get Started With MAPLE",
-  "subhead": "A short tour of how testimony works in Massachusetts, ending with your own MAPLE account.",
+  "title": "Your Issues at the State House",
+  "subhead": "Find out what the Massachusetts Legislature is doing about something you care about, see who is speaking up, and add your voice.",
   "progress": "Step {{current}} of {{total}}",
   "back": "Back",
   "continue": "Continue",
   "welcome": {
-    "heading": "What You Will Do",
-    "what": "Testimony is a short statement telling legislators what you think about a bill. Anyone can submit it.",
+    "heading": "How It Works",
+    "what": "Every two years the Massachusetts Legislature takes up thousands of bills. Some are about things you care about. This tour helps you find one, see who is weighing in, and tell your legislators what you think.",
     "items": [
-      "Pick a topic you care about",
-      "See how a bill becomes law",
-      "Find a bill",
-      "Draft your testimony on it",
+      "Pick something you care about",
+      "See what's happening on it",
+      "See how it gets decided",
+      "Say your piece",
       "Create your account",
-      "Choose your legislators",
-      "Follow the bill and organizations"
+      "Find who represents you",
+      "Let MAPLE keep watch"
     ],
     "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
     "start": "Get Started",
     "skip": "Skip to creating an account"
   },
   "topic": {
-    "heading": "Pick a Topic",
-    "lead": "Choose a topic to start with. The tour uses it to suggest bills. Choosing one is optional."
+    "heading": "What Do You Care About?",
+    "lead": "Pick a topic, and the tour shows you bills about it. You can skip this and search everything."
   },
   "process": {
-    "heading": "How a Bill Becomes Law",
-    "yourMoment": "Where you come in",
+    "heading": "How It Gets Decided",
+    "lead": "Every bill takes the same path. Here is the path, and what you can do at each point along it.",
+    "billNow": "Where {{bill}} Is Now",
+    "youCan": "What you can do:",
+    "acts": [
+      "Ask your legislators to file a bill, or to sign on to one as a cosponsor.",
+      "Find out which committee has the bill.",
+      "Send written testimony, or speak at the hearing.",
+      "Tell your legislators what you want the committee to do with it.",
+      "Call or write your own representative and senator before they vote.",
+      "Tell the Governor whether to sign it."
+    ],
+    "yourMoment": "Where most people speak up",
     "fullGuide": "Read the full guide to the legislative process"
   },
   "bill": {
-    "heading": "Find a Bill",
-    "lead": "Testimony is always about one bill. Search for one you care about and choose it.",
-    "leadChosen": "Testimony is always about one bill. This is the one the rest of the tour works on.",
+    "heading": "See What's Happening",
+    "lead": "These are bills in the Legislature this session. Pick one to look at more closely.",
+    "leadTopic": "These are bills about {{topic}} in the Legislature this session. Pick one to look at more closely.",
+    "leadChosen": "Here is what this bill would do, where it stands, and who is weighing in.",
     "loading": "Loading the bill.",
-    "aiSummary": "This summary was written by AI and may not be accurate. The bill's page has the details.",
-    "testimony_one": "{{count}} piece of testimony on MAPLE so far",
-    "testimony_other": "{{count}} pieces of testimony on MAPLE so far",
+    "what": "What It Would Do",
+    "aiSummary": "This summary was written by AI and may not be accurate. The bill's page has its full text.",
+    "where": "Where It Stands",
+    "latest": "Latest action: {{action}}",
+    "latestOn": "Latest action, {{date}}: {{action}}",
+    "sessionEnds": "This session of the Legislature ends on {{date}}. A bill that has not passed by then has to be filed again.",
+    "sessionEnded": "This bill is from a session of the Legislature that ended on {{date}}. To go further it has to be filed again in the new session.",
+    "who": "Who Is Behind It",
+    "sponsor": "Lead sponsor: {{name}}.",
+    "signedOn_one": "{{count}} other has signed on.",
+    "signedOn_other": "{{count}} others have signed on.",
+    "saying": "What People Are Saying on MAPLE",
+    "voices_one": "{{count}} person or organization has weighed in on MAPLE:",
+    "voices_other": "{{count}} people and organizations have weighed in on MAPLE:",
+    "positions": "{{endorse}} endorse, {{oppose}} oppose, {{neutral}} neutral.",
+    "noVoices": "No one has weighed in on this bill on MAPLE yet. You could be the first.",
+    "voice": {
+      "newest": "The most recent from each position:",
+      "by": "{{name}}, {{position}}.",
+      "read": "Read it in full",
+      "loading": "Loading what people have said"
+    },
     "page": "Read the bill on MAPLE",
-    "newTab": "It opens in a new tab, and this one stays open.",
+    "pageHas": "Its page has the full text, and any hearing video and lobbying disclosures. It opens in a new tab, and this one stays open.",
     "change": "Choose a different bill",
     "missing": "MAPLE could not load {{bill}}. It may not be a bill in this session. Choose another one, or go on without.",
     "optional": "You can go on without a bill and practice on an issue of your own.",
-    "choose": "Choose this bill",
+    "choose": "Look at this bill",
+    "voicesShort_one": "{{count}} voice on MAPLE:",
+    "voicesShort_other": "{{count}} voices on MAPLE:",
     "search": {
-      "label": "Search for a bill",
+      "label": "Search for something you care about",
       "help": "Type a few words, such as \"rent\" or \"school lunch\", or a bill number.",
       "onTopic": "Only bills on {{topic}}",
+      "order": "Show first",
+      "talked": "Most talked about",
+      "hearings": "Hearings coming up",
+      "noHearings": "None of these bills has a hearing scheduled right now. A hearing is when a committee invites the public to speak. Try \"Most talked about\".",
       "loading": "Searching",
       "none": "No bills match. Try other words.",
       "failed": "The bill search is not answering. Try again in a moment, or go on without a bill.",
@@ -54,11 +91,12 @@
     }
   },
   "practice": {
-    "heading": "Practice Writing Testimony",
-    "headingBill": "Draft Your Testimony on {{bill}}",
-    "lead": "Think of something you want the Legislature to act on.",
-    "leadTopic": "Think of something about {{topic}} that you want the Legislature to act on.",
-    "leadBill": "Say where you stand on {{bill}} and why.",
+    "heading": "Say Your Piece",
+    "headingBill": "Say Your Piece on {{bill}}",
+    "lead": "Think of something you want the Legislature to act on, and say what you think.",
+    "leadTopic": "Think of something about {{topic}} that you want the Legislature to act on, and say what you think.",
+    "leadBill": "Say where you stand on {{bill}} and why. A sentence or two in your own words is enough.",
+    "term": "A statement like this is called testimony. Anyone can give it.",
     "notSaved": "This is practice: nothing you type here is saved or sent, and you can leave any part blank.",
     "notSavedBill": "Nothing you type here is saved or sent, and you can leave any part blank. At the end you take it to the bill's page on MAPLE, where you can publish it.",
     "position": "Where you stand",
@@ -72,11 +110,11 @@
       },
       "who": {
         "label": "Who you are and where you live",
-        "help": "Your name and your city or town."
+        "help": "Your name and your city or town. Legislators pay special attention to the people they represent."
       },
       "why": {
         "label": "Why you care",
-        "help": "How it affects your life, your work or your community."
+        "help": "How it affects your life, your work or your community. A sentence or two is enough."
       },
       "ask": {
         "label": "What you want done",
@@ -100,7 +138,7 @@
   },
   "account": {
     "heading": "Create Your Account",
-    "lead": "An account lets you publish testimony and save your legislators to your profile.",
+    "lead": "An account lets you publish your testimony, save your legislators, and follow bills and organizations.",
     "create": "Create Account",
     "signIn": "I Already Have an Account",
     "org": "Sign up as an organization instead",
@@ -112,14 +150,22 @@
     "privacyLink": "Read the privacy policy"
   },
   "legislators": {
-    "heading": "Choose Your Legislators",
-    "lead": "Pick your state representative and senator. They are saved to your profile. Not sure who they are? The link under the two boxes finds them from your address.",
+    "heading": "Find Who Represents You",
+    "lead": "Everyone in Massachusetts has one state representative and one state senator. Pick yours, and they are saved to your profile. Not sure who they are? The link under the two boxes finds them from your address.",
     "needAccount": "Create an account or sign in to save your legislators.",
-    "toAccount": "Back to the Account Step"
+    "toAccount": "Back to the Account Step",
+    "onBill": "Your Legislators and {{bill}}",
+    "representative": "state representative",
+    "senator": "state senator",
+    "sponsor": "{{name}}, your {{role}}, is the lead sponsor of {{bill}}.",
+    "cosponsor": "{{name}}, your {{role}}, has signed on to {{bill}} as a cosponsor.",
+    "none": "{{name}}, your {{role}}, is not listed as a sponsor of {{bill}}.",
+    "stanceNote": "A cosponsor is a legislator who has added their name to a bill. Not being listed does not mean a legislator opposes it.",
+    "pickFirst": "Pick your legislators above to see whether they have signed on to {{bill}}."
   },
   "follow": {
-    "heading": "Follow a Bill and Organizations",
-    "lead": "Following is how MAPLE keeps you up to date. Follow a bill to hear when it moves. Follow an organization or a person to hear when they publish testimony.",
+    "heading": "Let MAPLE Keep Watch",
+    "lead": "You don't have to keep checking. Follow a bill, and MAPLE tells you when it moves. Follow an organization or a person, and MAPLE tells you when they publish testimony.",
     "billHeading": "Your Bill",
     "billFacts": "Updates when it moves",
     "suggested": "Suggested for This Session",
@@ -152,6 +198,17 @@
     "profile": "Finish your profile",
     "learn": "Keep learning",
     "startOver": "Start Over",
-    "newsfeed": "See updates from what you follow"
+    "newsfeed": "See updates from what you follow",
+    "share": {
+      "heading": "Bring Someone Along",
+      "lead": "Know someone who cares about this? Send them this tour.",
+      "button": "Share This Tour",
+      "text": "See what the Massachusetts Legislature is doing about something you care about, and add your voice.",
+      "textTopic": "See what the Massachusetts Legislature is doing about {{topic}}, and add your voice.",
+      "textBill": "See who is weighing in on {{bill}} at the Massachusetts Legislature, and add your voice.",
+      "shared": "Shared.",
+      "copied": "Link copied. Paste it into a message.",
+      "failed": "Sharing did not work in this browser. Copy this link instead:"
+    }
   }
 }

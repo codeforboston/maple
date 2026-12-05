@@ -1,3 +1,4 @@
+import { last } from "lodash"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
@@ -6,6 +7,7 @@ import styled from "styled-components"
 import { authStepChanged, useAuth } from "components/auth/redux"
 import { Button, Form } from "components/bootstrap"
 import { Bill, getBill } from "components/db/bills"
+import { useProfile } from "components/db/profile"
 import { YourLegislators } from "components/EditProfilePage/YourLegislators"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
@@ -13,19 +15,20 @@ import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { CheckIcon } from "components/learn/icons"
+import BillVoices from "./BillVoices"
 import FollowPicker from "./FollowPicker"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
 import { Internal, maple } from "components/links"
-import { currentGeneralCourt } from "functions/src/shared"
+import { currentGeneralCourt, generalCourts } from "functions/src/shared"
 
 /** The steps in order. The welcome opens the tour and "done" closes it;
  * neither is counted in the progress line. */
 export const STEPS = [
   "welcome",
   "topic",
-  "process",
   "bill",
+  "process",
   "practice",
   "account",
   "legislators",
@@ -85,7 +88,41 @@ export type TourBill = {
   /** The next hearing, when it is still to come. */
   hearing?: Date
   testimonyCount?: number
+  /** How many pieces of its testimony take each position. */
+  positions?: { endorse: number; oppose: number; neutral: number }
+  /** The newest entry in its history, in the Legislature's own words. */
+  latest?: { action: string; date?: Date }
+  /** Its lead sponsor, by name and by member code, and the member codes of
+   * the legislators who have signed on to it besides. */
+  sponsor?: string
+  sponsorId?: string
+  cosponsorIds?: string[]
 }
+
+/** One of a person's own legislators, and where the chosen bill's list of
+ * sponsors has them: null with no bill to look at. */
+export type TourLegislator = {
+  role: "representative" | "senator"
+  name: string
+  stance: "sponsor" | "cosponsor" | "none" | null
+}
+
+/**
+ * The last day of a two-year session: the day before the next one convenes,
+ * on the first Wednesday of the January after its second year. Nothing for a
+ * session MAPLE does not know.
+ */
+export const sessionEnd = (court: number) => {
+  const second = generalCourts[court]?.SecondYear
+  if (!second) return null
+  // Days from January 1 to that first Wednesday (day 3 of the week).
+  const toWednesday = (3 - new Date(second + 1, 0, 1).getDay() + 7) % 7
+  return new Date(second + 1, 0, toWednesday)
+}
+
+/** How long before a session ends the tour starts to say so. */
+const ENDING_SOON_DAYS = 120
+const DAY = 24 * 60 * 60 * 1000
 
 /** The stage of the legislative process (learn.json's process.chapters) where
  * the public testifies: the public hearing. */
@@ -296,6 +333,9 @@ const StageList = styled.ol`
     font-size: 0.9375rem;
     color: var(--maple-text-body);
   }
+  .act strong {
+    color: var(--maple-text-strong);
+  }
   .badge-text {
     display: inline-block;
     margin-top: 0.5rem;
@@ -350,6 +390,14 @@ const BillCard = styled.div`
   ul {
     padding-left: 1.25rem;
   }
+  h4 {
+    margin: 0.875rem 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--maple-text-muted);
+  }
   .fine {
     font-size: 0.8125rem;
     color: var(--maple-text-muted);
@@ -385,6 +433,8 @@ export type GuidedSignUpViewProps = {
   }) => void
   /** The bill search, shown while no bill is chosen. */
   billPicker: ReactNode
+  /** What people have said about the chosen bill, in their own words. */
+  billVoices?: ReactNode
   authenticated: boolean
   /** False when the signed-in person has not yet confirmed their email. */
   emailVerified?: boolean
@@ -396,18 +446,26 @@ export type GuidedSignUpViewProps = {
   /** What to follow: the bill, the people or organizations the link suggests,
    * and the organizations that testified on the bill. Shown once signed in. */
   followPicker: ReactNode
+  /** The person's own legislators, once saved, and where the chosen bill's
+   * sponsor list has each. */
+  legislators?: TourLegislator[]
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
+  /** The day it is, for saying that a session is ending or has ended. */
+  today?: Date
 }
 
 /**
- * The guided sign-up, a step at a time: a topic, how a bill becomes law, a
- * bill to testify on, a draft of that testimony, then the account, the
- * legislators, and what to follow. Its stages of the process come from the Learn page's text
- * (learn.json), its topics from the homepage's and its privacy lines from the
- * sign-up's (auth.json), so there is one copy of each. Creating the account
- * opens the site's own sign-up, and the testimony is added on the bill's own
- * page; this view only leads to them.
+ * The guided sign-up, a step at a time. It starts from what a person cares
+ * about, not from the process: a topic; a bill on it, with where the bill
+ * stands and who is weighing in; how a bill is decided and what a person can
+ * do along the way; their own testimony on the bill; then the account, their
+ * legislators and where those stand on the bill, and what to follow. Its
+ * stages of the process come from the Learn page's text (learn.json), its
+ * topics from the homepage's and its privacy lines from the sign-up's
+ * (auth.json), so there is one copy of each. Creating the account opens the
+ * site's own sign-up, and the testimony is added on the bill's own page;
+ * this view only leads to them.
  */
 export function GuidedSignUpView({
   step,
@@ -415,6 +473,7 @@ export function GuidedSignUpView({
   bill,
   onChange,
   billPicker,
+  billVoices,
   authenticated,
   emailVerified,
   onSignUp,
@@ -422,7 +481,9 @@ export function GuidedSignUpView({
   onOrgSignUp,
   legislatorPicker,
   followPicker,
-  showHearings = false
+  legislators = [],
+  showHearings = false,
+  today
 }: GuidedSignUpViewProps) {
   const { t } = useTranslation("getStarted")
   const { t: tLearn } = useTranslation("learn")
@@ -434,6 +495,11 @@ export function GuidedSignUpView({
   const [position, setPosition] = useState<Position | null>(null)
   const [parts, setParts] = useState(NO_PARTS)
   const [copied, setCopied] = useState<"copied" | "failed" | null>(null)
+  // Whether the tour was just shared with someone, and how.
+  const [shared, setShared] = useState<{
+    how: "shared" | "copied" | "failed"
+    link: string
+  } | null>(null)
   const fieldId = useId()
   const topRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -482,6 +548,9 @@ export function GuidedSignUpView({
   const chapters = tLearn("process.chapters", {
     returnObjects: true
   }) as Chapter[]
+  // What a person can do at each stage, one line a stage, in the stages'
+  // order.
+  const acts = t("process.acts", { returnObjects: true }) as string[]
   const topicName = topic ? tHome(`topics.${topic}`) : null
   // Where the tour sends a person to find a bill: the chosen topic's bills,
   // or all of them.
@@ -506,6 +575,47 @@ export function GuidedSignUpView({
       ? maple.bill({ court: bill.court, id: bill.id })
       : null
   const newTab = { target: "_blank", rel: "noreferrer" }
+
+  // A bill lasts as long as its two-year session. Near the session's end, and
+  // after it, the tour says so: testimony on a bill that is about to lapse,
+  // or has, is practice.
+  const sessionNote = (() => {
+    if (bill?.status !== "found") return null
+    const ends = sessionEnd(bill.court)
+    if (!ends) return null
+    const left = ends.getTime() + DAY - (today ?? new Date()).getTime()
+    if (left > ENDING_SOON_DAYS * DAY) return null
+    return t(left <= 0 ? "bill.sessionEnded" : "bill.sessionEnds", {
+      date: tCommon("date", { date: ends })
+    })
+  })()
+
+  // Sends the tour on to someone else, as it stands: the topic, the bill and
+  // whatever else its address carries, from the first screen. A phone's own
+  // share sheet where there is one; elsewhere the link is copied.
+  const shareTour = async () => {
+    const address = new URL(window.location.href)
+    address.searchParams.delete("step")
+    const link = address.toString()
+    const text = onBill
+      ? t("done.share.textBill", { bill: billName })
+      : topicName
+      ? t("done.share.textTopic", { topic: topicName })
+      : t("done.share.text")
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: t("title"), text, url: link })
+        setShared({ how: "shared", link })
+      } else {
+        await navigator.clipboard.writeText(`${text} ${link}`)
+        setShared({ how: "copied", link })
+      }
+    } catch (error) {
+      // Closing the share sheet without choosing is not a failure.
+      if ((error as Error)?.name === "AbortError") return
+      setShared({ how: "failed", link })
+    }
+  }
 
   // The letter: where the person stands, why, what they want done, then who
   // they are, as a letter is signed. With a bill chosen it is about that
@@ -663,42 +773,15 @@ export function GuidedSignUpView({
             </>
           )}
 
-          {step === "process" && (
-            <>
-              {heading(t("process.heading"))}
-              <p className="lead-text">{tLearn("process.subhead")}</p>
-              <StageList>
-                {chapters.map((chapter, i) => (
-                  <li key={i} data-hearing={i === HEARING_STAGE}>
-                    <span className="num" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <h3>{chapter.title}</h3>
-                      <p>{chapter.lead}</p>
-                      {i === HEARING_STAGE && (
-                        <span className="badge-text">
-                          {t("process.yourMoment")}
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </StageList>
-              <p className="note">
-                <Internal href="/learn/legislative-process">
-                  {t("process.fullGuide")}
-                </Internal>
-              </p>
-              {nav}
-            </>
-          )}
-
           {step === "bill" && (
             <>
               {heading(t("bill.heading"))}
               <p className="lead-text">
-                {t(onBill ? "bill.leadChosen" : "bill.lead")}
+                {onBill
+                  ? t("bill.leadChosen")
+                  : topicName
+                  ? t("bill.leadTopic", { topic: topicName })
+                  : t("bill.lead")}
               </p>
               {onBill ? (
                 <>
@@ -710,6 +793,7 @@ export function GuidedSignUpView({
                     {bill.status === "loading" && <p>{t("bill.loading")}</p>}
                     {bill.summary && (
                       <>
+                        <h4>{t("bill.what")}</h4>
                         <p>
                           {bill.summary.length > SUMMARY_LENGTH
                             ? `${bill.summary
@@ -721,25 +805,68 @@ export function GuidedSignUpView({
                       </>
                     )}
                     {bill.status === "found" && (
-                      <ul>
-                        {bill.committee && (
-                          <li>
-                            {tCommon("bill.committee")}: {bill.committee}
-                          </li>
+                      <>
+                        <h4>{t("bill.where")}</h4>
+                        <ul>
+                          {bill.latest && (
+                            <li>
+                              {bill.latest.date
+                                ? t("bill.latestOn", {
+                                    action: bill.latest.action,
+                                    date: tCommon("date", {
+                                      date: bill.latest.date
+                                    })
+                                  })
+                                : t("bill.latest", {
+                                    action: bill.latest.action
+                                  })}
+                            </li>
+                          )}
+                          {bill.committee && (
+                            <li>
+                              {tCommon("bill.committee")}: {bill.committee}
+                            </li>
+                          )}
+                          {bill.hearing && (
+                            <li>
+                              {tCommon("bill.hearing_scheduled_for", {
+                                date: bill.hearing
+                              })}
+                            </li>
+                          )}
+                        </ul>
+                        {sessionNote && <p>{sessionNote}</p>}
+                        {bill.sponsor && (
+                          <>
+                            <h4>{t("bill.who")}</h4>
+                            <p>
+                              {t("bill.sponsor", { name: bill.sponsor })}
+                              {(bill.cosponsorIds?.length ?? 0) > 0 &&
+                                ` ${t("bill.signedOn", {
+                                  count: bill.cosponsorIds?.length
+                                })}`}
+                            </p>
+                          </>
                         )}
-                        {bill.hearing && (
-                          <li>
-                            {tCommon("bill.hearing_scheduled_for", {
-                              date: bill.hearing
-                            })}
-                          </li>
+                        <h4>{t("bill.saying")}</h4>
+                        {(bill.testimonyCount ?? 0) > 0 ? (
+                          <>
+                            <p>
+                              {t("bill.voices", {
+                                count: bill.testimonyCount
+                              })}{" "}
+                              {t("bill.positions", {
+                                endorse: bill.positions?.endorse ?? 0,
+                                oppose: bill.positions?.oppose ?? 0,
+                                neutral: bill.positions?.neutral ?? 0
+                              })}
+                            </p>
+                            {billVoices}
+                          </>
+                        ) : (
+                          <p>{t("bill.noVoices")}</p>
                         )}
-                        <li>
-                          {t("bill.testimony", {
-                            count: bill.testimonyCount ?? 0
-                          })}
-                        </li>
-                      </ul>
+                      </>
                     )}
                     {billHref && (
                       <p>
@@ -747,7 +874,7 @@ export function GuidedSignUpView({
                           {t("bill.page")}
                         </Internal>
                         {". "}
-                        {t("bill.newTab")}
+                        {t("bill.pageHas")}
                       </p>
                     )}
                   </BillCard>
@@ -776,6 +903,59 @@ export function GuidedSignUpView({
             </>
           )}
 
+          {step === "process" && (
+            <>
+              {heading(t("process.heading"))}
+              <p className="lead-text">{t("process.lead")}</p>
+              {/* The path is the same for every bill. With one chosen, the
+                  step first says where that bill is on it, in the
+                  Legislature's own words. */}
+              {bill?.status === "found" && bill.latest && (
+                <BillCard className="mb-3">
+                  <h3>{t("process.billNow", { bill: billNumber })}</h3>
+                  <p>
+                    {bill.latest.date
+                      ? t("bill.latestOn", {
+                          action: bill.latest.action,
+                          date: tCommon("date", { date: bill.latest.date })
+                        })
+                      : t("bill.latest", { action: bill.latest.action })}
+                  </p>
+                  {sessionNote && <p>{sessionNote}</p>}
+                </BillCard>
+              )}
+              <StageList>
+                {chapters.map((chapter, i) => (
+                  <li key={i} data-hearing={i === HEARING_STAGE}>
+                    <span className="num" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3>{chapter.title}</h3>
+                      <p>{chapter.lead}</p>
+                      {acts[i] && (
+                        <p className="act">
+                          <strong>{t("process.youCan")}</strong> {acts[i]}
+                        </p>
+                      )}
+                      {i === HEARING_STAGE && (
+                        <span className="badge-text">
+                          {t("process.yourMoment")}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </StageList>
+              <p className="note">
+                <Internal href="/learn/legislative-process">
+                  {t("process.fullGuide")}
+                </Internal>
+              </p>
+              {nav}
+            </>
+          )}
+
           {step === "practice" && (
             <>
               {heading(
@@ -789,6 +969,9 @@ export function GuidedSignUpView({
                   : topicName
                   ? t("practice.leadTopic", { topic: topicName })
                   : t("practice.lead")}{" "}
+                {t("practice.term")}
+              </p>
+              <p className="lead-text">
                 {t(onBill ? "practice.notSavedBill" : "practice.notSaved")}
               </p>
               <Form onSubmit={e => e.preventDefault()}>
@@ -828,7 +1011,9 @@ export function GuidedSignUpView({
                     />
                   ))}
                 </Form.Group>
-                {(["who", "why", "ask"] as const).map(part => (
+                {/* Why first: it is the part only this person can write,
+                    and a sentence of it is enough. */}
+                {(["why", "ask", "who"] as const).map(part => (
                   <Form.Group
                     key={part}
                     className="mb-3"
@@ -919,6 +1104,39 @@ export function GuidedSignUpView({
                 <>
                   <p className="lead-text">{t("legislators.lead")}</p>
                   {legislatorPicker}
+                  {/* With a bill chosen, whether each of the person's own
+                      legislators is on its list of sponsors: what the record
+                      says, and no more. */}
+                  {bill?.status === "found" && (
+                    <>
+                      <h3 className="subheading">
+                        {t("legislators.onBill", { bill: billNumber })}
+                      </h3>
+                      {legislators.length > 0 ? (
+                        <>
+                          <BulletList>
+                            {legislators.map(
+                              legislator =>
+                                legislator.stance && (
+                                  <li key={legislator.role}>
+                                    {t(`legislators.${legislator.stance}`, {
+                                      name: legislator.name,
+                                      role: t(`legislators.${legislator.role}`),
+                                      bill: billNumber
+                                    })}
+                                  </li>
+                                )
+                            )}
+                          </BulletList>
+                          <p className="note">{t("legislators.stanceNote")}</p>
+                        </>
+                      ) : (
+                        <p className="note mt-0">
+                          {t("legislators.pickFirst", { bill: billNumber })}
+                        </p>
+                      )}
+                    </>
+                  )}
                   {nav}
                 </>
               ) : (
@@ -1050,6 +1268,21 @@ export function GuidedSignUpView({
                   <Internal href="/learn">{t("done.learn")}</Internal>
                 </li>
               </LinkList>
+              <h3 className="subheading">{t("done.share.heading")}</h3>
+              <p className="mb-2">{t("done.share.lead")}</p>
+              <Actions className="mt-0">
+                <Button variant="outline-secondary" onClick={shareTour}>
+                  {t("done.share.button")}
+                </Button>
+                <span role="status">
+                  {shared ? t(`done.share.${shared.how}`) : ""}
+                </span>
+              </Actions>
+              {shared?.how === "failed" && (
+                <p className="note mt-2" style={{ overflowWrap: "anywhere" }}>
+                  {shared.link}
+                </p>
+              )}
               <Actions>
                 <Button variant="outline-secondary" onClick={back}>
                   {t("back")}
@@ -1090,6 +1323,9 @@ function useTourBill(id: string | null): TourBill | null {
   if (loaded?.id !== id) return { ...base, status: "loading" }
   if (!loaded.bill) return { ...base, status: "missing" }
   const hearing = loaded.bill.nextHearingAt?.toDate()
+  // The newest entry in the bill's history is its last, as on its own page.
+  const latest = last(loaded.bill.history)
+  const primary = loaded.bill.content.PrimarySponsor
   return {
     ...base,
     status: "found",
@@ -1098,9 +1334,35 @@ function useTourBill(id: string | null): TourBill | null {
     committee: loaded.bill.currentCommittee?.name,
     // A hearing still to come; one already held is the bill's history.
     hearing: hearing && hearing.getTime() >= Date.now() ? hearing : undefined,
-    testimonyCount: loaded.bill.testimonyCount
+    testimonyCount: loaded.bill.testimonyCount,
+    positions: {
+      endorse: loaded.bill.endorseCount ?? 0,
+      oppose: loaded.bill.opposeCount ?? 0,
+      neutral: loaded.bill.neutralCount ?? 0
+    },
+    latest: latest?.Action
+      ? {
+          action: latest.Action,
+          date: latest.Date ? new Date(latest.Date) : undefined
+        }
+      : undefined,
+    sponsor: primary?.Name,
+    sponsorId: primary?.Id,
+    // The bill lists its lead sponsor among those signed on; here they are
+    // the others.
+    cosponsorIds: (loaded.bill.content.Cosponsors ?? [])
+      .map(member => member.Id)
+      .filter(id => id !== primary?.Id)
   }
 }
+
+/** Where the bill's list of sponsors has a legislator, by member code. */
+const stanceOn = (bill: TourBill, memberId: string) =>
+  memberId === bill.sponsorId
+    ? ("sponsor" as const)
+    : bill.cosponsorIds?.includes(memberId)
+    ? ("cosponsor" as const)
+    : ("none" as const)
 
 /** The bill search: its own chunk, loaded when the tour reaches the step. */
 const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
@@ -1126,6 +1388,23 @@ export function GuidedSignUp() {
   // (?follow=id,id). Left in the address with the rest, so they stay there
   // from step to step.
   const suggested = followIdsFrom(router.query.follow)
+  // The person's own legislators, once they are saved to the profile, and
+  // whether each is on the chosen bill's list of sponsors.
+  const { profile } = useProfile()
+  const legislators: TourLegislator[] = (
+    ["representative", "senator"] as const
+  ).flatMap(role => {
+    const member = authenticated ? profile?.[role] : undefined
+    return member
+      ? [
+          {
+            role,
+            name: member.name,
+            stance: bill?.status === "found" ? stanceOn(bill, member.id) : null
+          }
+        ]
+      : []
+  })
 
   // The step, the topic and the bill are kept in the address. A new step is
   // a new entry in the browser's history, so Back and Forward move a step at
@@ -1164,6 +1443,12 @@ export function GuidedSignUp() {
       billPicker={
         <BillPicker topic={topic} onChoose={id => change({ bill: id })} />
       }
+      billVoices={
+        bill?.status === "found" ? (
+          <BillVoices bill={{ id: bill.id, court: bill.court }} />
+        ) : null
+      }
+      legislators={legislators}
       authenticated={authenticated}
       emailVerified={user?.emailVerified}
       onSignUp={() => dispatch(authStepChanged("userSignUp"))}

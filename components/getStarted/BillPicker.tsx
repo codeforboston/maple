@@ -5,7 +5,8 @@ import {
   useConfigure,
   useHits,
   useInstantSearch,
-  useSearchBox
+  useSearchBox,
+  useSortBy
 } from "react-instantsearch"
 import styled from "styled-components"
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter"
@@ -28,6 +29,13 @@ export type BillChoiceRecord = {
   /** In milliseconds. */
   nextHearingAt?: number
   testimonyCount: number
+  /** How many pieces of its testimony take each position. */
+  endorseCount?: number
+  opposeCount?: number
+  neutralCount?: number
+  primarySponsor?: string
+  /** How many legislators have signed on besides the lead sponsor. */
+  cosponsorCount?: number
 }
 
 /** How many bills to offer at once: a phone's screen or two, to read and
@@ -39,7 +47,7 @@ const SUMMARY_LENGTH = 180
 
 // The site's bill search, ranked as Browse Bills ranks it under "Relevance":
 // by how well a bill matches what is typed, and with nothing typed, by how
-// much testimony it has.
+// much testimony it has. That is the tour's "most talked about".
 const searchClient = new TypesenseInstantSearchAdapter({
   server: getServerConfig(),
   additionalSearchParameters: billsSearchParams
@@ -87,11 +95,25 @@ const Choice = styled.button`
   .facts {
     color: var(--maple-text-muted);
   }
+  .voices {
+    color: var(--maple-text-strong);
+  }
   .choose {
     font-weight: 700;
     color: var(--maple-brand-primary);
   }
 `
+
+/** Browse Bills' own sort by the next hearing, soonest first. The tour pairs
+ * it with a filter to hearings still to come, as that page does. */
+const hearingsIndex = "bills/sort/nextHearingAt:asc"
+
+/** The two orders the tour offers. */
+const ORDERS = [
+  { key: "talked", index: billsRelevanceIndex },
+  { key: "hearings", index: hearingsIndex }
+] as const
+type Order = (typeof ORDERS)[number]["key"]
 
 /** A summary cut to the length a choice shows. */
 const abridged = (text: string) =>
@@ -122,6 +144,25 @@ export function BillChoice({
       {bill.summary && (
         <span className="summary">{abridged(bill.summary)}</span>
       )}
+      {/* Who is weighing in, where anyone has: the point of looking. */}
+      {bill.testimonyCount > 0 && (
+        <span className="facts voices">
+          {t("bill.voicesShort", { count: bill.testimonyCount })}{" "}
+          {t("bill.positions", {
+            endorse: bill.endorseCount ?? 0,
+            oppose: bill.opposeCount ?? 0,
+            neutral: bill.neutralCount ?? 0
+          })}
+        </span>
+      )}
+      {/* The sponsor as Browse Bills words it. */}
+      {bill.primarySponsor && (
+        <span className="facts">
+          {tCommon("sponsor")}: {bill.primarySponsor}
+          {(bill.cosponsorCount ?? 0) > 0 &&
+            ` ${tCommon("bill.and_others", { count: bill.cosponsorCount })}`}
+        </span>
+      )}
       {bill.currentCommittee && (
         <span className="facts">
           {tCommon("bill.committee")}: {bill.currentCommittee}
@@ -150,6 +191,14 @@ function Search({
   // The search starts on the chosen topic's bills. A person whose bill is
   // filed under another topic can look through all of them.
   const [onTopic, setOnTopic] = useState(true)
+  // Which bills come first: the ones with the most testimony, or the ones
+  // with a hearing coming up, which is when a committee asks to hear from
+  // the public.
+  const [order, setOrder] = useState<Order>("talked")
+  const { refine: sortBy } = useSortBy({
+    items: ORDERS.map(({ key, index }) => ({ label: key, value: index }))
+  })
+  const [now] = useState(() => Date.now())
   // The adapter turns these into the search's own filter, escaping the
   // subtopics' names. (Cast as the site's other searches cast theirs: the
   // hook's type leaves out the number of results.)
@@ -160,8 +209,14 @@ function Search({
       ...(topic && onTopic
         ? [topicIndexValues(topic).map(value => `topics.lvl1:${value}`)]
         : [])
-    ]
+    ],
+    // Hearings still to come only, when those are asked for first.
+    numericFilters: order === "hearings" ? [`nextHearingAt>=${now}`] : []
   } as any)
+  const choose = (to: Order) => {
+    setOrder(to)
+    sortBy(ORDERS.find(o => o.key === to)!.index)
+  }
   const { query, refine } = useSearchBox()
   const { hits } = useHits<BillChoiceRecord>()
   const { status, error } = useInstantSearch({ catchError: true })
@@ -190,6 +245,23 @@ function Search({
           onChange={e => setOnTopic(e.target.checked)}
         />
       )}
+      <Form.Group as="fieldset" className="mb-3">
+        <Form.Label as="legend" className="h6">
+          {t("bill.search.order")}
+        </Form.Label>
+        {ORDERS.map(({ key }) => (
+          <Form.Check
+            key={key}
+            inline
+            type="radio"
+            name={`${fieldId}-order`}
+            id={`${fieldId}-order-${key}`}
+            label={t(`bill.search.${key}`)}
+            checked={order === key}
+            onChange={() => choose(key)}
+          />
+        ))}
+      </Form.Group>
       <div aria-live="polite">
         {error ? (
           <p className="mb-0" role="alert">
@@ -211,7 +283,13 @@ function Search({
             <span className="visually-hidden">{t("bill.search.loading")}</span>
           </Spinner>
         ) : (
-          <p className="mb-0">{t("bill.search.none")}</p>
+          <p className="mb-0">
+            {t(
+              order === "hearings" && !query
+                ? "bill.search.noHearings"
+                : "bill.search.none"
+            )}
+          </p>
         )}
       </div>
     </div>

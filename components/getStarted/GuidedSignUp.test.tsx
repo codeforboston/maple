@@ -5,6 +5,7 @@ import qs from "qs"
 import { useState } from "react"
 import { useAuth } from "components/auth/redux"
 import { getBill } from "components/db/bills"
+import { useProfile } from "components/db/profile"
 import { useAppDispatch } from "components/hooks"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
@@ -19,6 +20,7 @@ import {
   GuidedSignUp,
   GuidedSignUpView,
   GuidedSignUpViewProps,
+  sessionEnd,
   Step,
   TourBill
 } from "./GuidedSignUp"
@@ -38,6 +40,20 @@ jest.mock("components/featureFlags", () => ({
 }))
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
 jest.mock("components/db/bills", () => ({ getBill: jest.fn() }))
+jest.mock("components/db/profile", () => ({ useProfile: jest.fn() }))
+// What people have said about the bill is read from Firebase. On the page a
+// stand-in shows what it was handed.
+jest.mock("./BillVoices", () => ({
+  __esModule: true,
+  default: (props: object) => {
+    const { createElement } = jest.requireActual("react")
+    return createElement(
+      "div",
+      { "data-testid": "bill-voices" },
+      JSON.stringify(props)
+    )
+  }
+}))
 // What to follow reaches Firebase too. On the page a stand-in shows what it
 // was handed.
 jest.mock("./FollowPicker", () => ({
@@ -65,10 +81,12 @@ jest.mock("next-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (!opts) return key
       if (!opts.returnObjects) return `${key}(${Object.values(opts).join(",")})`
-      // The lists the view reads: the welcome's seven lines and the
-      // process's six stages.
+      // The lists the view reads: the welcome's seven lines, the process's
+      // six stages, and what a person can do at each stage.
       if (key === "welcome.items")
         return Array.from({ length: 7 }, (_, i) => `${key}.${i}`)
+      if (key === "process.acts")
+        return Array.from({ length: 6 }, (_, i) => `${key}.${i}`)
       return Array.from({ length: 6 }, (_, i) => ({
         title: `chapter.${i}.title`,
         lead: `chapter.${i}.lead`
@@ -89,8 +107,19 @@ const BILL: TourBill = {
   summary: "It tests things.",
   committee: "Joint Committee on Tests",
   hearing: new Date("2040-03-05T15:00:00Z"),
-  testimonyCount: 3
+  testimonyCount: 3,
+  positions: { endorse: 2, oppose: 1, neutral: 0 },
+  latest: {
+    action: "Hearing scheduled for 03/05/2040",
+    date: new Date("2026-02-10T12:00:00Z")
+  },
+  sponsor: "Pat Example",
+  sponsorId: "PAT1",
+  cosponsorIds: ["SAM2", "LEE3"]
 }
+
+/** A day in the middle of the bill's session, when nothing is ending. */
+const MIDSESSION = new Date(2026, 1, 15)
 
 /** The view with a stand-in for the page, which keeps the step, the topic
  * and the bill (the page keeps them in its address, and loads the bill).
@@ -126,6 +155,8 @@ const Tour = ({
       onOrgSignUp={jest.fn()}
       legislatorPicker={<div data-testid="pickers" />}
       followPicker={<div data-testid="follow" />}
+      billVoices={<div data-testid="voices" />}
+      today={MIDSESSION}
       {...props}
       step={at.step}
       topic={at.topic}
@@ -175,7 +206,11 @@ describe("GuidedSignUpView", () => {
     click("welcome.start")
     expect(stepHeading("topic.heading")).toBeInTheDocument()
     click("continue")
+    // What is happening comes before how it is decided.
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    click("continue")
     expect(stepHeading("process.heading")).toBeInTheDocument()
+    click("back")
     click("back")
     expect(stepHeading("topic.heading")).toBeInTheDocument()
   })
@@ -195,7 +230,7 @@ describe("GuidedSignUpView", () => {
     expect(stepHeading("topic.heading")).toHaveFocus()
     click("continue")
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
-    expect(stepHeading("process.heading")).toHaveFocus()
+    expect(stepHeading("bill.heading")).toHaveFocus()
   })
 
   it("lets a person who knows the basics skip to the account", () => {
@@ -221,14 +256,35 @@ describe("GuidedSignUpView", () => {
 
   it("lists the six stages from the Learn pages and marks the hearing", () => {
     render(view({ step: "process" }))
+    expect(screen.getByText("process.lead")).toBeInTheDocument()
     expect(screen.getAllByRole("listitem")).toHaveLength(6)
     expect(screen.getAllByText("process.yourMoment")).toHaveLength(1)
     expect(screen.getByText("chapter.2.title").closest("li")).toHaveTextContent(
       "process.yourMoment"
     )
+    // With no bill chosen there is none to place on the path.
+    expect(screen.queryByText(/^process\.billNow/)).not.toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "process.fullGuide" })
     ).toHaveAttribute("href", "/learn/legislative-process")
+  })
+
+  it("says at every stage what a person can do there", () => {
+    render(view({ step: "process" }))
+    screen.getAllByRole("listitem").forEach((stage, i) => {
+      expect(stage).toHaveTextContent(`chapter.${i}.title`)
+      expect(stage).toHaveTextContent(`process.youCan process.acts.${i}`)
+    })
+  })
+
+  it("says where the chosen bill is on the path, in the Legislature's words", () => {
+    render(view({ step: "process", bill: BILL }))
+    const now = screen
+      .getByRole("heading", { level: 3, name: "process.billNow(H.100)" })
+      .closest("div")
+    expect(now).toHaveTextContent(
+      /^process\.billNow\(H\.100\)bill\.latestOn\(Hearing scheduled for 03\/05\/2040,date\(/
+    )
   })
 
   it("puts what is typed together as a letter, and keeps it across steps", () => {
@@ -308,6 +364,13 @@ describe("GuidedSignUpView", () => {
     ).toBeInTheDocument()
   })
 
+  it("leads the search with the topic chosen", () => {
+    render(view({ step: "bill", topic: "housing" }))
+    expect(
+      screen.getByText("bill.leadTopic(topics.housing)")
+    ).toBeInTheDocument()
+  })
+
   it("offers the bill search until a bill is chosen, then shows the bill", () => {
     render(view({ step: "bill" }))
     expect(screen.getByText("bill.lead")).toBeInTheDocument()
@@ -329,7 +392,6 @@ describe("GuidedSignUpView", () => {
     expect(
       screen.getByText(/^bill\.hearing_scheduled_for\(/)
     ).toBeInTheDocument()
-    expect(screen.getByText("bill.testimony(3)")).toBeInTheDocument()
     // In a new tab, so a draft typed in this one is still here afterwards.
     const page = screen.getByRole("link", { name: "bill.page" })
     expect(page).toHaveAttribute("href", "/bills/194/H100")
@@ -337,6 +399,72 @@ describe("GuidedSignUpView", () => {
     expect(screen.queryByText("stub.pick")).not.toBeInTheDocument()
     click("bill.change")
     expect(screen.getByText("stub.pick")).toBeInTheDocument()
+  })
+
+  it("briefs a person on the bill: what, where, who, and what people say", () => {
+    render(view({ step: "bill", bill: BILL }))
+    const sections = screen
+      .getAllByRole("heading", { level: 4 })
+      .map(heading => heading.textContent)
+    expect(sections).toEqual([
+      "bill.what",
+      "bill.where",
+      "bill.who",
+      "bill.saying"
+    ])
+    // Where it stands: the newest entry in its history, with its date.
+    expect(
+      screen.getByText(
+        /^bill\.latestOn\(Hearing scheduled for 03\/05\/2040,date\(/
+      )
+    ).toBeInTheDocument()
+    // Who is behind it: the lead sponsor, and how many others signed on.
+    expect(
+      screen.getByText("bill.sponsor(Pat Example) bill.signedOn(2)")
+    ).toBeInTheDocument()
+    // What people are saying: how many, on which sides, then their words.
+    expect(
+      screen.getByText("bill.voices(3) bill.positions(2,1,0)")
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("voices")).toBeInTheDocument()
+    expect(screen.getByText(/bill\.pageHas/)).toBeInTheDocument()
+    // Mid-session, nothing is said about the session ending.
+    expect(screen.queryByText(/^bill\.session/)).not.toBeInTheDocument()
+  })
+
+  it("says so when no one has weighed in, or no one else has signed on", () => {
+    render(
+      view({
+        step: "bill",
+        bill: {
+          ...BILL,
+          testimonyCount: 0,
+          positions: { endorse: 0, oppose: 0, neutral: 0 },
+          cosponsorIds: []
+        }
+      })
+    )
+    expect(screen.getByText("bill.noVoices")).toBeInTheDocument()
+    expect(screen.queryByTestId("voices")).not.toBeInTheDocument()
+    expect(screen.getByText("bill.sponsor(Pat Example)")).toBeInTheDocument()
+  })
+
+  it("says when the bill's session is about to end, and when it has", () => {
+    // The 194th session's last day is January 5, 2027.
+    const { unmount } = render(
+      view({ step: "bill", bill: BILL, today: new Date(2027, 0, 5, 12) })
+    )
+    expect(screen.getByText(/^bill\.sessionEnds\(date\(/)).toBeInTheDocument()
+    unmount()
+    render(view({ step: "bill", bill: BILL, today: new Date(2027, 0, 6, 9) }))
+    expect(screen.getByText(/^bill\.sessionEnded\(date\(/)).toBeInTheDocument()
+  })
+
+  it("knows a session's last day: the day before the next one convenes", () => {
+    // The first Wednesday of January 2027 is the 6th; of 2025, the 1st.
+    expect(sessionEnd(194)).toEqual(new Date(2027, 0, 5))
+    expect(sessionEnd(193)).toEqual(new Date(2024, 11, 31))
+    expect(sessionEnd(999)).toBeNull()
   })
 
   it("says so when the bill named cannot be loaded, and offers the search", () => {
@@ -359,6 +487,20 @@ describe("GuidedSignUpView", () => {
     ).toBeInTheDocument()
     expect(screen.getByText("bill.loading")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "bill.page" })).toBeNull()
+  })
+
+  it("asks first for the part only this person can write, and names the act", () => {
+    render(view({ step: "practice", bill: BILL }))
+    // "Testimony" is introduced as the word for what they are doing.
+    expect(screen.getByText(/practice\.term$/)).toBeInTheDocument()
+    const labels = screen
+      .getAllByRole("textbox")
+      .map(box => (box as HTMLTextAreaElement).labels?.[0].textContent)
+    expect(labels).toEqual([
+      "practice.parts.why.label",
+      "practice.parts.ask.label",
+      "practice.parts.who.label"
+    ])
   })
 
   it("drafts the testimony on the chosen bill", () => {
@@ -450,6 +592,51 @@ describe("GuidedSignUpView", () => {
     expect(screen.queryByTestId("pickers")).not.toBeInTheDocument()
     click("legislators.toAccount")
     expect(stepHeading("account.heading")).toBeInTheDocument()
+  })
+
+  it("says where a person's own legislators stand on the bill's sponsor list", () => {
+    render(
+      view({
+        step: "legislators",
+        authenticated: true,
+        bill: BILL,
+        legislators: [
+          { role: "representative", name: "Pat Example", stance: "sponsor" },
+          { role: "senator", name: "Robin Sample", stance: "none" }
+        ]
+      })
+    )
+    expect(
+      screen.getByRole("heading", { name: "legislators.onBill(H.100)" })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "legislators.sponsor(Pat Example,legislators.representative,H.100)"
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "legislators.none(Robin Sample,legislators.senator,H.100)"
+      )
+    ).toBeInTheDocument()
+    // Not being listed is not opposing: the step says so.
+    expect(screen.getByText("legislators.stanceNote")).toBeInTheDocument()
+  })
+
+  it("asks for the legislators first, and says nothing of a bill with none chosen", () => {
+    const { unmount } = render(
+      view({ step: "legislators", authenticated: true, bill: BILL })
+    )
+    expect(screen.getByText("legislators.pickFirst(H.100)")).toBeInTheDocument()
+    unmount()
+    render(
+      view({
+        step: "legislators",
+        authenticated: true,
+        legislators: [{ role: "senator", name: "Robin Sample", stance: null }]
+      })
+    )
+    expect(screen.queryByText(/^legislators\.onBill/)).not.toBeInTheDocument()
   })
 
   it("goes from the legislators to what to follow, the last numbered step", () => {
@@ -555,6 +742,66 @@ describe("GuidedSignUpView", () => {
     )
   })
 
+  describe("sharing the tour", () => {
+    beforeEach(() => {
+      window.history.pushState(
+        {},
+        "",
+        "/get-started?guidedSignUp=enabled&step=done&topic=housing&bill=H100"
+      )
+    })
+    afterEach(() => {
+      delete (navigator as any).share
+      window.history.pushState({}, "", "/")
+    })
+    // The tour as it stands, from its first screen: the step is left out.
+    const link =
+      "http://localhost/get-started?guidedSignUp=enabled&topic=housing&bill=H100"
+
+    it("hands the tour's link to the phone's share sheet", async () => {
+      const share = jest.fn().mockResolvedValue(undefined)
+      Object.assign(navigator, { share })
+      render(view({ step: "done", topic: "housing", bill: BILL }))
+      await act(async () => click("done.share.button"))
+      expect(share).toHaveBeenCalledWith({
+        title: "title",
+        text: "done.share.textBill(H.100, An Act relative to testing)",
+        url: link
+      })
+      expect(screen.getByText("done.share.shared")).toBeInTheDocument()
+    })
+
+    it("copies the link where there is no share sheet", async () => {
+      const writeText = jest.fn().mockResolvedValue(undefined)
+      Object.assign(navigator, { clipboard: { writeText } })
+      render(view({ step: "done", topic: "housing" }))
+      await act(async () => click("done.share.button"))
+      expect(writeText).toHaveBeenCalledWith(
+        `done.share.textTopic(topics.housing) ${link}`
+      )
+      expect(screen.getByText("done.share.copied")).toBeInTheDocument()
+    })
+
+    it("shows the link to copy by hand where neither works", async () => {
+      const writeText = jest.fn().mockRejectedValue(new Error("not allowed"))
+      Object.assign(navigator, { clipboard: { writeText } })
+      render(view({ step: "done" }))
+      await act(async () => click("done.share.button"))
+      expect(screen.getByText("done.share.failed")).toBeInTheDocument()
+      expect(screen.getByText(link)).toBeInTheDocument()
+    })
+
+    it("says nothing when the share sheet is closed without sharing", async () => {
+      const share = jest
+        .fn()
+        .mockRejectedValue(Object.assign(new Error(), { name: "AbortError" }))
+      Object.assign(navigator, { share })
+      render(view({ step: "done" }))
+      await act(async () => click("done.share.button"))
+      expect(screen.queryByText(/^done\.share\.(shared|failed)/)).toBeNull()
+    })
+  })
+
   it("starts over with nothing typed, and the topic and the bill as they were", () => {
     render(view({ step: "practice", topic: "housing", bill: BILL }))
     fireEvent.change(screen.getByLabelText("practice.parts.why.label"), {
@@ -570,10 +817,10 @@ describe("GuidedSignUpView", () => {
       "topics.housing"
     )
     click("continue")
-    click("continue")
     expect(
       screen.getByRole("heading", { level: 3, name: /^H\.100/ })
     ).toBeInTheDocument()
+    click("continue")
     click("continue")
     expect(screen.getByLabelText("practice.parts.why.label")).toHaveValue("")
   })
@@ -596,15 +843,36 @@ describe("GuidedSignUp", () => {
 
   /** A bill's record as its page reads it. */
   const record = {
-    content: { Title: "An Act relative to testing" },
+    content: {
+      Title: "An Act relative to testing",
+      PrimarySponsor: { Id: "PAT1", Name: "Pat Example", Type: 1 },
+      // The lead sponsor is on the list of those signed on, as in MAPLE's
+      // records.
+      Cosponsors: [
+        { Id: "PAT1", Name: "Pat Example", Type: 1 },
+        { Id: "SAM2", Name: "Sam Example", Type: 1 }
+      ]
+    },
     summary: "It tests things.",
     currentCommittee: { name: "Joint Committee on Tests" },
     nextHearingAt: { toDate: () => new Date("2040-03-05T15:00:00Z") },
-    testimonyCount: 3
+    testimonyCount: 3,
+    endorseCount: 2,
+    opposeCount: 1,
+    neutralCount: 0,
+    history: [
+      { Date: "2025-01-16T10:00:00", Branch: "House", Action: "Filed" },
+      {
+        Date: "2025-02-27T10:00:00",
+        Branch: "House",
+        Action: "Referred to the committee on Tests"
+      }
+    ]
   }
 
   beforeEach(() => {
     jest.mocked(useAuth).mockReturnValue({ authenticated: false } as any)
+    jest.mocked(useProfile).mockReturnValue({ profile: undefined } as any)
     jest.mocked(useAppDispatch).mockReturnValue(jest.fn())
     jest
       .mocked(getBill)
@@ -638,7 +906,7 @@ describe("GuidedSignUp", () => {
     expect(push).toHaveBeenCalledWith(
       {
         pathname: "/get-started",
-        query: { guidedSignUp: "enabled", step: "process" }
+        query: { guidedSignUp: "enabled", step: "bill" }
       },
       undefined,
       quietly
@@ -671,6 +939,50 @@ describe("GuidedSignUp", () => {
     expect(getBill).toHaveBeenCalledWith(currentGeneralCourt, "H100")
     expect(
       screen.getByText("bill.committee: Joint Committee on Tests")
+    ).toBeInTheDocument()
+  })
+
+  it("reads the bill's latest action, sponsors and positions from its record", async () => {
+    address({ step: "bill", bill: "H100" })
+    render(<GuidedSignUp />)
+    // The newest entry in its history is the last.
+    expect(
+      await screen.findByText(
+        /^bill\.latestOn\(Referred to the committee on Tests,date\(/
+      )
+    ).toBeInTheDocument()
+    // The lead sponsor is not counted among the others signed on.
+    expect(
+      screen.getByText("bill.sponsor(Pat Example) bill.signedOn(1)")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("bill.voices(3) bill.positions(2,1,0)")
+    ).toBeInTheDocument()
+    // Its testimony is read for the bill by its id and session.
+    expect(screen.getByTestId("bill-voices")).toHaveTextContent(
+      `{"bill":{"id":"H100","court":${currentGeneralCourt}}}`
+    )
+  })
+
+  it("finds the person's saved legislators on the bill's list of sponsors", async () => {
+    jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+    jest.mocked(useProfile).mockReturnValue({
+      profile: {
+        representative: { id: "SAM2", name: "Sam Example", district: "1st" },
+        senator: { id: "ROB9", name: "Robin Sample", district: "2nd" }
+      }
+    } as any)
+    address({ step: "legislators", bill: "H100" })
+    render(<GuidedSignUp />)
+    expect(
+      await screen.findByText(
+        "legislators.cosponsor(Sam Example,legislators.representative,H.100)"
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "legislators.none(Robin Sample,legislators.senator,H.100)"
+      )
     ).toBeInTheDocument()
   })
 
