@@ -108,6 +108,20 @@ export const script: Script = async ctx => {
   const { env, db } = ctx
   if (env !== "local") throw Error("only local supported")
 
+  // The auth export's accounts have profiles without a full name, which every
+  // real signup has; publishing from a public profile needs one.
+  const { users } = await ctx.auth.listUsers()
+  await Promise.all(
+    users.map(async user => {
+      const ref = db.doc(`profiles/${user.uid}`)
+      if ((await ref.get()).get("fullName")) return
+      const fullName =
+        user.displayName || user.email?.split("@")[0] || "Test User"
+      await ref.set({ fullName }, { merge: true })
+    })
+  )
+  console.log(`checked full names on ${users.length} seeded profiles`)
+
   const dir = path.resolve(process.cwd(), "conferences", `${COURT}`)
   const files = fs.readdirSync(dir).filter(f => f.endsWith(".yaml"))
   const bills = new Set<string>()
