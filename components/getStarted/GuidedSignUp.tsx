@@ -471,11 +471,14 @@ export function GuidedSignUpView({
   const billNumber = bill ? formatBillId(bill.id) : null
   const billName =
     onBill && bill.title ? `${billNumber}, ${bill.title}` : billNumber
-  // The bill's own page, where testimony is added.
+  // The bill's own page, where testimony is added. The tour's links to it
+  // open a new tab: a draft is kept only while this page is open, and leaving
+  // for the bill's page in the same tab would lose it.
   const billHref =
     bill?.status === "found"
       ? maple.bill({ court: bill.court, id: bill.id })
       : null
+  const newTab = { target: "_blank", rel: "noreferrer" }
 
   // The letter: where the person stands, why, what they want done, then who
   // they are, as a letter is signed. With a bill chosen it is about that
@@ -713,9 +716,11 @@ export function GuidedSignUpView({
                     )}
                     {billHref && (
                       <p>
-                        <Internal href={billHref}>{t("bill.page")}</Internal>
+                        <Internal href={billHref} {...newTab}>
+                          {t("bill.page")}
+                        </Internal>
                         {". "}
-                        {t("bill.pageBack")}
+                        {t("bill.newTab")}
                       </p>
                     )}
                   </BillCard>
@@ -923,10 +928,15 @@ export function GuidedSignUpView({
                       </p>
                       {letterBlock}
                       <Actions>
-                        <Internal href={billHref} className="btn btn-primary">
+                        <Internal
+                          href={billHref}
+                          className="btn btn-primary"
+                          {...newTab}
+                        >
                           {t("done.toBill", { bill: billNumber })}
                         </Internal>
                       </Actions>
+                      <p className="note">{t("done.newTab")}</p>
                     </>
                   ) : (
                     <>
@@ -955,7 +965,7 @@ export function GuidedSignUpView({
                     already the page's button. */}
                 {!authenticated && billHref && (
                   <li>
-                    <Internal href={billHref}>
+                    <Internal href={billHref} {...newTab}>
                       {t("done.billPage", { bill: billNumber })}
                     </Internal>
                   </li>

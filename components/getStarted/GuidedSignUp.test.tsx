@@ -315,10 +315,10 @@ describe("GuidedSignUpView", () => {
       screen.getByText(/^bill\.hearing_scheduled_for\(/)
     ).toBeInTheDocument()
     expect(screen.getByText("bill.testimony(3)")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "bill.page" })).toHaveAttribute(
-      "href",
-      "/bills/194/H100"
-    )
+    // In a new tab, so a draft typed in this one is still here afterwards.
+    const page = screen.getByRole("link", { name: "bill.page" })
+    expect(page).toHaveAttribute("href", "/bills/194/H100")
+    expect(page).toHaveAttribute("target", "_blank")
     expect(screen.queryByText("stub.pick")).not.toBeInTheDocument()
     click("bill.change")
     expect(screen.getByText("stub.pick")).toBeInTheDocument()
@@ -383,6 +383,8 @@ describe("GuidedSignUpView", () => {
     const toBill = screen.getByRole("link", { name: "done.toBill(H.100)" })
     expect(toBill).toHaveClass("btn-primary")
     expect(toBill).toHaveAttribute("href", "/bills/194/H100")
+    expect(toBill).toHaveAttribute("target", "_blank")
+    expect(screen.getByText("done.newTab")).toBeInTheDocument()
     // The topic's bills move down to the list.
     expect(screen.getByRole("link", { name: "done.allBills" })).not.toHaveClass(
       "btn-primary"
