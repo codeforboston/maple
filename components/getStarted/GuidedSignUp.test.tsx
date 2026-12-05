@@ -18,6 +18,8 @@ import {
   billIdFrom,
   followIdsFrom,
   hearingFrom,
+  meaningOf,
+  plainAction,
   GuidedSignUp,
   GuidedSignUpView,
   GuidedSignUpViewProps,
@@ -537,6 +539,44 @@ describe("GuidedSignUpView", () => {
     // A bill that has had no hearing has no such part.
     render(view({ step: "bill", bill: BILL }))
     expect(screen.queryByText("hearing.heading")).not.toBeInTheDocument()
+  })
+
+  it("says in plain words what a study order, a new draft or a law means", () => {
+    const { unmount } = render(
+      view({
+        step: "bill",
+        bill: {
+          ...BILL,
+          latest: {
+            action: "Accompanied a study order, see H5647 (under House Rule 27)"
+          }
+        }
+      })
+    )
+    expect(screen.getByText("bill.meaning.study")).toBeInTheDocument()
+    unmount()
+    // A new draft takes the bill's place: the tour offers to look at it.
+    render(
+      view({
+        step: "process",
+        bill: {
+          ...BILL,
+          latest: { action: "Accompanied a new draft, see H4746" }
+        }
+      })
+    )
+    expect(
+      screen.getByText(/^bill\.meaning\.newDraft\(H\.4746\)/)
+    ).toBeInTheDocument()
+    click("bill.meaning.look(H.4746)")
+    expect(
+      screen.getByRole("heading", { level: 3, name: "process.billNow(H.4746)" })
+    ).toBeInTheDocument()
+  })
+
+  it("adds nothing to an action that says what it means", () => {
+    render(view({ step: "bill", bill: BILL }))
+    expect(screen.queryByText(/^bill\.meaning/)).not.toBeInTheDocument()
   })
 
   it("says what issue a link was set to look at", () => {
@@ -1122,6 +1162,46 @@ describe("GuidedSignUp", () => {
     )
   })
 
+  it("quotes only a hearing the bill was on", async () => {
+    jest.mocked(getBill).mockResolvedValue({
+      ...record,
+      hearingIds: ["hearing-5100"]
+    } as any)
+    address({ step: "bill", hearing: "5367", bill: "H100" })
+    const { unmount } = render(<GuidedSignUp />)
+    expect(await screen.findByTestId("hearing-voices")).toHaveTextContent(
+      JSON.stringify({ billId: "H100", hearingId: 5100 })
+    )
+    unmount()
+    // A new draft lists no hearing of its own: none is quoted for it.
+    jest.mocked(getBill).mockResolvedValue({ ...record, hearingIds: [] } as any)
+    address({ step: "bill", hearing: "5367", bill: "H100" })
+    render(<GuidedSignUp />)
+    await screen.findByRole("heading", { level: 3, name: /^H\.100/ })
+    expect(screen.queryByTestId("hearing-voices")).not.toBeInTheDocument()
+  })
+
+  it("reads the latest action as plain text", async () => {
+    jest.mocked(getBill).mockResolvedValue({
+      ...record,
+      history: [
+        {
+          Date: "2025-08-28T12:50:34",
+          Branch: "Joint",
+          Action:
+            'Hearing rescheduled to 09/11/2025 in A-2     and Virtual<br> <span style="color: blue">Hearing updated</span>'
+        }
+      ]
+    } as any)
+    address({ step: "process", bill: "H100" })
+    render(<GuidedSignUp />)
+    expect(
+      await screen.findByText(
+        /Hearing rescheduled to 09\/11\/2025 in A-2 and Virtual Hearing updated,/
+      )
+    ).toBeInTheDocument()
+  })
+
   it("quotes no hearing for a bill that has had none", async () => {
     address({ step: "bill", bill: "H100" })
     render(<GuidedSignUp />)
@@ -1324,5 +1404,46 @@ describe("topicBillsHref", () => {
         location.href
       )
     }
+  })
+})
+
+describe("meaningOf", () => {
+  it("reads the actions whose words do not say what they mean", () => {
+    expect(
+      meaningOf("Accompanied a study order, see H5647 (under House Rule 27)")
+    ).toEqual({ kind: "study" })
+    expect(meaningOf("Accompanied a new draft, see H.4746")).toEqual({
+      kind: "newDraft",
+      bill: "H4746"
+    })
+    expect(meaningOf("Accompanied H97")).toEqual({
+      kind: "joined",
+      bill: "H97"
+    })
+    expect(meaningOf("accompanied S.2608")).toEqual({
+      kind: "joined",
+      bill: "S2608"
+    })
+    expect(
+      meaningOf("Signed by the Governor, Chapter 2 of the Acts of 2025")
+    ).toEqual({ kind: "law" })
+  })
+
+  it("leaves the rest alone", () => {
+    expect(meaningOf("Referred to the committee on Housing")).toBeNull()
+    expect(
+      meaningOf(
+        "Bill reported favorably by committee and referred to the committee on Senate Ways and Means"
+      )
+    ).toBeNull()
+    expect(meaningOf("Hearing scheduled for 03/05/2026")).toBeNull()
+  })
+})
+
+describe("plainAction", () => {
+  it("takes the markup out of an action and its extra spaces", () => {
+    expect(
+      plainAction("A  in A-2<br> <span>and&nbsp;Virtual</span> &amp; B")
+    ).toBe("A in A-2 and Virtual & B")
   })
 })

@@ -49,6 +49,7 @@ const TRANSCRIPT = [
     video: 0,
     paragraphs: [
       paragraph(5_000, "Welcome, everyone."),
+      paragraph(1_125_000, "Next, on House Bill 94?"),
       paragraph(1_131_000, "I am here to testify in favor of House Bill 94."),
       paragraph(1_140_000, "House Bill 94 is overdue."),
       paragraph(6_873_000, "On H94 and H97, we have concerns."),
@@ -80,10 +81,10 @@ describe("HearingVoices", () => {
 
   it("quotes a few moments the bill was named, each linked to its place in the video", async () => {
     voices()
-    expect(await screen.findByText("hearing.named(H.94,5)")).toBeInTheDocument()
+    expect(await screen.findByText("hearing.named(H.94,6)")).toBeInTheDocument()
     const quotes = screen.getAllByRole("listitem")
-    // The first, then each next one a while later: not the same speaker's
-    // next sentence.
+    // One from each stretch of the hearing, the fullest: the witness, not the
+    // chair calling them, nor their own next sentence.
     expect(quotes.map(q => q.querySelector("blockquote")?.textContent)).toEqual(
       [
         "I am here to testify in favor of House Bill 94.",

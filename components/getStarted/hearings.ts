@@ -373,21 +373,33 @@ export const findMentions = (
   )
 }
 
-/** A few of a bill's mentions to quote: the first, then each next one that
- * is a while later (or in another video). */
+/**
+ * A few of a bill's mentions to quote, from different stretches of the
+ * hearing. Mentions close together (within a minute and a half of the first,
+ * in the same video) are one stretch, usually one speaker, and the fullest
+ * of them stands for it: the first is often the chair calling a witness
+ * ("Is Deb here? You're testifying on S.51?"), and the next the witness
+ * saying who they are and why they came.
+ */
 export const spreadOut = (mentions: Mention[], count: number) => {
-  const chosen: Mention[] = []
+  const stretches: Mention[][] = []
   for (const mention of mentions) {
-    const last = chosen[chosen.length - 1]
+    const stretch = stretches[stretches.length - 1]
     if (
-      !last ||
-      mention.video !== last.video ||
-      mention.start - last.start >= APART
+      stretch &&
+      mention.video === stretch[0].video &&
+      mention.start - stretch[0].start < APART
     )
-      chosen.push(mention)
-    if (chosen.length === count) break
+      stretch.push(mention)
+    else stretches.push([mention])
   }
-  return chosen
+  return stretches
+    .slice(0, count)
+    .map(stretch =>
+      stretch.reduce((best, mention) =>
+        mention.excerpt.length > best.excerpt.length ? mention : best
+      )
+    )
 }
 
 /** How many times each of some bills was named at a hearing. */

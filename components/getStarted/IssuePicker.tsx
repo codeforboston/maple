@@ -116,7 +116,9 @@ export function HearingChoice({
           : t("issue.heard", facts)}
         {hearing.hasVideo && ` ${t("issue.video")}`}
       </span>
-      <span className="choose">{t("issue.choose")}</span>
+      <span className="choose">
+        {t("issue.choose", { count: hearing.billIds.length })}
+      </span>
     </Choice>
   )
 }
@@ -241,7 +243,9 @@ export default function IssuePicker({
                       hearings: own.length
                     })}
                   </span>
-                  <span className="choose">{t("issue.choose")}</span>
+                  <span className="choose">
+                    {t("issue.choose", { count: billIdsOf(own).length })}
+                  </span>
                 </Choice>
               </li>
             )}

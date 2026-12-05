@@ -185,10 +185,11 @@ describe("mentions", () => {
     expect(findMentions(transcripts, "HD9")).toEqual([])
   })
 
-  it("quotes moments a while apart, or in another video", () => {
+  it("quotes moments a while apart, or in another video, the fullest of each stretch", () => {
     const chosen = spreadOut(findMentions(transcripts, "H94"), 3)
+    // 60s and 70s are one stretch; the longer paragraph stands for it.
     expect(chosen.map(m => [m.video, m.start])).toEqual([
-      [0, 60_000],
+      [0, 70_000],
       [0, 400_000],
       [0, 900_000]
     ])

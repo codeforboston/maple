@@ -73,12 +73,13 @@
     "upcoming_other": "{{count}} bills, to be heard together on {{date}}.",
     "video": "Video and transcript.",
     "unnamed": "A hearing the committee gave no title",
-    "choose": "See these bills",
     "more_one": "Show {{count}} more hearing",
     "more_other": "Show {{count}} more hearings",
     "also": "Other Committees Heard Bills on This Too",
     "change": "Pick a different issue",
-    "search": "Search every bill instead"
+    "search": "Search every bill instead",
+    "choose_one": "See this bill",
+    "choose_other": "See these bills"
   },
   "process": {
     "heading": "How It Gets Decided",
@@ -107,6 +108,13 @@
     "where": "Where It Stands",
     "latest": "Latest action: {{action}}",
     "latestOn": "Latest action, {{date}}: {{action}}",
+    "meaning": {
+      "study": "In plain words: the committee sent this bill to a study. That usually means no more action on it this session, though its ideas can come back in the next one.",
+      "newDraft": "In plain words: the committee rewrote this bill as {{bill}}, and that is the version that moves on now.",
+      "joined": "In plain words: the committee is handling this bill together with {{bill}}, a similar bill, and acting on that one.",
+      "law": "In plain words: this bill is now law.",
+      "look": "Look at {{bill}} instead"
+    },
     "sessionEnds": "This session of the Legislature ends on {{date}}. A bill that has not passed by then has to be filed again.",
     "sessionEnded": "This bill is from a session of the Legislature that ended on {{date}}. To go further it has to be filed again in the new session.",
     "who": "Who Is Behind It",

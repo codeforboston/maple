@@ -133,6 +133,43 @@ export const sessionEnd = (court: number) => {
 }
 
 /** How long before a session ends the tour starts to say so. */
+/**
+ * What a bill's latest action means for a person deciding whether to weigh
+ * in, where the Legislature's words do not say it plainly: sent to a study,
+ * which usually ends a bill for the session; rewritten as a new bill, or
+ * taken up together with another, which is the one that moves on; or law.
+ * Anything else the action says well enough itself.
+ */
+export type Meaning =
+  | { kind: "study" }
+  | { kind: "newDraft"; bill: string }
+  | { kind: "joined"; bill: string }
+  | { kind: "law" }
+
+export const meaningOf = (action: string): Meaning | null => {
+  if (/accompanied a study order/i.test(action)) return { kind: "study" }
+  const draft = /accompanied a new draft,?\s*see\s+([HS])\.?\s*(\d+)/i.exec(
+    action
+  )
+  if (draft)
+    return { kind: "newDraft", bill: `${draft[1].toUpperCase()}${draft[2]}` }
+  const joined = /^\s*accompanied\s+([HS])\.?\s*(\d+)(?!\d)/i.exec(action)
+  if (joined)
+    return { kind: "joined", bill: `${joined[1].toUpperCase()}${joined[2]}` }
+  if (/signed by the governor|chapter \d+ of the acts/i.test(action))
+    return { kind: "law" }
+  return null
+}
+
+/** An action as plain text: some arrive with markup in them. */
+export const plainAction = (action: string) =>
+  action
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+
 const ENDING_SOON_DAYS = 120
 const DAY = 24 * 60 * 60 * 1000
 
@@ -365,6 +402,12 @@ const BillCard = styled.div`
     font-size: 0.8125rem;
     color: var(--maple-text-muted);
   }
+  /* What an action means, set apart from the Legislature's own words. */
+  .meaning {
+    padding-left: 0.625rem;
+    border-left: 3px solid var(--maple-brand-primary);
+    color: var(--maple-text-strong);
+  }
   > :last-child {
     margin-bottom: 0;
   }
@@ -574,6 +617,33 @@ export function GuidedSignUpView({
       date: tCommon("date", { date: ends })
     })
   })()
+
+  // What the latest action means, where it does not say so plainly, and the
+  // bill to look at instead where another one has taken this one's place.
+  const meaning =
+    bill?.status === "found" && bill.latest
+      ? meaningOf(bill.latest.action)
+      : null
+  const meaningNote = meaning && (
+    <p className="meaning">
+      {meaning.kind === "newDraft" || meaning.kind === "joined" ? (
+        <>
+          {t(`bill.meaning.${meaning.kind}`, {
+            bill: formatBillId(meaning.bill)
+          })}{" "}
+          <Button
+            variant="link"
+            className="p-0 align-baseline"
+            onClick={() => onChange({ bill: meaning.bill })}
+          >
+            {t("bill.meaning.look", { bill: formatBillId(meaning.bill) })}
+          </Button>
+        </>
+      ) : (
+        t(`bill.meaning.${meaning.kind}`)
+      )}
+    </p>
+  )
 
   // Sends the tour on to someone else, as it stands: the topic, the bill and
   // whatever else its address carries, from the first screen. A phone's own
@@ -820,6 +890,7 @@ export function GuidedSignUpView({
                             </li>
                           )}
                         </ul>
+                        {meaningNote}
                         {sessionNote && <p>{sessionNote}</p>}
                         {bill.sponsor && (
                           <>
@@ -912,6 +983,7 @@ export function GuidedSignUpView({
                         })
                       : t("bill.latest", { action: bill.latest.action })}
                   </p>
+                  {meaningNote}
                   {sessionNote && <p>{sessionNote}</p>}
                 </BillCard>
               )}
@@ -1333,7 +1405,7 @@ function useTourBill(id: string | null): TourBill | null {
     },
     latest: latest?.Action
       ? {
-          action: latest.Action,
+          action: plainAction(latest.Action),
           date: latest.Date ? new Date(latest.Date) : undefined
         }
       : undefined,
@@ -1389,13 +1461,12 @@ export function GuidedSignUp() {
   const billId = billIdFrom(billNamed)
   const bill = useTourBill(billId)
   // The hearing to quote for the chosen bill: the one the person came
-  // through if the bill was on it (or does not say which it was on), and
-  // otherwise the last one the bill lists.
+  // through if the bill was on it, and otherwise the last one the bill lists.
+  // A bill that lists none, such as a committee's new draft, has none.
   const billHearing =
     bill?.status !== "found"
       ? null
-      : typeof hearing === "number" &&
-        (!bill.hearingIds?.length || bill.hearingIds.includes(hearing))
+      : typeof hearing === "number" && bill.hearingIds?.includes(hearing)
       ? hearing
       : last(bill.hearingIds) ?? null
   // People or organizations a facilitator's link suggests following
