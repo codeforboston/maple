@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import { ReactElement } from "react"
 import CardBootstrap from "react-bootstrap/Card"
+import { usePublicProfile } from "components/db"
 import { formatBillId } from "components/formatting"
 import { Internal } from "components/links"
 
@@ -124,6 +125,10 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     type
   } = props
   const { t } = useTranslation("common")
+  // The author's name links to their profile only where the reader can see
+  // it, as on a bill's testimony; a private author's name is plain.
+  const profile = usePublicProfile(authorUid)
+  const linkToProfile = !!profile.result
   const action = !conferenceHref
     ? "newsfeed.endorsed"
     : cosigned
@@ -138,9 +143,15 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
             <CardBootstrap.Title
               className={`align-items-start fs-6 lh-sm mb-1 text-secondary`}
             >
-              <Internal href={`/profile?id=${authorUid}`}>
-                <strong>{subheader}</strong>
-              </Internal>
+              <strong>
+                {linkToProfile ? (
+                  <Internal href={`/profile?id=${authorUid}`}>
+                    {subheader}
+                  </Internal>
+                ) : (
+                  subheader
+                )}
+              </strong>
 
               {t(action)}
               <a href={conferenceHref ?? `/bills/${court}/${billId}`}>

@@ -14,8 +14,9 @@ import { Script } from "./types"
  * members every conference file names (fetched by the functions emulator's
  * scrapers, as a scrape would), the member search index built from them, the
  * conferences themselves, and some sample testimony on one conference, some of
- * it cosigned (the functions emulator's trigger keeps the tallies). The
- * verified test@example.com comes from the emulator's auth export. Local only.
+ * it cosigned (the functions emulator's trigger keeps the tallies), each
+ * author with a profile, a couple of them private. The verified
+ * test@example.com comes from the emulator's auth export. Local only.
  *
  *   yarn emulators:start          # in another terminal, from a clean start
  *   yarn firebase-admin run-script seedLocal --env local
@@ -23,6 +24,8 @@ import { Script } from "./types"
 const COURT = 194
 const SAMPLE = "student-learning-and-mental-health"
 const WAIT_MS = 180_000
+/** The sample authors whose profiles are private. */
+const PRIVATE = new Set(["seed-conference-2", "seed-cosign-1"])
 
 const sample: [string, string, Testimony["position"], string][] = [
   [
@@ -169,20 +172,35 @@ export const script: Script = async ctx => {
   const { canonicalBillId, title } = (await db.doc(conference).get()).data()!
   const day = 86_400_000
   let at = Date.now() - (sample.length + cosigns.length) * day
+  // Each author has a profile, so their names link to it where it is public;
+  // one input's author and one cosigner are private, and are not linked. What
+  // publishing writes follows from it, as publishTestimony writes it.
   const publish = (
     uid: string,
     id: string,
+    name: string,
+    role: string,
     fields: Record<string, unknown>
   ) => {
     at += day
-    return db.doc(`users/${uid}/publishedTestimony/${id}`).set({
+    const isPublic = !PRIVATE.has(uid)
+    const profile = db.doc(`profiles/${uid}`).set({
+      fullName: name,
+      displayName: name,
+      role,
+      public: isPublic
+    })
+    const testimony = db.doc(`users/${uid}/publishedTestimony/${id}`).set({
       id,
       authorUid: uid,
       billId: canonicalBillId,
       court: COURT,
       billTitle: title,
       version: 1,
-      public: true,
+      authorDisplayName: isPublic ? name : "private",
+      fullName: name,
+      authorRole: role,
+      public: isPublic,
       conferenceId: SAMPLE,
       ballotQuestionId: null,
       cosignOfId: null,
@@ -192,25 +210,23 @@ export const script: Script = async ctx => {
       firstPublishedAt: Timestamp.fromMillis(at),
       ...fields
     })
+    return Promise.all([profile, testimony])
   }
   // The parents land before their cosigns, whose tally reads them.
   await Promise.all(
     sample.map(([name, role, position, content], i) =>
-      publish(`seed-conference-${i}`, `seed-conference-testimony-${i}`, {
-        authorDisplayName: name,
-        fullName: name,
-        authorRole: role,
-        position,
-        content
-      })
+      publish(
+        `seed-conference-${i}`,
+        `seed-conference-testimony-${i}`,
+        name,
+        role,
+        { position, content }
+      )
     )
   )
   await Promise.all(
     cosigns.map(([of, name, content, senate, house], i) =>
-      publish(`seed-cosign-${i}`, `seed-cosign-${i}`, {
-        authorDisplayName: name,
-        fullName: name,
-        authorRole: "user",
+      publish(`seed-cosign-${i}`, `seed-cosign-${i}`, name, "user", {
         position: sample[of][2],
         content,
         cosignOfId: `seed-conference-testimony-${of}`,
