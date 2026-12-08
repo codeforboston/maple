@@ -1,0 +1,140 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.bill",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A Massachusetts legislature bill mirrored into an ATProto repo. Record key convention: '{court}-{billId}' (e.g. '193-H1234'), which consumers must treat as opaque — court and billId are carried as fields precisely so nothing has to parse the key. Testimony aggregates (counts, latest testimony) belong to an AppView and full document text belongs in blob storage; neither is in the record.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["court", "billId", "content", "history", "fetchedAt"],
+        "properties": {
+          "court": {
+            "type": "integer",
+            "description": "General court (legislative session) number, e.g. 193."
+          },
+          "billId": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Bill identifier within the court, e.g. 'H1234'. The upstream API repeats this inside the document as BillNumber; it is carried once, here."
+          },
+          "content": { "type": "ref", "ref": "#billContent" },
+          "history": {
+            "type": "array",
+            "items": { "type": "ref", "ref": "#historyAction" },
+            "description": "Legislative history actions."
+          },
+          "similar": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 32 },
+            "description": "Bill ids the legislature reports as similar. Upstream data, not an AppView computation."
+          },
+          "currentCommittee": { "type": "ref", "ref": "#committee" },
+          "city": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "City name, for city council bills."
+          },
+          "topics": {
+            "type": "array",
+            "items": { "type": "ref", "ref": "#topic" }
+          },
+          "summary": {
+            "type": "string",
+            "maxGraphemes": 10000,
+            "description": "Generated plain-language summary."
+          },
+          "hearingIds": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "hearingId of each org.mapletestimony.hearing record whose agendas list this bill. Upstream EventIds, deliberately not an AppView's document ids: a consumer joins on the hearing record's own identity and never has to know how MAPLE keys its database."
+          },
+          "nextHearingId": {
+            "type": "integer",
+            "description": "hearingId of the soonest upcoming hearing. This field, hearingIds and nextHearingAt are joins computed from the hearing records rather than fetched from the legislature; they are in the record because the publisher can compute them and a consumer cannot cheaply."
+          },
+          "nextHearingAt": { "type": "string", "format": "datetime" },
+          "fetchedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When this bill was last fetched from the upstream legislature API."
+          }
+        }
+      }
+    },
+    "billContent": {
+      "type": "object",
+      "description": "Bill content as published by the legislature, minus what is carried on the record itself (BillNumber, GeneralCourtNumber) and minus DocumentText, which is too large for a record and would be a blob. Only Title and Cosponsors are guaranteed by the upstream API; everything else is optional here because it is nullable or absent there.",
+      "required": ["title", "cosponsors"],
+      "properties": {
+        "title": { "type": "string", "maxGraphemes": 2000 },
+        "docketNumber": { "type": "string", "maxLength": 32 },
+        "primarySponsor": { "type": "ref", "ref": "#memberReference" },
+        "cosponsors": {
+          "type": "array",
+          "items": { "type": "ref", "ref": "#memberReference" }
+        },
+        "legislationTypeName": { "type": "string", "maxLength": 64 },
+        "pinslip": {
+          "type": "string",
+          "maxGraphemes": 50000,
+          "description": "The petition text as published. Typically short — measured across 7056 real pinslips: p50 224, p99 531 — but with a long tail where a petition names every signatory, and 20 bills exceed 2000 with a maximum of 28049. This is the field that governs how large a bill record can get; 50000 leaves headroom over the observed maximum while keeping the worst case around a third of the PDS's 150 KiB request cap."
+        }
+      }
+    },
+    "memberReference": {
+      "type": "object",
+      "description": "A bill sponsor. Only name and memberType are guaranteed: the upstream API returns a null Id for every Public Request (memberType 3) and Special Request (memberType 4) sponsor — private citizens and agencies petitioning, who have no legislative member record to point at — and occasionally for a legislator too. Measured across 7337 real bill documents: 535/535 type-3, 63/63 type-4, 48/51056 type-1 and 8/392 type-2 references carry no Id.",
+      "required": ["name", "memberType"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxGraphemes": 256 },
+        "memberType": {
+          "type": "integer",
+          "description": "1 = Legislative Member, 2 = Committee, 3 = Public Request, 4 = Special Request."
+        }
+      }
+    },
+    "historyAction": {
+      "type": "object",
+      "required": ["date", "branch", "action"],
+      "properties": {
+        "date": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Upstream legislature date string, preserved verbatim. Not format=datetime: the upstream API emits timestamps without timezone offsets, which ATProto's datetime validation rejects."
+        },
+        "branch": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "maxGraphemes": 2000 }
+      }
+    },
+    "committee": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxGraphemes": 256 },
+        "houseChair": { "type": "ref", "ref": "#committeeMember" },
+        "senateChair": { "type": "ref", "ref": "#committeeMember" }
+      }
+    },
+    "committeeMember": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxGraphemes": 256 },
+        "email": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "required": ["category", "topic"],
+      "properties": {
+        "category": { "type": "string", "maxLength": 128 },
+        "topic": { "type": "string", "maxLength": 128 }
+      }
+    }
+  }
+}
