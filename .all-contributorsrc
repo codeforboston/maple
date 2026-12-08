@@ -885,6 +885,33 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "lenitpx",
+      "name": "LeniTarzwell",
+      "avatar_url": "https://avatars.githubusercontent.com/u/12420532?v=4",
+      "profile": "https://github.com/lenitpx",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "dasanchez",
+      "name": "Dante Sanchez",
+      "avatar_url": "https://avatars.githubusercontent.com/u/2331903?v=4",
+      "profile": "https://dasanchez.github.io",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Orcus01",
+      "name": "Japneet Singh",
+      "avatar_url": "https://avatars.githubusercontent.com/u/171423309?v=4",
+      "profile": "https://orcus01.github.io/Portfolio/",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"

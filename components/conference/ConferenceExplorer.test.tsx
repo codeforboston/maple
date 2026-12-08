@@ -19,8 +19,15 @@ jest.mock("../featureFlags", () => ({
   useFlags: () => ({ legislators: false })
 }))
 
-const profile = { representative: { id: "AHP1" } }
-jest.mock("../db", () => ({ useProfile: () => ({ profile }) }))
+/** The reader's profile: their representative alone, unless a test says
+ * otherwise. */
+const mockProfile: { current?: object } = {}
+jest.mock("../db", () => ({
+  useProfile: () => ({ profile: mockProfile.current })
+}))
+beforeEach(() => {
+  mockProfile.current = { representative: { id: "AHP1" } }
+})
 
 const person = (
   memberCode: string,
@@ -64,7 +71,9 @@ const props: ConferenceIndexProps = {
       canonicalBillId: "S2581",
       status: "appointed",
       covered: true,
-      reportBillId: null
+      reportBillId: null,
+      confereeCounts: { senate: 3, house: 3 },
+      analysisUpdatedAt: "2026-11-18"
     },
     {
       id: "data-privacy",
@@ -74,9 +83,11 @@ const props: ConferenceIndexProps = {
       senateBillId: "S2619",
       houseBillId: "H5479",
       canonicalBillId: "S2619",
-      status: "reportFiled",
+      status: "appointed",
       covered: true,
-      reportBillId: null
+      reportBillId: null,
+      confereeCounts: { senate: 3, house: 3 },
+      analysisUpdatedAt: "2026-11-18"
     }
   ],
   conferees: {
@@ -156,9 +167,6 @@ describe("ConferenceExplorer", () => {
   it("lists every conference and lights every conferee's seat", () => {
     const { container } = render(<ConferenceExplorer {...props} />)
     expect(table(container).querySelectorAll("tbody tr")).toHaveLength(2)
-    expect(row(container, "Data Privacy")).toHaveTextContent(
-      "status.reportFiled"
-    )
     // Crighton once, though he sits on both.
     expect(screen.getByText("seats_lit senate 4 40")).toBeInTheDocument()
     expect(screen.getByText("seats_lit house 4 160")).toBeInTheDocument()
@@ -226,5 +234,35 @@ describe("ConferenceExplorer", () => {
     expect(screen.getByText("Alice Hanlon Peisch")).toBeInTheDocument()
     expect(screen.getByText("seats_lit house 1 160")).toBeInTheDocument()
     expect(screen.getByText("seats_lit senate 0 40")).toBeInTheDocument()
+    // The profile names no senator: the way to add one, under the list.
+    expect(screen.getByText("mine_add_senator")).toHaveAttribute(
+      "href",
+      "/edit-profile/about-you"
+    )
+  })
+
+  it("names the legislator who serves on none, and asks for the other", () => {
+    mockProfile.current = { senator: { id: "NOBODY", name: "Pat Doe" } }
+    render(<ConferenceExplorer {...props} />)
+    fireEvent.click(screen.getByLabelText("my_legislators"))
+    expect(screen.getByText("mine_none_senator Pat Doe")).toBeInTheDocument()
+    expect(screen.getByText("mine_add_representative")).toBeInTheDocument()
+  })
+
+  it("asks a reader whose profile names neither to add them", () => {
+    mockProfile.current = {}
+    render(<ConferenceExplorer {...props} />)
+    fireEvent.click(screen.getByLabelText("my_legislators"))
+    expect(screen.getByText("mine_unknown")).toBeInTheDocument()
+    expect(screen.getByText("mine_add_legislators")).toHaveAttribute(
+      "href",
+      "/edit-profile/about-you"
+    )
+  })
+
+  it("offers no switch to a reader who is signed out", () => {
+    mockProfile.current = undefined
+    render(<ConferenceExplorer {...props} />)
+    expect(screen.queryByLabelText("my_legislators")).not.toBeInTheDocument()
   })
 })

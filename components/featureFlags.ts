@@ -63,8 +63,8 @@ const defaults: Record<Env, FeatureFlags> = {
     phoneVerificationUI: false,
     ballotQuestions: false,
     legislators: false,
-    conferences: false,
-    closedConferences: false,
+    conferences: true,
+    closedConferences: true,
     askMaple: false
   },
   test: {
@@ -77,8 +77,8 @@ const defaults: Record<Env, FeatureFlags> = {
     phoneVerificationUI: true,
     ballotQuestions: false,
     legislators: false,
-    conferences: false,
-    closedConferences: false,
+    conferences: true,
+    closedConferences: true,
     askMaple: true
   }
 }

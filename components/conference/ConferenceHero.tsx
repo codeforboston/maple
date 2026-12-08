@@ -4,6 +4,7 @@ import styled, { css } from "styled-components"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faArrowRight, faChevronDown } from "@fortawesome/free-solid-svg-icons"
 import { Internal, maple } from "../links"
+import { FeatureCalloutButton } from "../shared/CommonComponents"
 import { ConferenceDrawer, ConferencePopover } from "./ConferencePicker"
 import { useMatches, useRailHidden } from "./hooks"
 import {
@@ -14,15 +15,21 @@ import {
   RAIL_SHOWN,
   SHEET
 } from "./styles"
+import { brand } from "./input/tokens"
 import { ConferenceSummary } from "./types"
 
 const JOINT_RULES = "https://malegislature.gov/Laws/Rules/Joint"
 
-/** Where the steps stack, one under another, rather than in a row: below
- * 992px. There they fold, the first open to begin with, and the two buttons
- * are pinned to the screen's foot. */
+/** Below 992px, the steps stack in one column instead of a row. Each step's
+ * text is collapsed under its title until tapped, with the current step
+ * expanded to start, and the two buttons are pinned to the bottom of the
+ * screen. */
 const STACKED = "(max-width: 991.98px)"
 const MAPLE_PROCESS = "https://www.mapletestimony.org/learn/legislative-process"
+
+/** The step the conferences on MAPLE are at, marked "We are here": the
+ * negotiation (hero.steps in conferences.json), where MAPLE takes input. */
+const HERE_STEP = 2
 
 /**
  * The Conference Committees page: what a conference committee is, and
@@ -162,9 +169,9 @@ const Section = styled(PageColumn)`
   }
 `
 
-/** Down the page where five do not fit side by side, joined by a line so they
- * read as one sequence, each step's text able to fold under its title, the
- * first open to begin with. Side by side, every step's text shows. */
+/** The five steps, joined by a line so they read as one sequence. Side by
+ * side, every step's text shows. Stacked (STACKED), each step's text
+ * collapses under its title, with the current step expanded to start. */
 const StepList = styled.div`
   margin-top: 2.25rem;
 
@@ -179,6 +186,18 @@ const StepList = styled.div`
     position: relative;
     display: flex;
     gap: 0.875rem;
+  }
+  /* Steps before the current one (HERE_STEP), dimmed: the number at half
+     opacity, the title in the muted grey (#64748b), the text a touch
+     lighter. */
+  li.past .num {
+    opacity: 0.5;
+  }
+  li.past h2 {
+    color: var(--maple-text-muted);
+  }
+  li.past p {
+    color: #738297;
   }
   .line {
     position: absolute;
@@ -205,6 +224,29 @@ const StepList = styled.div`
   .text {
     min-width: 0;
     padding-top: 5px;
+  }
+  /* The step we are at: its number ringed, and a tag. Stacked, the tag sits
+     under the step's title, the title kept in line with its number (below);
+     side by side, beside the number, on the page's ground so the line runs
+     on from its far side (further below). */
+  li.here .num {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--maple-brand-primary);
+  }
+  /* The *NEW* badge (FeatureCalloutButton) at its size on the homepage
+     (Homepage.module.css's newTag), in capitals as *NEW* is; its colours
+     turned round, as the avatars' are: MAPLE's soft blue, its edge, and dark
+     blue words (brand, input/tokens.ts). */
+  .here-tag {
+    display: inline-block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    padding: 0.1rem 0.35rem;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: ${brand.soft};
+    border-color: ${brand.edge};
+    color: ${brand.ink};
   }
   h2 {
     margin: 0;
@@ -264,6 +306,16 @@ const StepList = styled.div`
     }
     .text {
       flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .here-tag {
+      order: 1;
+      align-self: flex-start;
+      margin: 6px 0 0;
+    }
+    .text p {
+      order: 2;
     }
   }
 
@@ -311,6 +363,15 @@ const StepList = styled.div`
     }
     .text {
       padding: 0 0.5rem 0 0;
+    }
+    /* Beside the number, over the line, the page's ground behind it so the
+       line breaks around the tag and runs on from its far side. */
+    .here-tag {
+      position: absolute;
+      top: 5px;
+      left: 44px;
+      margin: 0;
+      box-shadow: 0 0 0 8px var(--bs-body-bg);
     }
   }
 `
@@ -397,7 +458,7 @@ const SeeNone = styled.button`
 
 /* A link beside the button rather than a second button, at the button's
    0.9375rem bold. */
-const ExplorerLink = styled(Internal)`
+const sideLinkStyle = css`
   display: inline-flex;
   align-items: center;
   font-size: 0.9375rem;
@@ -410,6 +471,15 @@ const ExplorerLink = styled(Internal)`
   &:focus-visible {
     color: var(--maple-brand-primary-strong);
   }
+`
+
+/** The tutorial video's page (ConferenceTutorial.tsx), at every width. */
+const TutorialLink = styled(Internal)`
+  ${sideLinkStyle}
+`
+
+const ExplorerLink = styled(Internal)`
+  ${sideLinkStyle}
 
   /* Not in the mobile layout, where the explorer isn't available
      (ConferenceExplorer.tsx). */
@@ -423,7 +493,7 @@ const ExplorerLink = styled(Internal)`
  * Conference Committees page. `see` is the conference the button opens, or
  * null where the court has none yet, the button there but doing nothing; on
  * mobile the button lists `conferences` to choose from instead. The
- * explorer is reached from here too.
+ * tutorial and the explorer are reached from here too.
  */
 export function ConferenceHero({
   see,
@@ -452,9 +522,8 @@ export function ConferenceHero({
     h: string
     p: string
   }[]
-  // Which steps are open where they fold, wherever they stack (STACKED), the
-  // first to begin with.
-  const [open, setOpen] = useState<number[]>([0])
+  // Which steps are expanded when stacked (STACKED). Opens on HERE_STEP.
+  const [open, setOpen] = useState<number[]>([HERE_STEP])
   const folds = useMatches(STACKED)
   return (
     <Section as="section">
@@ -465,10 +534,27 @@ export function ConferenceHero({
         <StepList>
           <ol>
             {steps.map((step, i) => (
-              <li key={i} className={open.includes(i) ? "open" : undefined}>
+              <li
+                key={i}
+                className={
+                  [
+                    open.includes(i) && "open",
+                    i === HERE_STEP && "here",
+                    i < HERE_STEP && "past"
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+              >
                 {i < steps.length - 1 && <span className="line" aria-hidden />}
                 <span className="num">{i + 1}</span>
                 <div className="text">
+                  {/* Outside the h2, so the step's heading stays its title. */}
+                  {i === HERE_STEP && (
+                    <FeatureCalloutButton className="btn btn-secondary here-tag">
+                      {t("hero.here")}
+                    </FeatureCalloutButton>
+                  )}
                   <h2>
                     {folds ? (
                       <button
@@ -513,9 +599,12 @@ export function ConferenceHero({
             }}
           />
         </p>
-        {/* The explorer as a link first, then the way on to a conference
-            as the button, at the right. */}
+        {/* The tutorial and the explorer as links first, then the way on to
+            a conference as the button, at the right. */}
         <div className="actions">
+          <TutorialLink href={maple.conferenceTutorial()}>
+            {t("tutorial.link")}
+          </TutorialLink>
           <ExplorerLink href={maple.conferenceExplorer()}>
             {t("explorer")}
           </ExplorerLink>

@@ -2,16 +2,44 @@
   "in_conference": "In conference",
   "back_to_home": "Back to Conference Home",
   "beta_feedback": "Conference committee pages are in beta. Send feedback to",
-  "byline": "Conference committee to pass <1>{{title}}</1> by resolving differences between <3>{{senate}}</3> and <5>{{house}}</5>",
+  "byline": "{{senators}} and {{representatives}} are negotiating a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>. Their report goes back to both chambers for a final vote.",
+  "byline_closed": "{{senators}} and {{representatives}} were appointed to negotiate a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>.",
+  "byline_senators_one": "{{number}} senator",
+  "byline_senators_other": "{{number}} senators",
+  "byline_representatives_one": "{{number}} representative",
+  "byline_representatives_other": "{{number}} representatives",
+  "number": {
+    "0": "no",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine",
+    "10": "ten"
+  },
   "status": {
     "reportFiled": "Report filed",
     "enacted": "Enacted",
     "dissolved": "Dissolved"
   },
+  "category": {
+    "active": "Active",
+    "notCovered": "Not Covered",
+    "pending": "Pending",
+    "enacted": "Enacted",
+    "failed": "Failed",
+    "dissolved": "Dissolved"
+  },
   "not_covered": "Not covered",
+  "rail_selected": "1 selected",
+  "rail_not_covered": "We do not cover bond bills, which are long and heavily amended. They’re listed so you can see who’s negotiating, but they don’t take input.",
   "notice": {
     "resolved": "Resolved by <1>{{report}}</1>.",
-    "not_covered": "We’re trialling these pages with a limited set of conference committees, and this isn’t one of them yet. You can’t add your input here."
+    "not_covered": "We haven’t written up this conference. It’s a bond bill, which authorizes state borrowing for many projects at once. Bond bills are long, heavily amended, and don’t break down into a few open questions the way the other bills in conference do. Here you can see who’s negotiating and read both versions, but you can’t add input through MAPLE. We’re working on features that will let us cover bond bills in the future."
   },
   "who": "Who’s in the committee?",
   "view_committees": "View the committees →",
@@ -26,7 +54,7 @@
   "hearing_scheduled": "Hearing scheduled for {{date}}",
   "no_hearings": "No hearings have been disclosed.",
   "pick_conference": "Choose a conference committee",
-  "rail_closed": "Past Conferences",
+  "picker_title": "Select a committee",
   "bill_banner": {
     "appointed": "This bill is in a conference committee: <1>{{name}}</1>",
     "reportFiled": "The conference committee on this bill has filed its report: <1>{{name}}</1>",
@@ -37,8 +65,6 @@
   "map_label": "Massachusetts {{chamber}} districts, with the committee's seats marked",
   "index_title": "Conference Committees",
   "index_intro": "In Massachusetts, when the House and Senate pass different versions of a bill, six legislators negotiate the final text in a conference committee. It's the last point where a bill can still change, and it's normally an opaque process. This is the group of legislators determining the fate of these future laws.",
-  "chair_col": "Chair",
-  "minority_col": "Minority",
   "explorer": "Conference Explorer",
   "explorer_panel": "Committee Members",
   "what_is_conference_committee": "What is a conference committee?",
@@ -48,13 +74,19 @@
   "clear_committee": "Clear this committee",
   "my_legislators": "My legislators",
   "mine_none": "Your legislators are not serving on these conference committees.",
+  "mine_none_representative": "Your state rep, {{name}}, is not serving on these conference committees.",
+  "mine_none_senator": "Your state senator, {{name}}, is not serving on these conference committees.",
+  "mine_add_representative": "Add your state representative",
+  "mine_add_senator": "Add your state senator",
+  "mine_unknown": "MAPLE doesn’t know your state legislators.",
+  "mine_add_legislators": "Add your state legislators",
   "go_to_conference": "Go to conference committee →",
   "office": "Office",
   "office_senate": "State Senator, {{district}}",
   "office_house": "State Representative, {{district}}",
   "conference": "Conference",
   "hero": {
-    "lead": "When the House and Senate pass different versions of a bill, six legislators work out one final text in a conference committee. Learn how it works, see who’s negotiating and what’s still unresolved, and share your input while they’re still deciding.",
+    "lead": "When the House and Senate pass different versions of a bill, six legislators work out one final text in a conference committee. See who’s negotiating, what’s still being worked out, and share your input while they’re still deciding.",
     "steps": [
       {
         "h": "Two versions pass",
@@ -66,19 +98,20 @@
       },
       {
         "h": "They negotiate",
-        "p": "The first meeting is public. The rest are as well, unless a majority votes to close them. A final bill only proceeds once 2/3 of the conferees from each chamber agree."
+        "p": "Conferees weigh the two versions and the tradeoffs between them. MAPLE gathers public input on what’s still open and shares it with conferees."
       },
       {
         "h": "The report is posted",
-        "p": "Once it goes up on the legislature's website, the legislators have at least 24 hours to read it before either chamber can vote."
+        "p": "The final text is posted publicly. If no agreement is reached before the session ends, the bill doesn’t move forward."
       },
       {
-        "h": "Yes or no",
-        "p": "Each chamber votes without amendments. If either rejects it, the bill can return to a new conference committee, or otherwise it doesn't pass."
+        "h": "Final vote",
+        "p": "Both chambers vote on the deal. If it passes, it goes to the governor."
       }
     ],
     "sources": "From MAPLE’s <1>guide to the legislative process</1> and the legislature’s <3>Joint Rules</3>.",
     "see": "See the committees",
+    "here": "We are here",
     "see_unavailable": "Conference committees didn't load. Please try again in a minute."
   },
   "bill_text": "Bill Text",
@@ -91,18 +124,48 @@
   "text_pdf": "Read the PDF",
   "tabs_label": "Sections of this conference committee",
   "tab_committee": "Committee",
-  "tab_decided": "Unresolved Text",
+  "tab_decided": "House and Senate",
   "tab_resolved": "Resolved Text",
   "tab_input": "Public Input",
   "tab_text": "Bill Text",
   "decided": {
-    "title": "What needs to be resolved?",
-    "gist": "Below are some of the places where the House and Senate text differ. Notice something missing or wrong? <0>Send us feedback</0>.",
-    "differ": "Where bill texts differ",
-    "match": "Where bill texts match",
+    "title": "The House and Senate versions",
+    "overview": "Overview",
+    "open": "Open questions",
+    "match": "Where the bills agree",
     "not_in_bill": "Not in the bill",
     "yours_one": "{{who}} is on this committee, <0>{{name}}</0>.",
     "yours_both": "Both of your legislators are on this committee, <0>{{a}}</0> and <1>{{b}}</1>."
+  },
+  "analysis": {
+    "line": "MAPLE wrote the overview, the open questions and the points where the bills agree by comparing the Senate and House texts ({{senate}} and {{house}}), with the help of AI tools and reviewed by our team. None of it is an official summary from the Legislature, and it may not cover every difference. <0>About this analysis</0>",
+    "updated": "Last updated {{date}}.",
+    "about": {
+      "read": {
+        "title": "What we read.",
+        "body": "We compare the text each chamber passed, linked above, and the laws they would change, noting related bills and ballot questions where relevant."
+      },
+      "written": {
+        "title": "How it’s written.",
+        "body": "Our team, using AI tools, identifies where the two texts differ and phrases each difference as a question the conferees will need to answer. A member of our team checks each question and answer against both bill texts, and against the law being amended where an answer depends on it, before it’s published."
+      },
+      "labels": {
+        "title": "What the labels mean.",
+        "body": "“Open questions” are provisions where the two texts differ, including provisions that appear in only one version. “Where the bills agree” means the two versions are the same in substance, not necessarily word for word."
+      },
+      "isnt": {
+        "title": "What this isn’t.",
+        "body": "MAPLE does not take positions on bills. We write the questions to describe the choice in front of the conferees, not to suggest an answer. This is not legal advice and not an official product of the Legislature."
+      },
+      "corrections": {
+        "title": "Corrections.",
+        "body": "If you spot an error, tell us at <0>{{email}}</0>."
+      },
+      "beta": {
+        "title": "This is a beta.",
+        "body": "We’re still testing these pages and refining how we write them. For the next legislative session, we plan to work with local media and academic partners to review and curate this material."
+      }
+    }
   },
   "resolved": {
     "title": "How the conference resolved it",
@@ -163,6 +226,7 @@
   "input": {
     "share": "Share your input",
     "shared": "You've already shared input on this conference",
+    "view_yours": "View your input",
     "title": "Public Input",
     "all_users": "All users",
     "all_accounts": "All Accounts",
@@ -180,24 +244,26 @@
     "position": {
       "passSomething": {
         "long": "Pass a final bill",
-        "short": "Final bill",
-        "help": "Either version or a mix of both. Tell conferees what the final bill should include.",
+        "short": "Pass a final bill",
+        "help": "Either version or a mix of both.",
         "prompt": "What should the final bill include or leave out?"
       },
       "passSenateVersion": {
         "long": "Pass the Senate version",
         "short": "Senate version",
+        "help": "The Senate’s bill, {{senate}}, as passed.",
         "prompt": "Why should conferees adopt the Senate version?"
       },
       "passHouseVersion": {
         "long": "Pass the House version",
         "short": "House version",
+        "help": "The House’s bill, {{house}}, as passed.",
         "prompt": "Why should conferees adopt the House version?"
       },
       "passNothing": {
         "long": "Don’t pass a final bill",
-        "short": "No final bill",
-        "help": "Neither version nor a compromise this session.",
+        "short": "Don’t pass",
+        "help": "Neither bill. Select this if something is missing from both.",
         "prompt": "Why shouldn’t this bill become law this session?"
       }
     },
@@ -215,20 +281,14 @@
     "close_panel": "Close Add Your Input",
     "position_label": "Your position",
     "body_label": "Your input",
-    "delivery_note": "When you post, MAPLE will email your input to your state representative and state senator and include it in the weekly update to the conferees. You’ll see exactly what they get before you post.",
-    "delivery_note_weekly": "When you post, MAPLE will include your input in the weekly update to the conferees. <1>Add your state representative and senator to your profile</1> and MAPLE will email them your input too.",
-    "saving": "Saving…",
-    "saved": "Saved",
-    "delete_draft": "Delete Draft",
     "cancel": "Cancel",
-    "review": "Review and Post",
+    "review": "Continue",
     "review_title": "Review Your Input",
     "preview_label": "Preview",
     "rule_public": "Posting is public and stays attached to your account.",
     "rule_revise": "You can revise it later; earlier versions stay on the record.",
     "conduct": "All posts are governed by our <1>Code of Conduct</1>.",
     "back": "Back to Editing",
-    "post": "Post",
     "empty_hint": "Write something first, then post it.",
     "error": "Your input could not be saved. Try again in a moment.",
     "you": "You",
@@ -264,8 +324,6 @@
     "cosign_rule_one": "You can only cosign one position.",
     "cosign_agree": "I have read {{name}}’s input and want to cosign it as my own.",
     "cosign_continue": "Continue",
-    "cosign_replaces": "You have an unposted note on your cosign of {{name}}. You can cosign only one input, so continuing will delete that note and cosign this one instead.",
-    "cosign_replaces_gone": "You have an unposted note on another cosign. You can cosign only one input, so continuing will delete that note and cosign this one instead.",
     "copy_cosign_link": "Copy cosign link",
     "cosign_link_copied": "Link copied. Anyone who opens it can cosign this input.",
     "cosign_link_not_copied": "Couldn’t copy the link. Here it is: {{link}}",
@@ -273,29 +331,30 @@
     "cosign_link_not_cosignable": "This input can’t be cosigned.",
     "cosign_link_closed": "This conference is no longer taking input, so this input can’t be cosigned.",
     "cosign_link_filed": "You’ve already given input on this conference, so you can’t cosign more.",
-    "cosign_link_drafting": "You’ve started input of your own on this conference, so you can’t cosign while it’s drafted.",
     "cosigned": "cosigned",
+    "cosigned_this": "cosigned this position.",
     "cosign_including_you": ", including you! ",
     "cosign_view_yours": "View input",
-    "last_cosigned": "Last cosigned: {{date}}",
-    "last_cosigned_short": "Last cosigned {{date}}",
     "cosign_more_one": "Show {{count}} more cosign",
     "cosign_more_other": "Show {{count}} more cosigns",
     "cosign_fewer": "Show fewer cosigns",
+    "cosigns_hide": "Hide Cosigns",
+    "cosigns_show": "Show Cosigns",
     "cosigns": "Cosigns",
-    "cosign_wordless": "Show cosigns without content",
+    "cosign_wordless": "Hide cosigns without content",
     "cosign_wordless_note": "Hidden by default. Each card's cosigned count includes them either way.",
-    "cosign_lands": "Each individual can provide input or cosign one position, with the option to add their own words. This is where that message will appear.",
-    "cosign_no_words": "Each individual can provide input or cosign one position. This individual decided not to publicly share additional input.",
-    "cosign_body_label": "Add a line of your own",
+    "cosign_preview_label": "How it shows up on MAPLE",
+    "cosign_preview_empty": "Preview will appear here once you type!",
+    "cosign_no_words": "This individual cosigned this position without publicly sharing any additional input.",
+    "cosign_body_label": "Your Input",
     "cosign_optional": "(optional)",
-    "cosign_line_hint": "It goes at the top of your message, above {{name}}’s input.",
     "cosign_prompt": "Why does this matter to you? One or two sentences in your own words will have more impact with lawmakers.",
     "cosign_no_words_label": "I do not want to add input of my own",
+    "cosign_no_words_sure": "Are you sure? A sentence or two about why this matters to you carries a lot of weight with legislators.",
     "cosign_title": "Cosign Input",
     "cosign_edit_title": "Edit Your Cosign",
     "cosign_review_title": "Review Your Cosign",
-    "cosign_review": "Review and Cosign",
+    "cosign_review": "Continue",
     "cosign_parent_gone": "The input you are cosigning has been removed, so your cosign could not be filed.",
     "cosign_closed": "This conference committee is no longer taking input, so your cosign could not be filed.",
     "fill_window": "Fill the window",
@@ -309,30 +368,52 @@
   "review": {
     "goes_input": "Where your input goes",
     "goes_cosign": "Where your cosign goes",
-    "public_input": "Posted publicly on MAPLE with your name.",
-    "public_input_aside": "Others can cosign your input. When they do, it’s sent to their legislators with your name attached.",
-    "public_cosign": "Posted publicly on MAPLE as your cosign of {{name}}’s input. It counts as your position on this bill.",
-    "emailed": "Emailed to your state representative and state senator:",
-    "emailed_cosign": "The email says clearly that you cosigned {{name}}’s input.",
-    "emailed_none": "MAPLE doesn’t know who your state representative and state senator are, so it can’t email them. Your input is only counted for the committee.",
+    "public_input": "Posted publicly on MAPLE",
+    "emailed": "Emailed to your state legislators",
+    "emailed_none": "MAPLE doesn’t know who your state legislators are, so it can’t email them. <1>Add your state legislators</1>.",
     "rep": "Rep. {{name}}",
     "sen": "Sen. {{name}}",
     "and": " and ",
-    "weekly_input": "Included in MAPLE’s weekly update to the six conferees.",
-    "weekly_cosign": "Counted in MAPLE’s weekly update to the six conferees.",
+    "weekly_input": "Counted in MAPLE’s weekly email to the committee",
+    "weekly_cosign": "Counted in MAPLE’s weekly email to the committee",
     "conferees": "This committee’s conferees",
     "conferees_label": "The conferees",
     "email_label": "Your email",
     "email_note": "Your email is included in the message so your legislators can reply to you directly. Replies go to you, not to MAPLE.",
-    "preview_label": "Preview of the email",
+    "preview_web": "On MAPLE",
+    "preview_weekly": "Weekly Email",
+    "preview_weekly_soon": "Preview coming soon",
+    "goes_to": "Goes to:",
+    "going_public": "Public on MAPLE",
+    "preview_email": "Your Legislators",
     "from": "From",
     "reply_to": "Reply-To",
     "cc": "Cc",
     "to": "To",
     "subject": "Subject",
-    "post_and_send": "Post and Send",
-    "cosign_and_send": "Cosign and Send",
+    "submit": "Submit Input",
+    "counts_once": "Cosigning this position counts as your input, which you can only provide once.",
+    "on_record": "Once posted, your input becomes part of the public record. You may revise it later; earlier versions remain available.",
     "no_line": "You didn’t add a line of your own. That’s fine: your cosign still counts. A sentence about why it matters to you tends to carry more weight with legislators.",
-    "add_line": "Add a line"
+    "add_line": "Add your voice"
+  },
+  "tutorial": {
+    "link": "Watch the tutorial",
+    "title": "How to use the conference committee pages",
+    "lead": "A short walkthrough of a conference committee’s page: who is negotiating, where the two versions of the bill differ, and how to share your input.",
+    "note": "1 minute 45 seconds. There is no narration: the captions are on screen.",
+    "video_label": "Tutorial video: how to use MAPLE’s conference committee pages",
+    "unsupported": "Your browser can’t play this video. <1>Download the video</1> instead.",
+    "covers": "What the video covers",
+    "steps": [
+      "See who is on the committee: three senators and three representatives, with the chairs marked and their districts on the map.",
+      "Open the House and Senate tab for MAPLE’s overview of the two versions, the open questions and where the bills agree. Click a question to compare what each chamber’s text says.",
+      "Read what people have posted under Public Input. If you agree with someone, cosign their input. A cosign counts as your input on that bill, and you can give input only once.",
+      "Compare the full Senate and House versions side by side under Bill Text.",
+      "To write your own input instead, click Share your input, choose the outcome you want and say what the final bill should include or leave out.",
+      "Before you post, review where your input goes: it is posted publicly on MAPLE, emailed to your state legislators and counted in MAPLE’s weekly email to the committee.",
+      "Click Follow to follow a conference committee."
+    ],
+    "share_description": "A short video on using MAPLE’s conference committee pages: see who is negotiating, what is still open, and how to share your input."
   }
 }
