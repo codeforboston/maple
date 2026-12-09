@@ -36,13 +36,13 @@ export async function listAppointedConferences(court: number) {
 }
 
 /** Read once a visit, as the navbar asks for them on every page. */
-let takingTestimony: Promise<Conference[]> | undefined
+let takingTestimony: Promise<Conference[] | null> | undefined
 
 /** The conferences taking testimony now, by name, for the navbar's
- * Conference Committees menu: undefined until they are in, and none where
+ * Conference Committees menu: undefined until they are in, and null where
  * they could not be read. */
 export function useConferencesTakingTestimony() {
-  const [conferences, setConferences] = useState<Conference[]>()
+  const [conferences, setConferences] = useState<Conference[] | null>()
   useEffect(() => {
     let live = true
     takingTestimony ??= listAppointedConferences(currentGeneralCourt)
@@ -54,7 +54,7 @@ export function useConferencesTakingTestimony() {
       .catch(() => {
         // Asked again on the next page.
         takingTestimony = undefined
-        return []
+        return null
       })
     takingTestimony.then(cs => live && setConferences(cs))
     return () => {

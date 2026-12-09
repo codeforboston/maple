@@ -8,7 +8,7 @@ import styled from "styled-components"
 import { useMediaQuery } from "usehooks-ts"
 import { conferenceName } from "../functions/src/shared"
 import { useAuth } from "./auth"
-import { Dropdown, Nav, NavDropdown } from "./bootstrap"
+import { Dropdown, Nav, NavDropdown, Spinner } from "./bootstrap"
 import { useProfile } from "./db"
 import {
   type Conference,
@@ -299,27 +299,48 @@ export const NavbarLinkConferences: React.FC<
       </NavbarDropdownLink>
     )
   }
-  // The conferences taking testimony, then the Conference Committees page.
-  // With none taking testimony, or until they are in, the name is a link to
-  // that page alone.
-  const items = taking?.length ? (
+  // Always a menu, as Learn and About are: the conferences taking testimony,
+  // a spinner while they are being read, or a line saying none is or that
+  // they couldn't be read; then the Conference Committees page.
+  const items = (
     <>
-      {taking.map(c => (
-        <NavbarDropdownLink
-          key={c.id}
-          href={maple.conference(c)}
-          handleClick={handleClick}
-        >
-          <ConferenceItem c={c} mine={mine} />
-        </NavbarDropdownLink>
-      ))}
+      {taking === undefined ? (
+        <NavDropdown.ItemText>
+          <Spinner
+            as="span"
+            animation="border"
+            size="sm"
+            role="status"
+            aria-hidden
+          />
+          <span className="visually-hidden">{t("loading.inProgress")}</span>
+        </NavDropdown.ItemText>
+      ) : taking?.length ? (
+        taking.map(c => (
+          <NavbarDropdownLink
+            key={c.id}
+            href={maple.conference(c)}
+            handleClick={handleClick}
+          >
+            <ConferenceItem c={c} mine={mine} />
+          </NavbarDropdownLink>
+        ))
+      ) : (
+        <NavDropdown.ItemText>
+          {t(
+            taking
+              ? "navigation.noConferencesTaking"
+              : "navigation.conferencesNotLoaded"
+          )}
+        </NavDropdown.ItemText>
+      )}
       <NavDropdown.Divider />
       <NavbarDropdownLink href={maple.conferences()} handleClick={handleClick}>
         {t("navigation.aboutConferences")}
       </NavbarDropdownLink>
     </>
-  ) : null
-  if (items && isMobile)
+  )
+  if (isMobile)
     return (
       <NavDropdown
         className="navLink-primary"
@@ -328,29 +349,13 @@ export const NavbarLinkConferences: React.FC<
         {items}
       </NavDropdown>
     )
-  if (items)
-    return (
-      <Dropdown>
-        <Dropdown.Toggle variant="light" className={DESKTOP_NAV_ITEM_CLASS}>
-          {t("navigation.conferences")}
-        </Dropdown.Toggle>
-        <Dropdown.Menu>{items}</Dropdown.Menu>
-      </Dropdown>
-    )
   return (
-    <Nav.Item onClick={handleClick}>
-      <NavLink
-        className={isMobile ? "navLink-primary" : DESKTOP_NAV_ITEM_CLASS}
-        href={maple.conferences()}
-        // The landing, the explorer and every conference are this section.
-        other={{
-          active: pathname.startsWith(maple.conferences()),
-          ...other
-        }}
-      >
+    <Dropdown>
+      <Dropdown.Toggle variant="light" className={DESKTOP_NAV_ITEM_CLASS}>
         {t("navigation.conferences")}
-      </NavLink>
-    </Nav.Item>
+      </Dropdown.Toggle>
+      <Dropdown.Menu>{items}</Dropdown.Menu>
+    </Dropdown>
   )
 }
 

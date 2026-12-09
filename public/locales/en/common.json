@@ -115,6 +115,8 @@
     "ballotQuestions": "Ballot Questions",
     "conferences": "Conference Committees",
     "aboutConferences": "About Conference Committees",
+    "noConferencesTaking": "No committees are taking testimony",
+    "conferencesNotLoaded": "Couldn’t load committees. Try refreshing.",
     "yourSenatorOnCommittee": "Your Senator is on this committee",
     "yourRepresentativeOnCommittee": "Your Representative is on this committee",
     "bothLegislatorsOnCommittee": "Both of your legislators are on this committee",

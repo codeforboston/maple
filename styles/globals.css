@@ -283,6 +283,10 @@
      (Bootstrap's translucent border): the one inherited here all but
      vanishes into the menu. */
   --bs-dropdown-divider-bg: rgba(0, 0, 0, 0.175);
+  /* Pressed, an item takes the hover's grey and dark text (below) rather than
+     Bootstrap's brand red and white. */
+  --bs-dropdown-link-active-bg: var(--maple-surface-muted);
+  --bs-dropdown-link-active-color: var(--maple-text-body);
 }
 
 /* The mobile hamburger's dropdown items carry .navLink-primary (white text, for
@@ -294,14 +298,16 @@
   font-weight: 400;
 }
 
-/* Hover/focus on a non-active item: a light highlight, matching the desktop
-   dropdown. Pinned because Bootstrap's default hover background inherits from
-   --bs-tertiary-bg, which resolves dark inside the navbar (the desktop dropdown
-   escapes that context via a portal, so it stays light). */
+/* Hover/focus on a non-active item, and pressed: a light highlight, matching
+   the desktop dropdown. Pinned because Bootstrap's default hover background
+   inherits from --bs-tertiary-bg, which resolves dark inside the navbar (the
+   desktop dropdown escapes that context via a portal, so it stays light). */
 #basic-navbar-nav .dropdown-menu .dropdown-item:hover:not(.active),
 #basic-navbar-nav .dropdown-menu .dropdown-item:focus:not(.active),
+#basic-navbar-nav .dropdown-menu .dropdown-item:active:not(.active),
 #basic-navbar-nav .dropdown-menu .navLink-primary:hover:not(.active),
-#basic-navbar-nav .dropdown-menu .navLink-primary:focus:not(.active) {
+#basic-navbar-nav .dropdown-menu .navLink-primary:focus:not(.active),
+#basic-navbar-nav .dropdown-menu .navLink-primary:active:not(.active) {
   background-color: var(--maple-surface-muted) !important;
 }
 
@@ -324,6 +330,10 @@
    instead. */
 .desktop-navbar .dropdown-menu {
   --bs-dropdown-link-hover-bg: rgba(15, 23, 42, 0.06);
+  /* Pressed, an item keeps its hover shade rather than flashing Bootstrap's
+     brand red. */
+  --bs-dropdown-link-active-bg: var(--bs-dropdown-link-hover-bg);
+  --bs-dropdown-link-active-color: var(--bs-dropdown-link-hover-color);
 }
 
 .offcanvas {
