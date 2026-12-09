@@ -372,6 +372,14 @@ describe("PublicInput", () => {
       expect(row).toHaveTextContent(/input\.cosigned_wordless/)
     })
 
+    it("shows a card's cosigns to start, even when none has content", () => {
+      mount([
+        entry(1, { cosignCount: 1 } as any),
+        cosignOf(5, 1, { content: "" })
+      ])
+      expect(wordless()).toHaveTextContent(/input\.cosigned_wordless/)
+    })
+
     it("places that row among the rows by its newest date", () => {
       mount([
         entry(1, { cosignCount: 3 } as any),

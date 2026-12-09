@@ -289,9 +289,9 @@ export function PublicInput({
           onOpen={() => setOpened(x, "cosigns")}
         />
       )
-    // Shown to start where there is input to show, hidden where there is
-    // none and on mobile; flipped either way by the floor's toggle.
-    const open = (!mobile && cosigns.some(c => c.content)) !== flipped.has(x.id)
+    // Shown to start, and hidden on mobile, where they would make the cards
+    // long; flipped either way by the floor's toggle.
+    const open = !mobile !== flipped.has(x.id)
     const flip = () =>
       setFlipped(was => {
         const next = new Set(was)
