@@ -252,10 +252,8 @@ const Tick = styled.label<{ $asked: boolean; $washed?: boolean }>`
   }
 `
 
-/** The no-words checkbox under the field: 6px of padding at its sides, inside
- * its hover's wash, so the box sits 6px in from the field above. The
- * letter's own checkbox (CosignConfirm) keeps its 12px, for the wash it
- * takes when asked. */
+/** The letter's own checkbox (CosignConfirm): in the mobile layout, out over
+ * its 12px of padding at each side, so its box sits at the column's edge. */
 const AgreeTick = styled(Tick)`
   @media ${MOBILE_LAYOUT} {
     margin-left: -12px;
@@ -263,6 +261,10 @@ const AgreeTick = styled(Tick)`
   }
 `
 
+/** The no-words checkbox under the field: 6px of padding at its sides, inside
+ * its hover's wash, so the box sits 6px in from the field above. The
+ * letter's own checkbox (CosignConfirm) keeps its 12px, for the wash it
+ * takes when asked. */
 const NoWordsTick = styled(Tick)`
   margin-top: 8px;
 
@@ -276,19 +278,8 @@ const NoWordsTick = styled(Tick)`
   }
 `
 
-/** Dressed as disabled but pressable (Primary's aria-disabled): the press is
- * how the reader finds out what is missing. A thumb's worth of target on a
- * phone. */
-const Press = styled(Primary)`
-  @media (max-width: 639.98px) {
-    && {
-      padding: 11px 22px;
-    }
-  }
-`
-
 /** Agreeing to the letter: the whole column's width, and taller. */
-const Continue = styled(Press)`
+const Continue = styled(Primary)`
   && {
     flex-shrink: 0;
     width: 100%;
@@ -814,16 +805,16 @@ export function CosignForm({
         {!edit.publication && (
           <BackToEditing type="button" onClick={() => onStep("confirm")}>
             <ChevronLeft size={22} strokeWidth={2.2} />
-            <span className="words">{t("input.back_short")}</span>
+            <span>{t("input.back_short")}</span>
           </BackToEditing>
         )}
-        <Press
+        <Primary
           type="button"
           aria-disabled={!ready}
           onClick={() => (ready ? onStep("review") : ask.ask())}
         >
           {t("input.cosign_review")}
-        </Press>
+        </Primary>
       </Actions>
     </Body>
   )
@@ -844,7 +835,6 @@ function CosignConfirm({
 }) {
   const { t, i18n } = useTranslation("conferences")
   const [agreed, setAgreed] = useState(false)
-  const [asked, setAsked] = useState(false)
   const tick = useRef<HTMLInputElement>(null)
   const nudge = useAsk(tick)
   const name = nameOf(parent)
@@ -852,8 +842,8 @@ function CosignConfirm({
   const agree = (
     <Shake $asking={nudge.asking} onAnimationEnd={nudge.asked}>
       <AgreeTick
-        $asked={asked && !agreed}
-        $washed={asked && !agreed}
+        $asked={nudge.refused && !agreed}
+        $washed={nudge.refused && !agreed}
         style={{ marginTop: 16 }}
       >
         <input
@@ -862,7 +852,7 @@ function CosignConfirm({
           checked={agreed}
           onChange={() => {
             setAgreed(v => !v)
-            setAsked(false)
+            nudge.settle()
           }}
         />
         <span>{t("input.cosign_agree", { name })}</span>
@@ -913,7 +903,6 @@ function CosignConfirm({
             aria-disabled={!agreed}
             onClick={() => {
               if (agreed) return onAgree()
-              setAsked(true)
               nudge.ask()
             }}
           >

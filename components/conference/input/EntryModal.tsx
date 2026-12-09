@@ -13,7 +13,7 @@ import { useToggleFollow } from "./useToggleFollow"
 import { useLockedScroll } from "./useLockedScroll"
 import { Close } from "./Close"
 import { PersonRow, SmallDisc, YouTag } from "./Cosigns"
-import { Entry, FiledOn, filedOn } from "./Entry"
+import { FiledOn, filedOn } from "./Entry"
 import { TypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { ChevronLeft, X } from "./icons"
@@ -24,10 +24,10 @@ import { brand, ink, line, wash } from "./tokens"
 export type EntryView = "input" | "cosigns"
 
 /** A kind of cosigner, a column each on the Who Cosigned tab. */
-export type CosignerGroup = "individual" | "organization"
+type CosignerGroup = "individual" | "organization"
 
 /** The kind a cosigner is listed as. */
-export const cosignerGroup = (c: ConferenceTestimony): CosignerGroup =>
+const cosignerGroup = (c: ConferenceTestimony): CosignerGroup =>
   accountTypeOf(c.authorRole) === "organization" ? "organization" : "individual"
 
 const Backdrop = styled.div`
@@ -173,7 +173,8 @@ const Main = styled.div`
   }
 `
 
-/** The cosigns, on the page's grey beside the card. */
+/** Beside the card, on the page's grey: its actions, its latest cosigns and
+ * its revision history. */
 const Side = styled.div<{ $narrow?: boolean }>`
   flex-shrink: 0;
   align-self: flex-start;
@@ -420,7 +421,6 @@ export function EntryModal({
   view = "input",
   onView,
   card,
-  group,
   onOpen,
   onBack
 }: {
@@ -433,11 +433,8 @@ export function EntryModal({
   view?: EntryView
   onView?: (view: EntryView) => void
   /** The entry's card as the feed draws it, its cosigns under it
-   * (PublicInput's popupCard); otherwise the entry alone. */
-  card?: ReactNode
-  /** On the Who Cosigned tab, the kind whose count on a card opened it,
-   * brought into view if it is out of it. */
-  group?: CosignerGroup
+   * (PublicInput's popupCard). */
+  card: ReactNode
   /** Opens another entry in the popup's place, on the tab given, as a
    * cosigner's View submission on the Who Cosigned tab does; Back (onBack)
    * returns. */
@@ -469,41 +466,66 @@ export function EntryModal({
     .filter(g => g.people.length > 0)
   const tabbed = cosigns.length > 0
   const shown: EntryView = tabbed ? view : "input"
-  // Each tab, and each entry opened in the popup, from its top. Then the
-  // kind a card's count named, brought into view where it is out of it, as
-  // on a phone, where Organizations sits under Individuals: to just under
-  // the title and tabs held at the top. Both by scrolling the popup alone;
-  // scrolling into view would move the page behind the popup too.
+  // Each tab, and each entry opened in the popup, from its top.
   const dialog = useRef<HTMLDivElement>(null)
-  const header = useRef<HTMLDivElement>(null)
-  const named = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const d = dialog.current
-    if (!d) return
-    d.scrollTop = 0
-    const el = named.current
-    if (shown !== "cosigns" || !el) return
-    const top = header.current?.getBoundingClientRect().bottom ?? 0
-    const box = el.getBoundingClientRect()
-    if (box.top >= top && box.bottom <= d.getBoundingClientRect().bottom) return
-    d.scrollTop += box.top - top - 12
-  }, [shown, group, testimony])
+    if (dialog.current) dialog.current.scrollTop = 0
+  }, [shown, testimony])
   // Not offered to a reader who has cosigned it already.
   const cosign = useCosign(testimony)
   const cosigned = mine?.cosignOfId === testimony.id
   // A cosign with no words of its own has nothing to report.
   const wordless = !!testimony.cosignOfId && !testimony.content
   const report = useReport(testimony)
-  // Whether any action applies, for the Actions card to show at all.
-  const hasActions =
-    (!!cosign && !cosigned) ||
-    (report.own && !!onEdit) ||
-    !report.own ||
-    !wordless ||
-    (!!parent && !!onOpen)
   const { following, toggle: toggleFollow } = useToggleFollow(
     testimony.authorUid
   )
+  // What the Actions card offers, in its order; with none, no card.
+  const actions: { id: string; label: string; act: () => void }[] = []
+  // Cosign closes the popup first, so the cosign panel isn't left under it.
+  if (cosign && !cosigned)
+    actions.push({
+      id: "cosign",
+      label: t("input.cosign_this"),
+      act: () => {
+        onClose()
+        cosign()
+      }
+    })
+  // The reader's own, while the conference takes input; closing the popup
+  // first, so the panel isn't left under it.
+  if (report.own && onEdit)
+    actions.push({
+      id: "edit",
+      label: t("input.edit"),
+      act: () => {
+        onClose()
+        onEdit()
+      }
+    })
+  if (!report.own)
+    actions.push({
+      id: "follow",
+      label: t(following ? "input.unfollow_account" : "input.follow_account"),
+      act: toggleFollow
+    })
+  if (!wordless)
+    actions.push({ id: "report", label: t("input.report"), act: report.start })
+  // On a cosign, what it cosigned, and everyone who cosigned that, in the
+  // popup's place.
+  if (parent && onOpen)
+    actions.push(
+      {
+        id: "position",
+        label: t("input.view_position"),
+        act: () => onOpen(parent)
+      },
+      {
+        id: "cosigns",
+        label: t("input.view_all_cosigns"),
+        act: () => onOpen(parent, "cosigns")
+      }
+    )
   // Every published version, newest first, the current one included.
   const [versions, setVersions] = useState<Testimony[]>([])
   useEffect(() => {
@@ -542,7 +564,7 @@ export function EntryModal({
       onClick={e => e.target === e.currentTarget && onClose()}
     >
       <Dialog ref={dialog}>
-        <Header ref={header}>
+        <Header>
           {onBack && (
             <Close
               type="button"
@@ -601,7 +623,7 @@ export function EntryModal({
         {shown === "cosigns" ? (
           <CosignsBody role="tabpanel">
             {groups.map(({ type, people }) => (
-              <Cosigners key={type} ref={type === group ? named : undefined}>
+              <Cosigners key={type}>
                 <GroupHead>
                   {type === "individual" ? (
                     <TypeIcon type="individual" size={16} />
@@ -641,80 +663,18 @@ export function EntryModal({
           </CosignsBody>
         ) : (
           <Columns>
-            <Main>
-              {card ?? (
-                <Entry
-                  testimony={testimony}
-                  fullBody
-                  bare
-                  actions={
-                    <Kebab testimony={testimony} raised beforeEdit={onClose} />
-                  }
-                />
-              )}
-            </Main>
-            {(hasActions || tabbed || versions.length > 1) && (
+            <Main>{card}</Main>
+            {(actions.length > 0 || tabbed || versions.length > 1) && (
               <Side $narrow={!!testimony.cosignOfId}>
-                {/* Cosign closes the popup first, so the cosign panel isn't left
-                under it. */}
-                {hasActions && (
+                {actions.length > 0 && (
                   <ActionsCard data-wide-only>
                     <Label>{t("input.actions")}</Label>
                     <ActionGroup role="group" aria-label={t("input.actions")}>
-                      {cosign && !cosigned && (
-                        <Action
-                          type="button"
-                          onClick={() => {
-                            onClose()
-                            cosign()
-                          }}
-                        >
-                          {t("input.cosign_this")}
+                      {actions.map(({ id, label, act }) => (
+                        <Action key={id} type="button" onClick={act}>
+                          {label}
                         </Action>
-                      )}
-                      {/* The reader's own, while the conference takes input;
-                        closing the popup first, so the panel isn't left
-                        under it. */}
-                      {report.own && onEdit && (
-                        <Action
-                          type="button"
-                          onClick={() => {
-                            onClose()
-                            onEdit()
-                          }}
-                        >
-                          {t("input.edit")}
-                        </Action>
-                      )}
-                      {!report.own && (
-                        <Action type="button" onClick={toggleFollow}>
-                          {t(
-                            following
-                              ? "input.unfollow_account"
-                              : "input.follow_account"
-                          )}
-                        </Action>
-                      )}
-                      {!wordless && (
-                        <Action type="button" onClick={report.start}>
-                          {t("input.report")}
-                        </Action>
-                      )}
-                      {/* On a cosign, what it cosigned, and everyone who
-                        cosigned that, in the popup's place. */}
-                      {parent && onOpen && (
-                        <>
-                          <Action type="button" onClick={() => onOpen(parent)}>
-                            {t("input.view_position")}
-                          </Action>
-                          <Action
-                            type="button"
-                            onClick={() => onOpen(parent, "cosigns")}
-                          >
-                            {t("input.view_all_cosigns")}
-                          </Action>
-                        </>
-                      )}
+                      ))}
                     </ActionGroup>
                   </ActionsCard>
                 )}

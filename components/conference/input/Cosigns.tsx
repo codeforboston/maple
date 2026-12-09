@@ -547,7 +547,7 @@ function People({
 /** Shaped as a cosign's row (Entry's Head): the disc and the gap after it
  * at a row's sizes, the words at the name line's, in the grey of its
  * "cosigned this position." (Entry's Cosigned). */
-const Wordless = styled.p<{ $wide: boolean }>`
+const Wordless = styled.div<{ $wide: boolean }>`
   display: flex;
   /* The words wrap beside the initials, dropping below them only where a
      long run leaves them under 12em; on a narrow card the date takes a line

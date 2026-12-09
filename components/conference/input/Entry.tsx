@@ -73,17 +73,6 @@ const Head = styled.div<{ $wide: boolean; $chip?: boolean }>`
   &[data-ringed] {
     margin: calc(var(--face) * -0.1) 0 calc(var(--face) * 0.1);
   }
-
-  /* A smaller avatar in a list of names; the YOU pill and ring keep the
-     card's size (--face). */
-  &[data-names] {
-    --avatar: ${sc(28)};
-  }
-  @media (max-width: 450px) {
-    &[data-names] {
-      --avatar: ${sc(24)};
-    }
-  }
 `
 
 /** A person's initials in a disc, 40px unless `--disc` says otherwise. The
@@ -179,10 +168,7 @@ export const YouBand = styled.span`
   }
 `
 
-/** The card's own portrait, which the mockup brings down with the type: 40,
- * 34 at the site's narrow width, 26 on a phone, each scaled with the card
- * (sc). Doubled (&&) so each holds over Disc's own size whatever order the
- * styles load in. */
+/** The portrait's place in the card's grid, at its size (Head's --avatar). */
 const AvatarSlot = styled.div`
   position: relative;
   flex-shrink: 0;
@@ -202,6 +188,10 @@ const AvatarSlot = styled.div`
   }
 `
 
+/** The card's own portrait, which the mockup brings down with the type: 40,
+ * 34 at the site's narrow width, 26 on a phone (Head's --avatar), each
+ * scaled with the card (sc). Doubled (&&) so it holds over Disc's own size
+ * whatever order the styles load in. */
 const Portrait = styled(Disc)`
   && {
     --disc: var(--avatar);
@@ -321,9 +311,8 @@ const iconDrop = `
   }
 `
 
-/** One person in the name line: the author's name and account icon, the
- * icon on the name's baseline, dropped a little below it (iconDrop), as the
- * cosigned author's is (ParentName). */
+/** The account type's name over its icon, shown half a second into a hover
+ * (TypeMark). */
 const TypeTip = styled.span`
   position: absolute;
   bottom: calc(100% + 6px);
@@ -370,6 +359,9 @@ function AccountMark({ type }: { type: AccountType }) {
   )
 }
 
+/** One person in the name line: the author's name and account icon, the
+ * icon on the name's baseline, dropped a little below it (iconDrop), as the
+ * cosigned author's is (ParentName). */
 const Person = styled.span`
   display: inline-flex;
   align-items: baseline;
@@ -484,8 +476,7 @@ export const Descriptor = styled.p`
 `
 
 /** The date a card was filed, at its corner: 13px and in the date's grey on
- * every card, a cosigned one too. Quiet, on a cosign under its card, a step
- * lighter. */
+ * every card, a cosigned one too. */
 export const When = styled.span`
   margin-right: ${sc(2)};
   font-size: ${sc(13)};
@@ -504,12 +495,6 @@ export const Corner = styled.div`
   margin: calc((var(--first-line) - 30px) / 2) ${sc(-6)}
     calc((var(--first-line) - 30px) / 2) 0;
   flex-shrink: 0;
-
-  /* In a list of names, centred on the whole row. */
-  [data-names] > & {
-    align-self: center;
-    margin-block: 0;
-  }
 `
 
 const Words = styled.div`
@@ -686,7 +671,6 @@ export function Entry({
   unnamed = false,
   hung = false,
   bylined,
-  nameOnly = false,
   children
 }: {
   testimony: ConferenceTestimony
@@ -730,10 +714,9 @@ export function Entry({
   /** A cosign hung under a wide card's words (CosignList): laid out wide,
    * its words under its name rather than its initials. */
   hung?: boolean
+  /** Says under the name what kind of account it is ("Individual
+   * account"); by default everywhere but under its input (inContext). */
   bylined?: boolean
-  /** Shows only who cosigned, without their words, account icon or
-   * "cosigned this position.", for a filtered list of names. */
-  nameOnly?: boolean
   /** What hangs under the card's words, given whether the card is wide: its
    * cosigns. */
   children?: (wide: boolean) => ReactNode
@@ -749,7 +732,7 @@ export function Entry({
   const wide = useWide(ref, small ? 600 * SMALL_SCALE : 600) || hung
   const type = accountTypeOf(testimony.authorRole)
   const name = nameOf(testimony)
-  const content = nameOnly ? "" : testimony.content
+  const content = testimony.content
   const words =
     testimony.cosignOfId && !content ? (
       // Under its input, a cosign without words says nothing, unless
@@ -791,7 +774,6 @@ export function Entry({
         data-beside={beside ? "" : undefined}
         data-bylined={wide && byline ? "" : undefined}
         data-top={!wide && inContext ? "" : undefined}
-        data-names={nameOnly ? "" : undefined}
         data-ringed={own && !words ? "" : undefined}
       >
         <AvatarSlot>
@@ -805,12 +787,12 @@ export function Entry({
             <Names>
               <Person>
                 <Name title={name}>{name}</Name>
-                {!nameOnly && <AccountMark type={type} />}
+                <AccountMark type={type} />
               </Person>
               {/* In context, under the input it cosigns, a cosign says it
                   cosigned "this position" rather than naming it, and does not
                   repeat its position: both are the card's above it. */}
-              {parent && inContext && !nameOnly && !unnamed && (
+              {parent && inContext && !unnamed && (
                 <Cosigned>{t("input.cosigned_this")}</Cosigned>
               )}
               {parent && !inContext && !unnamed && (

@@ -153,9 +153,8 @@ const HeadedList = styled(List)`
 
 /** Below 576px, the window onto the strip of open questions
  * (QuestionCarousel): out to the screen's edges, as the Senate and House
- * boxes are, and as tall as the question shown, so a long one elsewhere
- * leaves no gap. Clipped at its sides only, so a term's note can hang
- * below. Up and down stay the page's scroll; sideways is the drag. */
+ * boxes are. Clipped at its sides only, so a term's note can hang below. Up
+ * and down stay the page's scroll; sideways is the drag. */
 const Viewport = styled.div`
   margin: 16px calc(-1 * ${PHONE_GUTTER}) 0;
   /* Clipping alone still lets the questions side by side count toward the
@@ -163,22 +162,18 @@ const Viewport = styled.div`
   contain: inline-size;
   overflow-x: clip;
   touch-action: pan-y;
-  transition: height 250ms ease;
 
   &[data-dragging] {
     user-select: none;
     cursor: grabbing;
   }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 `
 
 /** The questions side by side, one the window's width each, moved by a
  * transform: with the finger while dragged, eased to the next once let go.
- * Each the same height whatever its length, sized as the bill text's tray
- * is (Well in ConferenceText.tsx), so moving between questions doesn't move
- * the page. Its Senate and House boxes fill the rest of it, each text
+ * Each the same height whatever its length, a share of the window's height
+ * up to a cap, as the bill text's tray is (Well in ConferenceText.tsx), so
+ * moving between questions doesn't move the page. Its Senate and House boxes fill the rest of it, each text
  * scrolling within its box where it runs longer (AnswerText). */
 const Strip = styled.ul`
   display: flex;
@@ -380,11 +375,10 @@ const QuestionNumber = styled.span`
  * each text is cut after CLAMP_LINES until Show more (CutAnswer). */
 const QuestionItem = styled.li`
   /* Out into the gap beside its column, two thirds as far as the grid lets
-     a heading (Grid's --question-reach, 48px): 32px, heading and texts
-     alike, so its texts end about where its heading's lines do and keep
-     clear of the matches beside it. */
-  --item-reach: calc(var(--question-reach, 0px) * 2 / 3);
-  margin-right: calc(-1 * var(--item-reach));
+     a heading (Grid's --question-reach, 48px): 32px, so its texts keep
+     clear of the matches beside it. Its heading reaches further still
+     (Toggle). */
+  margin-right: calc(var(--question-reach, 0px) * -2 / 3);
 `
 
 /** A point's heading, pressed to open its two texts. The chevron carries the
@@ -441,14 +435,6 @@ const Toggle = styled.button`
      box), the room it gives up going to its number (QuestionNumber). */
   ${QuestionItem} > & ${Chevron} {
     margin-left: -5px;
-  }
-  /* From 576px, an open question's words at a resolved question's 16px; its
-     number keeps its own size (QuestionNumber), and its chevron is drawn at
-     19px whatever the text. */
-  @media (min-width: 576px) {
-    ${QuestionItem} > & {
-      font-size: 1rem;
-    }
   }
   /* Below 576px, in Lexend, as the page's headings are, and as wide as its
      margins make it: set at 100%, its -8px at each side would leave its
@@ -558,8 +544,6 @@ const Answer = styled.div<{
   /* In the carousel, its label held at the top and its text the rest of its
      height, scrolling there (AnswerText). */
   ${Strip} & {
-    display: flex;
-    flex-direction: column;
     min-height: 0;
   }
 `
@@ -632,11 +616,10 @@ const AnswerText = styled.p<{ $absent: boolean; $absentInk?: string }>`
   font-style: ${({ $absent }) => ($absent ? "italic" : "normal")};
 
   /* Below 576px, where each text has half the screen, a half step smaller,
-     12.5px, its lines a little closer, and long words break across lines (in
-     English, from the page's lang) so the lines fill more evenly. */
+     12.5px, and long words break across lines (in English, from the page's
+     lang) so the lines fill more evenly. */
   @media ${SHEET} {
     font-size: 0.78125rem;
-    line-height: 1.4;
     hyphens: auto;
   }
   /* Smaller again below 390px: 12px. After the rule above, so it wins. */
@@ -1338,23 +1321,6 @@ function QuestionCarousel({ differences }: { differences: DifferenceView[] }) {
     setPos(p)
   }
 
-  // The window takes the shown question's height, as it changes.
-  const [height, setHeight] = useState<number>()
-  useEffect(() => {
-    const el = viewport.current?.querySelector<HTMLElement>(
-      `:scope > ul > li:nth-child(${at + 1})`
-    )
-    if (!el) return
-    const measure = () => setHeight(el.offsetHeight)
-    measure()
-    const resized =
-      typeof ResizeObserver === "function"
-        ? new ResizeObserver(measure)
-        : undefined
-    resized?.observe(el)
-    return () => resized?.disconnect()
-  }, [at])
-
   const letGo = () => {
     const g = drag.current
     drag.current = undefined
@@ -1447,7 +1413,7 @@ function QuestionCarousel({ differences }: { differences: DifferenceView[] }) {
             </Next>
           )}
         </HeadRow>
-        <Viewport ref={viewport} style={{ height }}>
+        <Viewport ref={viewport}>
           <Strip
             ref={strip}
             aria-labelledby="open-questions"

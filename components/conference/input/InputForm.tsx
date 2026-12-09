@@ -301,11 +301,6 @@ const Submit = styled(Primary)`
       padding: 11px 22px;
     }
   }
-  @media (max-width: 639.98px) {
-    && {
-      padding: 11px 22px;
-    }
-  }
 `
 
 const ReviewActions = styled(Actions)`
@@ -548,9 +543,7 @@ export function ReviewStep({
         <ReviewActions>
           <BackToEditing type="button" onClick={onBack}>
             <ChevronLeft size={22} strokeWidth={2.2} />
-            <span className="words">
-              {t(phone ? "input.back_short" : "input.back")}
-            </span>
+            <span>{t(phone ? "input.back_short" : "input.back")}</span>
           </BackToEditing>
           {/* Spinning from the press until it is posted and the panel goes. */}
           <Submit
@@ -696,7 +689,7 @@ export function InputForm({
       {phone ? (
         <BackToEditing type="button" onClick={() => setPicked(false)}>
           <ChevronLeft size={22} strokeWidth={2.2} />
-          <span className="words">{t("input.back_short")}</span>
+          <span>{t("input.back_short")}</span>
         </BackToEditing>
       ) : (
         <Muted type="button" onClick={onCancel}>

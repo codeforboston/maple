@@ -2,7 +2,6 @@ import { Button } from "components/bootstrap"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { Plus, SquareCheck } from "./icons"
-import { brand } from "./tokens"
 
 /* The site's primary button (MAPLE blue, styles/globals.css). && lifts these over Bootstrap's own .btn rules whatever order the
    stylesheets load in. */
@@ -29,16 +28,6 @@ const ShareCta = styled(Button)`
     && {
       font-weight: 600;
     }
-  }
-  /* Once the reader has filed: the paler fill, and still under the pointer,
-     which Bootstrap's disabled .btn is not (pointer-events: none), so its
-     title shows on hover. Its own fill rather than Bootstrap's fade on top. */
-  &&:disabled {
-    border-color: transparent;
-    background: ${brand.fillDisabled};
-    cursor: not-allowed;
-    opacity: 1;
-    pointer-events: auto;
   }
 `
 

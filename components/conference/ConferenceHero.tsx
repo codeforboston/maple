@@ -458,7 +458,7 @@ const SeeNone = styled.button`
 
 /* A link beside the button rather than a second button, at the button's
    0.9375rem bold. */
-const sideLinkStyle = css`
+const ExplorerLink = styled(Internal)`
   display: inline-flex;
   align-items: center;
   font-size: 0.9375rem;
@@ -471,10 +471,6 @@ const sideLinkStyle = css`
   &:focus-visible {
     color: var(--maple-brand-primary-strong);
   }
-`
-
-const ExplorerLink = styled(Internal)`
-  ${sideLinkStyle}
 
   /* Not in the mobile layout, where the explorer isn't available
      (ConferenceExplorer.tsx). */
