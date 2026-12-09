@@ -348,7 +348,7 @@ const TypeMark = styled.span`
   }
 `
 
-function AccountMark({ type }: { type: AccountType }) {
+export function AccountMark({ type }: { type: AccountType }) {
   const { t } = useTranslation("conferences")
   const label = t(`input.type_${type}`)
   return (
@@ -502,8 +502,9 @@ const Words = styled.div`
   gap: ${sc(18)};
 `
 
-/** As wide as the portrait (Portrait's 40px), so the words start under the
- * name. */
+/** 34px, the portrait's width up to 767px, so there the words start under
+ * the name; from 768px, where the portrait is 40px (Head's --avatar), they
+ * start 6px left of it. */
 const Indent = styled.div`
   width: ${sc(34)};
   flex-shrink: 0;

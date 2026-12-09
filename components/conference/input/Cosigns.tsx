@@ -6,7 +6,15 @@ import { ConferenceTestimony } from "components/db"
 import { jumpToSection } from "../navbar"
 import { MOBILE_LAYOUT } from "../styles"
 import { Pill, useCosign } from "./CosignButton"
-import { Disc, Entry, FiledOn, NoWords, When, YouBand } from "./Entry"
+import {
+  AccountMark,
+  Disc,
+  Entry,
+  FiledOn,
+  NoWords,
+  When,
+  YouBand
+} from "./Entry"
 import { TypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { ChevronDown, UsersRound } from "./icons"
@@ -163,7 +171,6 @@ const Base = styled.div`
 `
 
 const Count = styled.span`
-  float: left;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -641,6 +648,36 @@ const OneName = styled.span`
   color: ${ink.strong};
 `
 
+/** The single one's account icon after their name, as a row's is (Entry's
+ * NameRow and Person): 15px, 13px under 768px, 12px on a phone, in the
+ * name's ink, dropped a little below the line, 6px either side (4px on a
+ * phone). */
+const OneMark = styled.span`
+  display: inline-flex;
+  margin: 0 6px;
+  color: ${ink.strong};
+
+  svg {
+    position: relative;
+    top: 0.09em;
+    width: 15px;
+    height: 15px;
+  }
+  @media (max-width: 767px) {
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+  @media (max-width: 450px) {
+    margin: 0 4px;
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+`
+
 /** A link set as a cosign's link to what it cosigned is (Entry's
  * ParentName): in a name's ink, over a dotted line 4px under it, the room
  * that takes given back so the line is no taller. */
@@ -702,7 +739,10 @@ export function WordlessCount({
       <WordlessWords>
         {cosigns.length === 1 && (
           <>
-            <OneName>{nameOf(cosigns[0])}</OneName>{" "}
+            <OneName>{nameOf(cosigns[0])}</OneName>
+            <OneMark>
+              <AccountMark type={accountTypeOf(cosigns[0].authorRole)} />
+            </OneMark>
           </>
         )}
         {t("input.cosigned_wordless")}

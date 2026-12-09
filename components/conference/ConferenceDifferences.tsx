@@ -130,8 +130,9 @@ const Grid = styled.div<{ $wide: boolean }>`
   align-items: start;
   /* Two columns. The questions (Toggle) run on past their column: 48px
      wider, less the 16px of the Toggle's own -8px margin and 8px padding,
-     puts their words 32px into the 80px gap, 48px short of the column
-     beside. */
+     puts a resolved question's words 32px into the 80px gap, 48px short of
+     the column beside; an open question's reach 24px further, to 56px
+     (QuestionItem). */
   ${({ $wide }) =>
     $wide &&
     "grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); --question-reach: 48px;"}
@@ -358,12 +359,12 @@ const QuestionNumber = styled.span`
   margin: 0 -8px 0 -9px;
   padding-right: 6px;
   text-align: right;
-  /* In Lexend at 16px, the heading's size, and a half step lighter in
-     colour, halfway between ink.mid and the heading's ink.midheavy, on its
-     baseline (Toggle). */
-  font-family: var(--maple-font-heading);
+  /* As the heading's own words are, on their baseline: Nunito, regular,
+     16px, in ink.midheavy (Toggle). */
+  font-family: var(--maple-font-body);
+  font-weight: 400;
   font-size: 1rem;
-  color: #595959;
+  color: ${ink.midheavy};
 
   &[data-single] {
     padding-right: 9px;
@@ -454,15 +455,6 @@ const Answers = styled.div`
   margin-top: 14px;
   margin-bottom: 8px;
 
-  /* In line with the question's words, past its chevron (Toggle). */
-  @media (min-width: 390px) {
-    padding-left: 27px;
-  }
-  /* In the mobile layout, in line with the question's chevron rather than
-     its words, for the width. */
-  @media ${MOBILE_LAYOUT} {
-    padding-left: 0;
-  }
   /* From 576px, under an open question, at every width, in line with its
      heading's words, past its chevron (27px) and number (17px,
      QuestionNumber). */
@@ -2074,22 +2066,26 @@ function Term({ label, note }: { label: string; note: string[] }) {
 }
 
 /** The one line about the reader rather than the bills: one of the people
- * deciding is theirs. */
-function YourLegislators({
+ * deciding is theirs. Here with the way to share input, or that theirs is on
+ * the record; on the committee's card (ConferenceCommittee.tsx), without
+ * either. */
+export function YourLegislators({
   conferees,
   onShare,
-  posted
+  posted = false,
+  className
 }: {
   conferees: ConfereeView[]
   onShare?: () => void
-  posted: boolean
+  posted?: boolean
+  className?: string
 }) {
   const { t } = useTranslation("conferences")
   const mine = useMyLegislators()
   const yours = conferees.filter(c => mine.has(c.memberCode))
   if (!yours.length) return null
   return (
-    <Yours>
+    <Yours className={className}>
       <Star size={14} fill="currentColor" />
       <span>
         {yours.length > 1 ? (

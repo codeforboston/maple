@@ -358,13 +358,18 @@ describe("PublicInput", () => {
       expect(wordless()).toHaveTextContent("A5A6A7input.cosigned_wordless")
     })
 
-    it("names a single cosign without content", () => {
+    it("names a single cosign without content, with its account's icon", () => {
       mount([
         entry(1, { cosignCount: 2 } as any),
         cosignOf(4, 1),
         cosignOf(5, 1, { content: "" })
       ])
-      expect(wordless()).toHaveTextContent("A5Author 5 input.cosigned_wordless")
+      const row = wordless()!
+      expect(row).toHaveTextContent(/^A5Author 5/)
+      expect(
+        within(row).getByRole("img", { name: "input.type_individual" })
+      ).toBeInTheDocument()
+      expect(row).toHaveTextContent(/input\.cosigned_wordless/)
     })
 
     it("places that row among the rows by its newest date", () => {

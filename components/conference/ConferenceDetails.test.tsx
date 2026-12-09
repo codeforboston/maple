@@ -902,10 +902,18 @@ describe("ConferenceDetails", () => {
       ).toHaveTextContent(/^Phones barred during the school day$/)
     })
 
-    it("says the reader's own legislator is deciding", () => {
+    it("says the reader's own legislator is deciding, under the questions and on the committee's card", () => {
       render(<ConferenceDetails {...props} />)
-      expect(screen.getByTestId("decided.yours_one")).toHaveTextContent(
-        "your_representative A. Peisch"
+      const lines = screen.getAllByTestId("decided.yours_one")
+      expect(lines).toHaveLength(2)
+      lines.forEach(line =>
+        expect(line).toHaveTextContent("your_representative A. Peisch")
+      )
+      // On the committee's card, without the way to share or the record.
+      const committee = lines.find(l => l.closest("#committee"))!
+      expect(committee).toBeDefined()
+      expect(committee.parentElement).not.toHaveTextContent(
+        /input\.share|input\.yours_on_record/
       )
     })
 
