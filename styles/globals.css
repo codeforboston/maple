@@ -279,6 +279,10 @@
   max-width: calc(100vw - 3rem);
   min-width: 0;
   width: fit-content;
+  /* The line between a menu's items, as the desktop menu draws it
+     (Bootstrap's translucent border): the one inherited here all but
+     vanishes into the menu. */
+  --bs-dropdown-divider-bg: rgba(0, 0, 0, 0.175);
 }
 
 /* The mobile hamburger's dropdown items carry .navLink-primary (white text, for
