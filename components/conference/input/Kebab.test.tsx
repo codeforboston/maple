@@ -121,8 +121,21 @@ describe("Kebab", () => {
     })
 
     it("is not offered on a cosign", async () => {
-      await open({ ...mine, cosignOfId: "t0" } as ConferenceTestimony)
+      // With words, so the menu has something in it (Report) and shows.
+      await open({
+        ...mine,
+        cosignOfId: "t0",
+        content: "Agreed."
+      } as ConferenceTestimony)
       expect(item()).not.toBeInTheDocument()
+    })
+
+    it("shows no menu where it would be empty: your own cosign without words", () => {
+      mount(undefined, link, {
+        ...mine,
+        cosignOfId: "t0"
+      } as ConferenceTestimony)
+      expect(screen.queryByRole("button")).not.toBeInTheDocument()
     })
 
     it("is not offered on a legislator's input", async () => {

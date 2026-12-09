@@ -11,7 +11,8 @@ import {
   CARD_WIDE_BESIDE,
   CardTitle,
   CommitteeCard,
-  NOT_BESIDE
+  NOT_BESIDE,
+  phoneBleed
 } from "./styles"
 import { CHAMBERS, ConfereeView, HearingView } from "./types"
 
@@ -24,6 +25,7 @@ const Frame = styled(CommitteeCard)`
       padding: 1rem 1rem 1.25rem;
     }
   }
+  ${phoneBleed}
 `
 
 /** The grid in one row: the two lists then the two maps, the maps equal and

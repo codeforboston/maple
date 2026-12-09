@@ -143,7 +143,7 @@ const Row = styled(Plain)`
 `
 
 /** The tick, drawn from its row's state. */
-export const Box = styled.span`
+const Box = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,27 +182,19 @@ const Name = styled.span`
 
 /** The filters that do not earn a pill of their own, behind one mark that
  * carries a count once something inside is set: the accounts the reader
- * follows (none picked means everyone), and whether cosigns without words of
- * their own are listed. */
+ * follows (none picked means everyone). */
 export function MoreFilters({
   followable,
   picked,
-  onPick,
-  cosigns,
-  wordless,
-  onWordless
+  onPick
 }: {
   followable: Followable[]
   picked: string[]
   onPick: (ids: string[]) => void
-  /** The feed holds cosigns, so the setting for them applies. */
-  cosigns: boolean
-  wordless: boolean
-  onWordless: (on: boolean) => void
 }) {
   const { t } = useTranslation("conferences")
   const all = picked.length === followable.length
-  const set = (picked.length > 0 ? 1 : 0) + (wordless ? 1 : 0)
+  const set = picked.length > 0 ? 1 : 0
   const mobile = useMatches(MOBILE_LAYOUT)
 
   return (
@@ -250,23 +242,6 @@ export function MoreFilters({
                 </Dropdown.Item>
               )
             })}
-          </Section>
-        )}
-        {cosigns && (
-          <Section>
-            <Head>
-              <Label>{t("input.cosigns")}</Label>
-            </Head>
-            <Dropdown.Item
-              as={Row}
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={wordless}
-              onClick={() => onWordless(!wordless)}
-            >
-              <Box aria-hidden>{wordless && <Check size={11} />}</Box>
-              <span>{t("input.cosign_wordless")}</span>
-            </Dropdown.Item>
           </Section>
         )}
       </FollowMenu>

@@ -125,16 +125,25 @@ export const YourCosign: Story = card(yourCosign, { own: true })
 export const CosignsInContext: Story = {
   render: () => {
     const menu = (): ReactNode => <Menu />
+    const cosigns = [yourCosign, silentCosign, cosign]
     return (
       <Entry
         testimony={input}
         actions={<Menu />}
         band={<Band testimony={input} yours />}
-        floor={() => <Floor testimony={input} />}
+        floor={wide => (
+          <Floor
+            wide={wide}
+            open
+            onToggle={() => {}}
+            cosigners={cosigns}
+            mine={yourCosign}
+          />
+        )}
       >
         {wide => (
           <CosignList
-            cosigns={[yourCosign, silentCosign, cosign]}
+            cosigns={cosigns}
             mine={yourCosign}
             wide={wide}
             actions={menu}

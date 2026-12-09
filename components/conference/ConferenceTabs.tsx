@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { jumpTo, putHash } from "./navbar"
+import { jumpTo } from "./navbar"
+import { PHONE_GUTTER } from "./styles"
 
 /** The mockup's theme.css values, for the colours the site has no token for. */
 const ink = { strong: "#141413", mid: "#73726c" }
@@ -17,6 +18,13 @@ const Row = styled.nav`
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid ${rule};
+
+  /* Below 576px, the line runs to the screen's edges with the band behind
+     it, and the tabs scroll out to them. */
+  @media (max-width: 575.98px) {
+    margin: 0 calc(-1 * ${PHONE_GUTTER});
+    padding: 0 ${PHONE_GUTTER};
+  }
 `
 
 const Tab = styled.a`
@@ -113,7 +121,6 @@ export function ConferenceTabs({
             if (!el) return
             e.preventDefault()
             jumpTo(el)
-            putHash(s)
           }}
         >
           {t(labels[s] ?? `tab_${s}`)}

@@ -114,6 +114,24 @@ export const Eyebrow = styled.p.attrs((props): { className: string } => ({
  * buttons, ConferenceHero.tsx). */
 export const PHONE_GUTTER = "1.25rem"
 
+/** Below 576px, a conference page card runs to the screen's edges, as the
+ * pinned bands do: no corners, and no sides to its border, its top and
+ * bottom edges kept to set it off from the page's grey, and its words
+ * PHONE_GUTTER in, in line with the page's, rather than inset twice. */
+export const phoneBleed = css`
+  @media (max-width: 575.98px) {
+    && {
+      margin-left: calc(-1 * ${PHONE_GUTTER});
+      margin-right: calc(-1 * ${PHONE_GUTTER});
+      padding-left: ${PHONE_GUTTER};
+      padding-right: ${PHONE_GUTTER};
+      border-left: 0;
+      border-right: 0;
+      border-radius: 0;
+    }
+  }
+`
+
 /** The column shared by the conference page and the index: Bootstrap's xxl
  * container width (1320px), as the rest of the site's widest pages; was the
  * mockup's 1180. Its sides on a phone are PHONE_GUTTER, 2rem from 576px. */

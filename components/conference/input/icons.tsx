@@ -83,14 +83,6 @@ export const Lectern = (p: Props) => (
     <rect width="8" height="12" x="8" y="10" rx="1" />
   </Icon>
 )
-export const SquareText = (p: Props) => (
-  <Icon {...p}>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-    <path d="M7 8h8" />
-    <path d="M7 12h10" />
-    <path d="M7 16h6" />
-  </Icon>
-)
 export const UserRound = (p: Props) => (
   <Icon {...p}>
     <circle cx="12" cy="8" r="5" />

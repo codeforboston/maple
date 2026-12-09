@@ -77,17 +77,25 @@ jest.mock("../featureFlags", () => ({
 }))
 
 // jsdom has none; the page watches its title's height, and the tabs the
-// column their sections sit in. Kept, so a test can say something resized.
+// column their sections sit in. Kept, so a test can say something resized,
+// with no entries: the observers that read them (the answers') find nothing
+// to mark.
 const resized: (() => void)[] = []
 class Observer {
-  constructor(callback: () => void) {
-    resized.push(callback)
+  constructor(callback: (entries: unknown[]) => void) {
+    resized.push(() => callback([]))
   }
   observe() {}
   unobserve() {}
   disconnect() {}
 }
 Object.assign(global, { ResizeObserver: Observer })
+
+// jsdom lays nothing out and gives a range no box; the answers measure their
+// lines letter by letter (ConferenceDifferences' cutAt). Empty, nothing is
+// cut.
+Range.prototype.getBoundingClientRect = () =>
+  ({ top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 } as DOMRect)
 
 const profile = { representative: { id: "AHP1" } }
 let mockItems: object[] = []
@@ -538,7 +546,7 @@ describe("ConferenceDetails", () => {
     })
   })
 
-  it("greys the title's button once the reader has filed", () => {
+  it("turns the title's button into View your input once the reader has filed", () => {
     mockUser = { uid: "reader", emailVerified: true }
     mockItems = [
       {
@@ -553,9 +561,8 @@ describe("ConferenceDetails", () => {
       }
     ]
     render(<ConferenceDetails {...props} />)
-    const [title] = screen.getAllByRole("button", { name: "input.share" })
-    expect(title).toBeDisabled()
-    expect(title).toHaveAttribute("title", "input.shared")
+    const [title] = screen.getAllByRole("button", { name: "input.view_yours" })
+    expect(title).toBeEnabled()
   })
 
   it("drops Public Input and its tab from a closed conference nobody gave input on", () => {
@@ -673,6 +680,10 @@ describe("ConferenceDetails", () => {
       mockDraft = undefined
       // Landing on Your Input asks whether to move smoothly.
       window.matchMedia = jest.fn(() => ({ matches: true })) as never
+    })
+    // Every query matching would lay out the tests after these for a phone.
+    afterEach(() => {
+      delete (window as Partial<Window>).matchMedia
     })
 
     it("opens the cosign panel for a signed-in reader, and lets go of the link", () => {
@@ -826,21 +837,20 @@ describe("ConferenceDetails", () => {
   describe("what needs to be resolved", () => {
     afterEach(() => jest.restoreAllMocks())
 
-    it("opens the first difference, each chamber's text in its own card", () => {
+    it("opens the first few differences, each chamber's text in its own card", () => {
       render(<ConferenceDetails {...props} />)
       const [first, second] = screen
         .getAllByRole("button", { expanded: true })
-        .concat(screen.getAllByRole("button", { expanded: false }))
         .filter(b => /Social media ban|Use or possession/.test(b.textContent!))
       expect(first).toHaveTextContent("Social media ban")
-      expect(first).toHaveAttribute("aria-expanded", "true")
-      expect(second).toHaveAttribute("aria-expanded", "false")
+      expect(second).toHaveTextContent("Use or possession")
       // The Senate bill has nothing on it, so its card says so.
       expect(screen.getByText("decided.not_in_bill")).toBeInTheDocument()
       expect(screen.getByText(/Regulates social media/)).toBeInTheDocument()
-      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
-      fireEvent.click(second)
       expect(screen.getByText("Bans use.")).toBeInTheDocument()
+      fireEvent.click(second)
+      expect(second).toHaveAttribute("aria-expanded", "false")
+      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
     })
 
     it("links a markdown link in the gist, out to a new tab", () => {

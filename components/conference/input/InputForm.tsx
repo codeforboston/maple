@@ -734,57 +734,63 @@ export function InputForm({
               </div>
             )}
             {!(phone && picked) && (
-            <div>
-              <LabelRow>
-                <Label>{t("input.position_label")}</Label>
-                {choose.refused && (
-                  <Missing role="alert">{t("input.position_required")}</Missing>
-                )}
-              </LabelRow>
-              <Options $asking={choose.asking} onAnimationEnd={choose.asked}>
-                {conferencePositions.map((p, i) => {
-                  const help = helpOf(p)
-                  return (
-                    <Option
-                      key={p}
-                      ref={i === 0 ? firstChoice : undefined}
-                      type="button"
-                      $on={p === position}
-                      $position={p}
-                      aria-pressed={p === position}
-                      onClick={() => {
-                        setPosition(p)
-                        choose.settle()
-                      }}
-                    >
-                      <OptionTitle>{t(`input.position.${p}.long`)}</OptionTitle>
-                      {help && (
-                        <OptionHelp $on={p === position}>{help}</OptionHelp>
-                      )}
-                    </Option>
-                  )
-                })}
-              </Options>
-            </div>
+              <div>
+                <LabelRow>
+                  <Label>{t("input.position_label")}</Label>
+                  {choose.refused && (
+                    <Missing role="alert">
+                      {t("input.position_required")}
+                    </Missing>
+                  )}
+                </LabelRow>
+                <Options $asking={choose.asking} onAnimationEnd={choose.asked}>
+                  {conferencePositions.map((p, i) => {
+                    const help = helpOf(p)
+                    return (
+                      <Option
+                        key={p}
+                        ref={i === 0 ? firstChoice : undefined}
+                        type="button"
+                        $on={p === position}
+                        $position={p}
+                        aria-pressed={p === position}
+                        onClick={() => {
+                          setPosition(p)
+                          choose.settle()
+                        }}
+                      >
+                        <OptionTitle>
+                          {t(`input.position.${p}.long`)}
+                        </OptionTitle>
+                        {help && (
+                          <OptionHelp $on={p === position}>{help}</OptionHelp>
+                        )}
+                      </Option>
+                    )
+                  })}
+                </Options>
+              </div>
             )}
             {!picking && (
-            <Writing>
-              <Label>{t("input.body_label")}</Label>
-              <Field
-                ref={field}
-                value={content}
-                placeholder={t(
-                  `input.position.${position ?? conferencePositions[0]}.prompt`
-                )}
-                $refused={ask.refused}
-                $asking={ask.asking}
-                onAnimationEnd={ask.asked}
-                onChange={e => {
-                  if (e.target.value.trim()) ask.settle()
-                  setContent(e.target.value)
-                }}
-              />
-            </Writing>
+              <Writing>
+                <Label>{t("input.body_label")}</Label>
+                <Field
+                  ref={field}
+                  value={content}
+                  placeholder={t(
+                    `input.position.${
+                      position ?? conferencePositions[0]
+                    }.prompt`
+                  )}
+                  $refused={ask.refused}
+                  $asking={ask.asking}
+                  onAnimationEnd={ask.asked}
+                  onChange={e => {
+                    if (e.target.value.trim()) ask.settle()
+                    setContent(e.target.value)
+                  }}
+                />
+              </Writing>
             )}
           </Parts>
           {failed && <Problem role="alert">{t("input.error")}</Problem>}

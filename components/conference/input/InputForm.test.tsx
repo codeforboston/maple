@@ -127,13 +127,17 @@ function Form({
   )
 }
 
-/** Writes `words` and goes on to review. */
+/** Picks the first position, writes `words` and goes on to review. No
+ * position is picked to start, and review waits for one. */
 const compose = (
   words = "Pass it, please.",
   start: Start = {},
   onPosted?: () => void
 ) => {
   const view = render(<Form step="write" start={start} onPosted={onPosted} />)
+  fireEvent.click(
+    screen.getByText(`input.position.${conferencePositions[0]}.long`)
+  )
   fireEvent.change(screen.getByRole("textbox"), { target: { value: words } })
   view.rerender(<Form step="review" start={start} onPosted={onPosted} />)
   return view

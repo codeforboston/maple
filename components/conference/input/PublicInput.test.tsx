@@ -14,6 +14,17 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// The opened entry lives in the address (`?input=`); none is opened here.
+jest.mock("next/router", () => ({
+  __esModule: true,
+  useRouter: () => ({
+    query: {},
+    push: jest.fn(async () => true),
+    replace: jest.fn(async () => true),
+    back: jest.fn()
+  })
+}))
+
 // The actions reach for the store and the report API; the feed does not.
 jest.mock("./Kebab", () => ({ Kebab: () => null }))
 jest.mock("./EntryModal", () => ({ EntryModal: () => null }))
@@ -88,14 +99,6 @@ const topCards = () =>
     .filter(a => !a.parentElement?.closest("article"))
 
 const cardOf = (author: string) => topCards().find(a => authorOf(a) === author)!
-
-/** Ticks "Hide cosigns without content" in the filters menu. */
-const hideCosignsWithoutWords = async () => {
-  fireEvent.click(screen.getByLabelText("input.filters"))
-  fireEvent.click(
-    within(await screen.findByRole("menu")).getByText("input.cosign_wordless")
-  )
-}
 
 describe("PublicInput", () => {
   it("says so when nothing is filed, and keeps the filters", () => {
@@ -201,37 +204,14 @@ describe("PublicInput", () => {
         </InputContext.Provider>
       )
 
-    it("stands first, once, and marked as theirs", () => {
+    it("keeps its place in the feed, once, and marked as theirs", () => {
       asReader(many(7))
       const cards = topCards()
-      expect(cards).toHaveLength(6)
-      expect(cards[0]).toHaveTextContent("Words 6")
-      expect(within(cards[0]).getByText("input.you")).toBeInTheDocument()
+      expect(cards).toHaveLength(5)
+      expect(cards[1]).toHaveTextContent("Words 6")
+      expect(within(cards[1]).getByText("input.you")).toBeInTheDocument()
       // The clamp keeps a hidden copy of the words to measure, so count cards.
       expect(cards.filter(c => /Words 6/.test(c.textContent!))).toHaveLength(1)
-    })
-
-    it("stays first on every page, outside the five", () => {
-      asReader(many(12))
-      fireEvent.click(screen.getByRole("button", { name: "3" }))
-      const cards = topCards()
-      expect(cards[0]).toHaveTextContent("Words 6")
-      // Eleven others, five a page: the third page has one.
-      expect(cards).toHaveLength(2)
-    })
-
-    it("stays when a filter would leave it out", async () => {
-      asReader(many(6).map(x => ({ ...x, position: "passSomething" as const })))
-      fireEvent.click(screen.getByLabelText("input.filter_by_position"))
-      fireEvent.click(
-        within(await screen.findByRole("menu")).getByText(
-          "input.position.passNothing.long"
-        )
-      )
-      const cards = topCards()
-      expect(cards).toHaveLength(1)
-      expect(cards[0]).toHaveTextContent("Words 6")
-      expect(screen.getByText("input.no_match_title")).toBeInTheDocument()
     })
 
     it("has no empty state when it is the only input", () => {
@@ -306,8 +286,11 @@ describe("PublicInput", () => {
 
     const authors = () => topCards().map(authorOf)
 
+    // The cosigns' rows, not the one after them with the way to the rest.
     const rows = (author: string) =>
-      within(cardOf(author)).queryAllByRole("listitem")
+      within(cardOf(author))
+        .queryAllByRole("listitem")
+        .filter(li => li.querySelector("article"))
 
     it("brings a card up to its latest cosign", () => {
       mount([entry(1), entry(2), cosignOf(3, 1)])
@@ -340,7 +323,7 @@ describe("PublicInput", () => {
         uid: "me",
         onCosign
       })
-      expect(band("2 input.cosign_count 2")).toBeInTheDocument()
+      expect(band("2 input.cosign_count_individual 2")).toBeInTheDocument()
       expect(screen.getByText("input.cosign_view_yours")).toBeInTheDocument()
       expect(
         screen.getAllByRole("button", { name: "input.cosign" })
@@ -359,24 +342,47 @@ describe("PublicInput", () => {
       expect(screen.queryByText(/cosign_senate|cosign_house/)).toBeNull()
     })
 
-    it("shows cosigns without content by default, with an option to hide them", async () => {
-      const card = entry(1, { cosignCount: 2 } as any)
+    /** The row counting a card's cosigns without content. */
+    const wordless = () =>
+      screen.queryByText(/input\.cosigned_wordless/)?.parentElement ?? null
+
+    it("gathers cosigns without content in one row under the rows", () => {
+      const card = entry(1, { cosignCount: 4 } as any)
       const withWords = cosignOf(4, 1)
-      const withoutWords = cosignOf(5, 1, { content: "" })
-      mount([card, entry(2), entry(3), withWords, withoutWords])
+      const silent = [5, 6, 7].map(n => cosignOf(n, 1, { content: "" }))
+      mount([card, entry(2), entry(3), withWords, ...silent])
 
-      // At first, both cosigns are listed under the card.
-      expect(rows("Author 1")).toHaveLength(2)
-      expect(band("2 input.cosign_count 2")).toBeInTheDocument()
-      // Under its card, a cosign without words says nothing about it.
-      expect(
-        screen.queryByText("input.cosign_no_words")
-      ).not.toBeInTheDocument()
-
-      // Hidden, only the one with words is listed, but the count stays 2.
-      await hideCosignsWithoutWords()
+      // A row for the one with words; the others' initials, all of them,
+      // oldest first so the newest is on top, and no name.
       expect(rows("Author 1")).toHaveLength(1)
-      expect(band("2 input.cosign_count 2")).toBeInTheDocument()
+      expect(wordless()).toHaveTextContent("A5A6A7input.cosigned_wordless")
+    })
+
+    it("names a single cosign without content", () => {
+      mount([
+        entry(1, { cosignCount: 2 } as any),
+        cosignOf(4, 1),
+        cosignOf(5, 1, { content: "" })
+      ])
+      expect(wordless()).toHaveTextContent("A5Author 5 input.cosigned_wordless")
+    })
+
+    it("places that row among the rows by its newest date", () => {
+      mount([
+        entry(1, { cosignCount: 3 } as any),
+        cosignOf(4, 1, { publishedAt: at(12) } as any),
+        cosignOf(5, 1, { content: "", publishedAt: at(9) } as any),
+        cosignOf(6, 1, { publishedAt: at(3) } as any)
+      ])
+      const items = within(cardOf("Author 1")).getAllByRole("listitem")
+      expect(items[0]).toHaveTextContent("Author 4")
+      expect(items[1]).toHaveTextContent("input.cosigned_wordless")
+      expect(items[2]).toHaveTextContent("Author 6")
+    })
+
+    it("has no such line on a card whose cosigns all have content", () => {
+      mount([entry(1, { cosignCount: 1 } as any), cosignOf(2, 1)])
+      expect(wordless()).not.toBeInTheDocument()
     })
 
     it("keeps a card whose cosign matches a filter", async () => {
@@ -391,7 +397,7 @@ describe("PublicInput", () => {
       expect(rows("Author 1")).toHaveLength(1)
     })
 
-    it("shows three cosigns and the rest on request", () => {
+    it("lists every cosign under its card", () => {
       mount([
         entry(1),
         cosignOf(2, 1),
@@ -399,16 +405,12 @@ describe("PublicInput", () => {
         cosignOf(4, 1),
         cosignOf(5, 1)
       ])
-      // Three cosigns and the control for the fourth.
       expect(rows("Author 1")).toHaveLength(4)
-      fireEvent.click(screen.getByText("input.cosign_more 1"))
-      expect(rows("Author 1")).toHaveLength(5)
-      expect(screen.getByText("input.cosign_fewer")).toBeInTheDocument()
     })
   })
 
   describe("the reader's own cosign", () => {
-    // Oldest of the cosigns on Author 1, so only the rule puts it first.
+    // Oldest of the cosigns on Author 1.
     const mine = cosignOf(20, 1, {
       authorUid: "me",
       publishedAt: { toDate: () => new Date(2026, 8, 1) }
@@ -419,50 +421,15 @@ describe("PublicInput", () => {
     const asReader = (items: ConferenceTestimony[]) =>
       mount(items, { uid: "me" })
     const rowsOf = () => within(cardOf("Author 1")).queryAllByRole("listitem")
-
-    it("stands its card first on every page, and its own first under it", () => {
-      asReader(feed)
-      expect(topCards()[0]).toBe(cardOf("Author 1"))
-      expect(rowsOf()[0]).toHaveTextContent("Author 20")
-      fireEvent.click(screen.getByRole("button", { name: "3" }))
-      expect(topCards()[0]).toBe(cardOf("Author 1"))
-    })
+    const ownRow = () => rowsOf().find(r => within(r).queryByText("Author 20"))!
 
     it("shows once, marked as theirs on its row and not on the card", () => {
       asReader(feed)
       expect(screen.getAllByText("Author 20")).toHaveLength(1)
       expect(screen.getAllByText("input.you")).toHaveLength(1)
-      expect(within(rowsOf()[0]).getByText("input.you")).toBeInTheDocument()
-      expect(rowsOf()[0]).toHaveAttribute("id", "your-input")
+      expect(within(ownRow()).getByText("input.you")).toBeInTheDocument()
+      expect(ownRow()).toHaveAttribute("id", "your-input")
       expect(cardOf("Author 1").closest("#your-input")).toBeNull()
-    })
-
-    it("stays when a filter would leave its card out", async () => {
-      asReader(feed.map(x => ({ ...x, position: "passSomething" as const })))
-      fireEvent.click(screen.getByLabelText("input.filter_by_position"))
-      fireEvent.click(
-        within(await screen.findByRole("menu")).getByText(
-          "input.position.passNothing.long"
-        )
-      )
-      expect(topCards()).toHaveLength(1)
-      expect(rowsOf()[0]).toHaveTextContent("Author 20")
-    })
-
-    it("stays visible when the reader hides cosigns without content", async () => {
-      const mineWithoutWords = { ...mine, content: "" }
-      const otherWithoutWords = cosignOf(30, 1, { content: "" })
-      asReader([
-        ...feed.filter(x => x !== mine),
-        mineWithoutWords,
-        otherWithoutWords
-      ])
-
-      await hideCosignsWithoutWords()
-
-      // The reader's own is still first under the card; the other is hidden.
-      expect(rowsOf()[0]).toHaveTextContent("Author 20")
-      expect(screen.queryByText("Author 30")).not.toBeInTheDocument()
     })
 
     it("stands alone, marked, where its card is not here", () => {

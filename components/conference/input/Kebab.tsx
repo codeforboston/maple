@@ -22,7 +22,7 @@ import {
   SquarePen
 } from "./icons"
 import { ink, wash } from "./tokens"
-import { Anchor, Menu, Toggle } from "./menu"
+import { Anchor, Floating, Menu, Toggle } from "./menu"
 import { authStepChanged } from "components/auth/redux"
 import { useAppDispatch } from "components/hooks"
 import { nameOf } from "./accounts"
@@ -43,9 +43,11 @@ const Trigger = styled.button`
   }
 `
 
-const KebabMenu = styled(Menu)`
+const KebabMenu = styled(Menu)<{ $raised?: boolean }>`
   && {
     --bs-dropdown-min-width: 180px;
+    /* Over the popup (EntryModal's 1045) when it opens there. */
+    ${({ $raised }) => ($raised ? "--bs-dropdown-zindex: 1050;" : "")}
   }
 `
 
@@ -135,10 +137,21 @@ export function useReport(testimony: ConferenceTestimony) {
  * reader wants; the rest act on the submission or its author. */
 export function Kebab({
   testimony,
-  onView
+  onView,
+  raised = false,
+  beforeEdit,
+  listed = false
 }: {
   testimony: ConferenceTestimony
   onView?: () => void
+  /** In the popup, so the menu opens over it. */
+  raised?: boolean
+  /** Closes the popup, so the edit panel isn't left under it. */
+  beforeEdit?: () => void
+  /** In a list of names (EntryModal's Who Cosigned), away from the entry
+   * itself: no Edit or Report, which are done from the entry (View
+   * submission). */
+  listed?: boolean
 }) {
   const { t } = useTranslation("conferences")
   const { onEdit, cosignLink } = useInputContext()
@@ -165,8 +178,17 @@ export function Kebab({
     ...(onView
       ? [{ label: t("input.view"), icon: <FileText size={15} />, act: onView }]
       : []),
-    ...(report.own && onEdit
-      ? [{ label: t("input.edit"), icon: <SquarePen size={15} />, act: onEdit }]
+    ...(report.own && onEdit && !listed
+      ? [
+          {
+            label: t("input.edit"),
+            icon: <SquarePen size={15} />,
+            act: () => {
+              beforeEdit?.()
+              onEdit()
+            }
+          }
+        ]
       : []),
     ...(linkable
       ? [
@@ -188,12 +210,19 @@ export function Kebab({
             act: toggleFollow
           }
         ]),
-    {
-      label: t("input.report"),
-      icon: <Flag size={15} />,
-      act: report.start
-    }
+    // A cosign with no words of its own has nothing to report.
+    ...(listed || (testimony.cosignOfId && !testimony.content)
+      ? []
+      : [
+          {
+            label: t("input.report"),
+            icon: <Flag size={15} />,
+            act: report.start
+          }
+        ])
   ]
+  // No dots that open nothing, as on the reader's own cosign without words.
+  if (items.length === 0) return null
 
   return (
     <>
@@ -205,20 +234,22 @@ export function Kebab({
         >
           <EllipsisVertical size={19} />
         </Toggle>
-        <KebabMenu $gap={4} role="menu">
-          {items.map(({ label, icon, act }) => (
-            <Dropdown.Item
-              key={label}
-              as={Item}
-              type="button"
-              role="menuitem"
-              onClick={act}
-            >
-              {icon}
-              {label}
-            </Dropdown.Item>
-          ))}
-        </KebabMenu>
+        <Floating>
+          <KebabMenu $gap={4} $portal $raised={raised} role="menu">
+            {items.map(({ label, icon, act }) => (
+              <Dropdown.Item
+                key={label}
+                as={Item}
+                type="button"
+                role="menuitem"
+                onClick={act}
+              >
+                {icon}
+                {label}
+              </Dropdown.Item>
+            ))}
+          </KebabMenu>
+        </Floating>
       </Anchor>
       {report.node}
       {copied && (

@@ -48,9 +48,12 @@ const Card = styled.article<{
 
 /** The portrait and who it is, the two centred on each other at every
  * width; the corner keeps to the top (Corner). */
-const Head = styled.div<{ $wide: boolean }>`
+const Head = styled.div<{ $wide: boolean; $chip?: boolean }>`
   --avatar: ${sc(40)};
   --face: ${sc(40)};
+  /* The height of the name's first line: the position chip's, where there is
+     one, or the name's own. */
+  --first-line: ${({ $chip }) => ($chip ? sc(20.5) : sc(15))};
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -63,11 +66,23 @@ const Head = styled.div<{ $wide: boolean }>`
   @media (max-width: 450px) {
     --avatar: ${sc(26)};
     --face: ${sc(26)};
+    --first-line: ${({ $chip }) => ($chip ? sc(20.5) : sc(14))};
     column-gap: ${({ $wide }) => ($wide ? sc(18) : sc(9))};
   }
 
   &[data-ringed] {
     margin: calc(var(--face) * -0.1) 0 calc(var(--face) * 0.1);
+  }
+
+  /* A smaller avatar in a list of names; the YOU pill and ring keep the
+     card's size (--face). */
+  &[data-names] {
+    --avatar: ${sc(28)};
+  }
+  @media (max-width: 450px) {
+    &[data-names] {
+      --avatar: ${sc(24)};
+    }
   }
 `
 
@@ -123,7 +138,7 @@ export const Disc = styled.div<{ $own?: boolean }>`
  * disc does not move for it. The word is drawn from `data-label` rather
  * than written in the page, so the page says it once, in the name line,
  * where a screen reader hears it (YouMark). */
-const YouBand = styled.span`
+export const YouBand = styled.span`
   position: absolute;
   left: 50%;
   /* Its middle 2px under the disc's foot at 40px, the pill 12px tall: 1px
@@ -174,8 +189,15 @@ const AvatarSlot = styled.div`
   width: var(--avatar);
   height: var(--avatar);
 
-  [data-beside] > & {
+  /* Top-aligns the avatar when there's no byline so the words sit right
+     under the name. */
+  [data-beside]:not([data-bylined]) > & {
     grid-row: span 2;
+    align-self: start;
+  }
+  /* Keeps the avatar level with the name when a cosign's name wraps on
+     narrow cards. */
+  [data-top] > & {
     align-self: start;
   }
 `
@@ -230,11 +252,15 @@ const Initials = styled.span`
 export const Who = styled.div`
   flex: 1;
   min-width: 0;
+
+  [data-top] > & {
+    align-self: start;
+  }
 `
 
 const NameRow = styled.p`
-  /* Names in the card's Nunito, 500, 15px at every width; the names with
-     their icons (Names) and the chip on one centre line. */
+  /* Names in the card's Nunito, 500, 15px (14px on phones to fit more); the
+     names with their icons (Names) and the chip on one centre line. */
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -265,6 +291,7 @@ const NameRow = styled.p`
   }
   @media (max-width: 450px) {
     gap: ${sc(4)};
+    font-size: ${sc(14)};
     svg {
       width: ${sc(12)};
       height: ${sc(12)};
@@ -302,7 +329,8 @@ const TypeTip = styled.span`
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 2;
+  /* Under the sticky title and tabs, as the menus are (menu.tsx). */
+  z-index: 12;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   background: rgba(15, 23, 42, 0.92);
@@ -361,7 +389,6 @@ export const Cosigned = styled.span`
   font-weight: 400;
   color: ${ink.mid};
 `
-
 /** The cosigned entry's name and account icon, one target that opens it
  * where the caller can. The dotted line runs under both, so it is drawn as
  * the button's bottom edge: an underline would stop at the icon. Inside,
@@ -469,13 +496,19 @@ export const When = styled.span`
 export const Corner = styled.div`
   display: flex;
   align-items: center;
+  align-self: start;
   gap: ${sc(2)};
-  margin-right: ${sc(-6)};
+  /* Centres the kebab's 30px box, and the date beside it, on the name's first
+     line, at every width. The bottom margin matches, so the corner never
+     makes that line taller. */
+  margin: calc((var(--first-line) - 30px) / 2) ${sc(-6)}
+    calc((var(--first-line) - 30px) / 2) 0;
   flex-shrink: 0;
 
-  [data-beside] > & {
-    margin-top: ${sc(-5)};
-    margin-bottom: ${sc(-5)};
+  /* In a list of names, centred on the whole row. */
+  [data-names] > & {
+    align-self: center;
+    margin-block: 0;
   }
 `
 
@@ -514,6 +547,8 @@ const Text = styled.div<{
 
   [data-beside] > & {
     grid-column: 2 / -1;
+  }
+  [data-beside]:not([data-bylined]) > & {
     padding-top: ${sc(4)};
   }
 `
@@ -522,6 +557,9 @@ const FloorCell = styled.div`
   grid-column: 2 / -1;
 `
 
+/** The floor, and on a narrow card the date at its right where there is
+ * room for both; where there isn't, the floor goes under it (wrap-reverse)
+ * rather than the date. */
 const FloorRow = styled.div`
   display: flex;
   flex-wrap: wrap-reverse;
@@ -529,15 +567,14 @@ const FloorRow = styled.div`
   justify-content: space-between;
   gap: 12px;
   padding-top: 20px;
-  container-type: inline-size;
 
   > ${When} {
     margin-left: auto;
   }
 
+  /* As wide as what is in it, so it is what wraps; any room left its own. */
   > :first-child {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
     margin-top: 0;
   }
 `
@@ -546,6 +583,7 @@ const FloorRow = styled.div`
  * wide card's corner (When). */
 const FootDate = styled.div`
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: ${sc(6)};
   margin-top: ${sc(12)};
@@ -554,6 +592,23 @@ const FootDate = styled.div`
   }
   font-size: ${sc(13)};
   color: ${ink.muted};
+`
+
+/** Shows a post's Cosign button in the header, except on phones, where
+ * AtFoot shows it at the bottom. */
+const AtTop = styled.span`
+  display: contents;
+  @media (max-width: 450px) {
+    display: none;
+  }
+`
+
+const AtFoot = styled.span`
+  display: none;
+  @media (max-width: 450px) {
+    display: flex;
+    margin-right: auto;
+  }
 `
 
 /** A day written out. */
@@ -628,6 +683,10 @@ export function Entry({
   fullBody = false,
   band,
   floor,
+  unnamed = false,
+  hung = false,
+  bylined,
+  nameOnly = false,
   children
 }: {
   testimony: ConferenceTestimony
@@ -665,6 +724,16 @@ export function Entry({
   /** The tally under the words of a cosigned card, given whether the card is
    * wide. */
   floor?: (wide: boolean) => ReactNode
+  /** Hides that it cosigned ("cosigned [name]", or in context "cosigned this
+   * position."), where the popup already says it. */
+  unnamed?: boolean
+  /** A cosign hung under a wide card's words (CosignList): laid out wide,
+   * its words under its name rather than its initials. */
+  hung?: boolean
+  bylined?: boolean
+  /** Shows only who cosigned, without their words, account icon or
+   * "cosigned this position.", for a filtered list of names. */
+  nameOnly?: boolean
   /** What hangs under the card's words, given whether the card is wide: its
    * cosigns. */
   children?: (wide: boolean) => ReactNode
@@ -675,12 +744,14 @@ export function Entry({
     ? byId.get(testimony.cosignOfId)
     : undefined
   const ref = useRef<HTMLElement>(null)
-  // Wide from 600px, or the same share of that for a smaller card.
-  const wide = useWide(ref, small ? 600 * SMALL_SCALE : 600)
+  // Wide from 600px, or the same share of that for a smaller card; or hung
+  // under a wide card, however much narrower its indent leaves it.
+  const wide = useWide(ref, small ? 600 * SMALL_SCALE : 600) || hung
   const type = accountTypeOf(testimony.authorRole)
   const name = nameOf(testimony)
+  const content = nameOnly ? "" : testimony.content
   const words =
-    testimony.cosignOfId && !testimony.content ? (
+    testimony.cosignOfId && !content ? (
       // Under its input, a cosign without words says nothing, unless
       // asked to (showNoWords).
       (!inContext || showNoWords) && (
@@ -693,11 +764,12 @@ export function Entry({
         </NoWords>
       )
     ) : fullBody ? (
-      <Body $small={!wide}>{testimony.content}</Body>
+      <Body $small={!wide}>{content}</Body>
     ) : (
-      <ClampedText text={testimony.content} small={!wide} />
+      <ClampedText text={content} small={!wide} />
     )
   const beside = wide && !!words
+  const byline = bylined ?? !inContext
   const below = floor?.(wide)
   const floorRow = below && (
     <FloorRow>
@@ -715,7 +787,11 @@ export function Entry({
       {band}
       <Head
         $wide={wide}
+        $chip={!inContext}
         data-beside={beside ? "" : undefined}
+        data-bylined={wide && byline ? "" : undefined}
+        data-top={!wide && inContext ? "" : undefined}
+        data-names={nameOnly ? "" : undefined}
         data-ringed={own && !words ? "" : undefined}
       >
         <AvatarSlot>
@@ -729,15 +805,15 @@ export function Entry({
             <Names>
               <Person>
                 <Name title={name}>{name}</Name>
-                <AccountMark type={type} />
+                {!nameOnly && <AccountMark type={type} />}
               </Person>
               {/* In context, under the input it cosigns, a cosign says it
                   cosigned "this position" rather than naming it, and does not
                   repeat its position: both are the card's above it. */}
-              {parent && inContext && (
+              {parent && inContext && !nameOnly && !unnamed && (
                 <Cosigned>{t("input.cosigned_this")}</Cosigned>
               )}
-              {parent && !inContext && (
+              {parent && !inContext && !unnamed && (
                 <>
                   <Cosigned>{t("input.cosigned")}</Cosigned>
                   <ParentName
@@ -754,12 +830,10 @@ export function Entry({
             {!inContext && <PositionChip position={testimony.position} />}
             {own && <YouMark />}
           </NameRow>
-          {!inContext && (
-            <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>
-          )}
+          {byline && <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>}
         </Who>
         <Corner>
-          {lead}
+          {lead && <AtTop>{lead}</AtTop>}
           {wide && !undated && (
             <When>
               <FiledOn testimony={testimony} />
@@ -786,6 +860,7 @@ export function Entry({
             {words}
             {!wide && !undated && !below && (
               <FootDate>
+                {lead && <AtFoot>{lead}</AtFoot>}
                 <FiledOn testimony={testimony} />
               </FootDate>
             )}

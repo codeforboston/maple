@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import type { ConferenceOutcome } from "../../functions/src/conferences/types"
 import { ink, line, outcomeInk, wash } from "./input/tokens"
-import { Card, CardTitle } from "./styles"
+import { Card, CardTitle, phoneBleed } from "./styles"
 import { DifferenceView } from "./types"
 
 /** The mockup's order: one chamber's text, then words neither passed, then
@@ -115,6 +115,7 @@ const Frame = styled(Card)`
   display: flex;
   flex-direction: column;
   gap: 18px;
+  ${phoneBleed}
 `
 
 const Head = styled.div`

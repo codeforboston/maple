@@ -73,7 +73,7 @@ export function ConferenceBetaBanner({
         after={
           tutorial ? (
             <>
-              <Gap>{" "}</Gap>
+              <Gap> </Gap>
               <Link
                 href={maple.conferenceTutorial()}
                 onClick={openTutorial}

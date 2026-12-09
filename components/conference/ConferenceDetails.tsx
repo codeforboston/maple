@@ -315,6 +315,13 @@ const PageTitle = styled(Title)<{ $muted: boolean }>`
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  /* Below 390px, a step smaller, 28px, so the pinned title takes less of a
+     small phone's height. After the rule above, so it wins. */
+  @media (max-width: 389.98px) {
+    && {
+      font-size: 28px;
+    }
+  }
 `
 
 /** The status of a conference that's no longer sitting ("Enacted", "Report
@@ -399,6 +406,12 @@ const TitleBand = styled(Band)`
      it. */
   @media ${MOBILE_LAYOUT} {
     padding-bottom: 1rem;
+  }
+  /* Below 390px, closer above and below the smaller title (PageTitle), as
+     the band stays pinned over a small phone's page. */
+  @media (max-width: 389.98px) {
+    padding-top: 1.125rem;
+    padding-bottom: 0.75rem;
   }
 `
 
