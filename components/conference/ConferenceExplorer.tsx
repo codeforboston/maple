@@ -3,6 +3,7 @@ import { BackChevron, BackToConferences } from "./BackToConferences"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { isSitting } from "../../functions/src/shared"
+import { useAuth } from "../auth"
 import { Form } from "../bootstrap"
 import { useProfile } from "../db"
 import { Internal, maple } from "../links"
@@ -10,6 +11,7 @@ import { Chair, Conferees, ConfereeFace, yoursKey } from "./Conferees"
 import { ConferenceTable } from "./ConferenceTable"
 import { DistrictMap, seatsOf } from "./DistrictMap"
 import { useHover, useMyLegislators } from "./hooks"
+import { accountTypeOf } from "./input/accounts"
 import {
   CommitteeCard,
   DottedInternal,
@@ -401,6 +403,9 @@ export function ConferenceExplorer({
   // (MissingLegislator); with neither, the way to add both. Signed out, no
   // profile, and no switch.
   const { profile } = useProfile()
+  // An organization account has no legislators of its own, so it isn't
+  // offered the switch, or the way to add them.
+  const org = accountTypeOf(useAuth().claims?.role ?? "user") === "organization"
   const hasRep = !!profile?.representative?.id
   const hasSen = !!profile?.senator?.id
   const known =
@@ -597,16 +602,16 @@ export function ConferenceExplorer({
               <Below>
                 {/* A committee held: the way to its page. Otherwise the way to
                     the committees' pages, beside the reader's own
-                    legislators' switch once they are signed in, whether or
-                    not their profile names any (the panel then says how to
-                    add them). */}
+                    legislators' switch once they are signed in to an
+                    individual account, whether or not their profile names
+                    any (the panel then says how to add them). */}
                 {held ? (
                   <DottedInternal href={maple.conference(held)}>
                     {t("go_to_conference")}
                   </DottedInternal>
                 ) : (
                   <>
-                    {profile && (
+                    {profile && !org && (
                       <LegislatorsSwitch
                         type="switch"
                         id="conference-my-legislators"
