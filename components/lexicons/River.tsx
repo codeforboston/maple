@@ -2,7 +2,8 @@ import { useTranslation } from "next-i18next"
 import React from "react"
 import { MAPLE_COLORS } from "components/lobbying/chartTheme"
 import { LaneChart, LANE_HEIGHT, Scale } from "./LaneChart"
-import { Deadline, Lane, Thread, ThreadPoint, toTime } from "./records"
+import { Deadline, Lane, Thread, ThreadPoint, toTime, Wire } from "./records"
+import { Wired, WiredG } from "./Wiring"
 import styles from "./lexicons.module.css"
 
 export type ColoredThread = Thread & { color: string }
@@ -43,7 +44,7 @@ export const ThreadMarks = ({
   offset,
   dimmed,
   bold,
-  endKind,
+  endLane,
   describe,
   onSelect
 }: {
@@ -52,8 +53,8 @@ export const ThreadMarks = ({
   offset: number
   dimmed: boolean
   bold: boolean
-  /** The kind of the thread's last place, which picks its end marker. */
-  endKind?: string
+  /** The thread's last place, whose kind picks its end marker. */
+  endLane?: Lane
   describe: (point: ThreadPoint) => string
   onSelect?: () => void
 }) => {
@@ -62,6 +63,11 @@ export const ThreadMarks = ({
     y: scale.y(p.lane) + offset
   }))
   const end = xy[xy.length - 1]
+  const last = thread.points[thread.points.length - 1]
+  const endWires: Wire[] = [
+    ...(last?.wires.filter(w => w.channel === "y") ?? []),
+    ...(endLane?.kindWires ?? [])
+  ]
   const d = stepPath(xy)
   return (
     <g
@@ -69,27 +75,32 @@ export const ThreadMarks = ({
       onClick={onSelect}
       style={onSelect ? { cursor: "pointer" } : undefined}
     >
-      <title>{thread.label}</title>
-      <path d={d} fill="none" stroke="transparent" strokeWidth={10} />
-      <path
-        d={d}
-        fill="none"
-        stroke={thread.color}
-        strokeWidth={bold ? 3 : 2}
-      />
+      <WiredG wires={thread.wires}>
+        <title>{thread.label}</title>
+        <path d={d} fill="none" stroke="transparent" strokeWidth={10} />
+        <path
+          d={d}
+          fill="none"
+          stroke={thread.color}
+          strokeWidth={bold ? 3 : 2}
+        />
+      </WiredG>
       {thread.points.map((p, i) => (
-        <circle
-          key={i}
-          cx={xy[i].x}
-          cy={xy[i].y}
-          r={bold ? 3.5 : 2.5}
-          fill={thread.color}
-        >
-          <title>{describe(p)}</title>
-        </circle>
+        <WiredG key={i} wires={p.wires}>
+          <circle
+            cx={xy[i].x}
+            cy={xy[i].y}
+            r={bold ? 3.5 : 2.5}
+            fill={thread.color}
+          >
+            <title>{describe(p)}</title>
+          </circle>
+        </WiredG>
       ))}
       {end ? (
-        <End x={end.x} y={end.y} kind={endKind} color={thread.color} />
+        <WiredG wires={endWires}>
+          <End x={end.x} y={end.y} kind={endLane?.kind} color={thread.color} />
+        </WiredG>
       ) : null}
     </g>
   )
@@ -115,11 +126,11 @@ export const River = ({
   domain: [number, number]
   selected?: string
   onSelect: (uri: string) => void
-  describe: (thread: ColoredThread) => (point: ThreadPoint) => string
+  describe: (point: ThreadPoint) => string
   ariaLabel: string
 }) => {
   const { t } = useTranslation("lexicons")
-  const kindOf = new Map(lanes.map(l => [l.id, l.kind]))
+  const laneById = new Map(lanes.map(l => [l.id, l]))
   // The selected thread draws last, on top; each keeps its own offset.
   const ordered = threads
     .map((th, i) => ({ th, offset: threadOffset(i, threads.length) }))
@@ -139,10 +150,10 @@ export const River = ({
             className={styles.legendButton}
             aria-pressed={th.uri === selected}
             onClick={() => onSelect(th.uri)}
-            title={th.measure.title}
+            title={th.title}
           >
             <span className={styles.swatch} style={{ background: th.color }} />
-            {th.label}
+            <Wired wires={th.wires}>{th.label}</Wired>
           </button>
         ))}
       </div>
@@ -154,19 +165,20 @@ export const River = ({
           deadlines.length
             ? scale =>
                 deadlines.map((d, i) => (
-                  <text
-                    key={i}
-                    x={scale.x(toTime(d.date))}
-                    y={scale.bottom + 15}
-                    fontSize={11}
-                    textAnchor="middle"
-                    fill={MAPLE_COLORS.accent}
-                  >
-                    {i + 1}
-                    <title>
-                      {d.date} {d.label}
-                    </title>
-                  </text>
+                  <WiredG key={i} wires={d.wires}>
+                    <text
+                      x={scale.x(toTime(d.date))}
+                      y={scale.bottom + 15}
+                      fontSize={11}
+                      textAnchor="middle"
+                      fill={MAPLE_COLORS.accent}
+                    >
+                      {i + 1}
+                      <title>
+                        {d.date} {d.label}
+                      </title>
+                    </text>
+                  </WiredG>
                 ))
             : undefined
         }
@@ -174,19 +186,20 @@ export const River = ({
         {scale => (
           <>
             {deadlines.map((d, i) => (
-              <line
-                key={i}
-                x1={scale.x(toTime(d.date))}
-                x2={scale.x(toTime(d.date))}
-                y1={scale.top}
-                y2={scale.bottom}
-                stroke={MAPLE_COLORS.accent}
-                strokeDasharray="4 3"
-              >
-                <title>
-                  {d.date} {d.label}
-                </title>
-              </line>
+              <WiredG key={i} wires={d.wires}>
+                <line
+                  x1={scale.x(toTime(d.date))}
+                  x2={scale.x(toTime(d.date))}
+                  y1={scale.top}
+                  y2={scale.bottom}
+                  stroke={MAPLE_COLORS.accent}
+                  strokeDasharray="4 3"
+                >
+                  <title>
+                    {d.date} {d.label}
+                  </title>
+                </line>
+              </WiredG>
             ))}
             {ordered.map(({ th, offset }) => (
               <ThreadMarks
@@ -196,8 +209,8 @@ export const River = ({
                 offset={offset}
                 dimmed={!!selected && th.uri !== selected}
                 bold={th.uri === selected}
-                endKind={kindOf.get(th.points[th.points.length - 1]?.lane)}
-                describe={describe(th)}
+                endLane={laneById.get(th.points[th.points.length - 1]?.lane)}
+                describe={describe}
                 onSelect={() => onSelect(th.uri)}
               />
             ))}
@@ -208,9 +221,9 @@ export const River = ({
       {deadlines.length ? (
         <ol className={styles.deadlines}>
           {deadlines.map((d, i) => (
-            <li key={i}>
+            <Wired as="li" key={i} wires={d.wires}>
               <time dateTime={d.date}>{d.date}</time> {d.label}
-            </li>
+            </Wired>
           ))}
         </ol>
       ) : (

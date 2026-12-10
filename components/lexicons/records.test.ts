@@ -1,15 +1,15 @@
-import { loadPlaceKinds, loadSamples } from "./load"
-import { anatomy, lanes, SampleIndex, thread } from "./records"
+import { collectionOf, Lexicons, shortField } from "./fields"
+import { loadLexicons, loadSamples } from "./load"
+import { anatomy, deadlines, lanes, SampleIndex, thread, Wire } from "./records"
 
 const index = new SampleIndex(loadSamples())
-const kinds = loadPlaceKinds()
+const docs = loadLexicons()
+const lexicons = new Lexicons(docs)
+const kinds = lexicons.placeKinds()
 const sample = (name: string) =>
   index.samples.find(s => s.uri.endsWith(`/${name}`))!
 
-const threadOf = (name: string) => {
-  const { uri, record } = sample(name)
-  return thread(uri, record)
-}
+const threadOf = (name: string) => thread(index, sample(name))
 
 describe("lexicon river", () => {
   it("finds a sitting period with measures in every jurisdiction", () => {
@@ -23,18 +23,18 @@ describe("lexicon river", () => {
   })
 
   it("orders lanes by the lexicon's place kinds", () => {
-    for (const { record } of index.ofType("procedure")) {
-      const order = lanes(record, kinds).map(l => kinds.indexOf(l.kind))
+    for (const procedure of index.ofType("procedure")) {
+      const order = lanes(procedure, kinds).map(l => kinds.indexOf(l.kind))
       expect(order).toEqual([...order].sort((a, b) => a - b))
       expect(order).not.toContain(-1)
     }
   })
 
   it("puts every point of every thread on a lane of its procedure", () => {
-    for (const { uri, record } of index.ofType("measure")) {
-      const procedure = index.procedureOf(record.sittingPeriod)
+    for (const m of index.ofType("measure")) {
+      const procedure = index.procedureOf(m.record.sittingPeriod)!
       const ids = lanes(procedure, kinds).map(l => l.id)
-      const t = thread(uri, record)
+      const t = thread(index, m)
       expect(t.points.length).toBeGreaterThan(0)
       for (const p of t.points) expect(ids).toContain(p.lane)
     }
@@ -58,5 +58,82 @@ describe("lexicon river", () => {
   it("resolves sponsors to their person records", () => {
     const { sponsors } = anatomy(index, threadOf("ma-193-s1000"))
     expect(sponsors[0].name).toBe("Adam Gomez")
+  })
+})
+
+describe("lexicon wiring", () => {
+  const field = (w: Wire) =>
+    shortField(lexicons.chain(collectionOf(w.uri), w.path).at(-1)!)
+  const ids = new Set(lexicons.fields().map(f => shortField(f.id)))
+
+  /** Every datum drawn for every sitting period and measure, by name. */
+  const drawn = () => [
+    ...index
+      .jurisdictions()
+      .flatMap(j => [
+        { what: j.name, wires: j.wires },
+        ...index.periods(j.uri).map(p => ({ what: p.name, wires: p.wires }))
+      ]),
+    ...index.ofType("sittingPeriod").flatMap(period => {
+      const via: Wire[] = []
+      const procedure = index.procedureOf(period.uri, via)!
+      const threads = index.measures(period.uri).map(m => thread(index, m))
+      return [
+        ...lanes(procedure, kinds, via).map(l => ({ what: l.id, ...l })),
+        ...deadlines(period, procedure).map(d => ({ what: d.label, ...d })),
+        ...threads.flatMap(t => {
+          const a = anatomy(index, t)
+          return [
+            { what: t.label, wires: t.wires },
+            { what: `${t.label} title`, wires: a.title.wires },
+            ...(a.form ? [{ what: `${t.label} form`, ...a.form }] : []),
+            ...a.sources.map(s => ({ what: s.uri, ...s })),
+            ...t.points.map(p => ({ what: `${t.label} ${p.date}`, ...p })),
+            ...a.items.map(i => ({ what: `${t.label} ${i.label}`, ...i })),
+            ...a.sponsors.map(s => ({ what: s.name, ...s })),
+            ...a.relations.map(r => ({ what: r.label, ...r }))
+          ]
+        })
+      ]
+    })
+  ]
+
+  it("names a lexicon field for every value drawn", () => {
+    const marks = drawn()
+    expect(marks.length).toBeGreaterThan(100)
+    for (const { what, wires } of marks) {
+      expect([what, wires.length > 0]).toEqual([what, true])
+      for (const w of wires) expect(ids).toContain(field(w))
+    }
+  })
+
+  it("places every dated mark by a field", () => {
+    for (const { what, wires, ...mark } of drawn()) {
+      const channels = new Set(wires.map(w => w.channel))
+      if ("date" in mark && mark.date)
+        expect([what, channels.has("x")]).toEqual([what, true])
+      if ("lane" in mark && mark.lane)
+        expect([what, channels.has("y")]).toEqual([what, true])
+    }
+  })
+
+  it("resolves paths through refs to the field they read", () => {
+    const measure = "org.mapletestimony.ple.measure"
+    expect(
+      lexicons.chain(measure, ["events", 3, "date"]).map(shortField)
+    ).toEqual(["measure#main.events", "measure#event.date"])
+    expect(
+      lexicons.chain(measure, ["sources", 0, "uri"]).map(shortField)
+    ).toEqual(["measure#main.sources", "defs#source.uri"])
+    expect(() => lexicons.chain(measure, ["nope"])).toThrow()
+  })
+
+  it("marks the place of a decision as inferred", () => {
+    const { items } = anatomy(index, threadOf("ma-193-h4885"))
+    const decision = items.find(i => i.kind === "decision")!
+    const y = decision.wires.filter(w => w.channel === "y")
+    expect(y.length).toBeGreaterThan(0)
+    expect(y.every(w => w.inferred)).toBeTruthy()
+    expect(y.map(field)).toContain("measure#placement.place")
   })
 })

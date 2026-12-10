@@ -101,6 +101,107 @@
   font-size: 12px;
 }
 
+.lit {
+  background: #fff3c4;
+}
+
+.unlit {
+  opacity: 0.35;
+}
+
+.wiring {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--maple-border-default);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  background: var(--maple-surface-base);
+}
+
+.pointed {
+  border-bottom: 1px solid var(--maple-border-default);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  min-height: 3em;
+}
+
+.wires {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wires > li {
+  padding: 2px 0;
+}
+
+.channel {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--maple-text-muted);
+}
+
+.inferred {
+  color: var(--maple-danger, #b42318);
+  font-style: italic;
+}
+
+.wireAt {
+  color: var(--maple-text-muted);
+  font-family: monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.lexiconName {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 10px 0 2px;
+}
+
+.fields {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: default;
+}
+
+.fieldType {
+  grid-column: 1;
+  color: var(--maple-text-muted);
+  font-size: 11px;
+}
+
+.fieldCount {
+  grid-column: 2;
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.drawsNothing code,
+.drawsNothing .fieldCount {
+  color: var(--maple-text-muted);
+}
+
+@media (max-width: 991px) {
+  .wiring {
+    position: static;
+    max-height: none;
+    margin-top: 1rem;
+  }
+}
+
 @media (max-width: 768px) {
   .laneLabels {
     flex-basis: 112px;

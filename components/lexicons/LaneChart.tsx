@@ -1,6 +1,7 @@
 import React, { ReactNode, useEffect, useRef, useState } from "react"
 import { MAPLE_COLORS } from "components/lobbying/chartTheme"
 import { DAY, type Lane } from "./records"
+import { Wired } from "./Wiring"
 import styles from "./lexicons.module.css"
 
 export const LANE_HEIGHT = 26
@@ -109,7 +110,9 @@ export const LaneChart = ({
     <div className={styles.laneChart}>
       <div className={styles.laneLabels} style={{ paddingTop: top }}>
         {rows.map(({ lane, firstOfKind, background }) => (
-          <div
+          <Wired
+            as="div"
+            wires={lane.wires}
             key={lane.id}
             className={styles.laneLabel}
             style={{
@@ -125,7 +128,7 @@ export const LaneChart = ({
             {firstOfKind ? (
               <span className={styles.laneKind}>{lane.kind}</span>
             ) : null}
-          </div>
+          </Wired>
         ))}
       </div>
       <div className={styles.laneScroll} ref={scrollRef}>

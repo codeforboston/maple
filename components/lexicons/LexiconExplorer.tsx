@@ -4,140 +4,114 @@ import React, { useMemo } from "react"
 import { Container, Form } from "components/bootstrap"
 import { DATA_PALETTE } from "components/lobbying/chartTheme"
 import { Anatomy } from "./Anatomy"
+import { Lexicon, Lexicons, rkey } from "./fields"
 import { ColoredThread, River } from "./River"
 import {
   anatomy,
   deadlines,
   domain,
   lanes as procedureLanes,
+  read,
   Sample,
   SampleIndex,
   thread,
-  ThreadPoint
+  ThreadPoint,
+  Wire
 } from "./records"
+import { Wired, WiringPanel, WiringProvider } from "./Wiring"
 
 export type LexiconExplorerProps = {
   samples: Sample[]
-  placeKinds: string[]
+  lexicons: Lexicon[]
 }
-
-const rkey = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1)
 
 const pick = <T extends { uri: string }>(items: T[], key: unknown) =>
   items.find(i => rkey(i.uri) === key) ?? items[0]
 
 export const LexiconExplorer = ({
   samples,
-  placeKinds
+  lexicons: docs
 }: LexiconExplorerProps) => {
   const { t } = useTranslation("lexicons")
   const router = useRouter()
   const index = useMemo(() => new SampleIndex(samples), [samples])
+  const lexicons = useMemo(() => new Lexicons(docs), [docs])
+  const wiring = router.query.wiring === "on"
 
   const jurisdictions = index.jurisdictions()
   const jurisdiction = pick(jurisdictions, router.query.jurisdiction)
   const periods = jurisdiction ? index.periods(jurisdiction.uri) : []
   const period = pick(periods, router.query.period)
-  const procedure = period ? index.procedureOf(period.uri) : undefined
-  const periodRecord = period ? index.get(period.uri) : undefined
+  const via: Wire[] = []
+  const procedure = period ? index.procedureOf(period.uri, via) : undefined
+  const periodSample = period ? index.sample(period.uri) : undefined
+  const procedureWires: Wire[] = []
+  const procedureName = read(procedureWires, "label", procedure, "name")
 
-  const lanes = procedure ? procedureLanes(procedure, placeKinds) : []
+  const lanes = procedure
+    ? procedureLanes(procedure, lexicons.placeKinds(), via)
+    : []
   const laneName = new Map(lanes.map(l => [l.id, l.name]))
   const threads: ColoredThread[] = (period ? index.measures(period.uri) : [])
-    .map(({ uri, record }) => thread(uri, record))
+    .map(m => thread(index, m))
     .sort((a, b) =>
       (a.points[0]?.date ?? "") < (b.points[0]?.date ?? "") ? -1 : 1
     )
     .map((th, i) => ({ ...th, color: DATA_PALETTE[i % DATA_PALETTE.length] }))
-  const due = periodRecord ? deadlines(periodRecord, procedure) : []
+  const due =
+    periodSample && procedure ? deadlines(periodSample, procedure) : []
   const span = domain([
-    periodRecord?.start,
-    periodRecord?.end,
+    periodSample?.record.start,
+    periodSample?.record.end,
     ...due.map(d => d.date),
     ...threads.flatMap(th => th.points.map(p => p.date))
   ])
   const selected = threads.find(th => rkey(th.uri) === router.query.measure)
   const here = {
     jurisdiction: jurisdiction && rkey(jurisdiction.uri),
-    period: period && rkey(period.uri)
+    period: period && rkey(period.uri),
+    wiring: wiring ? "on" : undefined
   }
 
+  /** Goes to the query, keeping the wiring switch unless the query sets it. */
   const navigate = (query: Record<string, string | undefined>) =>
     void router.replace(
       {
         pathname: router.pathname,
         query: Object.fromEntries(
-          Object.entries(query).filter(([, v]) => v !== undefined)
+          Object.entries({ wiring: here.wiring, ...query }).filter(
+            ([, v]) => v !== undefined
+          )
         ) as Record<string, string>
       },
       undefined,
       { shallow: true, scroll: false }
     )
 
-  const describe = (th: ColoredThread) => (p: ThreadPoint) => {
-    const event = th.measure.events[p.event]
+  const describe = (p: ThreadPoint) => {
     const place = laneName.get(p.lane) ?? p.lane
     return [
       `${p.date} · ${place}${p.reading ? ` (${p.reading})` : ""}`,
-      [index.name(event.body), p.holder && index.name(p.holder)]
-        .filter(Boolean)
-        .join(" → "),
-      event.text
+      [p.body, p.holder].filter(Boolean).join(" → "),
+      p.text
     ]
       .filter(Boolean)
       .join("\n")
   }
 
-  return (
-    <Container className="py-4">
-      <h1>{t("title")}</h1>
-      <p className="text-secondary" style={{ maxWidth: "48em" }}>
-        {t("intro")}
-      </p>
-
-      <div className="d-flex flex-wrap gap-3 align-items-end mb-3">
-        <Form.Group controlId="lexicons-jurisdiction">
-          <Form.Label className="small mb-1">{t("jurisdiction")}</Form.Label>
-          <Form.Select
-            value={jurisdiction ? rkey(jurisdiction.uri) : ""}
-            onChange={e => navigate({ jurisdiction: e.target.value })}
-          >
-            {jurisdictions.map(j => (
-              <option key={j.uri} value={rkey(j.uri)}>
-                {j.record.name}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
-        {periods.length > 1 ? (
-          <Form.Group controlId="lexicons-period">
-            <Form.Label className="small mb-1">{t("period")}</Form.Label>
-            <Form.Select
-              value={period ? rkey(period.uri) : ""}
-              onChange={e =>
-                navigate({
-                  jurisdiction: here.jurisdiction,
-                  period: e.target.value
-                })
-              }
-            >
-              {periods.map(p => (
-                <option key={p.uri} value={rkey(p.uri)}>
-                  {p.name}
-                </option>
-              ))}
-            </Form.Select>
-          </Form.Group>
-        ) : null}
-      </div>
-
+  const drawing = (
+    <>
       {period && procedure ? (
         <section aria-labelledby="lexicons-river">
           <h2 id="lexicons-river" className="h4 mb-0">
-            {t("river.heading", { period: period.name })}
+            <Wired wires={period.wires}>
+              {t("river.heading", { period: period.name })}
+            </Wired>
           </h2>
           <p className="small text-secondary mb-1">
-            {t("river.procedure", { name: procedure.name })}
+            <Wired wires={procedureWires}>
+              {t("river.procedure", { name: procedureName })}
+            </Wired>
           </p>
           {threads.length ? (
             <River
@@ -166,12 +140,90 @@ export const LexiconExplorer = ({
           lanes={lanes}
           thread={selected}
           anatomy={anatomy(index, selected)}
-          describe={describe(selected)}
+          describe={describe}
           onClose={() => navigate(here)}
         />
       ) : threads.length ? (
         <p className="mt-4 text-secondary">{t("anatomy.prompt")}</p>
       ) : null}
+    </>
+  )
+
+  const page = (
+    <Container className="py-4">
+      <h1>{t("title")}</h1>
+      <p className="text-secondary" style={{ maxWidth: "48em" }}>
+        {t("intro")}
+      </p>
+
+      <div className="d-flex flex-wrap gap-3 align-items-end mb-3">
+        <Wired as="div" wires={jurisdiction?.wires ?? []}>
+          <Form.Group controlId="lexicons-jurisdiction">
+            <Form.Label className="small mb-1">{t("jurisdiction")}</Form.Label>
+            <Form.Select
+              value={jurisdiction ? rkey(jurisdiction.uri) : ""}
+              onChange={e => navigate({ jurisdiction: e.target.value })}
+            >
+              {jurisdictions.map(j => (
+                <option key={j.uri} value={rkey(j.uri)}>
+                  {j.name}
+                </option>
+              ))}
+            </Form.Select>
+          </Form.Group>
+        </Wired>
+        {periods.length > 1 && period ? (
+          <Wired as="div" wires={period.wires}>
+            <Form.Group controlId="lexicons-period">
+              <Form.Label className="small mb-1">{t("period")}</Form.Label>
+              <Form.Select
+                value={rkey(period.uri)}
+                onChange={e =>
+                  navigate({
+                    jurisdiction: here.jurisdiction,
+                    period: e.target.value
+                  })
+                }
+              >
+                {periods.map(p => (
+                  <option key={p.uri} value={rkey(p.uri)}>
+                    {p.name}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+          </Wired>
+        ) : null}
+        <Form.Check
+          type="switch"
+          id="lexicons-wiring"
+          className="mb-2"
+          label={t("wiring.toggle")}
+          checked={wiring}
+          onChange={e =>
+            navigate({
+              ...here,
+              measure: selected && rkey(selected.uri),
+              wiring: e.target.checked ? "on" : undefined
+            })
+          }
+        />
+      </div>
+
+      <div className="row">
+        <div className={wiring ? "col-lg-8" : "col-12"}>{drawing}</div>
+        {wiring ? (
+          <div className="col-lg-4">
+            <WiringPanel />
+          </div>
+        ) : null}
+      </div>
     </Container>
+  )
+
+  return (
+    <WiringProvider on={wiring} lexicons={lexicons}>
+      {page}
+    </WiringProvider>
   )
 }

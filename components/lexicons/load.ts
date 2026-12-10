@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "fs"
 import { basename, join } from "path"
+import type { Lexicon } from "./fields"
 import type { Sample } from "./records"
 
 /** The authority the sample records' at-uris use (lexicons/samples.test.mts). */
@@ -28,7 +29,6 @@ export const loadSamples = (): Sample[] =>
     }
   })
 
-/** The place kinds in the order the procedure lexicon lists them. */
-export const loadPlaceKinds = (): string[] =>
-  read(join(LEXICONS, "org/mapletestimony/ple/procedure.json")).defs.placeKind
-    .enum
+/** Every lexicon in the repo, in path order. */
+export const loadLexicons = (): Lexicon[] =>
+  jsonFiles(join(LEXICONS, "org")).map(read)

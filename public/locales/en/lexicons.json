@@ -11,6 +11,27 @@
     "noMeasures": "No sample measures in this sitting period.",
     "procedure": "Procedure: {{name}}"
   },
+  "wiring": {
+    "toggle": "Show the wiring",
+    "heading": "Lexicon fields",
+    "prompt": "Point at a mark to see the fields that drew it, or at a field to light every mark it draws.",
+    "pointedMark": "Drawn from",
+    "pinnedMark": "Drawn from (pinned: Esc to clear)",
+    "inferred": "inferred: the record has no field of its own for this",
+    "colour": "A measure's colour is its order in the sitting period, not a field.",
+    "marks_one": "{{count}} mark",
+    "marks_other": "{{count}} marks",
+    "nothing": "draws nothing",
+    "channels": {
+      "x": "date",
+      "y": "place",
+      "shape": "shape",
+      "color": "colour",
+      "label": "label",
+      "detail": "detail",
+      "join": "joined by"
+    }
+  },
   "anatomy": {
     "heading": "Anatomy: {{title}}",
     "prompt": "Select a measure above to see its anatomy.",

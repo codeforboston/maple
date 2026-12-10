@@ -5,7 +5,7 @@ import {
   LexiconExplorer,
   LexiconExplorerProps
 } from "components/lexicons/LexiconExplorer"
-import { loadPlaceKinds, loadSamples } from "components/lexicons/load"
+import { loadLexicons, loadSamples } from "components/lexicons/load"
 import { createPage } from "../../components/page"
 
 export default createPage<LexiconExplorerProps>({
@@ -13,15 +13,15 @@ export default createPage<LexiconExplorerProps>({
   Page: props => <LexiconExplorer {...props} />
 })
 
-/** Reads the sample records from the repo when the page is built, so a branch
- * shows its own lexicons. */
+/** Reads the lexicons and sample records from the repo when the page is
+ * built, so a branch shows its own lexicons. */
 export const getStaticProps: GetStaticProps = async ctx => {
   if (!flags().pleLexicons) return { notFound: true }
   const locale = ctx.locale ?? ctx.defaultLocale ?? "en"
   return {
     props: {
       samples: loadSamples(),
-      placeKinds: loadPlaceKinds(),
+      lexicons: loadLexicons(),
       ...(await serverSideTranslations(locale, [
         "auth",
         "common",

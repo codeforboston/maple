@@ -12,6 +12,7 @@ import {
   toTime
 } from "./records"
 import { ColoredThread, ThreadMarks } from "./River"
+import { Wired, WiredG } from "./Wiring"
 import styles from "./lexicons.module.css"
 
 const OUTCOME_COLORS: Record<string, string> = {
@@ -95,7 +96,7 @@ export const Anatomy = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation("lexicons")
-  const { measure } = thread
+  const { title, form, sources } = anatomy
   const laneById = new Map(lanes.map(l => [l.id, l]))
   const kindLabel = (kind: AnatomyItem["kind"]) => t(`anatomy.kinds.${kind}`)
   const placed = anatomy.items.filter(i => i.date && i.lane)
@@ -123,10 +124,18 @@ export const Anatomy = ({
       <div className="d-flex justify-content-between align-items-start gap-2">
         <div>
           <h2 id="lexicons-anatomy" className="h4 mb-1">
-            {t("anatomy.heading", { title: measure.title })}
+            <Wired wires={title.wires}>
+              {t("anatomy.heading", { title: title.text })}
+            </Wired>
           </h2>
           <p className="small text-secondary mb-2">
-            {[measure.form, thread.label].filter(Boolean).join(" · ")}
+            {form ? (
+              <>
+                <Wired wires={form.wires}>{form.text}</Wired>
+                {" · "}
+              </>
+            ) : null}
+            <Wired wires={thread.wires}>{thread.label}</Wired>
           </p>
         </div>
         <button
@@ -155,7 +164,7 @@ export const Anatomy = ({
       <LaneChart
         lanes={lanes}
         domain={span}
-        ariaLabel={t("anatomy.heading", { title: measure.title })}
+        ariaLabel={t("anatomy.heading", { title: title.text })}
       >
         {scale => (
           <>
@@ -165,10 +174,9 @@ export const Anatomy = ({
               offset={0}
               dimmed={false}
               bold
-              endKind={
-                laneById.get(thread.points[thread.points.length - 1]?.lane)
-                  ?.kind
-              }
+              endLane={laneById.get(
+                thread.points[thread.points.length - 1]?.lane
+              )}
               describe={describe}
             />
             {marks.map(({ items, nudge }, i) => {
@@ -176,7 +184,7 @@ export const Anatomy = ({
               const x = scale.x(toTime(item.date!)) + nudge
               const y = scale.y(item.lane)
               return (
-                <g key={i}>
+                <WiredG key={i} wires={items.flatMap(it => it.wires)}>
                   <Marker item={item} x={x} y={y} />
                   {items.length > 1 ? (
                     <text
@@ -197,7 +205,7 @@ export const Anatomy = ({
                       )
                       .join("\n")}
                   </title>
-                </g>
+                </WiredG>
               )
             })}
           </>
@@ -210,7 +218,7 @@ export const Anatomy = ({
             <h3 className="h6">{t("anatomy.sponsors")}</h3>
             <ul className="small">
               {anatomy.sponsors.map((s, i) => (
-                <li key={i}>
+                <Wired as="li" key={i} wires={s.wires}>
                   {s.name}
                   {s.role ? (
                     <span className="text-secondary"> ({s.role})</span>
@@ -221,7 +229,7 @@ export const Anatomy = ({
                       — {s.roles.join("; ")}
                     </span>
                   ) : null}
-                </li>
+                </Wired>
               ))}
             </ul>
           </div>
@@ -231,9 +239,9 @@ export const Anatomy = ({
             <h3 className="h6">{t("anatomy.relations")}</h3>
             <ul className="small">
               {anatomy.relations.map((r, i) => (
-                <li key={i}>
+                <Wired as="li" key={i} wires={r.wires}>
                   <code>{r.type}</code> {r.label}
-                </li>
+                </Wired>
               ))}
             </ul>
           </div>
@@ -244,7 +252,7 @@ export const Anatomy = ({
       {anatomy.items.length ? (
         <ul className={styles.items}>
           {anatomy.items.map((item, i) => (
-            <li key={i} className={styles.item}>
+            <Wired as="li" key={i} wires={item.wires} className={styles.item}>
               <span>
                 {item.date ? (
                   <time dateTime={item.date}>{item.date}</time>
@@ -282,22 +290,24 @@ export const Anatomy = ({
                   </React.Fragment>
                 ))}
               </span>
-            </li>
+            </Wired>
           ))}
         </ul>
       ) : (
         <p className="small text-secondary">{t("anatomy.nothing")}</p>
       )}
 
-      {measure.sources?.length ? (
+      {sources.length ? (
         <p className="small mt-3">
           {t("anatomy.sources")}:{" "}
-          {measure.sources.map((s: any, i: number) => (
+          {sources.map((s, i) => (
             <React.Fragment key={i}>
               {i ? " · " : null}
-              <External href={s.uri} plain>
-                {s.title ?? s.uri}
-              </External>
+              <Wired wires={s.wires}>
+                <External href={s.uri} plain>
+                  {s.title ?? s.uri}
+                </External>
+              </Wired>
             </React.Fragment>
           ))}
         </p>
