@@ -59,7 +59,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "search_bills",
       description:
-        "Search Massachusetts bills by meaning. Returns id, court, title, primary sponsor, a short summary, committee and testimonyCounts {support, oppose, neutral}.",
+        "Search Massachusetts bills by meaning. Bills named by number in the query (H.4746, S 2619) come first. Returns id, court, title, primary sponsor, a short summary, committee and testimonyCounts {support, oppose, neutral}.",
       schema: z.object({ query, limit })
     }
   )

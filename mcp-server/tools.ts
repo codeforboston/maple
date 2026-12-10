@@ -30,7 +30,7 @@ export function registerTools(server: McpServer) {
     "search_bills",
     {
       description:
-        "Search legislative bills using natural language. Returns compact summaries by default; use includeFullText for statutory language. Defaults to the current General Court session. Narrow results with legislationType, topic, committee, or primarySponsor filters.",
+        "Search legislative bills using natural language. Bills named by number in the query (H.4746, S 2619) come first. Returns compact summaries by default; use includeFullText for statutory language. Defaults to the current General Court session. Narrow results with legislationType, topic, committee, or primarySponsor filters.",
       inputSchema: SearchSchema
     },
     async (args: any) => ({
