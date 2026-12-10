@@ -2,8 +2,15 @@ import { readFileSync } from "fs"
 import { join } from "path"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
-import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages"
+import {
+  AIMessage,
+  AIMessageChunk,
+  HumanMessage,
+  ToolMessage
+} from "@langchain/core/messages"
 import { fakeModel } from "@langchain/core/testing"
+import { concat } from "@langchain/core/utils/stream"
+import { ChatVertexAI } from "@langchain/google-vertexai"
 import { MemorySaver } from "@langchain/langgraph"
 import { normalize, type EmbedFn } from "../src/db"
 import { fakeMcp } from "./fakeMcp"
@@ -11,6 +18,7 @@ import {
   BUDGET_MESSAGE,
   GLOBAL_BUDGET_MESSAGE,
   LIMIT_MESSAGE,
+  alignSignatures,
   billKeys,
   buildGraph,
   danglingToolCalls,
@@ -287,4 +295,86 @@ test("global cap: many users together cannot pass the monthly ceiling", async ()
 
   expect(out.messages.at(-1)?.content).toBe(GLOBAL_BUDGET_MESSAGE)
   expect(model.calls).toHaveLength(0)
+})
+
+// --- Gemini thought signatures through the Vertex client ---------------------------------
+
+/** A Vertex chat model whose HTTP calls return `replies` in turn and keep the request bodies. */
+function vertexWith(replies: object[][]) {
+  const bodies: any[] = []
+  const authClient = {
+    async fetch(_url: string, opts: { body: string }) {
+      bodies.push(JSON.parse(opts.body))
+      return new Response(JSON.stringify(replies[bodies.length - 1]))
+    },
+    async getProjectId() {
+      return "test-project"
+    }
+  }
+  const model = new ChatVertexAI({
+    model: "gemini-3.8-flash",
+    location: "global",
+    platformType: "gcp",
+    authOptions: { authClient: authClient as never, projectId: "test-project" }
+  }).bindTools([
+    {
+      name: "search_bills",
+      description: "Search bills",
+      schema: { type: "object", properties: { query: { type: "string" } } }
+    }
+  ])
+  return { model, bodies }
+}
+
+const candidate = (parts: object[], finishReason?: string) => ({
+  candidates: [{ content: { role: "model", parts }, finishReason }]
+})
+const searchCall = {
+  functionCall: { name: "search_bills", args: { query: "data privacy" } }
+}
+
+test.each([
+  ["a call, then a closing chunk", [], [{ text: "" }]],
+  ["text after the call", [], [{ text: "Searching." }]],
+  ["text before the call", [{ text: "Let me " }, { text: "search." }], []]
+])(
+  "a streamed tool call keeps its thought signature (%s)",
+  async (_name, before, after) => {
+    const { model, bodies } = vertexWith([
+      [
+        ...before.map(part => candidate([part])),
+        candidate([{ ...searchCall, thoughtSignature: "SIG" }]),
+        ...after.map(part => candidate([part], "STOP"))
+      ],
+      [candidate([{ text: "H.4746 is in Ways and Means." }], "STOP")]
+    ])
+    let ai: AIMessageChunk | undefined
+    for await (const chunk of await model.stream([new HumanMessage("q")]))
+      ai = ai ? concat(ai, chunk) : chunk
+    const history = [
+      new HumanMessage("q"),
+      ai!,
+      new ToolMessage({
+        content: "[]",
+        tool_call_id: ai!.tool_calls![0].id!,
+        name: "search_bills"
+      })
+    ]
+    await model.invoke(alignSignatures(history))
+    const modelTurn = bodies[1].contents.find(
+      (c: { role: string }) => c.role === "model"
+    )
+    expect(
+      modelTurn.parts.find((p: object) => "functionCall" in p)
+    ).toMatchObject({ thoughtSignature: "SIG" })
+  }
+)
+
+test("signatures: messages without a signature or tool call are left alone", () => {
+  const plain = new AIMessage("hi")
+  const unsigned = new AIMessage({
+    content: "",
+    tool_calls: [{ id: "1", name: "search_bills", args: {} }]
+  })
+  expect(alignSignatures([plain, unsigned])).toEqual([plain, unsigned])
 })
