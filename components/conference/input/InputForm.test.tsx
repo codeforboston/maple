@@ -55,6 +55,7 @@ const mockProfile: { current: Record<string, unknown> } = { current: {} }
 jest.mock("components/db", () => ({
   useProfile: () => ({ profile: mockProfile.current }),
   useMember: () => ({ member: undefined }),
+  usePublicProfile: () => ({ result: undefined }),
   hasDraftChanged: () => true
 }))
 // The testimony ids with a letter on record.
