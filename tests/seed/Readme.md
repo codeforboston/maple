@@ -11,5 +11,6 @@ The integration tests run against the emulator suite, with some existing applica
 - `scrapeSessions`
 - `scrapeSpecialEvents`
 
-3. Create `test1@example.com`, `test2@example.com`, `test3@example.com`, `test4@example.com` test users, all with password `password`
+3. The test accounts (`test@example.com`, `test2@`–`test4@example.com` as `Test User 1`–`Test User 4`, and `testadmin@example.com` as `Test Admin`, all with password `password`) live in `auth_export/accounts.json`; edit that file by hand. Their profiles, with matching full names, are in the Firestore export.
 4. Run `yarn seed` once
+5. Run `yarn export-test-data --force`, then restore auth, which the export skips and `--force` deletes: `git checkout -- tests/integration/exportedTestData/auth_export tests/integration/exportedTestData/firebase-export-metadata.json`

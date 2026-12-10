@@ -46,7 +46,7 @@ beforeEach(() => {
     billTitle: "fake",
     billId,
     content: draft.content,
-    fullName: "Anonymous",
+    fullName: "Test User 1",
     court: court,
     position: draft.position,
     public: false,
