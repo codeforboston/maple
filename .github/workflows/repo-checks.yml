@@ -49,6 +49,61 @@ jobs:
         if: always()
         run: yarn check-types
 
+  # Ask MAPLE's chat service and the MCP server have their own packages, outside the website's
+  # install, and need Node 24 (firebase-admin's current release requires it).
+  check_chat_agent:
+    name: Ask MAPLE Chat Service
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "yarn"
+          cache-dependency-path: chat-agent/yarn.lock
+
+      # The link lets mcp-server/queries.ts, which the service imports, find its packages,
+      # as in chat-agent/Dockerfile.
+      - name: Install dependencies
+        run: |
+          yarn --cwd chat-agent install --frozen-lockfile
+          ln -s chat-agent/node_modules node_modules
+
+      - name: Types
+        if: always()
+        run: yarn --cwd chat-agent check-types
+
+      - name: Tests
+        if: always()
+        run: yarn --cwd chat-agent test
+
+  check_mcp_server:
+    name: MCP Server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-server
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "yarn"
+          cache-dependency-path: mcp-server/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Types
+        if: always()
+        run: yarn tsc --noEmit
+
+      - name: Tests
+        if: always()
+        run: yarn test
+
   integration_tests:
     name: Integration Tests
     runs-on: ubuntu-latest

@@ -155,9 +155,9 @@ async function ask(
   }
   if (status === "stopped") await new Promise(r => setTimeout(r, 1500)) // let the abort land
 
-  const messages: Msg[] = await (
+  const messages = (await (
     await call(`/threads/${threadId}/messages`, userId)
-  ).json()
+  ).json()) as Msg[]
   const turn = messages.slice(messages.map(m => m.role).lastIndexOf("user") + 1)
   const assistants = turn.filter(m => m.role === "assistant")
   const answer = status === "answered" ? text(assistants.at(-1)?.content) : ""
@@ -250,7 +250,7 @@ async function thread(owner: string): Promise<string> {
     method: "POST",
     body: JSON.stringify({ title: "eval" })
   })
-  return (await res.json()).id
+  return ((await res.json()) as { id: string }).id
 }
 
 const median = (xs: number[]) => {
