@@ -1,0 +1,63 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.sittingPeriod",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "The span in which a legislature's business stays alive: a General Court, a biennium, a term of council, a legislature. It names the procedure in force, and the dates the procedure's clocks fall on.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["name", "procedure"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxGraphemes": 200
+          },
+          "procedure": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "start": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#date"
+          },
+          "end": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#date"
+          },
+          "deadlines": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#deadline"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "deadline": {
+      "type": "object",
+      "required": ["clock", "date"],
+      "properties": {
+        "clock": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId",
+          "description": "The id of a clock in the procedure."
+        },
+        "date": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date"
+        },
+        "label": {
+          "type": "string",
+          "maxGraphemes": 200
+        }
+      }
+    }
+  }
+}

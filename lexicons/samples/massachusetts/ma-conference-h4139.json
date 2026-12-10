@@ -1,0 +1,7 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
+  "name": "Committee of conference on H4139",
+  "kind": "conferenceCommittee",
+  "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-general-court"
+}

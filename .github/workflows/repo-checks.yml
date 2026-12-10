@@ -45,6 +45,10 @@ jobs:
         if: always()
         run: yarn test:website
 
+      - name: Lexicon Samples
+        if: always()
+        run: yarn test:lexicons
+
       - name: Types
         if: always()
         run: yarn check-types

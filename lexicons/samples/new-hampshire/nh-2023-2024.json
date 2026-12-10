@@ -1,0 +1,53 @@
+{
+  "$type": "org.mapletestimony.ple.sittingPeriod",
+  "name": "2023-2024 General Court",
+  "procedure": "at://did:web:samples.invalid/org.mapletestimony.ple.procedure/nh-procedure",
+  "deadlines": [
+    {
+      "clock": "crossover",
+      "date": "2023-04-06",
+      "label": "House crossover, 2023"
+    },
+    {
+      "clock": "filing-windows",
+      "date": "2023-09-15",
+      "label": "House filing window for 2024 closes (opened 11 September)"
+    },
+    {
+      "clock": "carry-over",
+      "date": "2023-11-17",
+      "label": "House retained bills reported by"
+    },
+    {
+      "clock": "crossover",
+      "date": "2024-04-11",
+      "label": "House crossover, 2024"
+    },
+    {
+      "clock": "conference-deadlines",
+      "date": "2024-05-30",
+      "label": "Last day to form committees of conference"
+    },
+    {
+      "clock": "conference-deadlines",
+      "date": "2024-06-06",
+      "label": "Last day to sign conference reports, 4 p.m."
+    },
+    {
+      "clock": "conference-deadlines",
+      "date": "2024-06-13",
+      "label": "Last day to act on conference reports"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/house/calendars_journals/viewer.aspx?fileName=calendars%5c2023%5cNo+06+January+06+2023.pdf"
+    },
+    {
+      "uri": "https://gc.nh.gov/house/calendars_journals/viewer.aspx?fileName=calendars%5c2023%5cNo+31+June+30+2023.pdf"
+    },
+    {
+      "uri": "https://gc.nh.gov/house/calendars_journals/viewer.aspx?fileName=calendars%5c2023%5cNo+49+December+15+2023.pdf"
+    }
+  ]
+}

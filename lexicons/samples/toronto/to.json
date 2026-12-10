@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.jurisdiction",
+  "name": "City of Toronto",
+  "level": "municipal",
+  "sources": [
+    {
+      "uri": "https://www.toronto.ca/city-government/council/"
+    }
+  ]
+}

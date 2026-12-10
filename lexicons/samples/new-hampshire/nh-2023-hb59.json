@@ -1,0 +1,92 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/nh-2023-2024",
+  "title": "requiring a background check prior to any commercial firearm sale",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "HB 59",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "series": "bill"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-01-04",
+      "recordedDate": "2022-12-23",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Introduced 01/04/2023 and referred to Criminal Justice and Public Safety",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "in-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house-cjps"
+        }
+      ]
+    },
+    {
+      "date": "2023-01-25",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Public Hearing: 02/08/2023 09:45 am SH Reps Hall"
+    },
+    {
+      "date": "2023-02-07",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Executive Session: 02/16/2023 09:00 am LOB 202-204"
+    },
+    {
+      "date": "2023-02-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Majority Committee Report: Inexpedient to Legislate HB59-FN 02/16/2023 (Vote 10-9; RC) HC 14 P. 9",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "on-calendar",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "yeas": 10,
+          "nays": 9
+        }
+      ]
+    },
+    {
+      "date": "2023-02-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Minority Committee Report: Ought to Pass with Amendment # 2023-0387h"
+    },
+    {
+      "date": "2023-03-09",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
+      "text": "Inexpedient to Legislate: MA RC 197-175 03/09/2023 HJ 8 P. 17",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "itl"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 197,
+          "nays": 175
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr=13&sy=2023&txtsessionyear=2023&txtbillnumber=HB59"
+    },
+    {
+      "uri": "https://gc.nh.gov/house/calendars_journals/viewer.aspx?fileName=calendars%5c2023%5cNo+14+March+03+2023.pdf"
+    },
+    {
+      "uri": "https://gc.nh.gov/house/calendars_journals/viewer.aspx?fileName=journals%5c2023%5cHJ+08+March+9%2c+2023.pdf"
+    }
+  ]
+}

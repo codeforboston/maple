@@ -1,0 +1,28 @@
+{
+  "$type": "org.mapletestimony.ple.sittingPeriod",
+  "name": "193rd General Court (2023-2024)",
+  "procedure": "at://did:web:samples.invalid/org.mapletestimony.ple.procedure/ma-procedure",
+  "end": "2024-12-31",
+  "deadlines": [
+    {
+      "clock": "reporting-deadline",
+      "date": "2024-02-07",
+      "label": "First Wednesday of February in year two (JR 10 as it stood in the 193rd)"
+    },
+    {
+      "clock": "formal-sessions-end",
+      "date": "2024-07-31",
+      "label": "End of formal sessions in year two"
+    },
+    {
+      "clock": "dissolution",
+      "date": "2024-12-31",
+      "label": "Dissolution of the 193rd"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "http://web.archive.org/web/20240223132255/https://malegislature.gov/Laws/Rules/Joint"
+    }
+  ]
+}

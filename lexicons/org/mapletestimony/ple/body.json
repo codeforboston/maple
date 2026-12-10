@@ -1,0 +1,72 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.body",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A body or office that can hold a measure or act on one: a chamber, a committee, an executive, a clerk, a court. An office is distinct from whoever holds it.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["jurisdiction", "name", "kind"],
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "name": {
+            "type": "string",
+            "maxGraphemes": 300,
+            "description": "The current name, in the jurisdiction's own language."
+          },
+          "formerNames": {
+            "type": "array",
+            "description": "Earlier names, each with the date it stopped being used where known. Committees are renamed mid-record.",
+            "items": {
+              "type": "ref",
+              "ref": "#formerName"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "legislature",
+              "chamber",
+              "committee",
+              "jointCommittee",
+              "conferenceCommittee",
+              "executive",
+              "office",
+              "advisor",
+              "reviewer"
+            ],
+            "description": "legislature: the whole lawmaking body, or a unicameral council. jointCommittee: members of two chambers. conferenceCommittee: drawn from two chambers to agree one text. office: a clerk, solicitor or official. advisor: gives a required opinion. reviewer: outside the legislature, can stop or strike a measure."
+          },
+          "parent": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body this one belongs to, such as a committee's chamber."
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "formerName": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxGraphemes": 300
+        },
+        "until": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date"
+        }
+      }
+    }
+  }
+}

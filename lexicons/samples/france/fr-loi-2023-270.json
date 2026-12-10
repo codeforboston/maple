@@ -1,0 +1,367 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/fr-xvi",
+  "title": "Projet de loi de financement rectificative de la sécurité sociale pour 2023",
+  "form": "Projet de loi",
+  "identifiers": [
+    {
+      "value": "n° 760",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "series": "texte déposé"
+    },
+    {
+      "value": "n° 368 (2022-2023)",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "series": "texte transmis"
+    },
+    {
+      "value": "T.A. n° 68 (2022-2023)",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "series": "texte adopté"
+    },
+    {
+      "value": "n° 950",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "series": "texte de la CMP"
+    },
+    {
+      "value": "T.A. n° 73 (2022-2023)",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "series": "texte adopté"
+    },
+    {
+      "value": "T.A. n° 91",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "series": "texte adopté"
+    },
+    {
+      "value": "n° 2023-270",
+      "series": "loi"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-01-23",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-gouvernement",
+      "identifier": "n° 760",
+      "text": "Projet de loi de financement rectificative de la sécurité sociale pour 2023, n° 760, déposé le lundi 23 janvier 2023.",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "depot",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-01-23",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Renvoyé(e) à la commission des affaires sociales.",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "commission",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
+      "text": "Rapport ... n° 814, déposé le mercredi 1er février 2023.",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "ordre-du-jour",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-02-06",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Discussion en séance publique Lundi 6 février 2023",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "seance",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-02-06",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Voir les 20477 amendements"
+    },
+    {
+      "date": "2023-02-17",
+      "text": "Texte résultant des délibérations de l'Assemblée nationale à l'issue du délai de vingt jours mentionné au deuxième alinéa de l'article 47-1 de la Constitution",
+      "cause": "date",
+      "places": [
+        {
+          "place": "transmission"
+        }
+      ]
+    },
+    {
+      "date": "2023-02-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "identifier": "n° 368 (2022-2023)",
+      "text": "Texte n° 368 (2022-2023) transmis en application de l'article 47-1, alinéa 2, de la Constitution le 18 février 2023",
+      "cause": "rule",
+      "places": [
+        {
+          "place": "commission",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-02-28",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "text": "Rapport n° 375 (2022-2023) ... déposé le 28 février 2023",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "ordre-du-jour",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-03",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "text": "Motion tendant à proposer au Président de la République de soumettre au référendum le projet de loi",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "seance",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+          "reading": "first"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-03",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "text": "Texte rejeté par le Sénat le 3 mars 2023",
+      "decisions": [
+        {
+          "question": "Motion tendant à proposer au Président de la République de soumettre au référendum le projet de loi",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-gouvernement",
+      "text": "le Gouvernement demande au Sénat de se prononcer par un seul vote sur les articles 9 à 20 et sur l'ensemble du texte"
+    },
+    {
+      "date": "2023-03-11",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "identifier": "T.A. n° 68 (2022-2023)",
+      "text": "Texte n° 68 (2022-2023) adopté par le Sénat le 11 mars 2023",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "transmission"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "yeas": 195,
+          "nays": 112
+        }
+      ]
+    },
+    {
+      "date": "2023-03-13",
+      "text": "Convocation de la commission mixte paritaire chargée de proposer un texte commun",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "cmp",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2023-plfrss"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-15",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2023-plfrss",
+      "text": "Commission Mixte Paritaire ... Accord",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "lecture-cmp",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat"
+        },
+        {
+          "place": "lecture-cmp",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-15",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2023-plfrss",
+      "identifier": "n° 950",
+      "text": "Rapport n° 435 (2022-2023) ... (numéro de dépôt à l'Assemblée Nationale : 950)"
+    },
+    {
+      "date": "2023-03-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "identifier": "T.A. n° 73 (2022-2023)",
+      "text": "adopté, dans les conditions prévues à l'article 45, alinéa 3, de la Constitution, par le Sénat ... le 16 mars 2023, T.A. n° 73",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "lecture-cmp",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "yeas": 193,
+          "nays": 114
+        }
+      ]
+    },
+    {
+      "date": "2023-03-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-premier-ministre",
+      "text": "Engagement de responsabilité du Gouvernement (Art.49.3) sur le vote du projet de loi ... dans sa version proposée par la commission mixte paritaire",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "art-49-3",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-17",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Une motion de censure a été déposée ... le vendredi 17 mars 2023 par 91 députés."
+    },
+    {
+      "date": "2023-03-20",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "La motion de censure a été rejetée lors du vote intervenu le lundi 20 mars 2023.",
+      "decisions": [
+        {
+          "question": "Motion de censure; 287 votes were needed",
+          "outcome": "rejected",
+          "threshold": "absoluteMajorityAll",
+          "yeas": 278
+        },
+        {
+          "question": "The second motion de censure",
+          "outcome": "rejected",
+          "threshold": "absoluteMajorityAll"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-20",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "identifier": "T.A. n° 91",
+      "text": "considéré comme adopté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution le 20 mars 2023, T.A. n° 91",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "texte-definitif",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-president"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "withoutVote"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-21",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-premier-ministre",
+      "text": "Saisine du Conseil constitutionnel par M. le Premier ministre",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "conseil-constitutionnel"
+        }
+      ]
+    },
+    {
+      "date": "2023-03-21",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Saisine du Conseil constitutionnel par plus de soixante députés"
+    },
+    {
+      "date": "2023-03-22",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
+      "text": "Saisine du Conseil constitutionnel par plus de soixante députés"
+    },
+    {
+      "date": "2023-03-23",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
+      "text": "Saisine du Conseil constitutionnel par plus de soixante sénateurs"
+    },
+    {
+      "date": "2023-04-14",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
+      "text": "Décision du Conseil constitutionnel n° 2023-849 DC du 14 avril 2023 partiellement conforme",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "texte-definitif",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-president"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "partial"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-14",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-president",
+      "identifier": "n° 2023-270",
+      "text": "Loi n°2023-270 du vendredi 14 avril 2023 de financement rectificative de la sécurité sociale pour 2023 ... Publiée au Journal Officiel du samedi 15 avril 2023",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "loi"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://www.assemblee-nationale.fr/dyn/16/dossiers/plrfss_pour_2023"
+    },
+    {
+      "uri": "https://www.senat.fr/dossier-legislatif/pjl22-368.html"
+    },
+    {
+      "uri": "https://www.senat.fr/cra/s20230310/s20230310_mono.html"
+    },
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/decision/2023/2023849DC.htm"
+    }
+  ]
+}

@@ -700,6 +700,16 @@ Alongside it, two member's bills seeking a referendum to cap the retirement age 
 - Who convened the CMP in Trace A, and why its second reading at the Assemblée waited nine months.
 - RAN art. 46 was not read directly; its content is from the Assemblée's fiche on committee work.
 
+## Sample records
+
+`samples/` holds the traces above as `ple` records, checked by `yarn test:lexicons`. References point at the placeholder authority `did:web:samples.invalid`, which never resolves.
+
+- **Massachusetts and New Hampshire** carry every row of each history and docket, read from the legislature's API and the docket pages, not only the rows the tables above show. A row the tables do not map to a place leaves the place unchanged.
+- **Toronto and France** carry the rows quoted above. Left out: PH3.16's six amending motions at Council, its redundant deferral and its re-vote, whose wording was not captured; the appeal row, which records nothing; and the second motion of censure's filing in the pension reform, quoted only in part.
+- **MM6.13's notice** has no date in the record. Its first event is dated to the first day of the Council meeting whose agenda carried it.
+- **Texts are not records yet.** S2572 and S2584, the committee reports and France's report numbers appear only in event text.
+- **Sitting periods without dates.** Toronto's term and the two French legislatures have no start or end, because none was read from a source. The Toronto term's name, 2022-2026, is not from a source either.
+
 ## What the misfits ask of the lexicons
 
 1. **A measure is not its number or its text.** All four jurisdictions renumber: Massachusetts by redraft, France by chamber and reading, Toronto from item to bill to by-law, New Hampshire by session year. A measure needs a list of identifiers, each with the body that issued it, and its texts need to be records of their own.

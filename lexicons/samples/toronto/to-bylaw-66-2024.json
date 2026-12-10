@@ -1,0 +1,63 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/to-2022-2026",
+  "title": "To amend By-law 474-2023, being a by-law to amend Zoning By-law 569-2013, as amended, to update permissions and performance standards for duplexes, triplexes, fourplexes and secondary suites.",
+  "form": "By-law",
+  "identifiers": [
+    {
+      "value": "66-2024",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "series": "by-law"
+    }
+  ],
+  "relations": [
+    {
+      "type": "corrects",
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16"
+    }
+  ],
+  "events": [
+    {
+      "date": "2024-02-07",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "City Council voted in favour of this by-law on February 7, 2024",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "mayors-window",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-mayor"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-07",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-mayor",
+      "text": "Written approval of this by-law was given by Mayoral Decision 2-2024 dated February 7, 2024",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-07",
+      "text": "Enacted and passed on February 7, 2024.",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "enacted-bylaw"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://www.toronto.ca/legdocs/bylaws/2024/law0066.pdf"
+    }
+  ]
+}

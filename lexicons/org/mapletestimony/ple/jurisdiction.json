@@ -1,0 +1,29 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.jurisdiction",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A government that makes laws or by-laws through a legislative body.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["name", "level"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxGraphemes": 200
+          },
+          "level": {
+            "type": "string",
+            "knownValues": ["national", "state", "municipal"]
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    }
+  }
+}

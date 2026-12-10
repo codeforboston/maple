@@ -1,0 +1,262 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.measure",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A bill, order, item, motion or by-law as it moves through a procedure. A measure is not its number: it carries every identifier issued for it. Where it sits is derived from its events.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["sittingPeriod", "title", "identifiers", "events"],
+        "properties": {
+          "sittingPeriod": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "title": {
+            "type": "string",
+            "maxGraphemes": 2000,
+            "description": "The latest title. Titles change as a measure is amended."
+          },
+          "form": {
+            "type": "string",
+            "maxGraphemes": 100,
+            "description": "What the jurisdiction calls this kind of measure: Bill, Order, Agenda item, Member motion, Projet de loi."
+          },
+          "identifiers": {
+            "type": "array",
+            "minLength": 1,
+            "description": "Every number issued for the measure, in the order issued.",
+            "items": {
+              "type": "ref",
+              "ref": "#identifier"
+            }
+          },
+          "sponsors": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#sponsor"
+            }
+          },
+          "petition": {
+            "type": "string",
+            "maxGraphemes": 50000,
+            "description": "The petition text as filed, where the measure began as one. Measured across 7056 Massachusetts pinslips: p50 224, p99 531, maximum 28049 where a petition names every signatory. This field governs how large a measure record can get; 50000 keeps the worst case around a third of the PDS's 150 KiB request cap."
+          },
+          "relations": {
+            "type": "array",
+            "description": "Measures this one was made from or acts on. Kept on the later measure only: the earlier one never points forward.",
+            "items": {
+              "type": "ref",
+              "ref": "#relation"
+            }
+          },
+          "events": {
+            "type": "array",
+            "description": "What the record says happened, in order, in its own words.",
+            "items": {
+              "type": "ref",
+              "ref": "#event"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "identifier": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue"
+        },
+        "issuer": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body that issued it."
+        },
+        "series": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "description": "Which numbering it belongs to, where the issuer keeps more than one: docket, bill, texte déposé, texte adopté, by-law, chapter, loi."
+        }
+      }
+    },
+    "sponsor": {
+      "type": "object",
+      "description": "A sponsor by name. A member id is often missing: Massachusetts gives none for public and special requests, private citizens and agencies who have no member record.",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxGraphemes": 256
+        },
+        "memberId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "role": {
+          "type": "string",
+          "knownValues": ["primary", "cosponsor", "byRequest"]
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "knownValues": [
+            "reportedInPartFrom",
+            "accompanies",
+            "corrects",
+            "replaces"
+          ],
+          "description": "reportedInPartFrom: this measure was reported out of part of the other, which stayed where it was. accompanies: the other measure accompanies this one, as bills accompany a study order. corrects: this measure amends the other's enacted text to fix errors. replaces: this measure carries the other's text on under a new number."
+        },
+        "measure": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The other measure, where there is a record of it."
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "The other measure's number, where there is no record of it."
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["date", "text"],
+      "properties": {
+        "date": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date",
+          "description": "When it happened, as best the record says."
+        },
+        "recordedDate": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date",
+          "description": "When the record entered it, where that differs."
+        },
+        "body": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body that acted. Absent where the record names none."
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "Which of the measure's identifiers the record files this under. Absent when the measure has only one."
+        },
+        "text": {
+          "type": "string",
+          "maxGraphemes": 3000,
+          "description": "The record's own words."
+        },
+        "cause": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#cause"
+        },
+        "inferred": {
+          "type": "boolean",
+          "description": "True when the record holds no entry for this and the event was inferred from a clock or a later entry. text then says what was inferred, not what the record said."
+        },
+        "places": {
+          "type": "array",
+          "description": "Where the measure is after this event. Absent: unchanged. Empty: in no place the procedure names. More than one: in several at once.",
+          "items": {
+            "type": "ref",
+            "ref": "#placement"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "description": "Decisions taken in this event. A decision is not a move: its outcome and the place it leads to are separate facts.",
+          "items": {
+            "type": "ref",
+            "ref": "#decision"
+          }
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": ["place"],
+      "properties": {
+        "place": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId",
+          "description": "The id of a place in the sitting period's procedure."
+        },
+        "holder": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body holding the measure there, where the place's holder is a role."
+        },
+        "reading": {
+          "type": "string",
+          "knownValues": [
+            "first",
+            "second",
+            "nouvelleLecture",
+            "lectureDefinitive"
+          ],
+          "description": "Where the procedure counts readings across chambers."
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["outcome"],
+      "properties": {
+        "question": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "description": "What was decided, where the event holds more than one decision."
+        },
+        "outcome": {
+          "type": "string",
+          "knownValues": ["adopted", "rejected", "partial"]
+        },
+        "threshold": {
+          "type": "string",
+          "knownValues": [
+            "majority",
+            "twoThirdsPresent",
+            "twoThirdsAll",
+            "moreThanOneThird",
+            "absoluteMajorityAll"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "knownValues": [
+            "voice",
+            "rollCall",
+            "division",
+            "consent",
+            "withoutVote"
+          ],
+          "description": "withoutVote: adopted with no vote on the text, as under article 49.3."
+        },
+        "yeas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nays": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/fr",
+  "name": "Parlement",
+  "kind": "legislature"
+}

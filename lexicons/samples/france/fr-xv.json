@@ -1,0 +1,5 @@
+{
+  "$type": "org.mapletestimony.ple.sittingPeriod",
+  "name": "XVe législature",
+  "procedure": "at://did:web:samples.invalid/org.mapletestimony.ple.procedure/fr-procedure"
+}

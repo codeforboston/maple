@@ -1,0 +1,243 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "An Act modernizing firearm laws",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "HD4420",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "docket"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Michael S. Day",
+      "role": "primary",
+      "memberId": "MSD1"
+    },
+    {
+      "name": "David Paul Linsky",
+      "role": "cosponsor",
+      "memberId": "DPL1"
+    },
+    {
+      "name": "Christopher Hendricks",
+      "role": "cosponsor",
+      "memberId": "C_H1"
+    },
+    {
+      "name": "Jennifer Balinsky Armini",
+      "role": "cosponsor",
+      "memberId": "JBA1"
+    },
+    {
+      "name": "Mindy Domb",
+      "role": "cosponsor",
+      "memberId": "M_D2"
+    },
+    {
+      "name": "Tram T. Nguyen",
+      "role": "cosponsor",
+      "memberId": "TTN1"
+    },
+    {
+      "name": "Adrianne Pusateri Ramos",
+      "role": "cosponsor",
+      "memberId": "APR1"
+    },
+    {
+      "name": "Rodney M. Elliott",
+      "role": "cosponsor",
+      "memberId": "RME1"
+    },
+    {
+      "name": "Patricia A. Duffy",
+      "role": "cosponsor",
+      "memberId": "PAD1"
+    },
+    {
+      "name": "David M. Rogers",
+      "role": "cosponsor",
+      "memberId": "DMR1"
+    },
+    {
+      "name": "Kenneth I. Gordon",
+      "role": "cosponsor",
+      "memberId": "KIG1"
+    },
+    {
+      "name": "James C. Arena-DeRosa",
+      "role": "cosponsor",
+      "memberId": "JCD1"
+    },
+    {
+      "name": "Tricia Farley-Bouvier",
+      "role": "cosponsor",
+      "memberId": "TFB1"
+    },
+    {
+      "name": "Rita A. Mendes",
+      "role": "cosponsor",
+      "memberId": "RAM1"
+    },
+    {
+      "name": "Natalie M. Higgins",
+      "role": "cosponsor",
+      "memberId": "N_H1"
+    },
+    {
+      "name": "Jack Patrick Lewis",
+      "role": "cosponsor",
+      "memberId": "JPL1"
+    },
+    {
+      "name": "David Henry Argosky LeBoeuf",
+      "role": "cosponsor",
+      "memberId": "DAL1"
+    },
+    {
+      "name": "Daniel Cahill",
+      "role": "cosponsor",
+      "memberId": "DFC1"
+    },
+    {
+      "name": "Christine P. Barber",
+      "role": "cosponsor",
+      "memberId": "CPB2"
+    },
+    {
+      "name": "Carlos González",
+      "role": "cosponsor",
+      "memberId": "C_G1"
+    },
+    {
+      "name": "Steven Ultrino",
+      "role": "cosponsor",
+      "memberId": "S_G2"
+    },
+    {
+      "name": "John Francis Moran",
+      "role": "cosponsor",
+      "memberId": "JFM1"
+    },
+    {
+      "name": "Dawne Shand",
+      "role": "cosponsor",
+      "memberId": "D_S1"
+    },
+    {
+      "name": "Carmine Lawrence Gentile",
+      "role": "cosponsor",
+      "memberId": "CLG1"
+    },
+    {
+      "name": "John J. Mahoney",
+      "role": "cosponsor",
+      "memberId": "JJM2"
+    },
+    {
+      "name": "Michelle L. Ciccolo",
+      "role": "cosponsor",
+      "memberId": "M_C2"
+    },
+    {
+      "name": "James J. O'Day",
+      "role": "cosponsor",
+      "memberId": "JJO1"
+    },
+    {
+      "name": "Tommy Vitolo",
+      "role": "cosponsor",
+      "memberId": "T_V1"
+    },
+    {
+      "name": "William J. Driscoll, Jr.",
+      "role": "cosponsor",
+      "memberId": "WJD1"
+    },
+    {
+      "name": "Ruth B. Balser",
+      "role": "cosponsor",
+      "memberId": "RBB1"
+    },
+    {
+      "name": "Vanna Howard",
+      "role": "cosponsor",
+      "memberId": "V_H1"
+    },
+    {
+      "name": "Daniel J. Ryan",
+      "role": "cosponsor",
+      "memberId": "djr1"
+    },
+    {
+      "name": "Marjorie C. Decker",
+      "role": "cosponsor",
+      "memberId": "MCD1"
+    },
+    {
+      "name": "Samantha Montaño",
+      "role": "cosponsor",
+      "memberId": "S_M1"
+    }
+  ],
+  "petition": "By Representative Day of Stoneham, a petition (subject to Joint Rule 12) of Michael S. Day for legislation to further regulate firearms.  The Judiciary.",
+  "events": [
+    {
+      "date": "2023-06-26",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "Referred to the committee on House Rules, reported, referred to the committee on Joint Rules, reported, rules suspended and referred to the committee on The Judiciary",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "docketed",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-07-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Joint Rule 12 suspended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-07-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Senate NON-concurred in the reference to the committee on The Judiciary and referred to the committee on Public Safety and Homeland Security",
+      "cause": "decision",
+      "places": [],
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "No further action taken",
+      "cause": "date",
+      "places": [
+        {
+          "place": "dead-at-dissolution"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/HD4420"
+    }
+  ]
+}

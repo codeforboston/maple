@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.jurisdiction",
+  "name": "Commonwealth of Massachusetts",
+  "level": "state",
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/"
+    }
+  ]
+}

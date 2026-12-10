@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.jurisdiction",
+  "name": "State of New Hampshire",
+  "level": "state",
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/"
+    }
+  ]
+}

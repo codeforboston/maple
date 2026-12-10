@@ -1,0 +1,308 @@
+{
+  "$type": "org.mapletestimony.ple.procedure",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/fr",
+  "name": "Parlement français, Constitution de 1958 et règlements des assemblées",
+  "description": "Read on 2026-12-10. Within Parliament a place is always in one chamber at one reading: first, second, nouvelle lecture after a failed CMP, or lecture définitive at the Assemblée. Transmission back to the lead committee is the navette.",
+  "places": [
+    {
+      "id": "avant-projet",
+      "name": "Avant-projet, avis du Conseil d'État",
+      "kind": "drafting",
+      "explanation": "A government bill is drafted, sent for a mandatory legal opinion, and adopted in the Conseil des ministres.",
+      "heldBy": "Government, Conseil d'État",
+      "leavesBy": "decision of the Government to table it, in the chamber it chooses; finance and social security bills go to the AN first (C art. 39)."
+    },
+    {
+      "id": "depot",
+      "name": "Dépôt",
+      "kind": "filed",
+      "explanation": "Tabled. The text gets a number in that chamber.",
+      "heldBy": "The chamber's Présidence",
+      "leavesBy": "decision: the Président refers it to a committee (RAN art. 85)."
+    },
+    {
+      "id": "art-40",
+      "name": "Recevabilité financière (art. 40)",
+      "kind": "gate",
+      "explanation": "A member's bill may not cut public revenue or add a public charge.",
+      "heldBy": "Bureau of the chamber",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "etude-impact",
+      "name": "Contrôle de l'étude d'impact",
+      "kind": "gate",
+      "explanation": "Ten days in which the first chamber may find a government bill's impact study deficient.",
+      "heldBy": "Conférence des présidents",
+      "leavesBy": "date: ten days. decision: the Conseil constitutionnel rules in eight days if the Government disagrees (C art. 39)."
+    },
+    {
+      "id": "commission",
+      "name": "Commission saisie au fond",
+      "kind": "committee",
+      "explanation": "The lead committee hears, amends and adopts a text, which becomes the text the floor debates. Not so for finance and social security bills.",
+      "heldBy": "The committee and its rapporteur",
+      "leavesBy": "decision: the committee adopts its report (C art. 42)."
+    },
+    {
+      "id": "ordre-du-jour",
+      "name": "Inscription à l'ordre du jour",
+      "kind": "calendar",
+      "explanation": "Waiting to be scheduled. Two weeks in four belong to the Government.",
+      "heldBy": "Government or Conférence des présidents",
+      "leavesBy": "decision. date: not before six weeks after tabling in the first chamber, four after transmission in the second (C art. 42, art. 48)."
+    },
+    {
+      "id": "seance",
+      "name": "Séance publique",
+      "kind": "floor",
+      "explanation": "The floor: general debate, motions, articles and amendments, vote on the whole.",
+      "heldBy": "The chamber",
+      "leavesBy": "decision: adopted, adopted unchanged, or rejected. date: the art. 47 and 47-1 clocks for finance and social security bills."
+    },
+    {
+      "id": "art-49-3",
+      "name": "Engagement de responsabilité (art. 49.3)",
+      "kind": "floor",
+      "explanation": "At the AN, the Prime Minister stakes the Government on the text. Debate stops.",
+      "heldBy": "Government and the AN",
+      "leavesBy": "date: no motion of censure within 24 hours, and the text is \"considéré comme adopté\". decision: a motion is voted, and fails or brings down the Government."
+    },
+    {
+      "id": "transmission",
+      "name": "Transmission",
+      "kind": "transit",
+      "explanation": "Sent to the other chamber, where it gets a new number.",
+      "heldBy": "Président of the chamber, or the Government",
+      "leavesBy": "\"sans délai\" (RAN art. 115)."
+    },
+    {
+      "id": "cmp",
+      "name": "Commission mixte paritaire",
+      "kind": "reconciliation",
+      "explanation": "Conciliation on the provisions still in dispute.",
+      "heldBy": "CMP",
+      "leavesBy": "decision of the Prime Minister to convene it, after two readings each, or one under the accelerated procedure. Then decision of the CMP: agreement or failure (C art. 45)."
+    },
+    {
+      "id": "lecture-cmp",
+      "name": "Lecture des conclusions de la CMP",
+      "kind": "floor",
+      "explanation": "Each chamber votes on the CMP's text. Only amendments the Government accepts are allowed.",
+      "heldBy": "Each chamber",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "texte-definitif",
+      "name": "Texte définitif",
+      "kind": "executive",
+      "explanation": "Adopted in the same terms by both chambers, or finally by the AN. Sent to the Government.",
+      "heldBy": "Président de la République",
+      "leavesBy": "decision: promulgation within 15 days (C art. 10); or a request that Parliament deliberate again."
+    },
+    {
+      "id": "conseil-constitutionnel",
+      "name": "Conseil constitutionnel",
+      "kind": "review",
+      "explanation": "Review before promulgation, on referral by the President, the Prime Minister, either chamber's president, 60 deputies or 60 senators.",
+      "heldBy": "Conseil constitutionnel",
+      "leavesBy": "decision within one month: conforming, partly conforming, or not (C art. 61)."
+    },
+    {
+      "id": "loi",
+      "name": "Loi promulguée",
+      "kind": "enacted",
+      "explanation": "Signed, numbered like 2023-270, published in the Journal officiel."
+    },
+    {
+      "id": "rejete",
+      "name": "Rejeté définitivement",
+      "kind": "dead",
+      "explanation": "The AN rejects both candidate texts at lecture définitive (RAN art. 114)."
+    },
+    {
+      "id": "retire-caduc",
+      "name": "Retiré, caduc, censuré",
+      "kind": "dead",
+      "explanation": "Withdrawn; lapsed; or struck down whole by the Conseil constitutionnel."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "avant-projet",
+      "to": "depot",
+      "causes": ["decision"]
+    },
+    {
+      "from": "depot",
+      "to": "art-40",
+      "causes": ["decision"]
+    },
+    {
+      "from": "depot",
+      "to": "etude-impact",
+      "causes": ["rule"]
+    },
+    {
+      "from": "art-40",
+      "to": "commission",
+      "causes": ["decision"]
+    },
+    {
+      "from": "etude-impact",
+      "to": "commission",
+      "causes": ["date", "decision"]
+    },
+    {
+      "from": "depot",
+      "to": "commission",
+      "causes": ["decision"]
+    },
+    {
+      "from": "commission",
+      "to": "ordre-du-jour",
+      "causes": ["decision"]
+    },
+    {
+      "from": "ordre-du-jour",
+      "to": "seance",
+      "causes": ["decision", "date"]
+    },
+    {
+      "from": "seance",
+      "to": "art-49-3",
+      "causes": ["decision"]
+    },
+    {
+      "from": "art-49-3",
+      "to": "transmission",
+      "causes": ["date", "decision"]
+    },
+    {
+      "from": "seance",
+      "to": "transmission",
+      "causes": ["decision", "date"]
+    },
+    {
+      "from": "transmission",
+      "to": "commission",
+      "causes": ["rule"]
+    },
+    {
+      "from": "seance",
+      "to": "cmp",
+      "causes": ["decision"]
+    },
+    {
+      "from": "cmp",
+      "to": "lecture-cmp",
+      "causes": ["decision"]
+    },
+    {
+      "from": "lecture-cmp",
+      "to": "texte-definitif",
+      "causes": ["decision"]
+    },
+    {
+      "from": "lecture-cmp",
+      "to": "commission",
+      "causes": ["decision"]
+    },
+    {
+      "from": "seance",
+      "to": "texte-definitif",
+      "causes": ["decision"]
+    },
+    {
+      "from": "art-49-3",
+      "to": "texte-definitif",
+      "causes": ["date", "decision"]
+    },
+    {
+      "from": "texte-definitif",
+      "to": "conseil-constitutionnel",
+      "causes": ["decision"]
+    },
+    {
+      "from": "conseil-constitutionnel",
+      "to": "texte-definitif",
+      "causes": ["decision"]
+    },
+    {
+      "from": "texte-definitif",
+      "to": "loi",
+      "causes": ["decision"]
+    },
+    {
+      "from": "seance",
+      "to": "rejete",
+      "causes": ["decision"]
+    },
+    {
+      "from": "conseil-constitutionnel",
+      "to": "retire-caduc",
+      "causes": ["decision"]
+    }
+  ],
+  "clocks": [
+    {
+      "id": "six-four-weeks",
+      "name": "Six weeks and four weeks",
+      "description": "Before the floor, in the first and second chamber.",
+      "rule": "C art. 42"
+    },
+    {
+      "id": "finance",
+      "name": "Finance bills",
+      "description": "40 days at the AN, 15 at the Sénat, 70 in all. When a chamber's time runs out, the Government sends the text on without a vote.",
+      "rule": "C art. 47"
+    },
+    {
+      "id": "social-security",
+      "name": "Social security financing bills",
+      "description": "20 days at the AN, 15 at the Sénat, 50 in all. When a chamber's time runs out, the Government sends the text on without a vote.",
+      "rule": "C art. 47-1"
+    },
+    {
+      "id": "art-49-3",
+      "name": "Article 49.3",
+      "description": "24 hours to file a motion of censure; the vote not before 48 hours after filing.",
+      "rule": "C art. 49"
+    },
+    {
+      "id": "cmp-fifteen-days",
+      "name": "Fifteen days after a CMP",
+      "description": "For the Government to submit a CMP text, and to ask for the last word; after either, the chamber may resume the navette.",
+      "rule": "RAN art. 113, art. 114"
+    },
+    {
+      "id": "cc-one-month",
+      "name": "One month",
+      "description": "For the Conseil constitutionnel, eight days if urgent. Referral suspends the promulgation clock.",
+      "rule": "C art. 61"
+    },
+    {
+      "id": "promulgation",
+      "name": "Fifteen days to promulgate",
+      "description": "From transmission of the final text to the Government.",
+      "rule": "C art. 10"
+    },
+    {
+      "id": "lapse",
+      "name": "Lapse",
+      "description": "At the end of a legislature, government bills pending before the AN lapse. A senator's bill the Sénat has not ruled on lapses at the opening of the third ordinary session after it was tabled.",
+      "rule": "RS art. 28"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur"
+    },
+    {
+      "uri": "https://www.assemblee-nationale.fr/connaissance/reglement.pdf"
+    },
+    {
+      "uri": "https://www.senat.fr/reglement/reglement_mono.html"
+    }
+  ]
+}

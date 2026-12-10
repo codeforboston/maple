@@ -1,0 +1,807 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "An Act modernizing firearm laws",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "H4135",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "bill"
+    },
+    {
+      "value": "H4139",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "bill"
+    },
+    {
+      "value": "H4885",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "bill"
+    },
+    {
+      "value": "Chapter 135 of the Acts of 2024",
+      "series": "chapter"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "House Committee on Ways and Means",
+      "role": "primary",
+      "memberId": "H34"
+    }
+  ],
+  "relations": [
+    {
+      "type": "reportedInPartFrom",
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4090"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Reported from the committee on House Ways and Means"
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Reported on a part of H4090"
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Bill reported favorably by committee and referred to the committee on House Steering, Policy and Scheduling",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "branch-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house-steering"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Committee reported that the matter be placed in the Orders of the Day for the next sitting",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "second-reading",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Point of order pending"
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Point of order NOT well taken",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Decision of the Chair sustained on appeal - 132 YEAS to 27 NAYS (See YEA and NAY No. 59)",
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 132,
+          "nays": 27
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Rules suspended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Read second, ordered to a third reading, rules suspended and read third",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "third-reading",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 8 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 14 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 20 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 21 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 32 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 33 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 44 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 47 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 12 adopted, as changed - 158 YEAS to 0 NAYS (See YEA and NAY No. 60)",
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 158,
+          "nays": 0
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 6 adopted",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 19 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 31 adopted",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 46 adopted",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 38 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 28 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 34 adopted, as amended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Further amendment 34.1 adopted, precluding vote",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 42 rejected - 26 YEAS to 133 NAYS (See YEA and NAY No. 61)",
+      "decisions": [
+        {
+          "outcome": "rejected",
+          "method": "rollCall",
+          "yeas": 26,
+          "nays": 133
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 30 adopted, as changed",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 40 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 45 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 15 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 16 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Amendment 17 rejected",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4135",
+      "text": "Published as amended, see H4139"
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "H4135, published as amended"
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "Passed to be engrossed - 120 YEAS to 38 NAYS (See YEA and NAY No. 62)",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "engrossed-transit"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 120,
+          "nays": 38
+        }
+      ]
+    },
+    {
+      "date": "2024-01-25",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Order relative to subject matter adopted",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Read"
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Motion (Tarr) to refer the matter to the joint committee on Public Safety and Homeland Security negatived -see Roll Call #109 (Yeas 9 to Nays 31)",
+      "decisions": [
+        {
+          "outcome": "rejected",
+          "method": "rollCall",
+          "yeas": 9,
+          "nays": 31
+        }
+      ]
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Read second",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "second-reading",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Amended by striking out all after the enacting clause and inserting in place thereof the text of S2572"
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "For text of Senate amendments, see S2584"
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Ordered to a third reading"
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Read third",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "third-reading",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Passed to be engrossed -see Roll Call #114 (Yeas 37 to Nays 3)",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "pending-concurrence",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 37,
+          "nays": 3
+        }
+      ]
+    },
+    {
+      "date": "2024-02-26",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "Rules suspended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-26",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "House NON-concurred in the Senate amendment",
+      "decisions": [
+        {
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-26",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "Committee of conference appointed - (Day-Gonzalez-McKenna)"
+    },
+    {
+      "date": "2024-02-29",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Rules suspended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-02-29",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4139",
+      "text": "Committee of conference appointed (Creem-Lovely-Tarr), in concurrence",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "conference",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-conference-h4139"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-17",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "Reported by H4885"
+    },
+    {
+      "date": "2024-07-17",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Reported from the committee of conference",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "conference-report-waiting"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-17",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Reported on H4139"
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4139",
+      "text": "Accompanied H4885"
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Referred to the committee on House Steering, Policy and Scheduling",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "branch-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house-steering"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Committee reported that the matter be placed in the Orders of the Day for the next sitting, the question being on acceptance",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "conference-report-before-branch",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Rules suspended",
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Committee of conference report accepted - 124 YEAS to 33 NAYS (See YEA and NAY No. 135)",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "conference-report-before-branch",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 124,
+          "nays": 33
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4885",
+      "text": "Rules suspended -see Roll Call #205 (Yeas 35 to Nays 5)",
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 35,
+          "nays": 5
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4885",
+      "text": "Motion to postpone to July 24, 2024 negatived -see Roll Call #206 (Yeas 5 to Nays 35)",
+      "decisions": [
+        {
+          "outcome": "rejected",
+          "method": "rollCall",
+          "yeas": 5,
+          "nays": 35
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4885",
+      "text": "Motion to read conference report -see Roll Call #207 (Yeas 6 to Nays 34)",
+      "decisions": [
+        {
+          "outcome": "rejected",
+          "method": "rollCall",
+          "yeas": 6,
+          "nays": 34
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4885",
+      "text": "Committee of conference report accepted, in concurrence -see Roll Call #208 (Yeas 35 to Nays 5)",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "engrossing"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted",
+          "method": "rollCall",
+          "yeas": 35,
+          "nays": 5
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "identifier": "H4885",
+      "text": "Enacted",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "enactment",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "identifier": "H4885",
+      "text": "Enacted and laid before the Governor",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "before-governor",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-governor"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-25",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-governor",
+      "identifier": "H4885",
+      "text": "Signed by the Governor, Chapter 135 of the Acts of 2024",
+      "cause": "decision",
+      "places": [
+        {
+          "place": "law"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "adopted"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/H4135"
+    },
+    {
+      "uri": "https://malegislature.gov/Bills/193/H4139"
+    },
+    {
+      "uri": "https://malegislature.gov/Bills/193/H4885"
+    },
+    {
+      "uri": "https://malegislature.gov/Laws/SessionLaws/Acts/2024/Chapter135"
+    }
+  ]
+}

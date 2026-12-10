@@ -1,0 +1,156 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.procedure",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "How a measure moves through one jurisdiction's legislature under one set of rules: the places a measure can sit, the moves between them, and the clocks that move measures by date. A change of rules is a new record, which a sitting period points at.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["jurisdiction", "name", "places", "transitions"],
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "name": {
+            "type": "string",
+            "maxGraphemes": 300
+          },
+          "description": {
+            "type": "string",
+            "maxGraphemes": 3000
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#place"
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "description": "The moves the rules provide for. Places a second chamber repeats are not drawn twice; a placement's holder and reading tell them apart.",
+            "items": {
+              "type": "ref",
+              "ref": "#transition"
+            }
+          },
+          "clocks": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#clock"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": ["id", "name", "kind"],
+      "properties": {
+        "id": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId",
+          "description": "Unique within the procedure; placements refer to it."
+        },
+        "name": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "description": "The jurisdiction's own name for the place."
+        },
+        "explanation": {
+          "type": "string",
+          "maxGraphemes": 1000,
+          "description": "What being here means, in plain language."
+        },
+        "kind": {
+          "type": "ref",
+          "ref": "#placeKind"
+        },
+        "heldBy": {
+          "type": "string",
+          "maxGraphemes": 300,
+          "description": "Who holds a measure here, as the rules put it. Often a role (\"the branch\", \"that committee\"); a placement names the actual body."
+        },
+        "leavesBy": {
+          "type": "string",
+          "maxGraphemes": 1000,
+          "description": "How a measure leaves, with the rule that says so."
+        }
+      }
+    },
+    "placeKind": {
+      "type": "string",
+      "enum": [
+        "drafting",
+        "filed",
+        "gate",
+        "committee",
+        "calendar",
+        "floor",
+        "transit",
+        "reconciliation",
+        "finishing",
+        "executive",
+        "review",
+        "parked",
+        "enacted",
+        "dead"
+      ],
+      "description": "The shared vocabulary that lets places in different jurisdictions be compared. A measure in a place of each kind is: drafting, being prepared and not yet before the legislature; filed, lodged and not yet with anyone who will examine it; gate, waiting on an admissibility check; committee, with a smaller body that examines and reports; calendar, waiting for the full body to take it up; floor, before the full body for debate and decision; transit, passing between bodies; reconciliation, with a body from two chambers that must agree one text; finishing, decided and being put in final legal form; executive, with the office holder whose assent or silence completes it; review, with a body outside the legislature that can stop or strike it; parked, set aside with a way back; enacted, ended with effect; dead, ended without effect."
+    },
+    "transition": {
+      "type": "object",
+      "required": ["from", "to", "causes"],
+      "properties": {
+        "from": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId"
+        },
+        "to": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId"
+        },
+        "causes": {
+          "type": "array",
+          "minLength": 1,
+          "items": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#cause"
+          }
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "description": "A deadline, lapse or carry-over rule. The dates it falls on in a given sitting period are on the sitting period.",
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId"
+        },
+        "name": {
+          "type": "string",
+          "maxGraphemes": 200
+        },
+        "description": {
+          "type": "string",
+          "maxGraphemes": 1000
+        },
+        "rule": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "description": "The rule or article that sets it."
+        }
+      }
+    }
+  }
+}

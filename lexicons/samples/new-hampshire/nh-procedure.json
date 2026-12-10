@@ -1,0 +1,370 @@
+{
+  "$type": "org.mapletestimony.ple.procedure",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/nh",
+  "name": "New Hampshire General Court, House Rules 2025-2026 and Senate Rules 2027-2028",
+  "description": "Read on 2026-12-10. The 2023-2024 rules were not read, so rule numbers are today's; deadline dates are from that period's own calendars. The second chamber repeats committee, calendar, floor and second committee.",
+  "places": [
+    {
+      "id": "lsr-filed",
+      "name": "LSR filed",
+      "kind": "drafting",
+      "explanation": "A member's drafting request (\"legislative service request\"), accepted only inside a filing window.",
+      "heldBy": "Office of Legislative Services",
+      "leavesBy": "decision: the sponsor signs off the draft. date: unsigned by the deadline, it may be withdrawn (HR 36, HR 39)."
+    },
+    {
+      "id": "in-committee",
+      "name": "In committee",
+      "kind": "committee",
+      "explanation": "Introduced and referred. Every bill gets a public hearing and a report.",
+      "heldBy": "Policy committee",
+      "leavesBy": "decision: a report (Ought to Pass, Ought to Pass with Amendment, Inexpedient to Legislate, Refer for Interim Study). date: no report in time."
+    },
+    {
+      "id": "retained",
+      "name": "Retained in Committee",
+      "kind": "parked",
+      "explanation": "House, year one. The committee keeps the bill for the second-year session. No floor vote.",
+      "heldBy": "House policy committee",
+      "leavesBy": "decision: the committee reports it by the retained-bill deadline (HR 45)."
+    },
+    {
+      "id": "rereferred",
+      "name": "Rereferred to Committee",
+      "kind": "parked",
+      "explanation": "Senate, year one. The same idea, but the Senate adopts it on the floor.",
+      "heldBy": "Senate policy committee",
+      "leavesBy": "decision: reported for action by the fourth legislative day of year two (SR 4-2)."
+    },
+    {
+      "id": "on-calendar",
+      "name": "On the calendar",
+      "kind": "calendar",
+      "explanation": "Reported, with majority and any minority report printed. Consent calendar, regular calendar, or \"Without Recommendation\".",
+      "heldBy": "The chamber",
+      "leavesBy": "decision of the chamber on the report."
+    },
+    {
+      "id": "on-floor",
+      "name": "On the floor",
+      "kind": "floor",
+      "explanation": "Second reading: amendments, then the motion on the report. If that motion fails, another may be made.",
+      "heldBy": "The chamber",
+      "leavesBy": "decision: Ought to Pass adopted, Inexpedient to Legislate, interim study, table, indefinitely postpone, special order."
+    },
+    {
+      "id": "laid-on-table",
+      "name": "Laid on Table",
+      "kind": "parked",
+      "explanation": "Set aside with its pending question until a vote takes it off.",
+      "heldBy": "The chamber",
+      "leavesBy": "decision. date: dies at the end of the annual session (House); made Inexpedient to Legislate by SR 3-23 (Senate)."
+    },
+    {
+      "id": "second-committee",
+      "name": "In second committee",
+      "kind": "committee",
+      "explanation": "After the chamber adopts Ought to Pass, money and some other bills go to a second committee, which need not hold a hearing.",
+      "heldBy": "Second committee",
+      "leavesBy": "rule in (HR 47, SR 4-5). decision out: a second report, calendar and floor vote."
+    },
+    {
+      "id": "reconsideration",
+      "name": "Under notice of reconsideration",
+      "kind": "parked",
+      "explanation": "A member on the winning side has given notice; the Clerk holds the bill.",
+      "heldBy": "Clerk",
+      "leavesBy": "decision, or date: the notice expires (HR 25, SR 2-14)."
+    },
+    {
+      "id": "sent-other-chamber",
+      "name": "Passed, sent to the other chamber",
+      "kind": "transit",
+      "explanation": "Ordered to third reading and read a third time, in the House by one blanket resolution at the end of the day.",
+      "heldBy": "In transit",
+      "leavesBy": "Message to the other chamber, by crossover day."
+    },
+    {
+      "id": "awaiting-concurrence",
+      "name": "Awaiting concurrence",
+      "kind": "floor",
+      "explanation": "The second chamber amended it; the first must concur, non-concur (which kills it in the Senate), or ask for a conference.",
+      "heldBy": "Originating chamber",
+      "leavesBy": "decision (SR 3-22)."
+    },
+    {
+      "id": "conference-requested",
+      "name": "Conference requested",
+      "kind": "floor",
+      "explanation": "Waiting for the other chamber to accede and name conferees.",
+      "heldBy": "Other chamber",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "conference",
+      "name": "Committee of conference",
+      "kind": "reconciliation",
+      "explanation": "Conferees meet in public. Only the prime sponsor has a right to be heard.",
+      "heldBy": "Committee of conference",
+      "leavesBy": "decision: a report signed by all. date: the sign-off deadline passes, and the bill is dead."
+    },
+    {
+      "id": "conference-report-filed",
+      "name": "Conference report filed",
+      "kind": "calendar",
+      "explanation": "Each chamber may act only on a later day.",
+      "heldBy": "Both chambers",
+      "leavesBy": "decision of each chamber."
+    },
+    {
+      "id": "enrolling",
+      "name": "Enrolling",
+      "kind": "finishing",
+      "explanation": "Final copy checked; an enrolled bill amendment may be adopted.",
+      "heldBy": "Enrolled bills committees",
+      "leavesBy": "decision: each chamber adopts the enrolled bills report."
+    },
+    {
+      "id": "before-governor",
+      "name": "Before the Governor",
+      "kind": "executive",
+      "explanation": "Five days, Sundays excepted, to sign or return.",
+      "heldBy": "Governor",
+      "leavesBy": "decision. date: five days pass and it is law, unless adjournment prevents its return (art. 44)."
+    },
+    {
+      "id": "vetoed",
+      "name": "Vetoed, awaiting veto day",
+      "kind": "floor",
+      "explanation": "Returned with objections; waits for a session held for vetoes.",
+      "heldBy": "House of origin, then the other",
+      "leavesBy": "decision: two-thirds of each house overrides."
+    },
+    {
+      "id": "law",
+      "name": "Law",
+      "kind": "enacted",
+      "explanation": "Signed, law without signature, or veto overridden. Numbered as a chapter."
+    },
+    {
+      "id": "itl",
+      "name": "Inexpedient to Legislate",
+      "kind": "dead",
+      "explanation": "The chamber kills the bill. A substantially similar bill is barred in year two (HR 36, SR 3-21)."
+    },
+    {
+      "id": "interim-study",
+      "name": "Interim Study (year two)",
+      "kind": "dead",
+      "explanation": "The chamber sends the bill to its committee for study. The bill cannot pass; the committee files a report in the autumn.",
+      "heldBy": "Policy committee"
+    },
+    {
+      "id": "other-dead",
+      "name": "Other dead ends",
+      "kind": "dead",
+      "explanation": "Indefinitely postponed; \"Died on Table\"; \"Died, Session ended\"; withdrawn; veto sustained; pocket veto."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "lsr-filed",
+      "to": "in-committee",
+      "causes": ["decision"]
+    },
+    {
+      "from": "in-committee",
+      "to": "retained",
+      "causes": ["decision"]
+    },
+    {
+      "from": "in-committee",
+      "to": "rereferred",
+      "causes": ["decision"]
+    },
+    {
+      "from": "retained",
+      "to": "on-calendar",
+      "causes": ["decision"]
+    },
+    {
+      "from": "rereferred",
+      "to": "on-calendar",
+      "causes": ["decision"]
+    },
+    {
+      "from": "in-committee",
+      "to": "on-calendar",
+      "causes": ["decision", "date"]
+    },
+    {
+      "from": "on-calendar",
+      "to": "on-floor",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "laid-on-table",
+      "causes": ["decision"]
+    },
+    {
+      "from": "laid-on-table",
+      "to": "on-floor",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "second-committee",
+      "causes": ["rule"]
+    },
+    {
+      "from": "second-committee",
+      "to": "on-calendar",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "sent-other-chamber",
+      "causes": ["decision"]
+    },
+    {
+      "from": "sent-other-chamber",
+      "to": "in-committee",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "awaiting-concurrence",
+      "causes": ["decision"]
+    },
+    {
+      "from": "awaiting-concurrence",
+      "to": "conference-requested",
+      "causes": ["decision"]
+    },
+    {
+      "from": "conference-requested",
+      "to": "conference",
+      "causes": ["decision"]
+    },
+    {
+      "from": "conference",
+      "to": "conference-report-filed",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "enrolling",
+      "causes": ["decision"]
+    },
+    {
+      "from": "awaiting-concurrence",
+      "to": "enrolling",
+      "causes": ["decision"]
+    },
+    {
+      "from": "conference-report-filed",
+      "to": "enrolling",
+      "causes": ["decision"]
+    },
+    {
+      "from": "enrolling",
+      "to": "before-governor",
+      "causes": ["decision"]
+    },
+    {
+      "from": "before-governor",
+      "to": "law",
+      "causes": ["decision", "date"]
+    },
+    {
+      "from": "before-governor",
+      "to": "vetoed",
+      "causes": ["decision"]
+    },
+    {
+      "from": "vetoed",
+      "to": "law",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "itl",
+      "causes": ["decision"]
+    },
+    {
+      "from": "on-floor",
+      "to": "interim-study",
+      "causes": ["decision"]
+    },
+    {
+      "from": "laid-on-table",
+      "to": "other-dead",
+      "causes": ["date"]
+    },
+    {
+      "from": "conference",
+      "to": "other-dead",
+      "causes": ["date"]
+    },
+    {
+      "from": "vetoed",
+      "to": "other-dead",
+      "causes": ["decision"]
+    }
+  ],
+  "clocks": [
+    {
+      "id": "filing-windows",
+      "name": "Filing windows",
+      "description": "Windows for drafting requests, set each year.",
+      "rule": "HR 36, SR 3-3"
+    },
+    {
+      "id": "report-and-act",
+      "name": "Report and act",
+      "description": "Each chamber sets a last day to report for committees and a last day to act a week later. A House bill not reported in time is put on the calendar without recommendation.",
+      "rule": "HR 66, SR 7-1, HR 51"
+    },
+    {
+      "id": "crossover",
+      "name": "Crossover",
+      "description": "The last day for a chamber to act on its own bills."
+    },
+    {
+      "id": "conference-deadlines",
+      "name": "Conference deadlines",
+      "description": "Last day to form committees, to sign reports (4 p.m.) and to act on them."
+    },
+    {
+      "id": "carry-over",
+      "name": "Carry-over",
+      "description": "Only retained and rereferred bills cross from year one to year two."
+    },
+    {
+      "id": "session-end",
+      "name": "End of the annual session",
+      "description": "Tabled bills die in the House in both years. Nothing appears to carry across the biennium."
+    },
+    {
+      "id": "governor-five-days",
+      "name": "The Governor's five days",
+      "description": "Five days, Sundays excepted.",
+      "rule": "Part II art. 44"
+    },
+    {
+      "id": "hearing-notice",
+      "name": "Hearing notice",
+      "description": "Three days in the House, four in the Senate.",
+      "rule": "HR 44, SR 4-1"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/house/aboutthehouse/houseRules.pdf"
+    },
+    {
+      "uri": "https://gc.nh.gov/senate/about_senate/senate_rules.pdf"
+    }
+  ]
+}

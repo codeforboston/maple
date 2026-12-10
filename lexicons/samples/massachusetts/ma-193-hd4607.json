@@ -1,0 +1,51 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "An Act modernizing firearm laws",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "HD4607",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "docket"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Michael S. Day",
+      "role": "primary",
+      "memberId": "MSD1"
+    }
+  ],
+  "petition": "By Representative Day of Stoneham, a petition (subject to Joint Rule 12) of Michael S. Day for legislation to further regulate firearms.  The Judiciary.",
+  "events": [
+    {
+      "date": "2023-10-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "Referred to the committee on House Rules",
+      "cause": "date",
+      "places": [
+        {
+          "place": "late-file-gate",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house-rules"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "No further action taken",
+      "cause": "date",
+      "places": [
+        {
+          "place": "dead-at-dissolution"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/HD4607"
+    }
+  ]
+}

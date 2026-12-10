@@ -1,0 +1,5 @@
+{
+  "$type": "org.mapletestimony.ple.sittingPeriod",
+  "name": "2022-2026 term of City Council",
+  "procedure": "at://did:web:samples.invalid/org.mapletestimony.ple.procedure/to-procedure"
+}
