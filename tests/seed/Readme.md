@@ -13,4 +13,4 @@ The integration tests run against the emulator suite, with some existing applica
 
 3. The test accounts (`test@example.com`, `test2@`–`test4@example.com` as `Test User 1`–`Test User 4`, and `testadmin@example.com` as `Test Admin`, all with password `password`) live in `auth_export/accounts.json`; edit that file by hand. Their profiles, with matching full names, are in the Firestore export.
 4. Run `yarn seed` once
-5. Run `yarn export-test-data --force`, then restore auth, which the export skips and `--force` deletes: `git checkout -- tests/integration/exportedTestData/auth_export tests/integration/exportedTestData/firebase-export-metadata.json`
+5. Run `yarn export-test-data --force`. The export skips auth and `--force` replaces the whole directory, which also rewrites unchanged storage files under new names, so restore auth, and storage unless you changed it: `git checkout -- tests/integration/exportedTestData/auth_export tests/integration/exportedTestData/storage_export tests/integration/exportedTestData/firebase-export-metadata.json && git clean -fd tests/integration/exportedTestData/storage_export`
