@@ -14,6 +14,15 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// The profiles the reader can see, as the profile rules decide; each name
+// links to one of these.
+const mockVisible = new Set<string>()
+jest.mock("components/db", () => ({
+  usePublicProfile: (uid?: string) => ({
+    result: uid && mockVisible.has(uid) ? { uid } : undefined
+  })
+}))
+
 // The actions reach for the store and the report API; the feed does not.
 jest.mock("./Kebab", () => ({ Kebab: () => null }))
 jest.mock("./EntryModal", () => ({ EntryModal: () => null }))
@@ -470,6 +479,28 @@ describe("PublicInput", () => {
       const cards = topCards()
       expect(cards[0]).toHaveTextContent("Author 3")
       expect(within(cards[0]).getByText("input.you")).toBeInTheDocument()
+    })
+  })
+
+  describe("names linked to profiles", () => {
+    afterEach(() => mockVisible.clear())
+    const link = (name: string) => screen.queryByRole("link", { name })
+
+    it("links an input's author where the reader can see their profile", () => {
+      mockVisible.add("u1")
+      mount([entry(1), entry(2)])
+      expect(link("Author 1")).toHaveAttribute("href", "/profile?id=u1")
+      expect(link("Author 2")).not.toBeInTheDocument()
+      expect(screen.getByText("Author 2")).toBeInTheDocument()
+    })
+
+    it("links a cosigner under the input, and the input's author", () => {
+      mockVisible.add("u1").add("u2")
+      mount([entry(1), cosignOf(2, 1), cosignOf(3, 1)])
+      expect(link("Author 1")).toHaveAttribute("href", "/profile?id=u1")
+      expect(link("Author 2")).toHaveAttribute("href", "/profile?id=u2")
+      expect(link("Author 3")).not.toBeInTheDocument()
+      expect(screen.getByText("Author 3")).toBeInTheDocument()
     })
   })
 })

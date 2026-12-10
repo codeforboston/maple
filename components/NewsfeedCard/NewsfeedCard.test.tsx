@@ -29,6 +29,15 @@ jest.mock("components/links", () => ({
   )
 }))
 
+// The profiles the reader can see, as the profile rules decide.
+const mockVisible = new Set<string>()
+jest.mock("components/db", () => ({
+  ...jest.requireActual("components/db"),
+  usePublicProfile: (uid?: string) => ({
+    result: uid && mockVisible.has(uid) ? { uid } : undefined
+  })
+}))
+
 // jsdom has no matchMedia; the testimony bodies ask it for the phone layout
 beforeAll(() => {
   window.matchMedia = jest.fn().mockReturnValue({
@@ -216,5 +225,26 @@ describe("NewsfeedCard", () => {
     expect(
       document.querySelector("img[src='/thumbs-endorse.svg']")
     ).not.toBeNull()
+  })
+
+  describe("the author's name", () => {
+    afterEach(() => mockVisible.clear())
+
+    it("links to the profile where the reader can see it", () => {
+      mockVisible.add("author1")
+      render(<NewsfeedCard {...testimony} />)
+      expect(screen.getByRole("link", { name: "Alice" })).toHaveAttribute(
+        "href",
+        "/profile?id=author1"
+      )
+    })
+
+    it("is plain for a private author", () => {
+      render(<NewsfeedCard {...testimony} />)
+      expect(screen.getByText("Alice")).toBeInTheDocument()
+      expect(
+        screen.queryByRole("link", { name: "Alice" })
+      ).not.toBeInTheDocument()
+    })
   })
 })
