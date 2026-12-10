@@ -10,6 +10,7 @@ import { flags } from "./featureFlags"
 
 import {
   Avatar,
+  NavbarLinkAskMaple,
   NavbarLinkBallotQuestions,
   NavbarLinkConferences,
   DESKTOP_NAV_ITEM_CLASS,
@@ -123,6 +124,9 @@ const MobileNav: React.FC<{
         <NavbarLinkTestimony handleClick={closeNav} />
         {flags().lobbyingTable ? (
           <NavbarLinkLobbying handleClick={closeNav} />
+        ) : null}
+        {flags().askMaple ? (
+          <NavbarLinkAskMaple handleClick={closeNav} />
         ) : null}
         {authenticated ? <NavbarLinkNewsfeed handleClick={closeNav} /> : <></>}
         <NavDropdown className={"navLink-primary"} title={t("learn")}>
@@ -396,6 +400,12 @@ const DesktopNav: React.FC<{
                   ) : null}
                 </Dropdown.Menu>
               </Dropdown>
+            </div>
+          ) : null}
+
+          {flags().askMaple ? (
+            <div className="align-self-center">
+              <NavbarLinkAskMaple />
             </div>
           ) : null}
 
