@@ -163,6 +163,7 @@ export function PublicInput({
   const {
     opened,
     openedView,
+    pickedCosign,
     popupListOpen,
     setPopupListOpen,
     setOpened,
@@ -289,9 +290,12 @@ export function PublicInput({
           onOpen={() => setOpened(x, "cosigns")}
         />
       )
-    // Shown to start, and hidden on mobile, where they would make the cards
-    // long; flipped either way by the floor's toggle.
-    const open = !mobile !== flipped.has(x.id)
+    // On a card someone has cosigned (by its tally, or its cosigns here while
+    // the tally catches up), shown to start, and hidden on mobile, where they
+    // would make the cards long; flipped either way by the floor's toggle. A
+    // card no one has cosigned opens nothing.
+    const cosignedHere = banded || cosigns.length > 0
+    const open = cosignedHere && !mobile !== flipped.has(x.id)
     const flip = () =>
       setFlipped(was => {
         const next = new Set(was)
@@ -328,7 +332,7 @@ export function PublicInput({
                     onToggle={flip}
                     cosigners={cosigners}
                     mine={mine}
-                    onPeople={() => setOpened(x, "cosigns")}
+                    onDetails={() => setOpened(x)}
                   />
                 )
               : undefined
@@ -359,22 +363,35 @@ export function PublicInput({
   }
 
   // The opened entry's card in the popup: the feed's card without its strip,
-  // its words whole, its cosigns with input hidden to start, its menus over
-  // the popup. Its counts take the reader to the Who Cosigned tab.
+  // its words whole, its cosigns hidden to start, its menus over the popup.
+  // Its counts take the reader to the Who Cosigned tab.
   const popupCard = (
     x: ConferenceTestimony,
     cosigns: ConferenceTestimony[]
   ) => {
     const cosigned = !!x.cosignCount && !x.cosignOfId
-    // Only the cosigns with input, whatever the feed's filter: the Who
-    // Cosigned tab lists everyone.
+    // As the feed hangs them (card): whatever the feed's filter, the cosigns
+    // with input each a row, and those without in one row of their own,
+    // placed among the rows by its newest date, which opens the Who Cosigned
+    // tab.
     const listed = cosigns.filter(c => c.content)
+    const wordless = cosigns.filter(c => !c.content)
+    const also = (wide: boolean) =>
+      wordless.length > 0 && (
+        <WordlessCount
+          cosigns={wordless}
+          mine={mine}
+          wide={wide}
+          onOpen={() => setOpenedView("cosigns")}
+        />
+      )
     return (
       <Entry
         testimony={x}
         own={x === mine}
         fullBody
         bare
+        lexend
         onOpen={openFromPopup}
         floor={
           cosigned
@@ -384,17 +401,16 @@ export function PublicInput({
                   open={popupListOpen}
                   onToggle={() => setPopupListOpen(was => !was)}
                   cosigners={items.filter(c => c.cosignOfId === x.id)}
-                  onPeople={() => setOpenedView("cosigns")}
                   tips={false}
                 />
               )
             : undefined
         }
-        actions={<Kebab testimony={x} raised beforeEdit={closeOpened} />}
+        actions={<Kebab testimony={x} raised post beforeEdit={closeOpened} />}
       >
         {wide =>
           popupListOpen &&
-          (listed.length > 0 ? (
+          (cosigns.length > 0 ? (
             // Hung under the card's words as in the feed, without "cosigned
             // this position."
             <CosignList
@@ -403,6 +419,8 @@ export function PublicInput({
               wide={wide}
               anchored={false}
               unnamed
+              summary={also(wide)}
+              summaryAt={wordless[0]?.publishedAt.toDate()}
               actions={c => (
                 <Kebab testimony={c} raised beforeEdit={closeOpened} />
               )}
@@ -483,6 +501,7 @@ export function PublicInput({
           mine={mine}
           view={openedView}
           onView={setOpenedView}
+          pickedCosign={pickedCosign}
           onOpen={openFromPopup}
           onBack={backInPopup}
           card={popupCard(

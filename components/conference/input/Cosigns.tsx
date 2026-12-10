@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from "react"
+import { ReactNode, useEffect, useRef, useState } from "react"
 import { useTranslation } from "next-i18next"
 import styled, { css } from "styled-components"
 import { TABS_H } from "../ConferenceTabs"
@@ -8,6 +8,7 @@ import { MOBILE_LAYOUT } from "../styles"
 import { Pill, useCosign } from "./CosignButton"
 import {
   AccountMark,
+  Card,
   Disc,
   Entry,
   FiledOn,
@@ -284,14 +285,9 @@ const Kind = styled.button`
   background: none;
   font: inherit;
   color: inherit;
-
-  /* Shaded under the pointer, where the names over it show (PeopleTip). */
-  @media (hover: hover) {
-    &:enabled:hover {
-      background: ${wash.default};
-      color: ${ink.strong};
-    }
-  }
+  /* Not a way anywhere: the names show over it (PeopleTip), on hover or, on
+     a touch screen, a tap. */
+  cursor: default;
 
   @media ${MOBILE_LAYOUT} {
     &::after {
@@ -363,28 +359,20 @@ export const YouTag = styled.span`
   vertical-align: middle;
 `
 
-/** A count of one kind of cosigner, and on a device that hovers, the names
- * behind it in a note over it (PeopleTip). */
+/** A count of one kind of cosigner, and the names behind it in a note over
+ * it (PeopleTip). */
 const PeopleSpot = styled.span`
   position: relative;
   display: flex;
-
-  /* The count stays shaded while the pointer is on its note. */
-  @media (hover: hover) {
-    &:hover > ${Kind}:enabled {
-      background: ${wash.default};
-      color: ${ink.strong};
-    }
-  }
 `
 
 /** Over a count, while the pointer is on it or on the note, or it has
- * focus: who it counts, the reader's own first, by name, so they needn't
- * open the popup to see. Above the count, or under it where the bars pinned
- * at the top would cover it (data-down, People). A white card on a faint
- * edge, as the site's other notes, under those bars (z 12), as the menus
- * are. Laid out while hidden, so its height can be read. Not on a touch
- * screen, where a tap on the count opens the popup. */
+ * keyboard focus, or on a touch screen once the count is tapped (data-open, People):
+ * who it counts, the reader's own first, by name, so they needn't open the
+ * popup to see. Above the count, or under it where the bars pinned at the
+ * top would cover it (data-down, People). A white card on a faint edge, as
+ * the site's other notes, under those bars (z 12), as the menus are. Laid
+ * out while hidden, so its height can be read. */
 const PeopleTip = styled.span`
   position: absolute;
   bottom: calc(100% + 8px);
@@ -422,14 +410,22 @@ const PeopleTip = styled.span`
     top: auto;
     bottom: 100%;
   }
+  /* Focus from the keyboard only, so a click doesn't leave it open once the
+     pointer has gone. */
   @media (hover: hover) {
     ${PeopleSpot}:hover &,
-    ${PeopleSpot}:focus-within & {
+    ${PeopleSpot}:has(:focus-visible) & {
       visibility: visible;
     }
   }
+  /* On a touch screen, not laid out at all until a tap opens it, so it
+     can't widen the page while unseen. */
   @media (hover: none) {
     display: none;
+    ${PeopleSpot}[data-open] & {
+      display: block;
+      visibility: visible;
+    }
   }
 `
 
@@ -492,21 +488,19 @@ function TipBody({
   )
 }
 
-/** How many of one kind cosigned: its icon and number, a pill that opens
- * who cosigned, the popup's Who Cosigned; on a device that hovers, who, in
- * a note over it (PeopleTip), where the floor offers one. */
+/** How many of one kind cosigned: its icon and number, and who, in a note
+ * over it (PeopleTip) where the floor offers one: on hover, or on a touch
+ * screen a tap, which a tap anywhere else puts away. */
 function People({
   type,
   people,
   mine,
-  onOpen,
   tip: withTip = true
 }: {
   type: "individual" | "organization"
   people: ConferenceTestimony[]
   mine?: ConferenceTestimony
-  onOpen?: () => void
-  /** The names over the count on hover (PeopleTip). */
+  /** The names over the count (PeopleTip). */
   tip?: boolean
 }) {
   const { t } = useTranslation("conferences")
@@ -521,6 +515,9 @@ function People({
   const spot = useRef<HTMLSpanElement>(null)
   const tip = useRef<HTMLSpanElement>(null)
   const [down, setDown] = useState(false)
+  // How far left of the count it starts, where starting at it would run it
+  // past the window's right edge: 16px short of that edge.
+  const [shift, setShift] = useState(0)
   const place = () => {
     const s = spot.current
     const n = tip.current
@@ -529,11 +526,43 @@ function People({
     const bars = card
       ? parseFloat(getComputedStyle(card).scrollMarginTop) - 24
       : 0
-    setDown(s.getBoundingClientRect().top - 8 - n.offsetHeight < bars)
+    const box = s.getBoundingClientRect()
+    setDown(box.top - 8 - n.offsetHeight < bars)
+    const past =
+      box.left + n.offsetWidth - (document.documentElement.clientWidth - 16)
+    setShift(Math.max(0, past))
   }
+  // Open on a touch screen, from a tap on the count until a tap elsewhere;
+  // placed once open, as it isn't laid out before (PeopleTip).
+  const [tapped, setTapped] = useState(false)
+  const touch = useRef(false)
+  useEffect(() => {
+    if (!tapped) return
+    place()
+    const away = (e: PointerEvent) => {
+      if (!spot.current?.contains(e.target as Node)) setTapped(false)
+    }
+    document.addEventListener("pointerdown", away)
+    return () => document.removeEventListener("pointerdown", away)
+  }, [tapped])
   return (
-    <PeopleSpot ref={spot} onPointerEnter={place} onFocus={place}>
-      <Kind type="button" disabled={!onOpen} onClick={onOpen}>
+    <PeopleSpot
+      ref={spot}
+      onPointerEnter={place}
+      onFocus={place}
+      data-open={tapped || undefined}
+    >
+      <Kind
+        as={withTip ? "button" : "span"}
+        type={withTip ? "button" : undefined}
+        onPointerDown={(e: React.PointerEvent) => {
+          touch.current = e.pointerType === "touch"
+        }}
+        onClick={() => {
+          if (!withTip || !touch.current) return
+          setTapped(was => !was)
+        }}
+      >
         {type === "individual" ? (
           <TypeIcon type="individual" size={16} />
         ) : (
@@ -543,7 +572,11 @@ function People({
         <Word>{t(key, { count: people.length })}</Word>
       </Kind>
       {withTip && (
-        <PeopleTip ref={tip} data-down={down || undefined}>
+        <PeopleTip
+          ref={tip}
+          data-down={down || undefined}
+          style={shift ? { left: -shift } : undefined}
+        >
           <TipBody type={type} people={people} mine={mine} />
         </PeopleTip>
       )}
@@ -763,6 +796,38 @@ export function WordlessCount({
   )
 }
 
+/** The way into the card's View submission, after the counts: shown while
+ * the pointer is on the card but not on the cosigns under it (marked
+ * data-hung), or while it has the keyboard's focus, its room kept the rest
+ * of the time so nothing moves. Not on a touch screen, which has no hover;
+ * the card's menu has View Submission there. */
+const Details = styled.button`
+  margin-left: 13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  color: ${ink.mid};
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+
+  ${Card}:hover:not(:has([data-hung]:hover)) &,
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  &:hover {
+    color: ${ink.strong};
+  }
+  @media (hover: none) {
+    display: none;
+  }
+`
+
 /** The card's floor: how many of each kind cosigned, which opens everyone
  * who did, and the way to show or hide the cosigns under the card (at the
  * right, or on mobile first, Collapse). */
@@ -772,7 +837,7 @@ export function Floor({
   onToggle,
   cosigners = [],
   mine,
-  onPeople,
+  onDetails,
   tips = true
 }: {
   /** The card is wide (Entry's `wide`). */
@@ -784,11 +849,10 @@ export function Floor({
   cosigners?: ConferenceTestimony[]
   /** The reader's own filing, first in the names it is among (People). */
   mine?: ConferenceTestimony
-  /** Opens everyone who cosigned, from a kind's count (People), in the
-   * popup's Who Cosigned. */
-  onPeople?: () => void
-  /** The names over a kind's count on hover (PeopleTip). False in the
-   * popup, whose Who Cosigned tab lists them. */
+  /** Opens the card in the popup (View Details); none in the popup. */
+  onDetails?: () => void
+  /** The names over a kind's count (PeopleTip). False in the popup, whose
+   * Who Cosigned tab lists them. */
   tips?: boolean
 }) {
   const { t } = useTranslation("conferences")
@@ -808,7 +872,6 @@ export function Floor({
                 type="individual"
                 people={individuals}
                 mine={mine}
-                onOpen={onPeople}
                 tip={tips}
               />
             )}
@@ -817,11 +880,15 @@ export function Floor({
                 type="organization"
                 people={organizations}
                 mine={mine}
-                onOpen={onPeople}
                 tip={tips}
               />
             )}
           </Kinds>
+        )}
+        {onDetails && (
+          <Details type="button" onClick={onDetails}>
+            {t("input.view_details")}
+          </Details>
         )}
       </Count>
       {onToggle && (
@@ -930,7 +997,7 @@ export const CosignDisc = styled(Disc)`
 export function NoInput({ wide }: { wide: boolean }) {
   const { t } = useTranslation("conferences")
   return (
-    <List $wide={wide}>
+    <List $wide={wide} data-hung>
       <NoWords $small={!wide}>{t("input.no_cosign_input")}</NoWords>
     </List>
   )
@@ -1000,7 +1067,7 @@ export function CosignList({
     )
   }
   return (
-    <List $wide={wide}>
+    <List $wide={wide} data-hung>
       <Rows $wide={wide}>{rows}</Rows>
     </List>
   )

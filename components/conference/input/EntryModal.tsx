@@ -1,27 +1,33 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState
+} from "react"
 import { createPortal } from "react-dom"
 import { Trans, useTranslation } from "next-i18next"
+import { Internal, maple } from "components/links"
 import styled from "styled-components"
 import { ConferenceTestimony, Testimony } from "components/db"
 import { dbService } from "components/db/api"
-import { Internal, maple } from "components/links"
 import { MOBILE_LAYOUT } from "../styles"
 import { useInputContext } from "./context"
-import { useCosign } from "./CosignButton"
-import { Kebab, useReport } from "./Kebab"
-import { useToggleFollow } from "./useToggleFollow"
+import { ActionTip, Kebab, PostAction, usePostActions } from "./Kebab"
 import { useLockedScroll } from "./useLockedScroll"
 import { Close } from "./Close"
 import { PersonRow, SmallDisc, YouTag } from "./Cosigns"
-import { FiledOn, filedOn } from "./Entry"
+import { Entry, FiledOn, filedOn } from "./Entry"
 import { TypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { ChevronLeft, X } from "./icons"
-import { brand, ink, line, wash } from "./tokens"
+import Select from "react-select"
+import { brand, ink, line, positive, wash } from "./tokens"
 
 /** Which of the popup's tabs is shown: the entry itself, or who cosigned
  * it. */
-export type EntryView = "input" | "cosigns"
+export type EntryView = "input" | "cosigns" | "cosigns3"
 
 /** A kind of cosigner, a column each on the Who Cosigned tab. */
 type CosignerGroup = "individual" | "organization"
@@ -66,44 +72,79 @@ const Dialog = styled.div`
 `
 
 /** The popup's title and its way out, and under them its tabs (Tabs), held
- * at the top as the rest scrolls. */
+ * at the top as the rest scrolls. 20px under the tabs' line, more than the
+ * 16px between the things on a tab, so the tabs stand apart from what they
+ * show. The X, and the back chevron where there is one, kept to the top,
+ * so a title that wraps, as on a phone, runs on below them rather than
+ * pulling them down to its middle. */
 const Header = styled.div`
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 20px 20px 12px;
+  padding: 20px;
   background: var(--maple-surface-page);
   @media (min-width: 950px) {
     border-radius: 12px 12px 0 0;
+  }
+
+  /* On a phone, the X on a line of its own at the top, at the right, and
+     the title under it across the width (Title, Tabs). */
+  @media (max-width: 575.98px) {
+    > button:last-of-type {
+      margin-left: auto;
+    }
   }
 `
 
 /** Between the entry and who cosigned it, under the title, on their own
  * line, a hairline under them, the one shown underlined in MAPLE blue, as
- * the conference page's tabs are. In Lexend, as the popup's labels. */
+ * the conference page's tabs are. In Lexend, as the popup's labels. 24px
+ * under the title's line (the Header's 12px gap and 12px more), so the title
+ * and the tabs read as separate rows. */
 const Tabs = styled.div`
   display: flex;
   flex-basis: 100%;
   gap: 24px;
-  margin-top: 4px;
-  border-bottom: 1px solid ${line.default};
+  margin-top: 12px;
+  /* The hairline drawn inside the row, under the tabs, so the one shown can
+     lay its rule over it without reaching outside the row, which scrolls. */
+  box-shadow: inset 0 -1px 0 ${line.default};
+
+  /* Where the tabs don't fit, as on a phone, the row scrolls sideways
+     rather than wrapping each tab, as the conference page's tabs do
+     (ConferenceTabs), with no bar showing. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* On a phone, out to the popup's edges over the header's 20px sides, so a
+     tab cut off at the edge shows there is more to scroll to. */
+  @media (max-width: 575.98px) {
+    order: 2;
+    margin-right: -20px;
+    margin-left: -20px;
+    padding: 0 20px;
+  }
 `
 
 const Tab = styled.button`
   display: inline-flex;
+  flex-shrink: 0;
   align-items: baseline;
   gap: 6px;
-  margin-bottom: -1px;
   padding: 4px 2px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   font-family: var(--maple-font-heading);
   font-size: 0.875rem;
+  white-space: nowrap;
   color: ${ink.mid};
 
   &:hover {
@@ -121,6 +162,38 @@ const TabCount = styled.span`
   color: ${ink.faint};
 `
 
+/** A cosign's card on the Cosigners' Posts tab, on the testimony card's edge
+ * (Main); the card pads itself. */
+const Original = styled.div`
+  min-width: 0;
+  background: var(--maple-surface-base);
+  border: 1px solid ${line.default};
+  border-radius: 3px;
+`
+
+/** A cosign picked on the Cosigners' Posts tab, in the Testimony tab's
+ * columns (Columns, Main): its card at least 600px, and beside it from
+ * 950px its Side at the Testimony tab's 300px, which below that joins the
+ * column, the Actions over the card. */
+const Solo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > ${Original} {
+    flex: none;
+  }
+  @media (min-width: 950px) {
+    flex-direction: row;
+
+    > ${Original} {
+      flex: 1;
+      align-self: flex-start;
+      min-width: 600px;
+    }
+  }
+`
+
 /** The Who Cosigned tab: individuals on the left and organizations on the
  * right, a column each (Cosigners); one under the other on a narrower
  * screen. A kind no one cosigned as has no column, and the other keeps its
@@ -136,12 +209,131 @@ const CosignsBody = styled.div`
   }
 `
 
-const Title = styled.p`
+/** The Cosigners' Posts tab: its search, and under it the cosign picked in
+ * it, if any. */
+const PostsBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 20px 20px;
+`
+
+/** Whose post is showing, over it: "Name's Post". In Lexend, as the
+ * popup's titles are. */
+const PostTitle = styled.p`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: ${ink.strong};
+`
+
+/** The search, set by its class names (classNamePrefix "cosign-search"),
+ * as the search pages' sort menu is set (search/SortBy.tsx): a white field on a light
+ * edge, squared at 3px, in Nunito, MAPLE blue round it while typed in; in
+ * its list, the name the arrows or pointer are on washed, the picked one in
+ * MAPLE blue and bold. Across the tab. */
+const SearchBox = styled.div`
+  position: relative;
+  font-family: var(--maple-font-body);
+  font-size: 0.875rem;
+
+  .cosign-search__control {
+    min-height: 38px;
+    border-color: ${line.default};
+    border-radius: 3px;
+    box-shadow: none;
+  }
+  .cosign-search__control:hover {
+    border-color: ${line.default};
+  }
+  .cosign-search__control--is-focused,
+  .cosign-search__control--is-focused:hover {
+    border-color: ${brand.fill};
+  }
+  .cosign-search__placeholder {
+    color: ${ink.mid};
+  }
+  .cosign-search__option {
+    background: none;
+    color: ${ink.strong};
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cosign-search__option--is-selected {
+    color: ${brand.fill};
+    font-weight: 600;
+  }
+  .cosign-search__option--is-focused {
+    background: ${wash.default};
+  }
+`
+
+/** A name offered by the search: their kind's icon, the name, and YOU on
+ * the reader's own. */
+const OptionRow = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  svg {
+    flex-shrink: 0;
+    color: ${ink.mid};
+  }
+`
+
+/** The title and, under it, the subtitle (Subtitle). On a phone, under the
+ * X, on a line of its own across the width, the tabs after it (Header). */
+const TitleBlock = styled.div`
   flex: 1;
   min-width: 0;
+
+  @media (max-width: 575.98px) {
+    flex-basis: 100%;
+    order: 1;
+  }
+`
+
+/** The committee and its bills: "Conference Committee on Subject (S.1 ·
+ * H.2)". */
+const Title = styled.p`
   margin: 0;
   font-size: 1.25rem;
+  font-weight: 400;
   color: ${ink.strong};
+  /* Where it wraps, as on a phone, its lines evened out rather than one
+     word left alone on the last. */
+  text-wrap: balance;
+
+  /* A step down on a phone, where the card's own text steps down (Entry),
+     so the title takes fewer lines. */
+  @media (max-width: 450px) {
+    font-size: 1.125rem;
+  }
+`
+
+/** The committee's name in the title, to its page: MAPLE's brand blue,
+ * bolder than the title, a thin line a little under it. */
+const TitleLink = styled(Internal)`
+  color: var(--maple-brand-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+`
+
+/** Who filed it and their position written out, under the title: "From
+ * Name: Pass the Senate version", in one grey, Nunito, medium, at the size
+ * of a card's words and more, so it reads as the second line of the title
+ * rather than a note under it. The chip is the card's. */
+const Subtitle = styled.p`
+  margin: 4px 0 0;
+  font-family: var(--maple-font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: ${ink.mid};
 `
 
 const Columns = styled.div`
@@ -157,14 +349,15 @@ const Columns = styled.div`
   }
 `
 
-/** The testimony card, on a light edge as the Who Cosigned boxes are. Ends
- * where its content ends instead of stretching to fill the popup. */
+/** The testimony card, on a light edge and squared as the Who Cosigned boxes
+ * are (Cosigners). Ends where its content ends instead of stretching to fill
+ * the popup. */
 const Main = styled.div`
   flex: none;
   min-width: 0;
   background: var(--maple-surface-base);
   border: 1px solid ${line.default};
-  border-radius: 8px;
+  border-radius: 3px;
 
   @media (min-width: 950px) {
     flex: 1;
@@ -192,30 +385,27 @@ const Side = styled.div<{ $narrow?: boolean }>`
     width: ${({ $narrow }) => ($narrow ? "200px" : "300px")};
   }
 
-  /* On mobile, only the revision history, where there is one: the card's
-     menu has the actions, and the Who Cosigned tab the cosigners. */
-  @media ${MOBILE_LAYOUT} {
-    > [data-wide-only] {
-      display: none;
-    }
-    &:not(:has(> :not([data-wide-only]))) {
-      display: none;
-    }
+  /* Stacked, below 950px, its cards join the column the card is in
+     (Columns): the Actions over the card (ActionsCard), the rest under it. */
+  @media (max-width: 949.98px) {
+    display: contents;
   }
 `
 
 /** A white card beside the entry, as the Actions card is on the site, on
- * the light edge the testimony card has (Main). */
+ * the light edge and squared as the testimony card is (Main). */
 const Panel = styled.div`
   padding: 16px;
   background: var(--maple-surface-base);
   border: 1px solid ${line.default};
-  border-radius: 8px;
+  border-radius: 3px;
 `
 
 /** One of the Actions card's buttons, set as the site's are. */
 const Action = styled.button`
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
   padding: 6px 8px;
   border: 0;
@@ -225,16 +415,47 @@ const Action = styled.button`
   font-size: 0.8125rem;
   font-weight: 600;
   color: ${brand.fill};
-  &:hover {
+  /* Its icon first, as the three-dot menu's items have theirs (Kebab). */
+  svg {
+    flex-shrink: 0;
+  }
+  &:hover:not([aria-disabled="true"]) {
     background: ${wash.default};
+  }
+  /* One that can't be done here, as a private profile's View User: greyed
+     out, why shown over it on hover or focus (ActionTip). Marked, not
+     disabled, so a pointer or the keyboard can still reach it for that. */
+  &[aria-disabled="true"] {
+    position: relative;
+    color: ${ink.faint};
+    cursor: default;
+  }
+  /* Done already, as the reader's cosign: in ink, lighter, its check
+     green, as the menu has it (Kebab's Item). */
+  &[data-done] {
+    color: ${ink.strong};
+    font-weight: 400;
+  }
+  &[data-done] svg {
+    color: ${positive};
   }
 `
 
 /** The Actions card: its label, then its buttons down to its foot (no
- * padding there), its rounded corners trimming the last one's hover. */
+ * padding there), the last one's hover rounded to the card's corners
+ * (ActionGroup). Not clipped, so a tip over a button can reach past it
+ * (ActionTip). */
 const ActionsCard = styled(Panel)`
   padding-bottom: 0;
-  overflow: hidden;
+
+  /* Stacked, over the card rather than under it (Side). */
+  @media (max-width: 949.98px) {
+    order: -1;
+  }
+  /* Not on mobile, where the card's menu has its actions. */
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /** The Actions card's buttons joined as one group: out to the card's edges
@@ -247,6 +468,10 @@ const ActionGroup = styled.div`
     padding: 10px 16px;
     border-top: 1px solid ${line.default};
     border-radius: 0;
+  }
+  /* The last one's hover rounded as the card's foot is (Panel's 3px). */
+  > ${Action}:last-child {
+    border-radius: 0 0 2px 2px;
   }
   /* Inside the row, so the card's edge doesn't cut it. */
   > ${Action}:focus-visible {
@@ -411,6 +636,142 @@ const Label = styled.p`
   color: ${ink.mid};
 `
 
+/** What an entry's Actions card offers, the same as its three-dot menu
+ * (usePostActions), with its report's modal and copied link's toast; and
+ * every published version of it, newest first, the current one included.
+ * For the entry the popup opened and for a cosign picked on the Cosigners'
+ * Posts tab (PickedCosign) alike. The committee's page is the title's
+ * link. */
+function useEntrySide(testimony: ConferenceTestimony, onClose: () => void) {
+  const { items: actions, node } = usePostActions(testimony, {
+    beforeEdit: onClose,
+    post: true
+  })
+  const [versions, setVersions] = useState<Testimony[]>([])
+  useEffect(() => {
+    let live = true
+    dbService()
+      .getArchivedTestimony({
+        authorUid: testimony.authorUid,
+        billId: testimony.billId,
+        court: testimony.court,
+        conferenceId: testimony.conferenceId ?? undefined
+      })
+      .then(found => live && setVersions(found))
+      .catch(() => live && setVersions([]))
+    return () => {
+      live = false
+    }
+  }, [testimony])
+  return { actions, versions, node }
+}
+
+/** Beside an entry's card: its Actions, then what is given (the Latest
+ * Cosigns), then its revision history where it has been revised. There even
+ * when it holds none of these, its width kept, so the card beside it stays
+ * as wide as ever rather than taking the popup's whole width. */
+function SideColumn({
+  narrow,
+  actions,
+  versions,
+  node,
+  children
+}: {
+  /** A cosign's, as narrow as the site's Actions card is (Side). */
+  narrow: boolean
+  actions: PostAction[]
+  versions: Testimony[]
+  /** The report's modal and copied link's toast (usePostActions). */
+  node?: ReactNode
+  children?: ReactNode
+}) {
+  const { t } = useTranslation("conferences")
+  const tipId = useId()
+  return (
+    <Side $narrow={narrow}>
+      {node}
+      {actions.length > 0 && (
+        <ActionsCard>
+          <Label>{t("input.actions")}</Label>
+          <ActionGroup role="group" aria-label={t("input.actions")}>
+            {actions.map(({ id, label, icon, act, unavailable, done }) => (
+              <Action
+                key={id}
+                type="button"
+                onClick={act}
+                aria-disabled={unavailable || done ? true : undefined}
+                data-done={done ? "" : undefined}
+                aria-describedby={unavailable ? `${tipId}-${id}` : undefined}
+              >
+                {icon}
+                {label}
+                {unavailable && (
+                  <ActionTip id={`${tipId}-${id}`} aria-hidden>
+                    {unavailable}
+                  </ActionTip>
+                )}
+              </Action>
+            ))}
+          </ActionGroup>
+        </ActionsCard>
+      )}
+      {children}
+      {versions.length > 1 && (
+        <Panel>
+          <Label>{t("input.revision_history")}</Label>
+          <History>
+            {versions.map(v => (
+              <li key={v.version}>
+                <b>{t("input.revision_version", { version: v.version })}</b>{" "}
+                <FiledOn testimony={v} />
+                {v.editReason && <Reason>{v.editReason}</Reason>}
+              </li>
+            ))}
+          </History>
+        </Panel>
+      )}
+    </Side>
+  )
+}
+
+/** A cosign picked on the Cosigners' Posts tab, where a cosign is read: its
+ * card, and beside it its Actions and revision history (SideColumn), with
+ * its report's modal and toast. No View Position, the position it cosigns
+ * being the popup's own. */
+function PickedCosign({
+  cosign,
+  mine,
+  onClose
+}: {
+  cosign: ConferenceTestimony
+  mine?: ConferenceTestimony
+  onClose: () => void
+}) {
+  const { actions, versions, node } = useEntrySide(cosign, onClose)
+  return (
+    <Solo>
+      <Original>
+        <Entry
+          testimony={cosign}
+          own={cosign === mine}
+          bare
+          fullBody
+          plainParent
+          actions={
+            <Kebab testimony={cosign} raised post beforeEdit={onClose} />
+          }
+        />
+      </Original>
+      <SideColumn
+        narrow={false}
+        actions={actions}
+        versions={versions}
+        node={node}
+      />
+    </Solo>
+  )
+}
+
 /** An entry opened in place, whole. The card the reader pressed is the card
  * they get. */
 export function EntryModal({
@@ -422,7 +783,8 @@ export function EntryModal({
   onView,
   card,
   onOpen,
-  onBack
+  onBack,
+  pickedCosign
 }: {
   testimony: ConferenceTestimony
   onClose: () => void
@@ -443,13 +805,12 @@ export function EntryModal({
    * cosign's link to what it cosigns opens it; a chevron at the title's
    * left. */
   onBack?: () => void
+  /** One of its cosigns, opened as a cosign opens: picked on the
+   * Cosigners' Posts tab (useOpenedEntry). */
+  pickedCosign?: ConferenceTestimony
 }) {
   const { t } = useTranslation("conferences")
-  const { subject, onEdit, byId } = useInputContext()
-  // What a cosign cosigned, where it is here.
-  const parent = testimony.cosignOfId
-    ? byId.get(testimony.cosignOfId)
-    : undefined
+  const { subject, bills } = useInputContext()
   // Each kind someone cosigned as, individuals first, as a card's counts
   // are; the reader's own first in its kind.
   const groups = (["individual", "organization"] as const)
@@ -464,6 +825,14 @@ export function EntryModal({
       }
     })
     .filter(g => g.people.length > 0)
+  // The one cosign picked in the Cosigners' Posts tab's search; none until
+  // someone is, or until a cosign is opened, which picks it.
+  const pickedId = pickedCosign?.id
+  const [filterId, setFilterId] = useState(pickedId)
+  useEffect(() => {
+    if (pickedId) setFilterId(pickedId)
+  }, [pickedId])
+  const picked3 = cosigns.find(c => c.id === filterId)
   const tabbed = cosigns.length > 0
   const shown: EntryView = tabbed ? view : "input"
   // Each tab, and each entry opened in the popup, from its top.
@@ -471,78 +840,7 @@ export function EntryModal({
   useEffect(() => {
     if (dialog.current) dialog.current.scrollTop = 0
   }, [shown, testimony])
-  // Not offered to a reader who has cosigned it already.
-  const cosign = useCosign(testimony)
-  const cosigned = mine?.cosignOfId === testimony.id
-  // A cosign with no words of its own has nothing to report.
-  const wordless = !!testimony.cosignOfId && !testimony.content
-  const report = useReport(testimony)
-  const { following, toggle: toggleFollow } = useToggleFollow(
-    testimony.authorUid
-  )
-  // What the Actions card offers, in its order; with none, no card.
-  const actions: { id: string; label: string; act: () => void }[] = []
-  // Cosign closes the popup first, so the cosign panel isn't left under it.
-  if (cosign && !cosigned)
-    actions.push({
-      id: "cosign",
-      label: t("input.cosign_this"),
-      act: () => {
-        onClose()
-        cosign()
-      }
-    })
-  // The reader's own, while the conference takes input; closing the popup
-  // first, so the panel isn't left under it.
-  if (report.own && onEdit)
-    actions.push({
-      id: "edit",
-      label: t("input.edit"),
-      act: () => {
-        onClose()
-        onEdit()
-      }
-    })
-  if (!report.own)
-    actions.push({
-      id: "follow",
-      label: t(following ? "input.unfollow_account" : "input.follow_account"),
-      act: toggleFollow
-    })
-  if (!wordless)
-    actions.push({ id: "report", label: t("input.report"), act: report.start })
-  // On a cosign, what it cosigned, and everyone who cosigned that, in the
-  // popup's place.
-  if (parent && onOpen)
-    actions.push(
-      {
-        id: "position",
-        label: t("input.view_position"),
-        act: () => onOpen(parent)
-      },
-      {
-        id: "cosigns",
-        label: t("input.view_all_cosigns"),
-        act: () => onOpen(parent, "cosigns")
-      }
-    )
-  // Every published version, newest first, the current one included.
-  const [versions, setVersions] = useState<Testimony[]>([])
-  useEffect(() => {
-    let live = true
-    dbService()
-      .getArchivedTestimony({
-        authorUid: testimony.authorUid,
-        billId: testimony.billId,
-        court: testimony.court,
-        conferenceId: testimony.conferenceId ?? undefined
-      })
-      .then(found => live && setVersions(found))
-      .catch(() => live && setVersions([]))
-    return () => {
-      live = false
-    }
-  }, [testimony])
+  const { actions, versions, node } = useEntrySide(testimony, onClose)
 
   const escape = useCallback(
     (e: KeyboardEvent) => e.key === "Escape" && onClose(),
@@ -553,6 +851,30 @@ export function EntryModal({
     return () => document.removeEventListener("keydown", escape)
   }, [escape])
   useLockedScroll(true)
+
+  /** Everyone of one kind, a row each (PersonRow), as the Who Cosigned tab
+   * lists them. */
+  const peopleList = (people: ConferenceTestimony[]) => (
+    <People>
+      {people.map(c => (
+        <li key={`${c.authorUid}-${c.id}`}>
+          <PersonRow>
+            <SmallDisc $own={c === mine}>{initialsOf(nameOf(c))}</SmallDisc>
+            <span>
+              {nameOf(c)}
+              {c === mine && <YouTag>{t("input.you")}</YouTag>}
+            </span>
+            <Kebab
+              testimony={c}
+              raised
+              listed
+              onView={onOpen && (() => onOpen(c))}
+            />
+          </PersonRow>
+        </li>
+      ))}
+    </People>
+  )
 
   return createPortal(
     // Closed by a click on the backdrop itself. A click inside, or in a menu
@@ -574,27 +896,35 @@ export function EntryModal({
               <ChevronLeft size={20} />
             </Close>
           )}
-          {/* Whose input, for which conference, its name linking to the
-              conference's page. */}
-          <Title>
-            <Trans
-              t={t}
-              i18nKey="input.modal_title"
-              values={{ name: nameOf(testimony), subject }}
-              components={{
-                1: testimony.conferenceId ? (
-                  <Internal
-                    href={maple.conference({
-                      court: testimony.court,
-                      id: testimony.conferenceId
-                    })}
-                  />
-                ) : (
-                  <span />
-                )
-              }}
-            />
-          </Title>
+          <TitleBlock>
+            {/* The committee and its bills; under it, who filed it and
+                their position's chip. */}
+            <Title>
+              <Trans
+                t={t}
+                i18nKey="input.modal_title"
+                values={{ subject, bills: bills ?? "" }}
+                components={{
+                  committee: testimony.conferenceId ? (
+                    <TitleLink
+                      href={maple.conference({
+                        court: testimony.court,
+                        id: testimony.conferenceId
+                      })}
+                    />
+                  ) : (
+                    <span />
+                  )
+                }}
+              />
+            </Title>
+            <Subtitle>
+              {t("input.modal_subtitle", {
+                name: nameOf(testimony),
+                position: t(`input.position.${testimony.position}.long`)
+              })}
+            </Subtitle>
+          </TitleBlock>
           <Close type="button" onClick={onClose} aria-label={t("input.close")}>
             <X size={19} />
           </Close>
@@ -617,10 +947,63 @@ export function EntryModal({
                 {t("input.tab_cosigns")}
                 <TabCount>{cosigns.length}</TabCount>
               </Tab>
+              <Tab
+                type="button"
+                role="tab"
+                aria-selected={shown === "cosigns3"}
+                onClick={() => onView?.("cosigns3")}
+              >
+                {t("input.tab_cosigns3")}
+              </Tab>
             </Tabs>
           )}
         </Header>
-        {shown === "cosigns" ? (
+        {shown === "cosigns3" ? (
+          <PostsBody role="tabpanel">
+            {/* A search that is also a select, over every cosigner, newest
+                first. Typing narrows the names it offers; picking one, by
+                click or Enter, shows their post under a title of its own,
+                their name staying in the field, its X a way back to no
+                post. */}
+            <SearchBox>
+              <Select<ConferenceTestimony>
+                options={cosigns}
+                value={picked3 ?? null}
+                onChange={c => setFilterId(c?.id)}
+                getOptionLabel={nameOf}
+                getOptionValue={c => c.id}
+                formatOptionLabel={c => (
+                  <OptionRow>
+                    <TypeIcon type={accountTypeOf(c.authorRole)} size={15} />
+                    {nameOf(c)}
+                    {c === mine && <YouTag>{t("input.you")}</YouTag>}
+                  </OptionRow>
+                )}
+                isClearable
+                placeholder={t("input.search_cosigners")}
+                noOptionsMessage={() => t("input.no_cosigner_matches")}
+                aria-label={t("input.search_cosigners")}
+                classNamePrefix="cosign-search"
+              />
+            </SearchBox>
+            {/* The one picked, under "Name's Post", as its own post, its
+                  Actions and revision history beside it; nothing until
+                  someone is. */}
+            {picked3 && (
+              <>
+                <PostTitle>
+                  {t("input.cosign_post_title", { name: nameOf(picked3) })}
+                </PostTitle>
+                <PickedCosign
+                  key={picked3.id}
+                  cosign={picked3}
+                  mine={mine}
+                  onClose={onClose}
+                />
+              </>
+            )}
+          </PostsBody>
+        ) : shown === "cosigns" ? (
           <CosignsBody role="tabpanel">
             {groups.map(({ type, people }) => (
               <Cosigners key={type}>
@@ -637,92 +1020,42 @@ export function EntryModal({
                   {t(`input.cosigns_title_${type}`)}
                   <TabCount>{people.length}</TabCount>
                 </GroupHead>
-                <People>
-                  {people.map(c => (
-                    <li key={`${c.authorUid}-${c.id}`}>
-                      <PersonRow>
-                        <SmallDisc $own={c === mine}>
-                          {initialsOf(nameOf(c))}
-                        </SmallDisc>
-                        <span>
-                          {nameOf(c)}
-                          {c === mine && <YouTag>{t("input.you")}</YouTag>}
-                        </span>
-                        <Kebab
-                          testimony={c}
-                          raised
-                          listed
-                          onView={onOpen && (() => onOpen(c))}
-                        />
-                      </PersonRow>
-                    </li>
-                  ))}
-                </People>
+                {peopleList(people)}
               </Cosigners>
             ))}
           </CosignsBody>
         ) : (
           <Columns>
             <Main>{card}</Main>
-            {(actions.length > 0 || tabbed || versions.length > 1) && (
-              <Side $narrow={!!testimony.cosignOfId}>
-                {actions.length > 0 && (
-                  <ActionsCard data-wide-only>
-                    <Label>{t("input.actions")}</Label>
-                    <ActionGroup role="group" aria-label={t("input.actions")}>
-                      {actions.map(({ id, label, act }) => (
-                        <Action key={id} type="button" onClick={act}>
-                          {label}
-                        </Action>
-                      ))}
-                    </ActionGroup>
-                  </ActionsCard>
-                )}
-                {tabbed && (
-                  <SideCosigners data-wide-only>
-                    <Label>{t("input.latest_cosigns")}</Label>
-                    <Names>
-                      {cosigns.slice(0, SIDE_NAMES).map(c => (
-                        <li key={`${c.authorUid}-${c.id}`}>
-                          <TypeIcon
-                            type={accountTypeOf(c.authorRole)}
-                            size={15}
-                          />
-                          <Name>{nameOf(c)}</Name>
-                          {c === mine && <ListYou>{t("input.you")}</ListYou>}
-                          <SignedOn>
-                            <ShortDate testimony={c} />
-                          </SignedOn>
-                        </li>
-                      ))}
-                    </Names>
-                  </SideCosigners>
-                )}
-                {versions.length > 1 && (
-                  <Panel>
-                    <Label>{t("input.revision_history")}</Label>
-                    <History>
-                      {versions.map(v => (
-                        <li key={v.version}>
-                          <b>
-                            {t("input.revision_version", {
-                              version: v.version
-                            })}
-                          </b>{" "}
-                          <FiledOn testimony={v} />
-                          {v.editReason && <Reason>{v.editReason}</Reason>}
-                        </li>
-                      ))}
-                    </History>
-                  </Panel>
-                )}
-              </Side>
-            )}
+            <SideColumn
+              narrow={!!testimony.cosignOfId}
+              actions={actions}
+              versions={versions}
+              node={node}
+            >
+              {tabbed && (
+                <SideCosigners>
+                  <Label>{t("input.latest_cosigns")}</Label>
+                  <Names>
+                    {cosigns.slice(0, SIDE_NAMES).map(c => (
+                      <li key={`${c.authorUid}-${c.id}`}>
+                        <TypeIcon
+                          type={accountTypeOf(c.authorRole)}
+                          size={15}
+                        />
+                        <Name>{nameOf(c)}</Name>
+                        {c === mine && <ListYou>{t("input.you")}</ListYou>}
+                        <SignedOn>
+                          <ShortDate testimony={c} />
+                        </SignedOn>
+                      </li>
+                    ))}
+                  </Names>
+                </SideCosigners>
+              )}
+            </SideColumn>
           </Columns>
         )}
-        {/* The report's modal and toast, outside the Actions card, whose
-            rounded corners would trim them. */}
-        {report.node}
       </Dialog>
     </Backdrop>,
     document.body

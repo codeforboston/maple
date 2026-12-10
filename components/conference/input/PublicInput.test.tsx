@@ -380,6 +380,11 @@ describe("PublicInput", () => {
       expect(wordless()).toHaveTextContent(/input\.cosigned_wordless/)
     })
 
+    it("opens nothing under a card no one has cosigned", () => {
+      mount([entry(1)])
+      expect(screen.queryByText("input.no_cosign_input")).toBeNull()
+    })
+
     it("places that row among the rows by its newest date", () => {
       mount([
         entry(1, { cosignCount: 3 } as any),

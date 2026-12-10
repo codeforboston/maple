@@ -16,7 +16,7 @@ import { useWide } from "./useWide"
  * card at SMALL_SCALE. Flush (`$flush`, a cosign in context, Entry's
  * `inContext`), it has no padding of its own, the list it hangs in placing
  * it (Cosigns.tsx). */
-const Card = styled.article<{
+export const Card = styled.article<{
   $bare: boolean
   $small: boolean
   $flush: boolean
@@ -371,10 +371,23 @@ const Person = styled.span`
 `
 
 /** The author's name, its letters a little apart (2%), as the cosigned
- * author's are (ParentName). */
-const Name = styled.span`
+ * author's are (ParentName). In Lexend where asked (`$lexend`, the popup's
+ * card), a step down on a phone. */
+const Name = styled.span<{ $lexend?: boolean }>`
   min-width: 0;
   letter-spacing: 0.02em;
+
+  ${({ $lexend }) =>
+    $lexend
+      ? `font-family: var(--maple-font-heading);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+
+  @media (max-width: 450px) {
+    font-size: 0.9375rem;
+  }`
+      : ""}
 `
 
 export const Cosigned = styled.span`
@@ -408,6 +421,15 @@ const ParentName = styled.button`
   &:hover:not(:disabled) {
     border-bottom-color: ${ink.mid};
   }
+`
+
+/** The cosigned entry's name and icon as plain words, without the dotted
+ * line or a target, where they open nothing (Entry's `plainParent`). */
+const PlainParentName = styled(ParentName)`
+  padding: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+  cursor: text;
 `
 
 /** A cosign posted without words of its own says so, set apart from words,
@@ -672,6 +694,8 @@ export function Entry({
   unnamed = false,
   hung = false,
   bylined,
+  lexend = false,
+  plainParent = false,
   children
 }: {
   testimony: ConferenceTestimony
@@ -718,6 +742,11 @@ export function Entry({
   /** Says under the name what kind of account it is ("Individual
    * account"); by default everywhere but under its input (inContext). */
   bylined?: boolean
+  /** The name in Lexend: the popup's card. */
+  lexend?: boolean
+  /** The name of what a cosign cosigns as plain words, not a link: where the
+   * popup is already that entry's (EntryModal's PickedCosign). */
+  plainParent?: boolean
   /** What hangs under the card's words, given whether the card is wide: its
    * cosigns. */
   children?: (wide: boolean) => ReactNode
@@ -787,7 +816,9 @@ export function Entry({
           <NameRow>
             <Names>
               <Person>
-                <Name title={name}>{name}</Name>
+                <Name title={name} $lexend={lexend}>
+                  {name}
+                </Name>
                 <AccountMark type={type} />
               </Person>
               {/* In context, under the input it cosigns, a cosign says it
@@ -799,14 +830,21 @@ export function Entry({
               {parent && !inContext && !unnamed && (
                 <>
                   <Cosigned>{t("input.cosigned")}</Cosigned>
-                  <ParentName
-                    type="button"
-                    disabled={!onOpen}
-                    onClick={() => onOpen?.(parent)}
-                  >
-                    {nameOf(parent)}
-                    <AccountMark type={accountTypeOf(parent.authorRole)} />
-                  </ParentName>
+                  {plainParent ? (
+                    <PlainParentName as="span">
+                      {nameOf(parent)}
+                      <AccountMark type={accountTypeOf(parent.authorRole)} />
+                    </PlainParentName>
+                  ) : (
+                    <ParentName
+                      type="button"
+                      disabled={!onOpen}
+                      onClick={() => onOpen?.(parent)}
+                    >
+                      {nameOf(parent)}
+                      <AccountMark type={accountTypeOf(parent.authorRole)} />
+                    </ParentName>
+                  )}
                 </>
               )}
             </Names>

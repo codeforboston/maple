@@ -546,14 +546,19 @@ function Details({
   const offerCosign = taking && !mine
   // Asks the feed to show the reader what they filed (PublicInput's `seek`).
   const [seek, setSeek] = useState(0)
-  // Posting puts the panel away and takes the reader to what they filed, once
-  // it has arrived in the feed.
+  // A card for the feed to scroll to (PublicInput's `focus`).
+  const [focus, setFocus] = useState<string>()
+  // Posting puts the panel away and scrolls the reader to what they filed,
+  // once it has arrived in the feed: their card, or for a cosign the card it
+  // cosigns, as a link lands on it.
   const [landing, setLanding] = useState(false)
   useEffect(() => {
     if (!landing || !mine) return
     setLanding(false)
-    setSeek(n => n + 1)
-  }, [landing, mine])
+    setFocus(
+      mine.cosignOfId && byId.has(mine.cosignOfId) ? mine.cosignOfId : mine.id
+    )
+  }, [landing, mine, byId])
   const posted = () => {
     setOpen(false)
     setLanding(true)
@@ -566,7 +571,6 @@ function Details({
   const linked =
     typeof router.query.cosign === "string" ? router.query.cosign : undefined
   const [refusal, setRefusal] = useState<LinkRefusal>()
-  const [focus, setFocus] = useState<string>()
   // The door last opened for the link: signing in, then verifying the email,
   // which signing in to an unverified account does not ask for by itself.
   const prompted = useRef<"start" | "verifyEmail">(undefined)
@@ -612,7 +616,13 @@ function Details({
     }
     if (mine) {
       setRefusal("filed")
-      done().then(() => setSeek(n => n + 1))
+      done().then(() =>
+        setFocus(
+          mine.cosignOfId && byId.has(mine.cosignOfId)
+            ? mine.cosignOfId
+            : mine.id
+        )
+      )
       return
     }
     startCosign(parent)
@@ -670,6 +680,9 @@ function Details({
     () => ({
       uid: user?.uid,
       subject,
+      bills: [conference.senateBillId, conference.houseBillId]
+        .map(formatBillId)
+        .join(" · "),
       followed,
       onEdit: taking ? edit : undefined,
       signedIn: authenticated,

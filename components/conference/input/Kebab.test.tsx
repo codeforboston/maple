@@ -15,9 +15,22 @@ jest.mock("components/api/report", () => ({
 jest.mock("components/TestimonyCard/ReportModal", () => ({}))
 jest.mock("components/TestimonyCard/ReportToast", () => () => null)
 jest.mock("components/hooks", () => ({ useAppDispatch: () => jest.fn() }))
-jest.mock("./useToggleFollow", () => ({
-  useToggleFollow: () => ({ following: false, toggle: jest.fn() })
+
+// The profiles the reader may open; View user opens one with the router.
+const mockVisible = new Set<string>()
+const mockPush = jest.fn()
+jest.mock("components/db", () => ({
+  usePublicProfile: (uid?: string) => ({
+    result: uid && mockVisible.has(uid) ? { uid } : undefined
+  })
 }))
+jest.mock("next/router", () => ({
+  useRouter: () => ({ push: mockPush })
+}))
+afterEach(() => {
+  mockVisible.clear()
+  mockPush.mockClear()
+})
 
 const mine = {
   id: "t1",
@@ -28,7 +41,11 @@ const mine = {
 const mount = (
   onEdit?: () => void,
   cosignLink?: (t: ConferenceTestimony) => string,
-  testimony: ConferenceTestimony = mine
+  testimony: ConferenceTestimony = mine,
+  {
+    post,
+    onCosign
+  }: { post?: boolean; onCosign?: (t: ConferenceTestimony) => void } = {}
 ) =>
   render(
     <InputContext.Provider
@@ -37,12 +54,13 @@ const mount = (
         subject: "Data Privacy",
         followed: new Set(),
         onEdit,
+        onCosign,
         signedIn: true,
         cosignLink,
         byId: new Map()
       }}
     >
-      <Kebab testimony={testimony} />
+      <Kebab testimony={testimony} post={post} />
     </InputContext.Provider>
   )
 
@@ -149,6 +167,112 @@ describe("Kebab", () => {
         null
       )
       expect(item()).not.toBeInTheDocument()
+    })
+  })
+
+  describe("View user", () => {
+    // Someone else's input, with words, so Report keeps the menu showing.
+    const theirs = {
+      ...mine,
+      id: "t2",
+      authorUid: "them",
+      content: "Please pass it."
+    } as ConferenceTestimony
+    const open = async (testimony: ConferenceTestimony, post = false) => {
+      mount(undefined, undefined, testimony, { post })
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+    }
+    const item = () =>
+      screen.queryByRole("menuitem", { name: "input.view_user" })
+
+    it("opens the author's profile where the reader may see it", async () => {
+      mockVisible.add("them")
+      await open(theirs)
+      fireEvent.click(item()!)
+      expect(mockPush).toHaveBeenCalledWith("/profile?id=them")
+    })
+
+    it("is greyed out, saying why, where the profile is private", async () => {
+      await open(theirs)
+      expect(item()).toHaveAttribute("aria-disabled", "true")
+      expect(item()).toHaveAccessibleDescription("input.profile_private")
+      fireEvent.click(item()!)
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+
+    it("is not offered on the reader's own, where Edit stands in", async () => {
+      mockVisible.add("me")
+      await menu(jest.fn())
+      expect(item()).not.toBeInTheDocument()
+    })
+
+    it("is offered on the popup's post too, as its Actions card has it", async () => {
+      mockVisible.add("them")
+      await open(theirs, true)
+      expect(item()).toBeInTheDocument()
+    })
+  })
+
+  describe("Cosign", () => {
+    const theirs = {
+      ...mine,
+      id: "t2",
+      authorUid: "them",
+      content: "Please pass it."
+    } as ConferenceTestimony
+    const open = async (post: boolean, onCosign = jest.fn()) => {
+      mount(undefined, undefined, theirs, { post, onCosign })
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+      return onCosign
+    }
+
+    it("comes first on the popup's post and cosigns it", async () => {
+      const onCosign = await open(true)
+      const items = screen.getAllByRole("menuitem")
+      expect(items[0]).toHaveTextContent("input.cosign")
+      fireEvent.click(items[0])
+      expect(onCosign).toHaveBeenCalledWith(theirs)
+    })
+
+    it("is not offered outside the popup", async () => {
+      await open(false)
+      expect(
+        screen.queryByRole("menuitem", { name: "input.cosign" })
+      ).not.toBeInTheDocument()
+    })
+
+    it("says the reader cosigned it once they have, and does nothing", async () => {
+      const yours = {
+        id: "c1",
+        authorUid: "me",
+        cosignOfId: "t2"
+      } as unknown as ConferenceTestimony
+      render(
+        <InputContext.Provider
+          value={{
+            uid: "me",
+            subject: "Data Privacy",
+            followed: new Set(),
+            signedIn: true,
+            byId: new Map([
+              [theirs.id, theirs],
+              [yours.id, yours]
+            ])
+          }}
+        >
+          <Kebab testimony={theirs} post />
+        </InputContext.Provider>
+      )
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+      expect(
+        screen.getByRole("menuitem", { name: "input.you_cosigned_this" })
+      ).toHaveAttribute("aria-disabled", "true")
+      expect(
+        screen.queryByRole("menuitem", { name: "input.cosign" })
+      ).not.toBeInTheDocument()
     })
   })
 })

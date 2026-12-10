@@ -6,19 +6,29 @@ import { EntryView } from "./EntryModal"
 /**
  * The entry Public Input has open in its popup (EntryModal), and the ways to
  * open, move and close it. The opened entry is in the address
- * (`?input=<id>`), and the popup's Who Cosigned tab with it
- * (`&view=cosigns`), so it can be linked to and Back closes it.
+ * (`?input=<id>`), and the popup's other tabs with it (`&view=cosigns`), so
+ * it can be linked to and Back closes it. A cosign has no popup of its own:
+ * its address opens what it cosigns, on the Cosigners' Posts tab, the cosign
+ * picked there (pickedCosign).
  */
 export function useOpenedEntry(items: ConferenceTestimony[]) {
   const router = useRouter()
   const openedId =
     typeof router.query.input === "string" ? router.query.input : undefined
-  const opened = useMemo(
-    () => items.find(x => x.id === openedId),
-    [items, openedId]
-  )
-  const openedView: EntryView =
-    router.query.view === "cosigns" ? "cosigns" : "input"
+  const { opened, pickedCosign } = useMemo(() => {
+    const target = items.find(x => x.id === openedId)
+    const parent = target?.cosignOfId
+      ? items.find(x => x.id === target.cosignOfId)
+      : undefined
+    return parent
+      ? { opened: parent, pickedCosign: target }
+      : { opened: target, pickedCosign: undefined }
+  }, [items, openedId])
+  const openedView: EntryView = pickedCosign
+    ? "cosigns3"
+    : router.query.view === "cosigns" || router.query.view === "cosigns3"
+    ? router.query.view
+    : "input"
   // True when opening added the address here, so closing steps back over it
   // rather than leaving the page twice in the history. A pasted link has no
   // entry to step back to.
@@ -78,8 +88,11 @@ export function useOpenedEntry(items: ConferenceTestimony[]) {
       scroll: false
     })
   }
+  // One of the opened entry's own cosigns stays in this popup, picked on its
+  // Cosigners' Posts tab, so it leaves no step to go back to.
   const openFromPopup = (x: ConferenceTestimony, view?: EntryView) => {
-    if (opened) setTrail(was => [...was, { entry: opened, view: openedView }])
+    if (opened && x.cosignOfId !== opened.id)
+      setTrail(was => [...was, { entry: opened, view: openedView }])
     showInPopup(x, view)
   }
   const backInPopup = () => {
@@ -99,6 +112,7 @@ export function useOpenedEntry(items: ConferenceTestimony[]) {
   return {
     opened,
     openedView,
+    pickedCosign,
     popupListOpen,
     setPopupListOpen,
     setOpened,

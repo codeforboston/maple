@@ -98,6 +98,30 @@ describe("useOpenedEntry", () => {
     expect(result.current.backInPopup).toBeUndefined()
   })
 
+  describe("a cosign", () => {
+    const cosign = {
+      id: "c1",
+      cosignOfId: "t1"
+    } as unknown as ConferenceTestimony
+    const withCosign = (query: Record<string, string>) => {
+      mockRouter.query = query
+      return renderHook(() => useOpenedEntry([...items, cosign]))
+    }
+
+    it("opens as its input, on Cosigners' Posts with it picked", () => {
+      const { result } = withCosign({ input: "c1" })
+      expect(result.current.opened).toBe(items[0])
+      expect(result.current.pickedCosign).toBe(cosign)
+      expect(result.current.openedView).toBe("cosigns3")
+    })
+
+    it("opened from its input's popup adds no way back, the popup being the same", () => {
+      const { result } = withCosign({ input: "t1", view: "cosigns" })
+      act(() => result.current.openFromPopup(cosign))
+      expect(result.current.backInPopup).toBeUndefined()
+    })
+  })
+
   it("hides the popup card's cosigns again each time another entry shows", () => {
     const { result } = mount({ input: "t1" })
     act(() => result.current.setPopupListOpen(true))
