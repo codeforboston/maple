@@ -510,3 +510,308 @@ export async function listSponsors(args: unknown) {
     "content.PrimarySponsor.Name"
   )
 }
+
+// ---------------------------------------------------------------------------
+// One bill's records: direct reads, no vector search. Used by the Ask MAPLE
+// agent's research brief (chat-agent/src/brief.ts); they return everything
+// MAPLE holds for the bill, so counts are exact rather than top-k.
+// ---------------------------------------------------------------------------
+
+export const BillRefSchema = {
+  billId: z
+    .string()
+    .regex(/^[A-Z]{1,2}\d{1,5}$/)
+    .describe("Bill id as MAPLE stores it, e.g. H1234 or S567"),
+  court: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "Legislature session (General Court) number. Defaults to the current session."
+    )
+}
+
+const iso = (t: any): string | null => t?.toDate?.().toISOString() ?? null
+
+/** The bill's official page on malegislature.gov. */
+export const legislatureBillUrl = (court: number, billId: string) =>
+  `https://malegislature.gov/Bills/${court}/${billId}`
+
+/**
+ * One bill with what a brief needs: text, sponsors, history and the ids of its
+ * hearings and similar bills. Null when MAPLE has no such bill.
+ */
+export async function getBillRecord(args: unknown) {
+  let { billId, court } = z.object(BillRefSchema).parse(args)
+  court ??= await currentCourt()
+  const doc = await getDb().doc(`generalCourts/${court}/bills/${billId}`).get()
+  if (!doc.exists) return null
+  const data = doc.data() ?? {}
+  const content = data.content ?? {}
+  return {
+    id: doc.id,
+    court,
+    title: content.Title ?? null,
+    legislationType: content.LegislationTypeName ?? null,
+    primarySponsor: content.PrimarySponsor?.Name ?? null,
+    cosponsors: ((content.Cosponsors ?? []) as any[])
+      .map(c => c?.Name)
+      .filter((n): n is string => typeof n === "string" && n.length > 0),
+    pinslip: content.Pinslip ?? null,
+    /** MAPLE's AI summary, if one was generated. */
+    summary: data.summary ?? null,
+    topics: ((data.topics ?? []) as any[]).map(t => t.topic).filter(Boolean),
+    currentCommittee: data.currentCommittee
+      ? { id: data.currentCommittee.id, name: data.currentCommittee.name }
+      : null,
+    history: ((data.history ?? []) as any[]).map(h => ({
+      date: h.Date ?? null,
+      branch: h.Branch ?? null,
+      action: h.Action ?? ""
+    })),
+    documentText: (content.DocumentText as string | undefined) ?? null,
+    city: data.city ?? null,
+    similar: (data.similar ?? []) as string[],
+    hearingIds: (data.hearingIds ?? []) as string[],
+    /** When the scraper last read the bill from malegislature.gov. */
+    fetchedAt: iso(data.fetchedAt),
+    url: legislatureBillUrl(court, doc.id)
+  }
+}
+
+export type BillRecord = NonNullable<Awaited<ReturnType<typeof getBillRecord>>>
+
+const MAX_TESTIMONY = 500
+
+/**
+ * All published testimony on a bill, newest first, with full text. Private
+ * authors are masked as in shapeTestimony. Conference inputs (testimony to a
+ * conference committee) are counted but not listed: they answer a different
+ * question than testimony to the committee hearing the bill.
+ */
+export async function listTestimonyForBill(args: unknown) {
+  let { billId, court } = z.object(BillRefSchema).parse(args)
+  court ??= await currentCourt()
+  const snapshot = await getDb()
+    .collectionGroup("publishedTestimony")
+    .where("billId", "==", billId)
+    .where("court", "==", court)
+    .orderBy("publishedAt", "desc")
+    .limit(MAX_TESTIMONY + 1)
+    .get()
+  const docs = snapshot.docs.slice(0, MAX_TESTIMONY)
+  const conferenceInputs = docs.filter(d => d.get("conferenceId")).length
+  const testimony = docs
+    .filter(d => !d.get("conferenceId"))
+    .map(d => {
+      const t = shapeTestimony(d, true) as Record<string, any>
+      return {
+        id: t.id as string,
+        position: (t.position === "endorse" ? "support" : t.position) as
+          | "support"
+          | "oppose"
+          | "neutral",
+        authorDisplayName: t.authorDisplayName as string | null,
+        authorRole: t.authorRole as string | null,
+        publishedAt: iso(t.publishedAt),
+        content: (t.content as string | null) ?? ""
+      }
+    })
+  return {
+    testimony,
+    conferenceInputs,
+    /** More than MAX_TESTIMONY were published; only the newest are listed. */
+    truncated: snapshot.docs.length > MAX_TESTIMONY
+  }
+}
+
+export type BillTestimony = Awaited<ReturnType<typeof listTestimonyForBill>>
+
+/** A bill's hearings, from the hearing ids the scraper stores on the bill. */
+export async function getBillHearings(args: unknown) {
+  const bill = await getBillRecord(args)
+  if (!bill) return []
+  const docs = await Promise.all(
+    bill.hearingIds
+      .slice(0, 10)
+      .map(id => getDb().collection("events").doc(id).get())
+  )
+  return docs
+    .filter(d => d.exists)
+    .map(d => {
+      const data = d.data() ?? {}
+      const content = data.content ?? {}
+      const agenda = ((content.HearingAgendas ?? []) as any[]).find(a =>
+        ((a.DocumentsInAgenda ?? []) as any[]).some(
+          doc => doc.BillNumber === bill.id
+        )
+      )
+      const eventId = content.EventId ?? d.id.replace(/^hearing-/, "")
+      return {
+        id: d.id,
+        startsAt: iso(data.startsAt),
+        title: content.Name ?? content.Description ?? null,
+        committeeCode: content.HearingHost?.CommitteeCode ?? null,
+        status: content.Status ?? null,
+        agendaTopic: agenda?.Topic ?? null,
+        videoUrl: data.videoURL ?? data.videos?.[0]?.url ?? null,
+        hasTranscript: !!(
+          data.videoTranscriptionId || data.transcriptionIds?.length
+        ),
+        mapleUrl: `/hearing/${eventId}`,
+        url: `https://malegislature.gov/Events/Hearings/Detail/${eventId}`
+      }
+    })
+    .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))
+}
+
+export type BillHearing = Awaited<ReturnType<typeof getBillHearings>>[number]
+
+/** As the lobbying pipeline groups filer-reported positions (lobbying-scraper/writer.py). */
+export function lobbyingPositionGroup(
+  raw: string | null | undefined
+): "support" | "oppose" | "neutral" | "none" {
+  const s = (raw ?? "").toLowerCase().trim()
+  if (s.startsWith("support")) return "support"
+  if (s.startsWith("oppose") || s.startsWith("against")) return "oppose"
+  if (s.startsWith("neutral") || s.startsWith("monitor")) return "neutral"
+  return "none"
+}
+
+/**
+ * Lobbying disclosures that name the bill in its session. Leaves out dollar
+ * amounts: an activity's amount is not money spent on this bill alone.
+ */
+export async function getBillLobbying(args: unknown) {
+  let { billId, court } = z.object(BillRefSchema).parse(args)
+  court ??= await currentCourt()
+  const snapshot = await getDb()
+    .collection("lobbyingFilings")
+    .where("generalCourt", "==", court)
+    .where("billId", "==", billId)
+    .limit(500)
+    .get()
+  return snapshot.docs.map(d => {
+    const f = d.data()
+    return {
+      clientName: (f.clientName as string) ?? "",
+      entityName: (f.entityName as string) ?? "",
+      position: (f.position as string) ?? "",
+      positionGroup: lobbyingPositionGroup(f.position),
+      year: (f.year as number) ?? null,
+      periodStart: (f.periodStart as string | null) ?? null,
+      periodEnd: (f.periodEnd as string | null) ?? null,
+      disclosureUrl: (f.disclosureUrl as string | undefined) ?? null
+    }
+  })
+}
+
+export type BillLobbyingFiling = Awaited<
+  ReturnType<typeof getBillLobbying>
+>[number]
+
+/**
+ * The bills malegislature.gov lists as similar to this one (stored on the bill
+ * by the scraper), with their text for comparison. Same session only.
+ */
+export async function getSimilarBills(args: unknown) {
+  const bill = await getBillRecord(args)
+  if (!bill) return []
+  const others = await Promise.all(
+    bill.similar
+      .filter(id => id !== bill.id)
+      .slice(0, 10)
+      .map(id => getBillRecord({ billId: id, court: bill.court }))
+  )
+  return others.filter((b): b is BillRecord => b !== null)
+}
+
+// --- Massachusetts General Laws ----------------------------------------------
+
+/**
+ * General Laws sections a bill's text names, as { chapter, section }. Only
+ * chapters the text calls "of the General Laws", so a session law ("chapter
+ * 242 of the acts of 2022") is never mistaken for General Laws chapter 242.
+ * Upper-case "SECTION 3." headings number the bill's own sections and are
+ * skipped. A heuristic: it can miss sections, but should not invent them.
+ */
+export function generalLawsCitations(
+  text: string,
+  max = 12
+): { chapter: string; section: string }[] {
+  const ID = String.raw`(\d+[A-Z]{0,3}(?:½)?)`
+  const glChapters = new Set<string>()
+  for (const m of text.matchAll(
+    new RegExp(String.raw`chapter\s+${ID}\s+of\s+the\s+General\s+Laws`, "gi")
+  ))
+    glChapters.add(m[1].toUpperCase())
+
+  const found: { chapter: string; section: string }[] = []
+  const add = (chapter: string, section: string) => {
+    chapter = chapter.toUpperCase()
+    section = section.toUpperCase()
+    if (!glChapters.has(chapter)) return
+    if (found.some(f => f.chapter === chapter && f.section === section)) return
+    found.push({ chapter, section })
+  }
+  // "section 5 of chapter 111 of the General Laws", "section 12 of said chapter 111"
+  for (const m of text.matchAll(
+    new RegExp(
+      String.raw`\b(section)\s+${ID}\s+of\s+(?:said\s+)?chapter\s+${ID}(?!\s+of\s+the\s+acts)`,
+      "gi"
+    )
+  )) {
+    if (m[1] === "SECTION") continue
+    add(m[3], m[2])
+  }
+  // "Chapter 151B of the General Laws is hereby amended by striking out section 4 ..."
+  for (const m of text.matchAll(
+    new RegExp(
+      String.raw`chapter\s+${ID}\s+of\s+the\s+General\s+Laws[^.;]{0,160}?\b(section)\s+${ID}`,
+      "gi"
+    )
+  )) {
+    if (m[2] === "SECTION") continue
+    add(m[1], m[3])
+  }
+  return found.slice(0, max)
+}
+
+export const generalLawsUrl = (chapter: string, section: string) =>
+  `https://malegislature.gov/Laws/GeneralLaws/Chapter${chapter}/Section${section}`
+
+/**
+ * The current text of one General Laws section, from malegislature.gov's API.
+ * Null when the API has no such section.
+ */
+export async function getGeneralLawsSection(
+  chapter: string,
+  section: string,
+  fetchFn: typeof fetch = fetch
+) {
+  const res = await fetchFn(
+    `https://malegislature.gov/api/Chapters/${encodeURIComponent(
+      chapter
+    )}/Sections/${encodeURIComponent(section)}`,
+    { signal: AbortSignal.timeout(10_000) }
+  )
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`malegislature.gov ${res.status}`)
+  const body = (await res.json()) as {
+    Name?: string
+    IsRepealed?: boolean
+    Text?: string | null
+  }
+  return {
+    chapter,
+    section,
+    name: body.Name ?? null,
+    isRepealed: !!body.IsRepealed,
+    text: body.Text ?? null,
+    url: generalLawsUrl(chapter, section)
+  }
+}
+
+export type GeneralLawsSection = NonNullable<
+  Awaited<ReturnType<typeof getGeneralLawsSection>>
+>
