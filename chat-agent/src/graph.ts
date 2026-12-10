@@ -86,6 +86,56 @@ export function billKeys(messages: BaseMessage[]): string[] {
   return [...keys]
 }
 
+/** Gemini parts the Vertex client sends for a message's content (empty text sends none). */
+function contentPartCount(content: AIMessage["content"]): number {
+  if (typeof content === "string") return content ? 1 : 0
+  return content.filter(block =>
+    block.type === "text"
+      ? Boolean(block.text)
+      : block.type === "reasoning"
+      ? Boolean(block.reasoning)
+      : true
+  ).length
+}
+
+/**
+ * Gemini 3 answers 400 when a function call it made comes back without its thought signature.
+ * The Vertex client re-attaches signatures only when additional_kwargs.signatures has one entry
+ * per part it sends, but a streamed answer merges one array per chunk (["sig", ""] for a call
+ * and a closing chunk), so the signature was dropped and the request after every search failed.
+ * Rebuild the array as the client builds parts, content first and then one per tool call, with
+ * the signature on the first call, where Gemini puts it.
+ */
+export function alignSignatures(messages: BaseMessage[]): BaseMessage[] {
+  return messages.map(m => {
+    if (!isAI(m) || !m.tool_calls?.length) return m
+    const kept = m.additional_kwargs?.signatures
+    const signatures: unknown[] = Array.isArray(kept) ? kept : []
+    const signature = signatures.find(s => typeof s === "string" && s)
+    const textParts = contentPartCount(m.content)
+    const aligned =
+      signatures.length === textParts + m.tool_calls.length &&
+      signatures[textParts] === signature
+    if (!signature || aligned) return m
+    return new AIMessage({
+      id: m.id,
+      name: m.name,
+      content: m.content,
+      additional_kwargs: {
+        ...m.additional_kwargs,
+        signatures: [
+          ...Array<string>(textParts).fill(""),
+          ...m.tool_calls.map((_, i) => (i === 0 ? signature : ""))
+        ]
+      },
+      response_metadata: m.response_metadata,
+      usage_metadata: m.usage_metadata,
+      tool_calls: m.tool_calls,
+      invalid_tool_calls: m.invalid_tool_calls
+    })
+  })
+}
+
 /** After Stop, an AI tool call can be left without its result; providers reject that history. */
 export function danglingToolCalls(messages: BaseMessage[]): ToolMessage[] {
   const answered = new Set(messages.filter(isTool).map(m => m.tool_call_id))
@@ -272,13 +322,15 @@ export function buildGraph(deps: GraphDeps) {
     wrapModelCall: async (request, handler) =>
       handler({
         ...request,
-        messages: await trimMessages(request.messages, {
-          maxTokens: HISTORY_TOKENS,
-          strategy: "last",
-          tokenCounter: countTokensApproximately,
-          startOn: "human",
-          allowPartial: false
-        })
+        messages: alignSignatures(
+          await trimMessages(request.messages, {
+            maxTokens: HISTORY_TOKENS,
+            strategy: "last",
+            tokenCounter: countTokensApproximately,
+            startOn: "human",
+            allowPartial: false
+          })
+        )
       })
   })
 
