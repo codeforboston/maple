@@ -12,8 +12,9 @@
 # Secret Manager secrets in the project: ask-maple-database-url and
 # ask-maple-agent-token. The chat model and the embeddings run on Vertex AI as
 # the service account, so there is no API key. CHAT_MODEL, VERTEX_LOCATION,
-# MEMORY, MONTHLY_TOKEN_BUDGET and GLOBAL_MONTHLY_TOKEN_BUDGET may be set to
-# override the defaults below.
+# MEMORY, MONTHLY_TOKEN_BUDGET, GLOBAL_MONTHLY_TOKEN_BUDGET and
+# BRIEF_MONTHLY_TOKEN_BUDGET (research briefs, all users together) may be set
+# to override the defaults below.
 #
 # Cloud SQL: set CLOUDSQL_INSTANCE to the instance's connection name, e.g.
 # digital-testimony-dev:us-central1:maple-dev. The service then reaches it
@@ -87,7 +88,7 @@ gcloud run deploy "$SERVICE" \
   --memory="${MEMORY:-1Gi}" \
   ${CLOUDSQL_INSTANCE:+"--add-cloudsql-instances=$CLOUDSQL_INSTANCE"} \
   --set-secrets=DATABASE_URL=ask-maple-database-url:latest,AGENT_SERVICE_TOKEN=ask-maple-agent-token:latest \
-  --set-env-vars=FIREBASE_PROJECT_ID=$PROJECT,CHAT_MODEL=${CHAT_MODEL:-gemini-3.8-flash},VERTEX_LOCATION=${VERTEX_LOCATION:-global},EMBEDDING_MODEL=gemini-embedding-001,EMBEDDING_DIMS=768,MONTHLY_TOKEN_BUDGET=${MONTHLY_TOKEN_BUDGET:-200000},GLOBAL_MONTHLY_TOKEN_BUDGET=${GLOBAL_MONTHLY_TOKEN_BUDGET:-2000000} \
+  --set-env-vars=FIREBASE_PROJECT_ID=$PROJECT,CHAT_MODEL=${CHAT_MODEL:-gemini-3.8-flash},VERTEX_LOCATION=${VERTEX_LOCATION:-global},EMBEDDING_MODEL=gemini-embedding-001,EMBEDDING_DIMS=768,MONTHLY_TOKEN_BUDGET=${MONTHLY_TOKEN_BUDGET:-200000},GLOBAL_MONTHLY_TOKEN_BUDGET=${GLOBAL_MONTHLY_TOKEN_BUDGET:-2000000},BRIEF_MONTHLY_TOKEN_BUDGET=${BRIEF_MONTHLY_TOKEN_BUDGET:-1000000} \
   --region="$REGION" --project="$PROJECT"
 
 URL=$(gcloud run services describe "$SERVICE" \
