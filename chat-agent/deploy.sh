@@ -8,11 +8,12 @@
 # or -prod): the agent reads bills and testimony from it directly.
 #
 # Requires docker (authorized for Artifact Registry via
-# `gcloud auth configure-docker us-central1-docker.pkg.dev`) and three
-# Secret Manager secrets in the project: ask-maple-database-url,
-# ask-maple-google-api-key, ask-maple-agent-token. CHAT_MODEL, MEMORY,
-# MONTHLY_TOKEN_BUDGET and GLOBAL_MONTHLY_TOKEN_BUDGET may be set to override
-# the defaults below.
+# `gcloud auth configure-docker us-central1-docker.pkg.dev`) and two
+# Secret Manager secrets in the project: ask-maple-database-url and
+# ask-maple-agent-token. The chat model and the embeddings run on Vertex AI as
+# the service account, so there is no API key. CHAT_MODEL, VERTEX_LOCATION,
+# MEMORY, MONTHLY_TOKEN_BUDGET and GLOBAL_MONTHLY_TOKEN_BUDGET may be set to
+# override the defaults below.
 #
 # Cloud SQL: set CLOUDSQL_INSTANCE to the instance's connection name, e.g.
 # digital-testimony-dev:us-central1:maple-dev. The service then reaches it
@@ -28,7 +29,7 @@ SERVICE=ask-maple-agent
 RUNTIME_SA_NAME=ask-maple-agent
 RUNTIME_SA=$RUNTIME_SA_NAME@$PROJECT.iam.gserviceaccount.com
 IMAGE=$REGION-docker.pkg.dev/$PROJECT/$REPO/agent:latest
-SECRETS=(ask-maple-database-url ask-maple-google-api-key ask-maple-agent-token)
+SECRETS=(ask-maple-database-url ask-maple-agent-token)
 ROLES=(roles/datastore.viewer roles/aiplatform.user ${CLOUDSQL_INSTANCE:+roles/cloudsql.client})
 
 cd "$(dirname "$0")"
@@ -56,7 +57,7 @@ docker push "$IMAGE"
 
 # The service runs as a dedicated service account that may read its own secrets,
 # read Firestore (all of it: IAM can't limit it to collections, so every read
-# goes through mcp-server's queries), embed queries with Vertex AI and, with
+# goes through mcp-server's queries), call Gemini and embed with Vertex AI and, with
 # CLOUDSQL_INSTANCE, connect to Cloud SQL.
 if ! gcloud iam service-accounts describe "$RUNTIME_SA" \
   --project="$PROJECT" >/dev/null 2>&1; then
@@ -85,8 +86,8 @@ gcloud run deploy "$SERVICE" \
   --timeout=300 \
   --memory="${MEMORY:-1Gi}" \
   ${CLOUDSQL_INSTANCE:+"--add-cloudsql-instances=$CLOUDSQL_INSTANCE"} \
-  --set-secrets=DATABASE_URL=ask-maple-database-url:latest,GOOGLE_API_KEY=ask-maple-google-api-key:latest,AGENT_SERVICE_TOKEN=ask-maple-agent-token:latest \
-  --set-env-vars=FIREBASE_PROJECT_ID=$PROJECT,CHAT_MODEL=${CHAT_MODEL:-gemini-3.8-flash},EMBEDDING_MODEL=gemini-embedding-001,EMBEDDING_DIMS=768,MONTHLY_TOKEN_BUDGET=${MONTHLY_TOKEN_BUDGET:-200000},GLOBAL_MONTHLY_TOKEN_BUDGET=${GLOBAL_MONTHLY_TOKEN_BUDGET:-2000000} \
+  --set-secrets=DATABASE_URL=ask-maple-database-url:latest,AGENT_SERVICE_TOKEN=ask-maple-agent-token:latest \
+  --set-env-vars=FIREBASE_PROJECT_ID=$PROJECT,CHAT_MODEL=${CHAT_MODEL:-gemini-3.8-flash},VERTEX_LOCATION=${VERTEX_LOCATION:-global},EMBEDDING_MODEL=gemini-embedding-001,EMBEDDING_DIMS=768,MONTHLY_TOKEN_BUDGET=${MONTHLY_TOKEN_BUDGET:-200000},GLOBAL_MONTHLY_TOKEN_BUDGET=${GLOBAL_MONTHLY_TOKEN_BUDGET:-2000000} \
   --region="$REGION" --project="$PROJECT"
 
 URL=$(gcloud run services describe "$SERVICE" \
