@@ -454,11 +454,6 @@
     retry-request "^7.0.0"
     teeny-request "^9.0.0"
 
-"@google/generative-ai@^0.24.1":
-  version "0.24.1"
-  resolved "https://registry.yarnpkg.com/@google/generative-ai/-/generative-ai-0.24.1.tgz#634a3c06f8ea7a6125c1b0d6c1e66bb11afb52c9"
-  integrity sha512-MqO+MLfM6kjxcKoy0p1wRzG3b4ZZXtPI+z2IE26UogS2Cm/XHO+7gGRBh6gcJsOiIVoH93UwKvW4HdgiOZCy9Q==
-
 "@grpc/grpc-js@^1.10.9":
   version "1.14.6"
   resolved "https://registry.yarnpkg.com/@grpc/grpc-js/-/grpc-js-1.14.6.tgz#f3f3d65315bf9b45252f575e4cc142148c587cac"
@@ -755,12 +750,25 @@
     p-queue "^6.6.2"
     zod "^3.25.76 || ^4"
 
-"@langchain/google-genai@^2.3.4":
-  version "2.3.4"
-  resolved "https://registry.yarnpkg.com/@langchain/google-genai/-/google-genai-2.3.4.tgz#a257ea029c5749583607419376dde0322fc174f7"
-  integrity sha512-Hq7lEtiQd5KiPquGjwKwzGg/JgbqSQia7CINLjJKoQ4FtolRuxj/mYDql0XZIMTAZJD93eeOk9wo3klEgueMYQ==
+"@langchain/google-common@2.3.9":
+  version "2.3.9"
+  resolved "https://registry.yarnpkg.com/@langchain/google-common/-/google-common-2.3.9.tgz#e2790d391665e7fa75d0c41d200ddff5440d89d1"
+  integrity sha512-78ZyetStTOWt1HTIxqFqkPx/2Do7O9U4uLmiTnsGRtCsgXRcYTRw2Dk4UHMg1f3Jgbw4XTAl/4Cm4IdW1JCCZw==
+
+"@langchain/google-gauth@2.3.9":
+  version "2.3.9"
+  resolved "https://registry.yarnpkg.com/@langchain/google-gauth/-/google-gauth-2.3.9.tgz#6f17679e08bad7c560bca4ff5c63973538a4c750"
+  integrity sha512-MPRGFGhqQAGiI0pBpzEHRzxtoIo+NTn/WNA4VquVCZ87Mj1N17reQ+7BxcpBR0p7yEFFcWzAm16L92BVVjDq7A==
   dependencies:
-    "@google/generative-ai" "^0.24.1"
+    "@langchain/google-common" "2.3.9"
+    google-auth-library "^11.3.4"
+
+"@langchain/google-vertexai@^2.3.9":
+  version "2.3.9"
+  resolved "https://registry.yarnpkg.com/@langchain/google-vertexai/-/google-vertexai-2.3.9.tgz#5100807ddaaea52024be3eed8302896191021624"
+  integrity sha512-oHBIqu4ZKrO7JdlLrBB5azj//HALz5uP3+l75l4geOoolez/Wpc74jMzDQoVG7J4L1Xvt2T+I81oKmdKIEpeeQ==
+  dependencies:
+    "@langchain/google-gauth" "2.3.9"
 
 "@langchain/langgraph-checkpoint-postgres@^1.1.2":
   version "1.1.2"
@@ -1997,6 +2005,15 @@ gaxios@^7.0.0, gaxios@^7.1.4:
     https-proxy-agent "^7.0.1"
     node-fetch "^3.3.2"
 
+gaxios@^8.3.1:
+  version "8.4.0"
+  resolved "https://registry.yarnpkg.com/gaxios/-/gaxios-8.4.0.tgz#c2d1f621d35b8388318a15b01af37ae1306f7c4a"
+  integrity sha512-O9Ayh2q7xUkvanXvKfR8E1b1wb9wWTLygHCbzcowF8qtZhrB41GJ2CVr8gM95TJ2QAhjvZc3q6SfBisA8GKQdQ==
+  dependencies:
+    extend "^3.0.2"
+    https-proxy-agent "^7.0.1"
+    node-fetch "^3.3.2"
+
 gcp-metadata@8.1.2:
   version "8.1.2"
   resolved "https://registry.yarnpkg.com/gcp-metadata/-/gcp-metadata-8.1.2.tgz#e62e3373ddf41fc727ccc31c55c687b798bee898"
@@ -2013,6 +2030,15 @@ gcp-metadata@^6.1.0:
   dependencies:
     gaxios "^6.1.1"
     google-logging-utils "^0.0.2"
+    json-bigint "^1.0.0"
+
+gcp-metadata@^9.2.1:
+  version "9.3.0"
+  resolved "https://registry.yarnpkg.com/gcp-metadata/-/gcp-metadata-9.3.0.tgz#99b283da948d1c5c9e41f458cf20db19ce1ae93c"
+  integrity sha512-yhdCX17vSQOSwHPsKgTeY/4D/FnD1xgA2tUJ+tvyIlmQUd09xd/2Mt9uot2/QTWc8qlahH0Gjm79nrj1at25AQ==
+  dependencies:
+    gaxios "^8.3.1"
+    google-logging-utils "^2.1.0"
     json-bigint "^1.0.0"
 
 gensync@^1.0.0-beta.2:
@@ -2083,6 +2109,18 @@ google-auth-library@^10.6.1:
     google-logging-utils "1.1.3"
     jws "^4.0.0"
 
+google-auth-library@^11.3.4:
+  version "11.4.0"
+  resolved "https://registry.yarnpkg.com/google-auth-library/-/google-auth-library-11.4.0.tgz#6686f718266ea089d5f253993b116da30c1fd998"
+  integrity sha512-srwp45k3yG3hyZhE/RphOhRyFO5bEW7uSKtDfJ8qBL76bgP7gRO16rFbXAF1yzltPPaPLzSG+irOCrtnMONiQg==
+  dependencies:
+    base64-js "^1.3.0"
+    ecdsa-sig-formatter "^1.0.11"
+    gaxios "^8.3.1"
+    gcp-metadata "^9.2.1"
+    google-logging-utils "^2.1.0"
+    jws "^4.0.0"
+
 google-auth-library@^9.3.0, google-auth-library@^9.6.3:
   version "9.15.1"
   resolved "https://registry.yarnpkg.com/google-auth-library/-/google-auth-library-9.15.1.tgz#0c5d84ed1890b2375f1cd74f03ac7b806b392928"
@@ -2127,6 +2165,11 @@ google-logging-utils@^1.0.0:
   version "1.2.0"
   resolved "https://registry.yarnpkg.com/google-logging-utils/-/google-logging-utils-1.2.0.tgz#89dd643f986c765e61bfa2d01cada2292fe5bfd7"
   integrity sha512-WE9av4wKDZgRjBwgVUabocx8T6/7o3Ca1Fat46FXDhXVAFibzNadedcOXrdgd1Kzmk8tsk/9ZH89Wyf/SqeZ3A==
+
+google-logging-utils@^2.1.0:
+  version "2.4.0"
+  resolved "https://registry.yarnpkg.com/google-logging-utils/-/google-logging-utils-2.4.0.tgz#c09ba6067200a7e4551f93809598a93d2c21ef3c"
+  integrity sha512-4HXp/fPuY9ikEz1oCZeYe8fPGvOo0jF9uB2SSSWsDCzHRUeZhTjmpHOHxxeH4V2LnKUFDeHmjYnmvQo+94XpMg==
 
 gopd@^1.2.0:
   version "1.2.0"

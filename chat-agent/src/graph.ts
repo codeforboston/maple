@@ -7,6 +7,7 @@ import {
 } from "@langchain/core/messages"
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { ToolInputParsingException } from "@langchain/core/tools"
+import { ChatVertexAI } from "@langchain/google-vertexai"
 import type { BaseCheckpointSaver } from "@langchain/langgraph"
 import {
   countTokensApproximately,
@@ -313,13 +314,27 @@ export function buildGraph(deps: GraphDeps) {
   }).withConfig({ recursionLimit: 100 })
 }
 
+/**
+ * Gemini through Vertex AI, as the service account (Application Default Credentials): no API key,
+ * and usage falls under the project's Google Cloud billing and terms. Newer Gemini models are often
+ * served only from the "global" location, so that is the default.
+ */
+export function chatModelFromEnv(): BaseChatModel {
+  if (!process.env.CHAT_MODEL) throw new Error("CHAT_MODEL is not set")
+  return new ChatVertexAI({
+    model: process.env.CHAT_MODEL,
+    location: process.env.VERTEX_LOCATION ?? "global",
+    platformType: "gcp"
+  })
+}
+
 /** The production graph, configured from env. The Express service passes a PostgresSaver. */
 export function graphFromEnv(checkpointer?: BaseCheckpointSaver) {
   const pool: db.Queryable = {
     query: (text, params) => db.getPool().query(text, params)
   }
   return buildGraph({
-    model: `google-genai:${process.env.CHAT_MODEL}`,
+    model: chatModelFromEnv(),
     db: pool,
     embed: db.embed,
     mcp: directCaller(),

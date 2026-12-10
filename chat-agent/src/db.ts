@@ -1,7 +1,4 @@
-import {
-  GoogleGenerativeAIEmbeddings,
-  type GoogleGenerativeAIEmbeddingsParams
-} from "@langchain/google-genai"
+import { PredictionServiceClient, helpers } from "@google-cloud/aiplatform"
 import { Pool } from "pg"
 
 /** Anything with pg's `query(text, params) -> { rows }` shape: a pg Pool, or PGlite in tests. */
@@ -41,27 +38,41 @@ export function normalize(v: number[], dims: number): number[] {
   return v.map(x => x / norm)
 }
 
-const embedders = new Map<EmbedKind, GoogleGenerativeAIEmbeddings>()
-function embedder(kind: EmbedKind) {
+// Vertex AI, as the service account, like mcp-server/queries.ts: the same gemini-embedding-001
+// model the Gemini API serves, so memories stored before the switch still match new queries.
+const EMBEDDING_LOCATION = process.env.EMBEDDING_LOCATION ?? "us-central1"
+let predictionClient: PredictionServiceClient | undefined
+
+/** Vertex AI's embedding request for one text: task type and size as the memory tables expect. */
+export function embeddingRequest(text: string, kind: EmbedKind) {
   const { model, dims } = embeddingConfig()
-  let e = embedders.get(kind)
-  if (!e) {
-    e = new GoogleGenerativeAIEmbeddings({
-      model,
-      outputDimensionality: dims,
-      taskType: (kind === "query"
-        ? "RETRIEVAL_QUERY"
-        : "RETRIEVAL_DOCUMENT") as GoogleGenerativeAIEmbeddingsParams["taskType"]
-    })
-    embedders.set(kind, e)
+  const project =
+    process.env.GOOGLE_CLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID
+  if (!project) throw new Error("GOOGLE_CLOUD_PROJECT is not set")
+  return {
+    endpoint: `projects/${project}/locations/${EMBEDDING_LOCATION}/publishers/google/models/${model}`,
+    instance: {
+      content: text,
+      task_type: kind === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT"
+    },
+    parameters: { outputDimensionality: dims, autoTruncate: true }
   }
-  return e
 }
 
 /** The one embedding function for memory writes and searches. */
 export async function embed(text: string, kind: EmbedKind): Promise<number[]> {
+  const { endpoint, instance, parameters } = embeddingRequest(text, kind)
+  predictionClient ??= new PredictionServiceClient({
+    apiEndpoint: `${EMBEDDING_LOCATION}-aiplatform.googleapis.com`
+  })
+  const [response] = (await predictionClient.predict({
+    endpoint,
+    instances: [helpers.toValue(instance)!],
+    parameters: helpers.toValue(parameters)
+  })) as any
+  const prediction = helpers.fromValue(response?.predictions?.[0]) as any
   return normalize(
-    await embedder(kind).embedQuery(text),
+    prediction?.embeddings?.values ?? [],
     embeddingConfig().dims
   )
 }
