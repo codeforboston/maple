@@ -380,6 +380,24 @@ test("brief: a failed model call still returns the records, uncached", async () 
   expect(second).toMatchObject({ complete: true, cached: false })
 })
 
+test("brief: the stale-text note is for replaced bills, not the new draft itself", async () => {
+  const noteFor = async (action: string) => {
+    const withHistory = bill({
+      history: [{ date: "2025-11-17", branch: "House", action }]
+    })
+    const brief = await getBrief(
+      deps(fakeModel().respond(reply(MODEL_JSON)), {
+        sources: sources({ bill: async () => withHistory })
+      }),
+      "H9001"
+    )
+    return brief!.notes.some(n => n.includes("new draft or substitution"))
+  }
+  expect(await noteFor("New draft of H9002, H9003 and H9004")).toBe(false)
+  expect(await noteFor("Accompanied a new draft, see H9005")).toBe(true)
+  expect(await noteFor("New draft substituted, see S8002")).toBe(true)
+})
+
 test("brief: unknown bill is null", async () => {
   expect(await getBrief(deps(fakeModel()), "H1")).toBeNull()
 })

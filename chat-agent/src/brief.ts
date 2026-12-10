@@ -257,8 +257,12 @@ export type Brief = {
   }
 }
 
+/**
+ * History actions after which malegislature.gov may still serve older text. "New draft of
+ * H78, H80…" doesn't count: it marks a bill that is itself the new draft (H.4746).
+ */
 const NEW_DRAFT =
-  /new draft|substituted|reported .*in the form of|ought to pass .*amendment/i
+  /new draft(?! of )|substituted|reported .*in the form of|ought to pass .*amendment/i
 
 export function allowedFrom(data: BriefData): Allowed {
   const text = data.bill.documentText ?? ""

@@ -551,7 +551,8 @@ export async function getBillRecord(args: unknown) {
   return {
     id: doc.id,
     court,
-    title: content.Title ?? null,
+    // malegislature.gov ends some titles with "\r\n" (H.4746).
+    title: content.Title?.trim() || null,
     legislationType: content.LegislationTypeName ?? null,
     primarySponsor: content.PrimarySponsor?.Name ?? null,
     cosponsors: ((content.Cosponsors ?? []) as any[])
