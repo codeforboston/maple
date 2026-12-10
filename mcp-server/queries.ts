@@ -428,24 +428,49 @@ export async function searchBills(args: unknown) {
   // pre-filter with no composite index required.
   const billsRef = getDb().collection(`generalCourts/${court}/bills`)
 
-  const results = await (billsRef as any)
-    .findNearest({
-      vectorField: "vector_embedding",
-      queryVector: embedding,
-      distanceMeasure: "COSINE",
-      distanceResultField: "distance",
-      limit: fetchLimit
-    })
-    .get()
+  const [named, results] = await Promise.all([
+    Promise.all(
+      billIdsIn(query)
+        .slice(0, limit)
+        .map(id => billsRef.doc(id).get())
+    ),
+    (billsRef as any)
+      .findNearest({
+        vectorField: "vector_embedding",
+        queryVector: embedding,
+        distanceMeasure: "COSINE",
+        distanceResultField: "distance",
+        limit: fetchLimit
+      })
+      .get()
+  ])
+  // Bills named by number come first, without a relevance score.
+  const found = named.filter(doc => doc.exists)
+  const ids = new Set(found.map(doc => doc.id))
 
-  return applyBillPostFilters(results.docs, {
-    legislationType,
-    topic,
-    committee,
-    primarySponsor
-  })
+  return applyBillPostFilters(
+    [...found, ...results.docs.filter((doc: any) => !ids.has(doc.id))],
+    { legislationType, topic, committee, primarySponsor }
+  )
     .slice(0, limit)
     .map((doc: any) => shapeBill(doc, includeFullText))
+}
+
+/**
+ * Bill numbers a search names ("H.4746", "S 2619", "House Bill 4746"). A search by meaning
+ * alone can miss them: on maple-dev, "What does H.4746 do?" didn't find H.4746.
+ */
+export function billIdsIn(text: string): string[] {
+  const ids = new Set<string>()
+  const pattern =
+    /\b(?:(house|senate)\s+bill\s+(?:no\.?\s*)?|(HD|SD|H|S)\.?\s?)(\d{1,5})\b/gi
+  for (const [, chamber, prefix, number] of text.matchAll(pattern)) {
+    const letter = chamber
+      ? chamber[0].toUpperCase()
+      : (prefix as string).toUpperCase()
+    ids.add(`${letter}${Number(number)}`)
+  }
+  return [...ids]
 }
 
 export async function searchTestimony(args: unknown) {
