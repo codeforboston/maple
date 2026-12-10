@@ -71,10 +71,7 @@ export async function embed(text: string, kind: EmbedKind): Promise<number[]> {
     parameters: helpers.toValue(parameters)
   })) as any
   const prediction = helpers.fromValue(response?.predictions?.[0]) as any
-  return normalize(
-    prediction?.embeddings?.values ?? [],
-    embeddingConfig().dims
-  )
+  return normalize(prediction?.embeddings?.values ?? [], embeddingConfig().dims)
 }
 
 export type EmbedFn = (text: string, kind: EmbedKind) => Promise<number[]>

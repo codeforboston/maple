@@ -16,6 +16,7 @@ import express, {
 } from "express"
 import { z } from "zod"
 import { textOf, toAgUiEvents, toAgUiMessages } from "./agui"
+import { BriefBudgetError, briefServiceFromEnv, type Brief } from "./brief"
 import { getPool, type Queryable } from "./db"
 import { graphFromEnv } from "./graph"
 import * as threads from "./threads"
@@ -85,14 +86,22 @@ const route =
       else res.end()
     })
 
+const BriefInput = z.object({
+  billId: z.string().regex(/^[A-Z]{1,2}\d{1,5}$/),
+  court: z.number().int().min(180).max(300).optional()
+})
+
 export function createApp({
   db,
   graph,
-  token
+  token,
+  briefs
 }: {
   db: Queryable
   graph: Graph
   token: string
+  /** Research briefs on bills (src/brief.ts); the route answers 404 without it. */
+  briefs?: (billId: string, court?: number) => Promise<Brief | null>
 }) {
   const app = express()
   // Not /healthz: Cloud Run reserves paths ending in "z" and never forwards them.
@@ -270,6 +279,26 @@ export function createApp({
     })
   )
 
+  // A research brief on one bill, for any signed-in user. Briefs are shared and cached, and count
+  // against their own monthly budget rather than the caller's.
+  app.post(
+    "/briefs",
+    route(async (req, res) => {
+      if (!briefs) return res.status(404).end()
+      const input = BriefInput.safeParse(req.body)
+      if (!input.success) return res.status(400).end()
+      try {
+        const brief = await briefs(input.data.billId, input.data.court)
+        if (!brief) return res.status(404).json({ code: "BILL_NOT_FOUND" })
+        res.json(brief)
+      } catch (err) {
+        if (err instanceof BriefBudgetError)
+          return res.status(429).json({ code: "BRIEF_BUDGET" })
+        throw err
+      }
+    })
+  )
+
   return app
 }
 
@@ -281,7 +310,8 @@ if (require.main === module) {
   const app = createApp({
     db: pool,
     graph: graphFromEnv(new PostgresSaver(pool)),
-    token
+    token,
+    briefs: briefServiceFromEnv(pool)
   })
   const port = Number(process.env.PORT ?? 2024)
   const host = process.env.HOST ?? "127.0.0.1"
