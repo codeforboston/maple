@@ -119,7 +119,7 @@ export const Anatomy = ({
   })
 
   return (
-    <section className="mt-4" aria-labelledby="lexicons-anatomy">
+    <section className="mt-4 text-break" aria-labelledby="lexicons-anatomy">
       <div className="d-flex justify-content-between align-items-start gap-2">
         <div>
           <h2 id="lexicons-anatomy" className="h4 mb-1">
