@@ -171,6 +171,42 @@ export const NavbarLinkLobbying: React.FC<
   )
 }
 
+export const NavbarLinkLexicons: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+    /** In the Browse More menu (components/Navbar.tsx) rather than on the
+     * bar. */
+    dropdown?: boolean
+  }>
+> = ({ handleClick, other, dropdown = false }) => {
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation(["common", "auth"])
+  const { pathname } = useRouter()
+  if (dropdown) {
+    return (
+      <NavbarDropdownLink
+        href="/lexicons"
+        handleClick={handleClick}
+        other={{ active: pathname.startsWith("/lexicons"), ...other }}
+      >
+        {t("navigation.lexicons")}
+      </NavbarDropdownLink>
+    )
+  }
+  return (
+    <Nav.Item onClick={handleClick}>
+      <NavLink
+        className={isMobile ? "navLink-primary" : DESKTOP_NAV_ITEM_CLASS}
+        href="/lexicons"
+        {...other}
+      >
+        {t("navigation.lexicons")}
+      </NavLink>
+    </Nav.Item>
+  )
+}
+
 export const NavbarLinkBallotQuestions: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

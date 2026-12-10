@@ -1,0 +1,34 @@
+{
+  "title": "PLE Lexicons",
+  "intro": "How a legislature works, drawn from the ple lexicons' sample records. Each line is a measure moving through its procedure's places over a sitting period; select one to see its anatomy.",
+  "jurisdiction": "Jurisdiction",
+  "period": "Sitting period",
+  "river": {
+    "heading": "{{period}}",
+    "measures": "Measures",
+    "deadlines": "Deadlines",
+    "noDeadlines": "This sitting period records no deadlines.",
+    "noMeasures": "No sample measures in this sitting period.",
+    "procedure": "Procedure: {{name}}"
+  },
+  "anatomy": {
+    "heading": "Anatomy: {{title}}",
+    "prompt": "Select a measure above to see its anatomy.",
+    "close": "Close",
+    "sponsors": "Sponsors",
+    "relations": "Related measures",
+    "record": "What happened",
+    "nothing": "No decisions, meetings, public input or texts are recorded for this measure.",
+    "noDate": "Undated",
+    "where": "Place: {{place}}",
+    "sources": "Sources",
+    "source": "Source",
+    "legend": "Legend",
+    "kinds": {
+      "decision": "Decision",
+      "meeting": "Meeting",
+      "submission": "Public input",
+      "text": "Text"
+    }
+  }
+}

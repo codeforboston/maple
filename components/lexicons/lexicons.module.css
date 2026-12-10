@@ -1,0 +1,127 @@
+.laneChart {
+  display: flex;
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.laneLabels {
+  flex: 0 0 220px;
+  border-right: 1px solid var(--maple-border-default);
+  font-size: 12px;
+}
+
+.laneLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.laneName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.laneKind {
+  flex: none;
+  color: var(--maple-text-muted);
+  font-size: 10px;
+  font-family: monospace;
+}
+
+.laneScroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.legendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--maple-border-default);
+  border-radius: 999px;
+  background: var(--maple-surface-base);
+  padding: 2px 10px;
+  font-size: 13px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.legendButton[aria-pressed="true"] {
+  border-color: var(--maple-brand-primary);
+  background: #e8efff;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.deadlines {
+  font-size: 13px;
+  margin: 8px 0 0;
+  padding-left: 1.5em;
+}
+
+.items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 7em 1.2em 1fr;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.itemMeta {
+  grid-column: 3;
+  color: var(--maple-text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .laneLabels {
+    flex-basis: 112px;
+    font-size: 11px;
+  }
+
+  .laneKind {
+    display: none;
+  }
+
+  .item {
+    grid-template-columns: 1.2em 1fr;
+  }
+
+  .item > :first-child {
+    grid-column: 1 / -1;
+    color: var(--maple-text-muted);
+    font-size: 12px;
+  }
+
+  .itemMeta {
+    grid-column: 2;
+  }
+}
