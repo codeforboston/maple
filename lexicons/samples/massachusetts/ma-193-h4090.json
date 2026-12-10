@@ -14,7 +14,8 @@
     {
       "name": "Maura T. Healey",
       "role": "primary",
-      "memberId": "GOV7"
+      "memberId": "GOV7",
+      "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-healey"
     }
   ],
   "events": [

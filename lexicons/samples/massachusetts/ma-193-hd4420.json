@@ -14,7 +14,8 @@
     {
       "name": "Michael S. Day",
       "role": "primary",
-      "memberId": "MSD1"
+      "memberId": "MSD1",
+      "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-day"
     },
     {
       "name": "David Paul Linsky",

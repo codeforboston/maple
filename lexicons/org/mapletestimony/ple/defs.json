@@ -45,6 +45,11 @@
       "type": "string",
       "maxLength": 64,
       "description": "A measure's number as printed: H4885, HB 318, 2023.PH3.16, 474-2023, 2023-270."
+    },
+    "memberId": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "A legislature's own id for a member or office holder, where it issues one."
     }
   }
 }

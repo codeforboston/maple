@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16",
+  "kind": "enacted",
+  "identifier": "474-2023",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+  "date": "2023-05-15",
+  "title": "To amend Zoning By-law 569-2013, as amended, to update permissions and performance standards for duplexes, triplexes, fourplexes and secondary suites.",
+  "uri": "https://www.toronto.ca/legdocs/bylaws/2023/law0474.pdf"
+}

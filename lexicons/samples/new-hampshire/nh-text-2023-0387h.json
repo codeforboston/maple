@@ -1,0 +1,13 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/nh-2023-hb59",
+  "kind": "amendment",
+  "identifier": "2023-0387h",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house-cjps",
+  "date": "2023-02-27",
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr=13&sy=2023&txtsessionyear=2023&txtbillnumber=HB59"
+    }
+  ]
+}

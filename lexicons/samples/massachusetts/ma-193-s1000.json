@@ -14,7 +14,8 @@
     {
       "name": "Adam Gomez",
       "role": "primary",
-      "memberId": "A_G0"
+      "memberId": "A_G0",
+      "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-gomez"
     }
   ],
   "petition": "By Mr. Gomez, a petition (accompanied by bill, Senate, No. 1000) of Adam Gomez for legislation to clarify the child advocate’s authority to access juvenile records.  The Judiciary.",

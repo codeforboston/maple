@@ -1,0 +1,18 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4885",
+  "kind": "amendment",
+  "identifier": "S2572",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+  "date": "2024-01-25",
+  "title": "An Act to sensibly address firearm violence through effective reform",
+  "uri": "https://malegislature.gov/Bills/193/S2572",
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/api/GeneralCourts/193/Documents/S2572"
+    },
+    {
+      "uri": "https://malegislature.gov/api/GeneralCourts/193/Documents/S2572/DocumentHistoryActions"
+    }
+  ]
+}

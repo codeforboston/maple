@@ -1,0 +1,88 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.submission",
+  "description": "Public input as the body received it.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Input the public gave a body, as the body received and recorded it: speech, writing, a registered position, a petition. It attaches to a body first, and only sometimes to a meeting, a measure and a place.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["receivedBy", "form", "date"],
+        "properties": {
+          "receivedBy": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body that received it."
+          },
+          "form": {
+            "type": "string",
+            "knownValues": ["oral", "written", "position", "petition"],
+            "description": "oral: spoken at a meeting. written: a letter, communication or contribution. position: a position registered without a statement, as on a sign-in sheet. petition: signed by many."
+          },
+          "date": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#date"
+          },
+          "meeting": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The meeting it was given at or for."
+          },
+          "measure": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The measure it is about, where it is about one."
+          },
+          "place": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#localId",
+            "description": "The place in the measure's procedure where it was received."
+          },
+          "position": {
+            "type": "string",
+            "knownValues": ["support", "oppose", "neutral"],
+            "description": "Only where the body itself records a position."
+          },
+          "submitters": {
+            "type": "array",
+            "description": "Who gave it, where any of them may be named. Several authors can give one submission together. Absent when no author may be named.",
+            "items": {
+              "type": "ref",
+              "ref": "#submitter"
+            }
+          },
+          "summary": {
+            "type": "string",
+            "maxGraphemes": 2000,
+            "description": "What the body's record says of it."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Whether the body publishes it. Within one legislature this differs by chamber and form."
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "submitter": {
+      "type": "object",
+      "description": "Who gave it, named only where that is an organisation or an office holder. Private individuals are left out of the record.",
+      "required": ["name", "kind"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxGraphemes": 256
+        },
+        "kind": {
+          "type": "string",
+          "knownValues": ["organisation", "official"]
+        }
+      }
+    }
+  }
+}

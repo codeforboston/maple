@@ -1,0 +1,61 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.text",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A document a measure carried or produced: a text as filed, an amendment, a redraft, a committee report, an adopted or enacted text. A text is not the measure: one measure has many, often under different numbers.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["measure", "kind"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "asFiled",
+              "amendment",
+              "redraft",
+              "committeeReport",
+              "staffReport",
+              "adopted",
+              "enacted"
+            ],
+            "description": "asFiled: the text as introduced. amendment: a proposed change to another text. redraft: a new draft that replaces the text before it. committeeReport: a committee's report on the measure. staffReport: an official's report to a committee or council. adopted: a text a chamber or council adopted, not yet law. enacted: the text with effect, as a law, chapter or by-law."
+          },
+          "identifier": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#identifierValue",
+            "description": "The number printed on it."
+          },
+          "issuer": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body that issued it."
+          },
+          "date": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#date"
+          },
+          "title": {
+            "type": "string",
+            "maxGraphemes": 2000
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the document itself is published."
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    }
+  }
+}

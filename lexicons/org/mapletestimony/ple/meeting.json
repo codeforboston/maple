@@ -1,0 +1,94 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.meeting",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A meeting of a body: a hearing, an executive session, a sitting, a statutory public meeting. Its agenda points at the measures taken up; a measure never points back at its meetings.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["body", "dates"],
+        "properties": {
+          "body": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body that meets."
+          },
+          "dates": {
+            "type": "array",
+            "minLength": 1,
+            "description": "Every day the meeting sat, in order. A meeting can span several days, and its decisions can be dated to all of them.",
+            "items": {
+              "type": "ref",
+              "ref": "org.mapletestimony.ple.defs#date"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "hearing",
+              "workSession",
+              "executiveSession",
+              "conference",
+              "sitting",
+              "publicMeeting"
+            ],
+            "description": "hearing: a committee hears the public or invited witnesses. workSession: a committee or subcommittee works on a text without voting. executiveSession: a committee deliberates and votes. conference: a committee of conference meets. sitting: the full body meets. publicMeeting: a meeting a statute requires, where anyone who attends may speak."
+          },
+          "status": {
+            "type": "string",
+            "knownValues": ["scheduled", "held", "cancelled"],
+            "description": "What the record last said of the meeting. A notice of a meeting that was later cancelled stays a record, with status cancelled."
+          },
+          "name": {
+            "type": "string",
+            "maxGraphemes": 512
+          },
+          "description": {
+            "type": "string",
+            "maxGraphemes": 2000
+          },
+          "location": {
+            "type": "string",
+            "maxGraphemes": 512,
+            "description": "Where it met, as the record gives it."
+          },
+          "agenda": {
+            "type": "array",
+            "description": "The measures taken up, in agenda order.",
+            "items": {
+              "type": "ref",
+              "ref": "#agendaItem"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "agendaItem": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The measure, where there is a record of it."
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "The number the agenda lists it under."
+        },
+        "topic": {
+          "type": "string",
+          "maxGraphemes": 512,
+          "description": "The agenda's own words for the item."
+        }
+      },
+      "description": "An item on the agenda. It has at least one of measure, identifier and topic."
+    }
+  }
+}

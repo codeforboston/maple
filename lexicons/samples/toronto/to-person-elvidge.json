@@ -1,0 +1,19 @@
+{
+  "$type": "org.mapletestimony.ple.person",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/to",
+  "name": "John D. Elvidge",
+  "roles": [
+    {
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-clerk",
+      "title": "City Clerk"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://www.toronto.ca/legdocs/bylaws/2023/law0473.pdf"
+    },
+    {
+      "uri": "https://www.toronto.ca/legdocs/bylaws/2024/law0066.pdf"
+    }
+  ]
+}

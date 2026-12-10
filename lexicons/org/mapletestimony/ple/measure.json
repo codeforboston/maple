@@ -98,8 +98,13 @@
           "maxGraphemes": 256
         },
         "memberId": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#memberId"
+        },
+        "person": {
           "type": "string",
-          "maxLength": 32
+          "format": "at-uri",
+          "description": "The sponsor's person record, where there is one."
         },
         "role": {
           "type": "string",

@@ -45,7 +45,17 @@ const refTypes: Record<string, string> = {
   body: `${PLE}.body`,
   holder: `${PLE}.body`,
   issuer: `${PLE}.body`,
-  measure: `${PLE}.measure`
+  measure: `${PLE}.measure`,
+  receivedBy: `${PLE}.body`,
+  meeting: `${PLE}.meeting`,
+  person: `${PLE}.person`
+}
+
+/** Ids of the places in the procedure a measure's sitting period runs under. */
+const placeIdsOf = (measureUri: string): string[] => {
+  const measure = byUri.get(measureUri)!.record
+  const period = byUri.get(measure.sittingPeriod)!.record
+  return byUri.get(period.procedure)!.record.places.map((p: any) => p.id)
 }
 
 /** Every at-uri in a record, with the field name it sits under. */
@@ -83,7 +93,7 @@ describe("ple sample records", () => {
         assert.ok(refTypes[field], `${doc.id}: no target type for ${field}`)
   })
 
-  for (const { file, record } of samples)
+  for (const { file, record, uri } of samples)
     describe(file, () => {
       it("validates against its lexicon", () => {
         lexicons.assertValidRecord(record.$type, record)
@@ -122,11 +132,28 @@ describe("ple sample records", () => {
             assert.ok(clocks.includes(clock), `unknown clock ${clock}`)
         })
 
+      if (record.$type === `${PLE}.submission` && record.place)
+        it("names a place in its measure's procedure", () => {
+          assert.ok(record.measure, "a place needs a measure")
+          assert.ok(
+            placeIdsOf(record.measure).includes(record.place),
+            `unknown place ${record.place}`
+          )
+        })
+
+      if (record.$type === `${PLE}.meeting`)
+        it("gives each agenda item a measure, a number or a topic", () => {
+          record.agenda?.forEach((item: any, i: number) =>
+            assert.ok(
+              item.measure || item.identifier || item.topic,
+              `agenda item ${i} is empty`
+            )
+          )
+        })
+
       if (record.$type === `${PLE}.measure`)
         it("places and files events within its own procedure and identifiers", () => {
-          const period = byUri.get(record.sittingPeriod)!.record
-          const procedure = byUri.get(period.procedure)!.record
-          const places = procedure.places.map((p: any) => p.id)
+          const places = placeIdsOf(uri)
           const ids = record.identifiers.map((i: any) => i.value)
           for (const event of record.events) {
             for (const { place } of event.places ?? [])
@@ -140,6 +167,17 @@ describe("ple sample records", () => {
                 `${event.date}: unknown identifier ${event.identifier}`
               )
           }
+        })
+
+      if (record.$type === `${PLE}.measure`)
+        it("gives a sponsor the member id of its person record", () => {
+          for (const { name, memberId, person } of record.sponsors ?? [])
+            if (person && memberId)
+              assert.equal(
+                byUri.get(person)!.record.memberId,
+                memberId,
+                `${name}: member id differs from ${person}`
+              )
         })
     })
 })

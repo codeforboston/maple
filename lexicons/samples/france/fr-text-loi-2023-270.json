@@ -1,0 +1,18 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
+  "kind": "enacted",
+  "identifier": "n° 2023-270",
+  "date": "2023-04-14",
+  "sources": [
+    {
+      "uri": "https://www.assemblee-nationale.fr/dyn/16/dossiers/plrfss_pour_2023"
+    },
+    {
+      "uri": "https://www.senat.fr/dossier-legislatif/pjl22-368.html"
+    },
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/decision/2023/2023849DC.htm"
+    }
+  ]
+}

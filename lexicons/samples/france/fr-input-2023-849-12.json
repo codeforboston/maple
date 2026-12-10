@@ -1,0 +1,68 @@
+{
+  "$type": "org.mapletestimony.ple.submission",
+  "receivedBy": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
+  "form": "written",
+  "date": "2023-03-27",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
+  "place": "conseil-constitutionnel",
+  "submitters": [
+    {
+      "name": "CFDT",
+      "kind": "organisation"
+    },
+    {
+      "name": "CGT",
+      "kind": "organisation"
+    },
+    {
+      "name": "FO",
+      "kind": "organisation"
+    },
+    {
+      "name": "CFE-CGC",
+      "kind": "organisation"
+    },
+    {
+      "name": "CFTC",
+      "kind": "organisation"
+    },
+    {
+      "name": "UNSA",
+      "kind": "organisation"
+    },
+    {
+      "name": "Solidaires",
+      "kind": "organisation"
+    },
+    {
+      "name": "FSU",
+      "kind": "organisation"
+    },
+    {
+      "name": "UNEF",
+      "kind": "organisation"
+    },
+    {
+      "name": "FAGE",
+      "kind": "organisation"
+    },
+    {
+      "name": "La Voie lycéenne",
+      "kind": "organisation"
+    },
+    {
+      "name": "FIDL",
+      "kind": "organisation"
+    },
+    {
+      "name": "MNL",
+      "kind": "organisation"
+    }
+  ],
+  "published": true,
+  "sources": [
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/sites/default/files/as/root/bank_mm/decisions/2023849dc/2023849dc_contributions.pdf"
+    }
+  ]
+}

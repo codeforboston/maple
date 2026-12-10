@@ -1,0 +1,20 @@
+{
+  "$type": "org.mapletestimony.ple.submission",
+  "receivedBy": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
+  "form": "written",
+  "date": "2023-03-22",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
+  "place": "conseil-constitutionnel",
+  "submitters": [
+    {
+      "name": "Conseil supérieur du notariat",
+      "kind": "organisation"
+    }
+  ],
+  "published": true,
+  "sources": [
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/sites/default/files/as/root/bank_mm/decisions/2023849dc/2023849dc_contributions.pdf"
+    }
+  ]
+}

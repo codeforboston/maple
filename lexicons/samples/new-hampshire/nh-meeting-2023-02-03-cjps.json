@@ -1,0 +1,19 @@
+{
+  "$type": "org.mapletestimony.ple.meeting",
+  "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house-cjps",
+  "dates": ["2023-02-03"],
+  "kind": "executiveSession",
+  "status": "scheduled",
+  "location": "LOB 202-204",
+  "agenda": [
+    {
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/nh-2024-hb318",
+      "identifier": "HB 318"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr=431&sy=2024&txtsessionyear=2024&txtbillnumber=HB318"
+    }
+  ]
+}

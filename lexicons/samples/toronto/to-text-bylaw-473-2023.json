@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16",
+  "kind": "enacted",
+  "identifier": "473-2023",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+  "date": "2023-05-15",
+  "title": "To adopt Amendment 649 to the Official Plan for the City of Toronto respecting multiplexes in Neighbourhoods.",
+  "uri": "https://www.toronto.ca/legdocs/bylaws/2023/law0473.pdf"
+}
