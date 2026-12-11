@@ -68,7 +68,7 @@
   "lobbying": {
     "heading": "Lobbying disclosures that name this bill",
     "none": "No lobbying disclosures name this bill.",
-    "counts": "{{total}} disclosures for {{clients}} clients. Reported positions: {{support}} support, {{oppose}} oppose, {{neutral}} neutral or monitoring, {{none}} none given.",
+    "counts": "{{total}} disclosures for {{clients}} clients. A client can appear in several disclosures, so these count disclosures, not clients: {{support}} report support, {{oppose}} oppose, {{neutral}} neutral or monitoring, {{none}} none given.",
     "client": "Client",
     "firm": "Filed by",
     "position": "Reported position",

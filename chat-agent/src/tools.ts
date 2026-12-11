@@ -70,13 +70,11 @@ export function lobbyingSummary(
     periodEnd: string | null
   }[]
 ) {
-  const byPosition = { support: 0, oppose: 0, neutral: 0, none: 0 }
   const clients = new Map<
     string,
     { positions: Set<string>; firms: Set<string>; latestPeriodEnd: string }
   >()
   for (const f of filings) {
-    byPosition[f.positionGroup]++
     const c = clients.get(f.clientName) ?? {
       positions: new Set<string>(),
       firms: new Set<string>(),
@@ -88,11 +86,18 @@ export function lobbyingSummary(
       c.latestPeriodEnd = f.periodEnd ?? ""
     clients.set(f.clientName, c)
   }
+  // Counted by client, not by filing: one client can appear in many filings, so
+  // filing counts overstate how many groups took a side.
+  const clientsByPosition = { support: 0, oppose: 0, neutral: 0, none: 0 }
+  for (const c of clients.values())
+    for (const p of c.positions)
+      clientsByPosition[p as keyof typeof clientsByPosition]++
   return {
     billId,
-    filings: filings.length,
-    clients: clients.size,
-    byPosition,
+    filingCount: filings.length,
+    clientCount: clients.size,
+    clientsByPosition,
+    note: "clientsByPosition counts clients, not filings. A client that reported different positions in different periods is counted under each.",
     byClient: [...clients.entries()]
       .sort(([, a], [, b]) =>
         b.latestPeriodEnd.localeCompare(a.latestPeriodEnd)
@@ -258,7 +263,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "get_bill_lobbying",
       description:
-        "Lobbying disclosures that name a bill, from the Secretary of State: how many filings and clients, counts by the position lobbyists reported (support, oppose, neutral), each client with its positions and lobbying firms, and the bill's page in MAPLE's Lobbying Explorer. Positions are as filers reported them.",
+        "Lobbying disclosures that name a bill, from the Secretary of State: how many filings and clients, how many clients reported each position (support, oppose, neutral), each client with its positions and lobbying firms, and the bill's page in MAPLE's Lobbying Explorer. Positions are as filers reported them.",
       schema: z.object({ billId: billIdArg })
     }
   )
@@ -278,7 +283,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "get_bill_votes",
       description:
-        "Recorded roll-call votes on a bill: chamber, motion, tally, and how a named legislator voted. Most bills pass on voice votes and have none; a bill folded into a new draft was voted on under the new number (get_bill gives it).",
+        "Recorded roll-call votes on a bill: how many there are and, for the 20 most recent, the chamber, motion, tally and how a named legislator voted. If total is more than shown, say the answer covers the most recent ones. Most bills pass on voice votes and have none; a bill folded into a new draft was voted on under the new number (get_bill gives it).",
       schema: z.object({
         billId: billIdArg,
         legislator: z
