@@ -2,139 +2,148 @@ import { useTranslation } from "next-i18next"
 import React from "react"
 import {
   constraints,
-  Lexicon,
+  Def,
+  defKey,
+  itemsOf,
+  Lexicons,
   objectOf,
-  refTarget,
   shortField,
   typeOf
 } from "./fields"
 import styles from "./lexicons.module.css"
 
-/** The anchor of a def on the reference: `measure-identifier`. */
-const anchor = (nsid: string, def: string) => `${shortField(nsid)}-${def}`
-
-/** A property's type, with a ref linked to the def it names. */
-const Type = ({ nsid, prop }: { nsid: string; prop: any }) => {
-  const inner = prop.type === "array" ? prop.items : prop
-  if (inner?.type !== "ref") return <>{typeOf(prop, nsid)}</>
-  const target = refTarget(nsid, inner.ref)
+/** What a property or def is: its description and limits. */
+const About = ({ prop }: { prop: any }) => {
+  const limits = constraints(prop)
   return (
     <>
-      <a href={`#${anchor(target.nsid, target.def)}`}>{typeOf(inner, nsid)}</a>
-      {prop.type === "array" ? "[]" : null}
+      {prop.description ? (
+        <p className={styles.refAbout}>{prop.description}</p>
+      ) : null}
+      {limits.length ? (
+        <div className={styles.refConstraints}>{limits.join(" · ")}</div>
+      ) : null}
     </>
   )
 }
 
-const Constraints = ({ prop }: { prop: any }) => {
-  const list = constraints(prop)
-  return list.length ? (
-    <div className={styles.refConstraints}>{list.join(" · ")}</div>
-  ) : null
+type Walk = { lexicons: Lexicons; seen: string[] }
+
+/** The def a property refers to, through an array, unless it is already open
+ * above it. */
+const opens = ({ lexicons, seen }: Walk, nsid: string, prop: any) => {
+  const to = lexicons.deref(nsid, itemsOf(prop))
+  return to && !seen.includes(to.key) ? to : undefined
 }
 
-const Def = ({
-  nsid,
-  name,
-  node
-}: {
-  nsid: string
-  name: string
-  node: any
-}) => {
-  const { t } = useTranslation("lexicons")
-  const object = objectOf(node)
-  const required = new Set<string>(object.required ?? [])
-  const properties = Object.entries<any>(object.properties ?? {})
-  const kind =
-    node.type === "record"
-      ? t("reference.record", { key: node.key })
-      : node.type === "object"
-      ? t("reference.object")
-      : null
+/** A def opened in place under the field that refers to it: what it is, the
+ * def it refers to in turn, and its own fields. */
+const Inside = ({ to, ...walk }: Walk & { to: Def }) => {
+  const here = { ...walk, seen: [...walk.seen, to.key] }
+  const next = opens(here, to.nsid, to.node)
   return (
-    <section id={anchor(nsid, name)} className={styles.refDef}>
-      <h4 className={styles.refDefName}>
-        <code>{name}</code>{" "}
-        <span className={styles.refDefKind}>
-          {kind ?? <Type nsid={nsid} prop={node} />}
-        </span>
-      </h4>
-      {node.description ? (
-        <p className="small mb-1">{node.description}</p>
-      ) : null}
-      {kind ? null : <Constraints prop={node} />}
-      {properties.length ? (
-        <table className={styles.refTable}>
-          <thead>
-            <tr>
-              <th>{t("reference.field")}</th>
-              <th>{t("reference.type")}</th>
-              <th>{t("reference.about")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {properties.map(([property, prop]) => (
-              <tr key={property}>
-                <td>
-                  <code>{property}</code>
-                  {required.has(property) ? (
-                    <span className={styles.refRequired}>
-                      {" "}
-                      {t("reference.required")}
-                    </span>
-                  ) : null}
-                </td>
-                <td className={styles.refType}>
-                  <Type nsid={nsid} prop={prop} />
-                </td>
-                <td>
-                  {prop.description}
-                  <Constraints prop={prop} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : null}
-    </section>
+    <>
+      <About prop={to.node} />
+      {next ? <Inside {...here} to={next} /> : null}
+      <Fields {...walk} at={to} />
+    </>
   )
 }
 
-/** Every lexicon as a plain document: its defs, and each def's fields with
- * their types, descriptions and constraints. */
-export const Reference = ({ lexicons }: { lexicons: Lexicon[] }) => {
+/** The fields of a def, each with its name, whether it is required and its
+ * type on a line, then what it is. A field whose type is another def opens in
+ * place to show it. */
+const Fields = ({ at, ...walk }: Walk & { at: Def }) => {
+  const { t } = useTranslation("lexicons")
+  const object = objectOf(at.node)
+  const properties = Object.entries<any>(object.properties ?? {})
+  if (!properties.length) return null
+  const required = new Set<string>(object.required ?? [])
+  const inner = { ...walk, seen: [...walk.seen, at.key] }
+  return (
+    <ul className={styles.refFields}>
+      {properties.map(([name, prop]) => {
+        const line = (
+          <>
+            <span className={styles.refHead}>
+              <code>{name}</code>
+              {required.has(name) ? (
+                <span className={styles.refRequired}>
+                  {t("reference.required")}
+                </span>
+              ) : null}
+              <span className={styles.refType}>{typeOf(prop, at.nsid)}</span>
+            </span>
+            <About prop={prop} />
+          </>
+        )
+        const to = opens(inner, at.nsid, prop)
+        return (
+          <li
+            key={name}
+            data-field={`${at.key}.${name}`}
+            className={styles.refField}
+          >
+            {to ? (
+              <details>
+                <summary>{line}</summary>
+                <div className={styles.refInside}>
+                  <Inside {...inner} to={to} />
+                </div>
+              </details>
+            ) : (
+              line
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Every record lexicon as a page: its record's fields, each opening in place
+ * onto the defs it refers to. Shared and secondary defs appear only there. */
+export const Reference = ({ lexicons }: { lexicons: Lexicons }) => {
   const { t } = useTranslation("lexicons")
   return (
-    <div>
+    <>
       <p className="text-secondary" style={{ maxWidth: "48em" }}>
         {t("reference.intro")}
       </p>
-      <nav aria-label={t("reference.index")} className="mb-4">
-        <ul className={styles.refIndex}>
-          {lexicons.map(doc => (
-            <li key={doc.id}>
-              <a href={`#${shortField(doc.id)}`}>{shortField(doc.id)}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {lexicons.map(doc => (
-        <section
-          key={doc.id}
-          id={shortField(doc.id)}
-          className={styles.refLexicon}
-        >
-          <h3 className="h5 mb-1">
-            <code>{shortField(doc.id)}</code>
-          </h3>
-          <p className={styles.refNsid}>{doc.id}</p>
-          {doc.description ? <p>{doc.description}</p> : null}
-          {Object.entries(doc.defs).map(([name, node]) => (
-            <Def key={name} nsid={doc.id} name={name} node={node} />
-          ))}
-        </section>
-      ))}
-    </div>
+      <div className={styles.refPages}>
+        {lexicons.records().map(doc => {
+          const main = doc.defs.main
+          return (
+            <details
+              key={doc.id}
+              id={shortField(doc.id)}
+              className={styles.refPage}
+              open
+            >
+              <summary className={styles.refTitle}>
+                <code>{shortField(doc.id)}</code>
+                <span className={styles.refNsid}>{doc.id}</span>
+              </summary>
+              <p className={styles.refAbout}>
+                {main.description ?? doc.description}
+              </p>
+              <p className={styles.refKey}>
+                {t("reference.key", { key: main.key })}
+              </p>
+              <Fields
+                lexicons={lexicons}
+                seen={[]}
+                at={{
+                  nsid: doc.id,
+                  def: "main",
+                  key: defKey(doc.id, "main"),
+                  node: main
+                }}
+              />
+            </details>
+          )
+        })}
+      </div>
+    </>
   )
 }

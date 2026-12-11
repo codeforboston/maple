@@ -46,18 +46,26 @@ export const refTarget = (from: string, ref: string) => {
 export const objectOf = (node: any) =>
   node.type === "record" ? node.record : node
 
+/** What a property holds: an array's items, or the property itself. */
+export const itemsOf = (prop: any) =>
+  prop.type === "array" ? prop.items : prop
+
+/** A def's key: `nsid#def`. A field's id adds `.property` to it. */
+export const defKey = (nsid: string, def: string) => `${nsid}#${def}`
+
+export type Def = { nsid: string; def: string; key: string; node: any }
+
 /** A property's type as the lexicons' readers say it: `string (at-uri)`,
  * `measure#identifier[]`, with a ref named from the lexicon `from`. */
 export const typeOf = (prop: any, from: string): string => {
-  const items = prop.type === "array" ? prop.items : undefined
-  const inner = items ?? prop
+  const inner = itemsOf(prop)
   const ref = inner.type === "ref" && refTarget(from, inner.ref)
   const name = ref
     ? shortField(ref.def === "main" ? ref.nsid : `${ref.nsid}#${ref.def}`)
     : inner.format
     ? `${inner.type} (${inner.format})`
     : inner.type
-  return items ? `${name}[]` : name
+  return inner === prop ? name : `${name}[]`
 }
 
 /** The schema keywords a property or def can carry that say what it is,
@@ -124,6 +132,21 @@ export class Lexicons {
     return this.byId.get(`${PLE}.procedure`)!.defs.placeKind.enum
   }
 
+  /** The lexicons that define a record, which a repo can hold. */
+  records(): Lexicon[] {
+    return this.docs.filter(doc => doc.defs.main?.type === "record")
+  }
+
+  /** The def a ref node in the lexicon `from` names, or undefined when the
+   * node is not a ref. Throws on a ref to a def that does not exist. */
+  deref(from: string, node: any): Def | undefined {
+    if (node?.type !== "ref") return undefined
+    const { nsid, def } = refTarget(from, node.ref)
+    const target = this.byId.get(nsid)?.defs[def]
+    if (!target) throw new Error(`${from}: no definition ${node.ref}`)
+    return { nsid, def, key: defKey(nsid, def), node: target }
+  }
+
   /** Every property of every object in the lexicons, in file order. */
   fields(): Field[] {
     return this.docs.flatMap(doc =>
@@ -131,7 +154,7 @@ export class Lexicons {
         const object = objectOf(node)
         return Object.entries<any>(object.properties ?? {}).map(
           ([property, prop]) => ({
-            id: `${doc.id}#${def}.${property}`,
+            id: `${defKey(doc.id, def)}.${property}`,
             lexicon: doc.id,
             def,
             property,
@@ -167,12 +190,10 @@ export class Lexicons {
       throw new Error(`${collection} ${path.join(".")}: ${why}`)
     }
     for (const seg of path) {
-      while (node.type === "ref") {
-        const { nsid, def } = refTarget(at.nsid, node.ref)
-        const target = this.byId.get(nsid)?.defs[def]
-        if (!target) fail(`no definition ${node.ref}`)
-        at = { nsid, def }
-        node = objectOf(target)
+      let to
+      while ((to = this.deref(at.nsid, node))) {
+        at = to
+        node = objectOf(to.node)
       }
       if (node.type === "union") fail("unions are not resolved")
       if (node.type === "array") {
@@ -181,7 +202,7 @@ export class Lexicons {
       } else if (node.type === "object") {
         const prop = node.properties?.[seg]
         if (!prop) fail(`no property ${seg} in ${at.nsid}#${at.def}`)
-        out.push(`${at.nsid}#${at.def}.${seg}`)
+        out.push(`${defKey(at.nsid, at.def)}.${seg}`)
         node = prop
       } else fail(`${seg} reads into a ${node.type}`)
     }

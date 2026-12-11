@@ -241,7 +241,7 @@ export const LexiconExplorer = ({
           <Nav.Link eventKey="reference">{t("tabs.reference")}</Nav.Link>
         </Nav.Item>
       </Nav>
-      {view === "reference" ? <Reference lexicons={docs} /> : drawingTab}
+      {view === "reference" ? <Reference lexicons={lexicons} /> : drawingTab}
     </Container>
   )
 

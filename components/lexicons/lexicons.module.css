@@ -227,107 +227,113 @@
   }
 }
 
-/* The reference tab: the lexicons as a plain document. */
+/* The reference tab: each record lexicon a page, its fields opening in place
+ * onto the defs they refer to. */
 
-.refIndex {
+.refPages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 34rem;
+}
+
+.refPage {
+  --gutter: 14px;
+  padding: 12px 16px 14px;
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-border-default);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Every toggle on a page, the page's own and its fields', has one marker,
+ * hung in the gutter so names line up whether or not they open. */
+.refPage summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+}
+
+.refPage summary::-webkit-details-marker {
+  display: none;
+}
+
+.refPage summary::before {
+  content: "▸";
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  color: var(--maple-text-muted);
+}
+
+.refPage details[open] > summary::before,
+.refPage[open] > summary::before {
+  content: "▾";
+}
+
+.refTitle {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-family: monospace;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 18px;
 }
 
-.refLexicon {
-  margin-bottom: 40px;
-  scroll-margin-top: 80px;
+.refPage[open] > .refTitle {
+  border-bottom: 1px solid var(--maple-border-default);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
 }
 
-.refNsid {
-  color: var(--maple-text-muted);
-  font-family: monospace;
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-
-.refDef {
-  margin: 20px 0 0;
-  scroll-margin-top: 80px;
-}
-
-.refDefName {
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-
-.refDefKind,
-.refType,
+.refNsid,
+.refKey,
 .refRequired,
+.refType,
 .refConstraints {
   color: var(--maple-text-muted);
-  font-size: 12px;
-  font-weight: normal;
+  font-size: 11px;
 }
 
+.refNsid,
 .refType {
   font-family: monospace;
   overflow-wrap: anywhere;
 }
 
-.refTable {
-  width: 100%;
-  font-size: 14px;
-  border-collapse: collapse;
-  table-layout: fixed;
+.refAbout {
+  margin: 0;
 }
 
-/* Fixed widths, so every def's table lines up with the others. */
-.refTable th:nth-child(1) {
-  width: 24%;
+.refKey {
+  margin: 2px 0 6px;
 }
 
-.refTable th:nth-child(2) {
-  width: 22%;
+.refFields {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
-.refTable th {
-  font-size: 12px;
-  font-weight: 600;
-  border-bottom: 1px solid var(--bs-border-color);
-  padding: 4px 8px 4px 0;
+.refField {
+  padding: 4px 0 4px var(--gutter);
+  border-top: 1px solid var(--maple-border-default);
 }
 
-.refTable td {
-  vertical-align: top;
-  border-bottom: 1px solid var(--bs-border-color-translucent);
-  padding: 6px 12px 6px 0;
+.refHead {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
 }
 
-.refTable td:first-child {
+.refHead code {
   overflow-wrap: anywhere;
 }
 
-/* At phone width a field stacks: name and type on a line, then its
- * description. */
-@media (max-width: 575px) {
-  .refTable thead {
-    display: none;
-  }
-
-  .refTable tr {
-    display: block;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
-    padding: 6px 0;
-  }
-
-  .refTable td {
-    display: inline;
-    border: none;
-    padding: 0 8px 0 0;
-  }
-
-  .refTable td:last-child {
-    display: block;
-  }
+/* A referenced def, opened under its field. */
+.refInside {
+  margin: 4px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--maple-border-default);
 }
