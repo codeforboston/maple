@@ -301,6 +301,14 @@
   overflow-wrap: anywhere;
 }
 
+/* The record an at-uri points at. */
+.refRecord::before {
+  content: "→";
+  display: inline-block;
+  margin: 0 4px;
+  color: var(--maple-text-muted);
+}
+
 .refAbout {
   margin: 0;
 }

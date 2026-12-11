@@ -12,7 +12,8 @@
         "properties": {
           "measure": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The measure this is a text of. (org.mapletestimony.ple.measure)"
           },
           "kind": {
             "type": "string",
@@ -34,7 +35,7 @@
           "issuer": {
             "type": "string",
             "format": "at-uri",
-            "description": "The body that issued it."
+            "description": "The body that issued it. (org.mapletestimony.ple.body)"
           },
           "date": {
             "type": "ref",

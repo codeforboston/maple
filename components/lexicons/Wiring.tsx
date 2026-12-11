@@ -46,6 +46,10 @@ const sameFocus = (a?: Focus, b?: Focus) =>
     !!a.wires === !!b.wires &&
     (!a.wires || wiresKey(a.wires) === wiresKey(b.wires!)))
 
+/** The record an at-uri field points at. */
+const RecordName = ({ nsid }: { nsid?: string }) =>
+  nsid ? <span className={styles.refRecord}>{shortField(nsid)}</span> : null
+
 /** Turns wiring on, or off, for the marks inside it. */
 export const WiringProvider = ({
   on,
@@ -290,6 +294,7 @@ export const WiringPanel = () => {
           <>
             <p className="small mb-1">
               <code>{shortField(field.id)}</code> {field.type}
+              <RecordName nsid={field.pointsAt} />
             </p>
             {field.description ? (
               <p className={styles.wireAt}>{field.description}</p>
@@ -327,7 +332,10 @@ export const WiringPanel = () => {
                     {f.def === "main" ? "" : `${f.def}.`}
                     {f.property}
                   </code>
-                  <span className={styles.fieldType}>{f.type}</span>
+                  <span className={styles.fieldType}>
+                    {f.type}
+                    <RecordName nsid={f.pointsAt} />
+                  </span>
                   <span className={styles.fieldCount}>
                     {n ? t("wiring.marks", { count: n }) : t("wiring.nothing")}
                   </span>

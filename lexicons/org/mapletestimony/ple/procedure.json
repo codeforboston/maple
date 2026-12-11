@@ -12,7 +12,8 @@
         "properties": {
           "jurisdiction": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The jurisdiction whose procedure this is. (org.mapletestimony.ple.jurisdiction)"
           },
           "name": {
             "type": "string",

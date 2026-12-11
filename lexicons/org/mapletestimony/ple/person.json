@@ -12,7 +12,8 @@
         "properties": {
           "jurisdiction": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The jurisdiction the person serves in. (org.mapletestimony.ple.jurisdiction)"
           },
           "name": {
             "type": "string",
@@ -43,7 +44,7 @@
         "body": {
           "type": "string",
           "format": "at-uri",
-          "description": "The chamber, committee or office."
+          "description": "The chamber, committee or office. (org.mapletestimony.ple.body)"
         },
         "title": {
           "type": "string",

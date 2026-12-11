@@ -1,17 +1,43 @@
 import { useTranslation } from "next-i18next"
-import React from "react"
+import React, { useEffect } from "react"
 import {
   constraints,
   Def,
   defKey,
+  describe,
   itemsOf,
   Lexicons,
   objectOf,
+  pointsAt,
   shortField,
   valuesOf,
   typeOf
 } from "./fields"
 import styles from "./lexicons.module.css"
+
+/** A link to the page of the record an at-uri points at. */
+const RecordLink = ({ nsid }: { nsid?: string }) => {
+  if (!nsid) return null
+  const page = shortField(nsid)
+  return (
+    <a className={styles.refRecord} href={`#${page}`}>
+      {page}
+    </a>
+  )
+}
+
+/** Opens the page the URL's fragment names, so a link to a collapsed page,
+ * or a URL that names one, shows it. */
+const useOpenNamedPage = () =>
+  useEffect(() => {
+    const open = () => {
+      const page = document.getElementById(location.hash.slice(1))
+      if (page instanceof HTMLDetailsElement) page.open = true
+    }
+    open()
+    window.addEventListener("hashchange", open)
+    return () => window.removeEventListener("hashchange", open)
+  }, [])
 
 /** What a property or def is: its description, its limits, and the values
  * it takes, each with its token's meaning. */
@@ -22,8 +48,8 @@ const About = ({ prop, lexicons }: { prop: any; lexicons: Lexicons }) => {
   const values = valuesOf(inner)
   return (
     <>
-      {prop.description ? (
-        <p className={styles.refAbout}>{prop.description}</p>
+      {describe(prop) ? (
+        <p className={styles.refAbout}>{describe(prop)}</p>
       ) : null}
       {limits.length ? (
         <div className={styles.refConstraints}>{limits.join(" · ")}</div>
@@ -94,7 +120,10 @@ const Fields = ({ at, ...walk }: Walk & { at: Def }) => {
                   {t("reference.required")}
                 </span>
               ) : null}
-              <span className={styles.refType}>{typeOf(prop, at.nsid)}</span>
+              <span className={styles.refType}>
+                {typeOf(prop, at.nsid)}
+                <RecordLink nsid={pointsAt(prop)} />
+              </span>
             </span>
             <About prop={prop} lexicons={walk.lexicons} />
           </>
@@ -127,6 +156,7 @@ const Fields = ({ at, ...walk }: Walk & { at: Def }) => {
  * onto the defs it refers to. Shared and secondary defs appear only there. */
 export const Reference = ({ lexicons }: { lexicons: Lexicons }) => {
   const { t } = useTranslation("lexicons")
+  useOpenNamedPage()
   return (
     <>
       <p className="text-secondary" style={{ maxWidth: "48em" }}>

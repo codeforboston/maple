@@ -15,6 +15,8 @@ export type Field = {
   def: string
   property: string
   type: string
+  /** The record lexicon an at-uri field points at. */
+  pointsAt?: string
   description?: string
 }
 
@@ -26,6 +28,24 @@ export const PLE = "org.mapletestimony.ple"
 /** A field id without the ple namespace: `measure#event.date`. */
 export const shortField = (id: string) =>
   id.startsWith(`${PLE}.`) ? id.slice(PLE.length + 1) : id
+
+/** An at-uri property names the record it points at last in its
+ * description, in parentheses, as atproto's own lexicons do: "Reference
+ * (AT-URI) to the list record (app.bsky.graph.list)." The schema has no
+ * keyword for it. */
+const POINTS_AT = /\s*\(([\w.]+)\)$/
+
+/** The record lexicon an at-uri property, or a list of them, points at, if
+ * it names one. */
+export const pointsAt = (prop: any): string | undefined =>
+  itemsOf(prop).format === "at-uri"
+    ? POINTS_AT.exec(prop.description ?? "")?.[1]
+    : undefined
+
+/** A property's description without the record an at-uri names, which a
+ * reader is shown as a link instead. */
+export const describe = (prop: any): string | undefined =>
+  pointsAt(prop) ? prop.description.replace(POINTS_AT, "") : prop.description
 
 /** The collection an at-uri names: at://authority/collection/rkey. */
 export const collectionOf = (uri: string) => uri.split("/")[3]
@@ -202,7 +222,8 @@ export class Lexicons {
             def,
             property,
             type: typeOf(prop, doc.id),
-            description: prop.description
+            pointsAt: pointsAt(prop),
+            description: describe(prop)
           })
         )
       })

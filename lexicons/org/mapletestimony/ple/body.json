@@ -12,7 +12,8 @@
         "properties": {
           "jurisdiction": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The jurisdiction the body belongs to. (org.mapletestimony.ple.jurisdiction)"
           },
           "name": {
             "type": "string",
@@ -44,7 +45,7 @@
           "parent": {
             "type": "string",
             "format": "at-uri",
-            "description": "The body this one belongs to, such as a committee's chamber."
+            "description": "The body this one belongs to, such as a committee's chamber. (org.mapletestimony.ple.body)"
           },
           "sources": {
             "type": "ref",

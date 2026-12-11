@@ -2,6 +2,7 @@ import {
   collectionOf,
   Lexicons,
   objectOf,
+  pointsAt,
   rkey,
   shortField,
   valuesOf
@@ -151,8 +152,11 @@ describe("lexicon values", () => {
   const listed = (nsid: string, schema: any, value: any, at: string) => {
     const { nsid: from, node } = lexicons.follow(nsid, schema)
     const list = valuesOf(node)
+    const record = pointsAt(node)
     const out: { at: string; value: any; list: string[] }[] = []
     if (list) out.push({ at, value, list })
+    else if (record)
+      out.push({ at, value: collectionOf(value), list: [record] })
     else if (node.type === "array")
       value.forEach((v: any, i: number) =>
         out.push(...listed(from, node.items, v, `${at}[${i}]`))
@@ -164,7 +168,7 @@ describe("lexicon values", () => {
     return out
   }
 
-  it("stores every listed value as one of its list's tokens", () => {
+  it("stores every listed value as one of its list's tokens, and every at-uri as the record it points at", () => {
     const values = loadSamples().flatMap(s =>
       listed(
         s.record.$type,
@@ -175,6 +179,16 @@ describe("lexicon values", () => {
     )
     expect(values.length).toBeGreaterThan(600)
     expect(values.filter(v => !v.list.includes(v.value))).toEqual([])
+  })
+
+  it("has every at-uri name the record lexicon it points at", () => {
+    const records = new Set(lexicons.records().map(doc => doc.id))
+    const unnamed = lexicons
+      .fields()
+      .filter(f => f.type.includes("(at-uri)"))
+      .filter(f => !records.has(f.pointsAt ?? ""))
+      .map(f => f.id)
+    expect(unnamed).toEqual([])
   })
 
   it("names the values the drawing keys its marks and colours on", () => {

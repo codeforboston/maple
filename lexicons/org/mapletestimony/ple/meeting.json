@@ -13,7 +13,7 @@
           "body": {
             "type": "string",
             "format": "at-uri",
-            "description": "The body that meets."
+            "description": "The body that meets. (org.mapletestimony.ple.body)"
           },
           "dates": {
             "type": "array",
@@ -114,7 +114,7 @@
         "measure": {
           "type": "string",
           "format": "at-uri",
-          "description": "The measure, where there is a record of it."
+          "description": "The measure, where there is a record of it. (org.mapletestimony.ple.measure)"
         },
         "identifier": {
           "type": "ref",

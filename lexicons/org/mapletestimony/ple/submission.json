@@ -14,7 +14,7 @@
           "receivedBy": {
             "type": "string",
             "format": "at-uri",
-            "description": "The body that received it."
+            "description": "The body that received it. (org.mapletestimony.ple.body)"
           },
           "form": {
             "type": "string",
@@ -32,12 +32,12 @@
           "meeting": {
             "type": "string",
             "format": "at-uri",
-            "description": "The meeting it was given at or for."
+            "description": "The meeting it was given at or for. (org.mapletestimony.ple.meeting)"
           },
           "measure": {
             "type": "string",
             "format": "at-uri",
-            "description": "The measure it is about, where it is about one."
+            "description": "The measure it is about, where it is about one. (org.mapletestimony.ple.measure)"
           },
           "place": {
             "type": "ref",

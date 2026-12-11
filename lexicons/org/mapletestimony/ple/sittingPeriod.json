@@ -16,7 +16,8 @@
           },
           "procedure": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The procedure in force for the period. (org.mapletestimony.ple.procedure)"
           },
           "start": {
             "type": "ref",

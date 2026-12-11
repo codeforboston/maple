@@ -12,7 +12,8 @@
         "properties": {
           "sittingPeriod": {
             "type": "string",
-            "format": "at-uri"
+            "format": "at-uri",
+            "description": "The sitting period the measure was filed in. (org.mapletestimony.ple.sittingPeriod)"
           },
           "title": {
             "type": "string",
@@ -79,7 +80,7 @@
         "issuer": {
           "type": "string",
           "format": "at-uri",
-          "description": "The body that issued it."
+          "description": "The body that issued it. (org.mapletestimony.ple.body)"
         },
         "series": {
           "type": "string",
@@ -104,7 +105,7 @@
         "person": {
           "type": "string",
           "format": "at-uri",
-          "description": "The sponsor's person record, where there is one."
+          "description": "The sponsor's person record, where there is one. (org.mapletestimony.ple.person)"
         },
         "role": {
           "type": "string",
@@ -144,7 +145,7 @@
         "measure": {
           "type": "string",
           "format": "at-uri",
-          "description": "The other measure, where there is a record of it."
+          "description": "The other measure, where there is a record of it. (org.mapletestimony.ple.measure)"
         },
         "identifier": {
           "type": "ref",
@@ -186,7 +187,7 @@
         "body": {
           "type": "string",
           "format": "at-uri",
-          "description": "The body that acted. Absent where the record names none."
+          "description": "The body that acted. Absent where the record names none. (org.mapletestimony.ple.body)"
         },
         "identifier": {
           "type": "ref",
@@ -236,7 +237,7 @@
         "holder": {
           "type": "string",
           "format": "at-uri",
-          "description": "The body holding the measure there, where the place's holder is a role."
+          "description": "The body holding the measure there, where the place's holder is a role. (org.mapletestimony.ple.body)"
         },
         "reading": {
           "type": "string",
