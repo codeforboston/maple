@@ -1,7 +1,6 @@
 import { Trans, useTranslation } from "next-i18next"
 import {
   ChangeEvent,
-  FormEvent,
   KeyboardEvent,
   useEffect,
   useId,
@@ -70,6 +69,11 @@ export type AddressLookupProps = {
  * under the box (the WAI-ARIA combobox pattern, list autocomplete with manual
  * selection). Picking one looks it up at once. The typed text can also be
  * looked up as it stands, with Enter or the button.
+ *
+ * It is not a <form>: on Edit Profile it sits inside the profile's own form,
+ * and submitting a nested form also submits the outer one, which saves the
+ * profile and leaves the page. So the button is an ordinary button, and Enter
+ * is handled here and never reaches the outer form.
  */
 export const AddressLookup = ({
   index,
@@ -173,8 +177,7 @@ export const AddressLookup = ({
     }
   }
 
-  const search = (event: FormEvent) => {
-    event.preventDefault()
+  const search = () => {
     const query = address.trim()
     if (!query || busy) return
     void resolve(query)
@@ -215,12 +218,11 @@ export const AddressLookup = ({
         setActive(i => (i <= 0 ? count - 1 : i - 1))
         return
       case "Enter":
-        // With a suggestion highlighted, Enter picks it; otherwise it submits
-        // the typed address.
-        if (open && active >= 0) {
-          event.preventDefault()
-          pick(suggestions[active])
-        }
+        // With a suggestion highlighted, Enter picks it; otherwise it looks up
+        // the typed address. Either way it must not submit a surrounding form.
+        event.preventDefault()
+        if (open && active >= 0) pick(suggestions[active])
+        else search()
         return
       case "Escape":
         if (open) {
@@ -238,7 +240,7 @@ export const AddressLookup = ({
   const optionId = (i: number) => `${listId}-option-${i}`
 
   return (
-    <Form onSubmit={search} className="mb-4" role="search">
+    <div className="mb-4" role="search">
       <Form.Label htmlFor={inputId} {...headingLabel}>
         {t("legislator.lookup.label")}
       </Form.Label>
@@ -301,7 +303,11 @@ export const AddressLookup = ({
             ))}
           </ul>
         </div>
-        <Button type="submit" disabled={busy || !address.trim()}>
+        <Button
+          type="button"
+          onClick={search}
+          disabled={busy || !address.trim()}
+        >
           {busy ? (
             <>
               <Spinner
@@ -385,7 +391,7 @@ export const AddressLookup = ({
           </p>
         )}
       </div>
-    </Form>
+    </div>
   )
 }
 

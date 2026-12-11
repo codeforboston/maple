@@ -263,3 +263,27 @@ it("offers to undo a lookup", async () => {
     await screen.findByText("legislator.lookup.undone")
   ).toBeInTheDocument()
 })
+
+it("never submits a form it sits in", async () => {
+  // On Edit Profile the box is inside the profile form, whose submit saves the
+  // profile and leaves the page.
+  geocoderCandidates = [match("10 EXAMPLE ST, BOSTON, MA, 02108", 100)]
+  const outerSubmit = jest.fn((event: React.FormEvent) =>
+    event.preventDefault()
+  )
+  const onFound = jest.fn()
+  render(
+    <form onSubmit={outerSubmit}>
+      <AddressLookup index={index} onFound={onFound} />
+    </form>
+  )
+
+  await userEvent.type(box(), "10 Example St, Boston{Enter}")
+  await waitFor(() => expect(onFound).toHaveBeenCalledTimes(1))
+  await userEvent.click(
+    screen.getByRole("button", { name: "legislator.lookup.find" })
+  )
+  await waitFor(() => expect(onFound).toHaveBeenCalledTimes(2))
+
+  expect(outerSubmit).not.toHaveBeenCalled()
+})
