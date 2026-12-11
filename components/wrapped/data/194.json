@@ -1,0 +1,3118 @@
+{
+  "court": 194,
+  "readOn": "2026-12-11",
+  "sources": {
+    "2025": "https://malegislature.gov/Laws/SessionLaws/Acts/2025",
+    "2026": "https://malegislature.gov/Laws/SessionLaws/Acts/2026"
+  },
+  "laws": [
+    {
+      "year": 2025,
+      "chapter": 1,
+      "approved": "2025-02-28",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 2,
+      "approved": "2025-03-28",
+      "type": "statewide",
+      "places": [],
+      "summary": "Extends pandemic-era emergency measures"
+    },
+    {
+      "year": 2025,
+      "chapter": 3,
+      "approved": "2025-05-15",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 4,
+      "approved": "2025-05-29",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 5,
+      "approved": "2025-06-06",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Tourette awareness day designation"
+    },
+    {
+      "year": 2025,
+      "chapter": 6,
+      "approved": "2025-06-11",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for court employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 7,
+      "approved": "2025-06-24",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 8,
+      "approved": "2025-06-30",
+      "type": "budget",
+      "places": [],
+      "summary": "Interim fiscal 2026 appropriations"
+    },
+    {
+      "year": 2025,
+      "chapter": 9,
+      "approved": "2025-07-04",
+      "type": "budget",
+      "places": [],
+      "summary": "Fiscal 2026 departmental maintenance funding"
+    },
+    {
+      "year": 2025,
+      "chapter": 10,
+      "approved": "2025-07-04",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for transportation employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 11,
+      "approved": "2025-07-09",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for sheriff's employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 12,
+      "approved": "2025-07-28",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for transportation employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 13,
+      "approved": "2025-07-28",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for transportation employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 14,
+      "approved": "2025-08-05",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 15,
+      "approved": "2025-08-05",
+      "type": "local",
+      "places": ["Lynnfield"],
+      "summary": "Water supply to local district"
+    },
+    {
+      "year": 2025,
+      "chapter": 16,
+      "approved": "2025-08-07",
+      "type": "statewide",
+      "places": [],
+      "summary": "Expands statewide health care protections"
+    },
+    {
+      "year": 2025,
+      "chapter": 17,
+      "approved": "2025-08-08",
+      "type": "borrowing",
+      "places": [],
+      "summary": "Financing municipal road and bridge work"
+    },
+    {
+      "year": 2025,
+      "chapter": 18,
+      "approved": "2025-08-20",
+      "type": "local",
+      "places": ["Hardwick"],
+      "summary": "Validates a special election result"
+    },
+    {
+      "year": 2025,
+      "chapter": 19,
+      "approved": "2025-08-21",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for court employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 20,
+      "approved": "2025-08-20",
+      "type": "local",
+      "places": ["Cheshire"],
+      "summary": "Rules on town special election"
+    },
+    {
+      "year": 2025,
+      "chapter": 21,
+      "approved": "2025-08-22",
+      "type": "local",
+      "places": ["Mattapoisett"],
+      "summary": "Changes size of select board"
+    },
+    {
+      "year": 2025,
+      "chapter": 22,
+      "approved": "2025-09-05",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for transportation employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 23,
+      "approved": "2025-09-05",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for corrections employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 24,
+      "approved": "2025-09-05",
+      "type": "local",
+      "places": ["Wellesley"],
+      "summary": "Dissolves local housing development corporation"
+    },
+    {
+      "year": 2025,
+      "chapter": 25,
+      "approved": "2025-09-11",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for state police employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 26,
+      "approved": "2025-09-11",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Land easements to a town"
+    },
+    {
+      "year": 2025,
+      "chapter": 27,
+      "approved": "2025-09-16",
+      "type": "local",
+      "places": ["Cambridge"],
+      "summary": "Establishes city charter"
+    },
+    {
+      "year": 2025,
+      "chapter": 28,
+      "approved": "2025-09-16",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for corrections employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 29,
+      "approved": "2025-09-16",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for sheriff's employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 30,
+      "approved": "2025-09-19",
+      "type": "local",
+      "places": ["Medford"],
+      "summary": "Establishes city charter"
+    },
+    {
+      "year": 2025,
+      "chapter": 31,
+      "approved": "2025-09-19",
+      "type": "local",
+      "places": ["Somerville"],
+      "summary": "Establishes city charter"
+    },
+    {
+      "year": 2025,
+      "chapter": 32,
+      "approved": "2025-09-19",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Machado-Joseph disease awareness day"
+    },
+    {
+      "year": 2025,
+      "chapter": 33,
+      "approved": "2025-09-22",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 spending"
+    },
+    {
+      "year": 2025,
+      "chapter": 34,
+      "approved": "2025-09-23",
+      "type": "statewide",
+      "places": [],
+      "summary": "Sets 2026 primary election date"
+    },
+    {
+      "year": 2025,
+      "chapter": 35,
+      "approved": "2025-09-26",
+      "type": "local",
+      "places": ["Melrose"],
+      "summary": "Means-tested senior property tax exemption"
+    },
+    {
+      "year": 2025,
+      "chapter": 36,
+      "approved": "2025-09-26",
+      "type": "local",
+      "places": ["Lexington"],
+      "summary": "Additional alcohol licenses for town"
+    },
+    {
+      "year": 2025,
+      "chapter": 37,
+      "approved": "2025-09-26",
+      "type": "local",
+      "places": ["Ipswich"],
+      "summary": "Raises senior tax deferral income limit"
+    },
+    {
+      "year": 2025,
+      "chapter": 38,
+      "approved": "2025-10-08",
+      "type": "local",
+      "places": ["Weston"],
+      "summary": "Expands select board membership"
+    },
+    {
+      "year": 2025,
+      "chapter": 39,
+      "approved": "2025-10-08",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for corrections employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 40,
+      "approved": "2025-10-08",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Procurement exemption for Dorchester housing"
+    },
+    {
+      "year": 2025,
+      "chapter": 41,
+      "approved": "2025-10-10",
+      "type": "local",
+      "places": ["Holyoke"],
+      "summary": "Regulates on-premises alcohol licenses"
+    },
+    {
+      "year": 2025,
+      "chapter": 42,
+      "approved": "2025-10-16",
+      "type": "local",
+      "places": ["Gloucester"],
+      "summary": "Further regulates fisheries commission"
+    },
+    {
+      "year": 2025,
+      "chapter": 43,
+      "approved": "2025-10-16",
+      "type": "local",
+      "places": ["Maynard"],
+      "summary": "Additional alcohol license for town"
+    },
+    {
+      "year": 2025,
+      "chapter": 44,
+      "approved": "2025-10-17",
+      "type": "local",
+      "places": ["Berkley"],
+      "summary": "Creates appointed treasurer-collector position"
+    },
+    {
+      "year": 2025,
+      "chapter": 45,
+      "approved": "2025-10-17",
+      "type": "local",
+      "places": ["Leicester"],
+      "summary": "Regulates town stabilization funds"
+    },
+    {
+      "year": 2025,
+      "chapter": 46,
+      "approved": "2025-10-24",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for court employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 47,
+      "approved": "2025-10-24",
+      "type": "local",
+      "places": ["Swansea"],
+      "summary": "Additional alcohol licenses for town"
+    },
+    {
+      "year": 2025,
+      "chapter": 48,
+      "approved": "2025-10-29",
+      "type": "borrowing",
+      "places": [],
+      "summary": "Terms for Commonwealth bonds"
+    },
+    {
+      "year": 2025,
+      "chapter": 49,
+      "approved": "2025-10-29",
+      "type": "local",
+      "places": ["Wellesley"],
+      "summary": "Changes police and fire residency limits"
+    },
+    {
+      "year": 2025,
+      "chapter": 50,
+      "approved": "2025-10-30",
+      "type": "local",
+      "places": ["Norton"],
+      "summary": "Authorizes town treasurer payments"
+    },
+    {
+      "year": 2025,
+      "chapter": 51,
+      "approved": "2025-10-30",
+      "type": "local",
+      "places": ["Lanesborough"],
+      "summary": "Adds seats to select board"
+    },
+    {
+      "year": 2025,
+      "chapter": 52,
+      "approved": "2025-10-30",
+      "type": "local",
+      "places": ["Hull"],
+      "summary": "Removes Hull from women's commission"
+    },
+    {
+      "year": 2025,
+      "chapter": 53,
+      "approved": "2025-11-06",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 54,
+      "approved": "2025-11-06",
+      "type": "local",
+      "places": ["Sharon"],
+      "summary": "Sewer service for Sharon parcel"
+    },
+    {
+      "year": 2025,
+      "chapter": 55,
+      "approved": "2025-11-06",
+      "type": "local",
+      "places": ["Natick"],
+      "summary": "Exempts fire chief from civil service"
+    },
+    {
+      "year": 2025,
+      "chapter": 56,
+      "approved": "2025-11-10",
+      "type": "local",
+      "places": ["Conway"],
+      "summary": "Special fund for festival receipts"
+    },
+    {
+      "year": 2025,
+      "chapter": 57,
+      "approved": "2025-11-10",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 58,
+      "approved": "2025-11-10",
+      "type": "local",
+      "places": ["Medford"],
+      "summary": "Updates development exaction program"
+    },
+    {
+      "year": 2025,
+      "chapter": 59,
+      "approved": "2025-11-12",
+      "type": "local",
+      "places": ["Marblehead"],
+      "summary": "Sets parking violation fines"
+    },
+    {
+      "year": 2025,
+      "chapter": 60,
+      "approved": "2025-11-12",
+      "type": "local",
+      "places": ["Watertown"],
+      "summary": "Leases city-owned property"
+    },
+    {
+      "year": 2025,
+      "chapter": 61,
+      "approved": "2025-11-12",
+      "type": "local",
+      "places": ["Holden"],
+      "summary": "Changes moderator's term length"
+    },
+    {
+      "year": 2025,
+      "chapter": 62,
+      "approved": "2025-11-18",
+      "type": "local",
+      "places": ["Sharon"],
+      "summary": "Sewer service for Sharon land"
+    },
+    {
+      "year": 2025,
+      "chapter": 63,
+      "approved": "2025-11-18",
+      "type": "local",
+      "places": ["Swampscott"],
+      "summary": "Alternate conservation commission members"
+    },
+    {
+      "year": 2025,
+      "chapter": 64,
+      "approved": "2025-11-19",
+      "type": "local",
+      "places": ["Brookfield"],
+      "summary": "Continues a named employee's job"
+    },
+    {
+      "year": 2025,
+      "chapter": 65,
+      "approved": "2025-11-19",
+      "type": "local",
+      "places": ["Marlborough"],
+      "summary": "Fills vacant ward council seat"
+    },
+    {
+      "year": 2025,
+      "chapter": 66,
+      "approved": "2025-11-19",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Veterans suicide awareness day designation"
+    },
+    {
+      "year": 2025,
+      "chapter": 67,
+      "approved": "2025-11-19",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 68,
+      "approved": "2025-11-20",
+      "type": "statewide",
+      "places": [],
+      "summary": "Changes to vital records rules"
+    },
+    {
+      "year": 2025,
+      "chapter": 69,
+      "approved": "2025-11-20",
+      "type": "local",
+      "places": ["Arlington"],
+      "summary": "Makes town clerk an appointed post"
+    },
+    {
+      "year": 2025,
+      "chapter": 70,
+      "approved": "2025-11-24",
+      "type": "local",
+      "places": ["Lowell"],
+      "summary": "Land easements to city"
+    },
+    {
+      "year": 2025,
+      "chapter": 71,
+      "approved": "2025-11-24",
+      "type": "local",
+      "places": ["Ipswich"],
+      "summary": "Removes town manager residency requirement"
+    },
+    {
+      "year": 2025,
+      "chapter": 72,
+      "approved": "2025-11-24",
+      "type": "local",
+      "places": ["Foxborough"],
+      "summary": "Changes Foxborough State Hospital use restrictions"
+    },
+    {
+      "year": 2025,
+      "chapter": 73,
+      "approved": "2025-11-25",
+      "type": "budget",
+      "places": [],
+      "summary": "Supplemental fiscal 2025 appropriations"
+    },
+    {
+      "year": 2025,
+      "chapter": 74,
+      "approved": "2025-11-26",
+      "type": "local",
+      "places": ["Upton"],
+      "summary": "Disposes of conservation land parcels"
+    },
+    {
+      "year": 2025,
+      "chapter": 75,
+      "approved": "2025-11-26",
+      "type": "local",
+      "places": ["Westford"],
+      "summary": "Releases farmland preservation restrictions"
+    },
+    {
+      "year": 2025,
+      "chapter": 76,
+      "approved": "2025-11-26",
+      "type": "local",
+      "places": ["Palmer"],
+      "summary": "Adds alcohol sale licenses"
+    },
+    {
+      "year": 2025,
+      "chapter": 77,
+      "approved": "2025-11-26",
+      "type": "local",
+      "places": ["Lancaster"],
+      "summary": "Continues a firefighter's employment"
+    },
+    {
+      "year": 2025,
+      "chapter": 78,
+      "approved": "2025-11-26",
+      "type": "statewide",
+      "places": [],
+      "summary": "Car rental companies' liability insurance"
+    },
+    {
+      "year": 2025,
+      "chapter": 79,
+      "approved": "2025-12-12",
+      "type": "statewide",
+      "places": [],
+      "summary": "Penalties for assaulting transit workers"
+    },
+    {
+      "year": 2025,
+      "chapter": 80,
+      "approved": "2025-12-04",
+      "type": "local",
+      "places": ["Acton"],
+      "summary": "Raises police and fire residency limit"
+    },
+    {
+      "year": 2025,
+      "chapter": 81,
+      "approved": "2025-12-04",
+      "type": "local",
+      "places": ["Richmond"],
+      "summary": "Library investment authority"
+    },
+    {
+      "year": 2025,
+      "chapter": 82,
+      "approved": "2025-12-04",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 83,
+      "approved": "2025-12-04",
+      "type": "local",
+      "places": ["Newton"],
+      "summary": "Extends police and fire residency rules"
+    },
+    {
+      "year": 2025,
+      "chapter": 84,
+      "approved": "2025-12-09",
+      "type": "local",
+      "places": ["Lynn"],
+      "summary": "Revises city charter"
+    },
+    {
+      "year": 2025,
+      "chapter": 85,
+      "approved": "2025-12-10",
+      "type": "local",
+      "places": ["Marlborough"],
+      "summary": "Simplified subdivision road acceptance"
+    },
+    {
+      "year": 2025,
+      "chapter": 86,
+      "approved": "2025-12-10",
+      "type": "local",
+      "places": ["Somerset"],
+      "summary": "Adds wine and malt licenses"
+    },
+    {
+      "year": 2025,
+      "chapter": 87,
+      "approved": "2025-12-10",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 88,
+      "approved": "2025-12-12",
+      "type": "local",
+      "places": ["West Springfield"],
+      "summary": "Adds alcohol sale licenses"
+    },
+    {
+      "year": 2025,
+      "chapter": 89,
+      "approved": "2025-12-22",
+      "type": "local",
+      "places": ["Westfield"],
+      "summary": "Sets police officer age limit"
+    },
+    {
+      "year": 2025,
+      "chapter": 90,
+      "approved": "2025-12-18",
+      "type": "local",
+      "places": ["Marblehead"],
+      "summary": "Expands board of health membership"
+    },
+    {
+      "year": 2025,
+      "chapter": 91,
+      "approved": "2025-12-19",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 92,
+      "approved": "2025-12-19",
+      "type": "local",
+      "places": ["Dalton"],
+      "summary": "Removes town manager residency requirement"
+    },
+    {
+      "year": 2025,
+      "chapter": 93,
+      "approved": "2025-12-22",
+      "type": "local",
+      "places": ["Acton"],
+      "summary": "Library board appointment rules"
+    },
+    {
+      "year": 2025,
+      "chapter": 94,
+      "approved": "2025-12-23",
+      "type": "local",
+      "places": ["Quincy"],
+      "summary": "Revenue bonds for telecom facilities"
+    },
+    {
+      "year": 2025,
+      "chapter": 95,
+      "approved": "2025-12-31",
+      "type": "local",
+      "places": ["Millbury"],
+      "summary": "Validates town meeting proceedings"
+    },
+    {
+      "year": 2025,
+      "chapter": 96,
+      "approved": "2025-12-31",
+      "type": "local",
+      "places": ["Dartmouth"],
+      "summary": "Fire district appoints treasurer"
+    },
+    {
+      "year": 2025,
+      "chapter": 97,
+      "approved": "2026-01-06",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2025,
+      "chapter": 98,
+      "approved": "2026-01-06",
+      "type": "local",
+      "places": ["Norwood"],
+      "summary": "Changes moderator's term rules"
+    },
+    {
+      "year": 2025,
+      "chapter": 99,
+      "approved": "2026-01-09",
+      "type": "local",
+      "places": ["Rochester"],
+      "summary": "Establishes select board-administrator government"
+    },
+    {
+      "year": 2025,
+      "chapter": 100,
+      "approved": "2026-01-12",
+      "type": "local",
+      "places": ["Acushnet"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2025,
+      "chapter": 101,
+      "approved": "2026-01-12",
+      "type": "local",
+      "places": ["Scituate"],
+      "summary": "Adds alcohol sale licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 1,
+      "approved": "2026-01-15",
+      "type": "local",
+      "places": ["Malden"],
+      "summary": "Amends city charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 2,
+      "approved": "2026-01-15",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 3,
+      "approved": "2026-01-21",
+      "type": "local",
+      "places": ["Athol"],
+      "summary": "Dissolves a special fund"
+    },
+    {
+      "year": 2026,
+      "chapter": 4,
+      "approved": "2026-01-21",
+      "type": "local",
+      "places": ["Weston"],
+      "summary": "Raises age limit for special officers"
+    },
+    {
+      "year": 2026,
+      "chapter": 5,
+      "approved": "2026-01-22",
+      "type": "local",
+      "places": ["Provincetown"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 6,
+      "approved": "2026-01-22",
+      "type": "local",
+      "places": ["Greenfield"],
+      "summary": "Amends city charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 7,
+      "approved": "2026-01-29",
+      "type": "local",
+      "places": ["Billerica"],
+      "summary": "Police original appointment age limit"
+    },
+    {
+      "year": 2026,
+      "chapter": 8,
+      "approved": "2026-01-29",
+      "type": "local",
+      "places": ["Seekonk"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 9,
+      "approved": "2026-01-29",
+      "type": "local",
+      "places": ["Wellesley"],
+      "summary": "Conveys a parcel of land"
+    },
+    {
+      "year": 2026,
+      "chapter": 10,
+      "approved": "2026-01-29",
+      "type": "local",
+      "places": ["Fall River"],
+      "summary": "Regulates police chief appointment"
+    },
+    {
+      "year": 2026,
+      "chapter": 11,
+      "approved": "2026-01-29",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Creates Tuskegee Airmen commemoration day"
+    },
+    {
+      "year": 2026,
+      "chapter": 12,
+      "approved": "2026-01-30",
+      "type": "local",
+      "places": ["Provincetown"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 13,
+      "approved": "2026-01-30",
+      "type": "local",
+      "places": ["Avon"],
+      "summary": "Establishes appointed town clerk position"
+    },
+    {
+      "year": 2026,
+      "chapter": 14,
+      "approved": "2026-01-30",
+      "type": "local",
+      "places": ["Westwood"],
+      "summary": "Wine, malt and liquor licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 15,
+      "approved": "2026-02-04",
+      "type": "local",
+      "places": ["Milford"],
+      "summary": "Lets select board appoint highway surveyor"
+    },
+    {
+      "year": 2026,
+      "chapter": 16,
+      "approved": "2026-02-06",
+      "type": "local",
+      "places": ["Hingham"],
+      "summary": "Municipal property for active living center"
+    },
+    {
+      "year": 2026,
+      "chapter": 17,
+      "approved": "2026-02-06",
+      "type": "local",
+      "places": ["Milford"],
+      "summary": "Town meeting member vacancies"
+    },
+    {
+      "year": 2026,
+      "chapter": 18,
+      "approved": "2026-02-11",
+      "type": "local",
+      "places": ["Ludlow"],
+      "summary": "Pays a certain unpaid bill"
+    },
+    {
+      "year": 2026,
+      "chapter": 19,
+      "approved": "2026-02-11",
+      "type": "local",
+      "places": ["Great Barrington"],
+      "summary": "Regulates fire district"
+    },
+    {
+      "year": 2026,
+      "chapter": 20,
+      "approved": "2026-02-12",
+      "type": "local",
+      "places": ["Bridgewater"],
+      "summary": "Annual stipend for town council"
+    },
+    {
+      "year": 2026,
+      "chapter": 21,
+      "approved": "2026-02-12",
+      "type": "local",
+      "places": ["Bridgewater"],
+      "summary": "Town manager appointment powers"
+    },
+    {
+      "year": 2026,
+      "chapter": 22,
+      "approved": "2026-02-12",
+      "type": "local",
+      "places": ["Bridgewater"],
+      "summary": "Fills town manager temporary absence"
+    },
+    {
+      "year": 2026,
+      "chapter": 23,
+      "approved": "2026-02-13",
+      "type": "local",
+      "places": ["Sharon"],
+      "summary": "Provides for recall of officers"
+    },
+    {
+      "year": 2026,
+      "chapter": 24,
+      "approved": "2026-02-18",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 25,
+      "approved": "2026-02-18",
+      "type": "local",
+      "places": ["Rochester"],
+      "summary": "Continues fire chief's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 26,
+      "approved": "2026-02-18",
+      "type": "local",
+      "places": ["Cambridge"],
+      "summary": "Establishes employment and training trust"
+    },
+    {
+      "year": 2026,
+      "chapter": 27,
+      "approved": "2026-02-18",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 28,
+      "approved": "2026-02-19",
+      "type": "local",
+      "places": ["Arlington"],
+      "summary": "Ballot question on liquor licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 29,
+      "approved": "2026-02-19",
+      "type": "local",
+      "places": ["Williamstown"],
+      "summary": "Expands senior property tax eligibility"
+    },
+    {
+      "year": 2026,
+      "chapter": 30,
+      "approved": "2026-02-20",
+      "type": "local",
+      "places": ["Rockland"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 31,
+      "approved": "2026-02-25",
+      "type": "local",
+      "places": ["Agawam"],
+      "summary": "Removes board of appeals reference"
+    },
+    {
+      "year": 2026,
+      "chapter": 32,
+      "approved": "2026-02-26",
+      "type": "local",
+      "places": ["Swampscott"],
+      "summary": "Establishes fall town meeting"
+    },
+    {
+      "year": 2026,
+      "chapter": 33,
+      "approved": "2026-02-26",
+      "type": "local",
+      "places": ["Becket"],
+      "summary": "Conservation commission alternate members"
+    },
+    {
+      "year": 2026,
+      "chapter": 34,
+      "approved": "2026-03-05",
+      "type": "local",
+      "places": ["Plainville"],
+      "summary": "Appoints retired officers as special officers"
+    },
+    {
+      "year": 2026,
+      "chapter": 35,
+      "approved": "2026-03-05",
+      "type": "local",
+      "places": ["Orange"],
+      "summary": "Increases select board membership"
+    },
+    {
+      "year": 2026,
+      "chapter": 36,
+      "approved": "2026-03-05",
+      "type": "local",
+      "places": ["Hudson"],
+      "summary": "Grants additional wine and malt license"
+    },
+    {
+      "year": 2026,
+      "chapter": 37,
+      "approved": "2026-03-11",
+      "type": "local",
+      "places": ["Stoneham"],
+      "summary": "Conveys a parcel of land"
+    },
+    {
+      "year": 2026,
+      "chapter": 38,
+      "approved": "2026-03-12",
+      "type": "local",
+      "places": ["Arlington"],
+      "summary": "Amends town manager act"
+    },
+    {
+      "year": 2026,
+      "chapter": 39,
+      "approved": "2026-03-12",
+      "type": "local",
+      "places": ["Natick"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 40,
+      "approved": "2026-03-20",
+      "type": "local",
+      "places": ["Revere"],
+      "summary": "Pays a sum to a widow"
+    },
+    {
+      "year": 2026,
+      "chapter": 41,
+      "approved": "2026-03-20",
+      "type": "local",
+      "places": ["Wellesley"],
+      "summary": "Changes senior tax deferment income threshold"
+    },
+    {
+      "year": 2026,
+      "chapter": 42,
+      "approved": "2026-03-20",
+      "type": "local",
+      "places": ["Hopkinton"],
+      "summary": "Library trustees appointment powers"
+    },
+    {
+      "year": 2026,
+      "chapter": 43,
+      "approved": "2026-03-25",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 44,
+      "approved": "2026-03-25",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Validates annual election results"
+    },
+    {
+      "year": 2026,
+      "chapter": 45,
+      "approved": "2026-03-25",
+      "type": "local",
+      "places": ["Cotuit Fire District"],
+      "summary": "Funds for historical society"
+    },
+    {
+      "year": 2026,
+      "chapter": 46,
+      "approved": "2026-03-25",
+      "type": "local",
+      "places": ["Salem"],
+      "summary": "Licensing board composition"
+    },
+    {
+      "year": 2026,
+      "chapter": 47,
+      "approved": "2026-03-25",
+      "type": "local",
+      "places": ["Cotuit Fire District"],
+      "summary": "Water board powers"
+    },
+    {
+      "year": 2026,
+      "chapter": 48,
+      "approved": "2026-03-26",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 49,
+      "approved": "2026-03-26",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 50,
+      "approved": "2026-03-30",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 51,
+      "approved": "2026-03-30",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 52,
+      "approved": "2026-03-30",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police age waiver for one individual"
+    },
+    {
+      "year": 2026,
+      "chapter": 53,
+      "approved": "2026-04-01",
+      "type": "local",
+      "places": ["Brockton"],
+      "summary": "Conveys parcels of land"
+    },
+    {
+      "year": 2026,
+      "chapter": 54,
+      "approved": "2026-04-03",
+      "type": "local",
+      "places": ["Nantucket"],
+      "summary": "Makes county charter gender neutral"
+    },
+    {
+      "year": 2026,
+      "chapter": 55,
+      "approved": "2026-04-06",
+      "type": "budget",
+      "places": [],
+      "summary": "FY2026 supplemental appropriations"
+    },
+    {
+      "year": 2026,
+      "chapter": 56,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Chicopee"],
+      "summary": "Makes city charter gender neutral"
+    },
+    {
+      "year": 2026,
+      "chapter": 57,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter age exemption for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 58,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter age exemption for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 59,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter age exemption for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 60,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Police officer age exemption for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 61,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Williamsburg"],
+      "summary": "Renames board of selectmen"
+    },
+    {
+      "year": 2026,
+      "chapter": 62,
+      "approved": "2026-04-10",
+      "type": "local",
+      "places": ["Sandwich"],
+      "summary": "Names overpass for a veteran"
+    },
+    {
+      "year": 2026,
+      "chapter": 63,
+      "approved": "2026-04-16",
+      "type": "local",
+      "places": ["Springfield"],
+      "summary": "Funds to help residents pay local taxes"
+    },
+    {
+      "year": 2026,
+      "chapter": 64,
+      "approved": "2026-04-16",
+      "type": "local",
+      "places": ["Sandwich"],
+      "summary": "Amending the town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 65,
+      "approved": "2026-04-19",
+      "type": "statewide",
+      "places": [],
+      "summary": "Changes to state cannabis laws"
+    },
+    {
+      "year": 2026,
+      "chapter": 66,
+      "approved": "2026-04-19",
+      "type": "local",
+      "places": ["Boylston"],
+      "summary": "Renaming selectmen board to select board"
+    },
+    {
+      "year": 2026,
+      "chapter": 67,
+      "approved": "2026-04-29",
+      "type": "local",
+      "places": ["Marblehead"],
+      "summary": "Means-tested senior property tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 68,
+      "approved": "2026-04-29",
+      "type": "local",
+      "places": ["Malden"],
+      "summary": "Regulating special police officer appointments"
+    },
+    {
+      "year": 2026,
+      "chapter": 69,
+      "approved": "2026-04-29",
+      "type": "local",
+      "places": ["Monson"],
+      "summary": "Increasing select board membership"
+    },
+    {
+      "year": 2026,
+      "chapter": 70,
+      "approved": "2026-04-29",
+      "type": "local",
+      "places": [],
+      "summary": "Renaming Weider Park tennis courts"
+    },
+    {
+      "year": 2026,
+      "chapter": 71,
+      "approved": "2026-05-04",
+      "type": "local",
+      "places": ["Fairhaven"],
+      "summary": "Relative to town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 72,
+      "approved": "2026-05-08",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Expanding health board from three to five"
+    },
+    {
+      "year": 2026,
+      "chapter": 73,
+      "approved": "2026-05-08",
+      "type": "local",
+      "places": ["Attleboro"],
+      "summary": "Retirement for former fire department member"
+    },
+    {
+      "year": 2026,
+      "chapter": 74,
+      "approved": "2026-05-08",
+      "type": "local",
+      "places": ["Middleton"],
+      "summary": "Amending the town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 75,
+      "approved": "2026-05-08",
+      "type": "local",
+      "places": ["Gloucester"],
+      "summary": "Maintaining private roads in city"
+    },
+    {
+      "year": 2026,
+      "chapter": 76,
+      "approved": "2026-05-12",
+      "type": "local",
+      "places": ["Dedham Westwood Water District"],
+      "summary": "Creditable service for district employees"
+    },
+    {
+      "year": 2026,
+      "chapter": 77,
+      "approved": "2026-05-12",
+      "type": "local",
+      "places": ["Lancaster"],
+      "summary": "Dissolving animal control commission"
+    },
+    {
+      "year": 2026,
+      "chapter": 78,
+      "approved": "2026-05-12",
+      "type": "local",
+      "places": ["Orange"],
+      "summary": "Setting annual town meeting date"
+    },
+    {
+      "year": 2026,
+      "chapter": 79,
+      "approved": "2026-05-13",
+      "type": "local",
+      "places": ["Rutland"],
+      "summary": "Providing for recall elections"
+    },
+    {
+      "year": 2026,
+      "chapter": 80,
+      "approved": "2026-05-14",
+      "type": "local",
+      "places": ["Taunton"],
+      "summary": "Separate water billing for manufactured housing"
+    },
+    {
+      "year": 2026,
+      "chapter": 81,
+      "approved": "2026-05-14",
+      "type": "local",
+      "places": ["Hopedale"],
+      "summary": "Providing for a town administrator"
+    },
+    {
+      "year": 2026,
+      "chapter": 82,
+      "approved": "2026-05-14",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 83,
+      "approved": "2026-05-19",
+      "type": "local",
+      "places": ["Andover"],
+      "summary": "Petition threshold for special town meeting"
+    },
+    {
+      "year": 2026,
+      "chapter": 84,
+      "approved": "2026-05-19",
+      "type": "local",
+      "places": ["Lexington"],
+      "summary": "Clarifying housing assistance board organization"
+    },
+    {
+      "year": 2026,
+      "chapter": 85,
+      "approved": "2026-05-21",
+      "type": "local",
+      "places": ["Pembroke"],
+      "summary": "Additional alcohol license"
+    },
+    {
+      "year": 2026,
+      "chapter": 86,
+      "approved": "2026-05-21",
+      "type": "local",
+      "places": ["Plymouth"],
+      "summary": "Amending town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 87,
+      "approved": "2026-05-26",
+      "type": "local",
+      "places": ["Westwood"],
+      "summary": "Relative to town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 88,
+      "approved": "2026-05-26",
+      "type": "local",
+      "places": ["Dartmouth"],
+      "summary": "Additional alcohol license"
+    },
+    {
+      "year": 2026,
+      "chapter": 89,
+      "approved": "2026-05-28",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Easements and takings of city parcels"
+    },
+    {
+      "year": 2026,
+      "chapter": 90,
+      "approved": "2026-05-29",
+      "type": "local",
+      "places": ["Fairhaven"],
+      "summary": "Appointing retired officers as special officers"
+    },
+    {
+      "year": 2026,
+      "chapter": 91,
+      "approved": "2026-06-05",
+      "type": "local",
+      "places": ["Tewksbury"],
+      "summary": "Changing town manager residency requirement"
+    },
+    {
+      "year": 2026,
+      "chapter": 92,
+      "approved": "2026-06-05",
+      "type": "local",
+      "places": ["Newton"],
+      "summary": "Police maximum age requirement"
+    },
+    {
+      "year": 2026,
+      "chapter": 93,
+      "approved": "2026-06-05",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Exempting officer candidate from age limit"
+    },
+    {
+      "year": 2026,
+      "chapter": 94,
+      "approved": "2026-06-05",
+      "type": "local",
+      "places": ["Stoneham"],
+      "summary": "Waiving police age requirement"
+    },
+    {
+      "year": 2026,
+      "chapter": 95,
+      "approved": "2026-06-05",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Exempting officer candidate from age limit"
+    },
+    {
+      "year": 2026,
+      "chapter": 96,
+      "approved": "2026-06-08",
+      "type": "statewide",
+      "places": [],
+      "summary": "Pilot extending liquor hours and public consumption"
+    },
+    {
+      "year": 2026,
+      "chapter": 97,
+      "approved": "2026-06-10",
+      "type": "local",
+      "places": ["Berkley"],
+      "summary": "Providing for recall of officials"
+    },
+    {
+      "year": 2026,
+      "chapter": 98,
+      "approved": "2026-06-10",
+      "type": "local",
+      "places": ["Milton"],
+      "summary": "Extending school construction appropriation deadline"
+    },
+    {
+      "year": 2026,
+      "chapter": 99,
+      "approved": "2026-06-10",
+      "type": "local",
+      "places": ["Lexington"],
+      "summary": "Exchanging park land"
+    },
+    {
+      "year": 2026,
+      "chapter": 100,
+      "approved": "2026-06-11",
+      "type": "borrowing",
+      "places": [],
+      "summary": "Financing municipal road and bridge improvements"
+    },
+    {
+      "year": 2026,
+      "chapter": 101,
+      "approved": "2026-06-12",
+      "type": "budget",
+      "places": [],
+      "summary": "FY2026 supplemental appropriations"
+    },
+    {
+      "year": 2026,
+      "chapter": 102,
+      "approved": "2026-06-12",
+      "type": "statewide",
+      "places": [],
+      "summary": "Updates language on intellectual and developmental disabilities"
+    },
+    {
+      "year": 2026,
+      "chapter": 103,
+      "approved": "2026-06-17",
+      "type": "local",
+      "places": ["North Attleborough"],
+      "summary": "Means-tested senior property tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 104,
+      "approved": "2026-06-17",
+      "type": "local",
+      "places": ["Holyoke"],
+      "summary": "Regulating special city council meetings"
+    },
+    {
+      "year": 2026,
+      "chapter": 105,
+      "approved": "2026-06-17",
+      "type": "local",
+      "places": ["Reading"],
+      "summary": "Amending town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 106,
+      "approved": "2026-06-22",
+      "type": "local",
+      "places": ["Falmouth"],
+      "summary": "Appointed town clerk position"
+    },
+    {
+      "year": 2026,
+      "chapter": 107,
+      "approved": "2026-06-22",
+      "type": "local",
+      "places": ["Longmeadow"],
+      "summary": "Amending town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 108,
+      "approved": "2026-06-22",
+      "type": "local",
+      "places": ["Stow"],
+      "summary": "Validating special town meeting actions"
+    },
+    {
+      "year": 2026,
+      "chapter": 109,
+      "approved": "2026-06-22",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Death benefits for firefighter's surviving spouse"
+    },
+    {
+      "year": 2026,
+      "chapter": 110,
+      "approved": "2026-06-25",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Procurement exemption for Brighton projects"
+    },
+    {
+      "year": 2026,
+      "chapter": 111,
+      "approved": "2026-06-25",
+      "type": "local",
+      "places": ["Reading"],
+      "summary": "Means-tested senior tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 112,
+      "approved": "2026-06-25",
+      "type": "statewide",
+      "places": [],
+      "summary": "Police interactions with people on the autism spectrum"
+    },
+    {
+      "year": 2026,
+      "chapter": 113,
+      "approved": "2026-06-26",
+      "type": "statewide",
+      "places": [],
+      "summary": "Teacher preparation and student literacy"
+    },
+    {
+      "year": 2026,
+      "chapter": 114,
+      "approved": "2026-06-26",
+      "type": "statewide",
+      "places": [],
+      "summary": "Hot work regulation violations"
+    },
+    {
+      "year": 2026,
+      "chapter": 115,
+      "approved": "2026-06-30",
+      "type": "budget",
+      "places": [],
+      "summary": "FY2027 interim appropriations"
+    },
+    {
+      "year": 2026,
+      "chapter": 116,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Orange"],
+      "summary": "Establishing town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 117,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["North Adams"],
+      "summary": "Appointing retired officers for paid details"
+    },
+    {
+      "year": 2026,
+      "chapter": 118,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Worcester"],
+      "summary": "Police maximum age requirement"
+    },
+    {
+      "year": 2026,
+      "chapter": 119,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Wayland"],
+      "summary": "Establishing library millennium fund"
+    },
+    {
+      "year": 2026,
+      "chapter": 120,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Southbridge"],
+      "summary": "Extending additional alcohol license timeframe"
+    },
+    {
+      "year": 2026,
+      "chapter": 121,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Election of candidates"
+    },
+    {
+      "year": 2026,
+      "chapter": 122,
+      "approved": "2026-06-30",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Election of candidates"
+    },
+    {
+      "year": 2026,
+      "chapter": 123,
+      "approved": "2026-07-07",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 124,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Berkley"],
+      "summary": "Increasing selectmen board membership"
+    },
+    {
+      "year": 2026,
+      "chapter": 125,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police maximum age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 126,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police officer maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 127,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police officer maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 128,
+      "approved": "2026-07-07",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for one employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 129,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Plainville"],
+      "summary": "Changes town charter provisions"
+    },
+    {
+      "year": 2026,
+      "chapter": 130,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Hudson"],
+      "summary": "Changes town charter provisions"
+    },
+    {
+      "year": 2026,
+      "chapter": 131,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police officer maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 132,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police officer maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 133,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Plymouth"],
+      "summary": "Special revenue account for land purchases"
+    },
+    {
+      "year": 2026,
+      "chapter": 134,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Randolph"],
+      "summary": "Council pay and multi-member body meetings"
+    },
+    {
+      "year": 2026,
+      "chapter": 135,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Bridgewater"],
+      "summary": "Gender-neutral charter language update"
+    },
+    {
+      "year": 2026,
+      "chapter": 136,
+      "approved": "2026-07-08",
+      "type": "local",
+      "places": ["Falmouth"],
+      "summary": "Funding for low-pressure sewer pump costs"
+    },
+    {
+      "year": 2026,
+      "chapter": 137,
+      "approved": "2026-07-09",
+      "type": "budget",
+      "places": [],
+      "summary": "Fiscal 2027 state departmental appropriations"
+    },
+    {
+      "year": 2026,
+      "chapter": 138,
+      "approved": "2026-07-14",
+      "type": "local",
+      "places": ["Bridgewater"],
+      "summary": "Issues an extra liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 139,
+      "approved": "2026-07-14",
+      "type": "local",
+      "places": ["Arlington"],
+      "summary": "Firefighter exam despite maximum age rule"
+    },
+    {
+      "year": 2026,
+      "chapter": 140,
+      "approved": "2026-07-07",
+      "type": "local",
+      "places": ["Cambridge"],
+      "summary": "Rules for parking enforcement"
+    },
+    {
+      "year": 2026,
+      "chapter": 141,
+      "approved": "2026-07-14",
+      "type": "local",
+      "places": ["Salem"],
+      "summary": "Grants an extra liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 142,
+      "approved": "2026-07-14",
+      "type": "local",
+      "places": ["Milford"],
+      "summary": "Converts wine and malt license to full"
+    },
+    {
+      "year": 2026,
+      "chapter": 143,
+      "approved": "2026-07-15",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Honors Blue Star Families"
+    },
+    {
+      "year": 2026,
+      "chapter": 144,
+      "approved": "2026-07-17",
+      "type": "local",
+      "places": ["Hanson"],
+      "summary": "Amends a conservation restriction"
+    },
+    {
+      "year": 2026,
+      "chapter": 145,
+      "approved": "2026-07-17",
+      "type": "statewide",
+      "places": [],
+      "summary": "Culvert and dam ownership and upkeep"
+    },
+    {
+      "year": 2026,
+      "chapter": 146,
+      "approved": "2026-07-17",
+      "type": "local",
+      "places": ["Bolton"],
+      "summary": "Regulates local alcohol license issuance"
+    },
+    {
+      "year": 2026,
+      "chapter": 147,
+      "approved": "2026-07-25",
+      "type": "local",
+      "places": ["Whately"],
+      "summary": "Dissolves a local water district"
+    },
+    {
+      "year": 2026,
+      "chapter": 148,
+      "approved": "2026-07-25",
+      "type": "local",
+      "places": ["Scituate"],
+      "summary": "Increases local parking fine amounts"
+    },
+    {
+      "year": 2026,
+      "chapter": 149,
+      "approved": "2026-07-25",
+      "type": "statewide",
+      "places": [],
+      "summary": "Toxic-free medical device requirements"
+    },
+    {
+      "year": 2026,
+      "chapter": 150,
+      "approved": "2026-07-28",
+      "type": "local",
+      "places": ["Dalton"],
+      "summary": "Continues interim fire chief's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 151,
+      "approved": "2026-07-28",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Dedicates park and field space"
+    },
+    {
+      "year": 2026,
+      "chapter": 152,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["North Carver"],
+      "summary": "Dissolves a local water district"
+    },
+    {
+      "year": 2026,
+      "chapter": 153,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["Marion"],
+      "summary": "Transfers land between town bodies"
+    },
+    {
+      "year": 2026,
+      "chapter": 154,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["Carlisle"],
+      "summary": "Sets town administrator's powers"
+    },
+    {
+      "year": 2026,
+      "chapter": 155,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["Milton"],
+      "summary": "Grants extra on-premises liquor licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 156,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["Leominster"],
+      "summary": "Exempts police ranks from civil service"
+    },
+    {
+      "year": 2026,
+      "chapter": 157,
+      "approved": "2026-07-31",
+      "type": "local",
+      "places": ["Watertown"],
+      "summary": "Property tax classifications for FY2027"
+    },
+    {
+      "year": 2026,
+      "chapter": 158,
+      "approved": "2026-08-04",
+      "type": "local",
+      "places": ["New Salem"],
+      "summary": "Validates annual town election actions"
+    },
+    {
+      "year": 2026,
+      "chapter": 159,
+      "approved": "2026-08-04",
+      "type": "local",
+      "places": ["Marlborough"],
+      "summary": "Fills ward councilor vacancies"
+    },
+    {
+      "year": 2026,
+      "chapter": 160,
+      "approved": "2026-08-04",
+      "type": "local",
+      "places": ["Millis"],
+      "summary": "Changes town charter provisions"
+    },
+    {
+      "year": 2026,
+      "chapter": 161,
+      "approved": "2026-08-04",
+      "type": "local",
+      "places": ["Conway"],
+      "summary": "Continues a fire department member's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 162,
+      "approved": "2026-08-04",
+      "type": "local",
+      "places": ["Conway"],
+      "summary": "Continues a police department member's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 163,
+      "approved": "2026-08-05",
+      "type": "statewide",
+      "places": [],
+      "summary": "Rule of law and constitutional oversight"
+    },
+    {
+      "year": 2026,
+      "chapter": 164,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Andover"],
+      "summary": "Lets state acquire interests in town land"
+    },
+    {
+      "year": 2026,
+      "chapter": 165,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Holmes Park"],
+      "summary": "Dissolves a local water district"
+    },
+    {
+      "year": 2026,
+      "chapter": 166,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Dighton"],
+      "summary": "Allows conservation land for public way"
+    },
+    {
+      "year": 2026,
+      "chapter": 167,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Lawrence"],
+      "summary": "Changes use of a city park portion"
+    },
+    {
+      "year": 2026,
+      "chapter": 168,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Billerica"],
+      "summary": "Transfers land control for bike path"
+    },
+    {
+      "year": 2026,
+      "chapter": 169,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Weston"],
+      "summary": "Transfers parcels between town boards"
+    },
+    {
+      "year": 2026,
+      "chapter": 170,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Middleton"],
+      "summary": "Releases land from conservation restriction"
+    },
+    {
+      "year": 2026,
+      "chapter": 171,
+      "approved": "2026-08-05",
+      "type": "local",
+      "places": ["Springfield"],
+      "summary": "Disability pension for one retiree"
+    },
+    {
+      "year": 2026,
+      "chapter": 172,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["West Brookfield"],
+      "summary": "Disposition of town land"
+    },
+    {
+      "year": 2026,
+      "chapter": 173,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["Woburn", "Burlington"],
+      "summary": "State highway easements over trust land"
+    },
+    {
+      "year": 2026,
+      "chapter": 174,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["Norton"],
+      "summary": "Transfers certain state land parcels"
+    },
+    {
+      "year": 2026,
+      "chapter": 175,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Conveys certain land parcels"
+    },
+    {
+      "year": 2026,
+      "chapter": 176,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["Deerfield"],
+      "summary": "Releases land from conservation restrictions"
+    },
+    {
+      "year": 2026,
+      "chapter": 177,
+      "approved": "2026-08-06",
+      "type": "borrowing",
+      "places": [],
+      "summary": "Terms of transportation bonds"
+    },
+    {
+      "year": 2026,
+      "chapter": 178,
+      "approved": "2026-08-06",
+      "type": "local",
+      "places": ["Norwood"],
+      "summary": "State eminent domain taking of land"
+    },
+    {
+      "year": 2026,
+      "chapter": 179,
+      "approved": "2026-08-06",
+      "type": "statewide",
+      "places": [],
+      "summary": "Child welfare protections"
+    },
+    {
+      "year": 2026,
+      "chapter": 180,
+      "approved": "2026-08-06",
+      "type": "statewide",
+      "places": [],
+      "summary": "Home care services"
+    },
+    {
+      "year": 2026,
+      "chapter": 181,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Nantucket"],
+      "summary": "Conveys conservation parcel to land bank"
+    },
+    {
+      "year": 2026,
+      "chapter": 182,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Conveys right-of-way and easement"
+    },
+    {
+      "year": 2026,
+      "chapter": 183,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Buzzards Bay"],
+      "summary": "Non-exclusive easements over district land"
+    },
+    {
+      "year": 2026,
+      "chapter": 184,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Milton"],
+      "summary": "State permanent highway easements"
+    },
+    {
+      "year": 2026,
+      "chapter": 185,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Hingham"],
+      "summary": "Transfers park land for highway"
+    },
+    {
+      "year": 2026,
+      "chapter": 186,
+      "approved": "2026-08-07",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Conveys easements over state land"
+    },
+    {
+      "year": 2026,
+      "chapter": 187,
+      "approved": "2026-08-10",
+      "type": "statewide",
+      "places": [],
+      "summary": "Insurance claims handling"
+    },
+    {
+      "year": 2026,
+      "chapter": 188,
+      "approved": "2026-08-10",
+      "type": "statewide",
+      "places": [],
+      "summary": "Patient access to care"
+    },
+    {
+      "year": 2026,
+      "chapter": 189,
+      "approved": "2026-08-10",
+      "type": "statewide",
+      "places": [],
+      "summary": "Free expression"
+    },
+    {
+      "year": 2026,
+      "chapter": 190,
+      "approved": "2026-08-21",
+      "type": "local",
+      "places": ["Wrentham"],
+      "summary": "Tax exemption for officer's widow"
+    },
+    {
+      "year": 2026,
+      "chapter": 191,
+      "approved": "2026-08-21",
+      "type": "local",
+      "places": ["Hopkinton"],
+      "summary": "Economic development revenue account"
+    },
+    {
+      "year": 2026,
+      "chapter": 192,
+      "approved": "2026-08-21",
+      "type": "local",
+      "places": ["Medford"],
+      "summary": "Police leadership exempt from civil service"
+    },
+    {
+      "year": 2026,
+      "chapter": 193,
+      "approved": "2026-08-25",
+      "type": "local",
+      "places": ["Great River Regional School District"],
+      "summary": "Public vote on district formation"
+    },
+    {
+      "year": 2026,
+      "chapter": 194,
+      "approved": "2026-08-26",
+      "type": "local",
+      "places": ["North Attleborough"],
+      "summary": "Town charter amendment"
+    },
+    {
+      "year": 2026,
+      "chapter": 195,
+      "approved": "2026-08-26",
+      "type": "statewide",
+      "places": [],
+      "summary": "Credit union director pay"
+    },
+    {
+      "year": 2026,
+      "chapter": 196,
+      "approved": "2026-08-26",
+      "type": "local",
+      "places": ["Bolton", "Lancaster"],
+      "summary": "Land conveyance to towns"
+    },
+    {
+      "year": 2026,
+      "chapter": 197,
+      "approved": "2026-08-26",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Sewer easement release in West Roxbury"
+    },
+    {
+      "year": 2026,
+      "chapter": 198,
+      "approved": "2026-08-26",
+      "type": "local",
+      "places": ["Swampscott"],
+      "summary": "Property tax exemption for disabled residents"
+    },
+    {
+      "year": 2026,
+      "chapter": 199,
+      "approved": "2026-08-28",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter exam age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 200,
+      "approved": "2026-08-28",
+      "type": "local",
+      "places": ["Westfield"],
+      "summary": "Firefighter age limit setting"
+    },
+    {
+      "year": 2026,
+      "chapter": 201,
+      "approved": "2026-08-28",
+      "type": "local",
+      "places": ["Lynnfield"],
+      "summary": "Golf fund transfer to stabilization fund"
+    },
+    {
+      "year": 2026,
+      "chapter": 202,
+      "approved": "2026-09-04",
+      "type": "local",
+      "places": ["Marion"],
+      "summary": "Additional liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 203,
+      "approved": "2026-09-04",
+      "type": "local",
+      "places": ["Weston"],
+      "summary": "Additional liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 204,
+      "approved": "2026-09-04",
+      "type": "local",
+      "places": ["Belmont"],
+      "summary": "Removing liquor license seating requirements"
+    },
+    {
+      "year": 2026,
+      "chapter": 205,
+      "approved": "2026-09-04",
+      "type": "statewide",
+      "places": [],
+      "summary": "Quabbin watershed committee membership"
+    },
+    {
+      "year": 2026,
+      "chapter": 206,
+      "approved": "2026-09-04",
+      "type": "local",
+      "places": ["Wakefield"],
+      "summary": "Means-tested senior tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 207,
+      "approved": "2026-09-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Police exam age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 208,
+      "approved": "2026-09-10",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 209,
+      "approved": "2026-09-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter exam age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 210,
+      "approved": "2026-09-10",
+      "type": "local",
+      "places": ["Haverhill"],
+      "summary": "Firefighter exam age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 211,
+      "approved": "2026-09-10",
+      "type": "local",
+      "places": ["Topsfield"],
+      "summary": "Converting wine and malt licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 212,
+      "approved": "2026-09-10",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Domestic workers' rights day"
+    },
+    {
+      "year": 2026,
+      "chapter": 213,
+      "approved": "2026-09-10",
+      "type": "statewide",
+      "places": [],
+      "summary": "Charity alcohol auctions"
+    },
+    {
+      "year": 2026,
+      "chapter": 214,
+      "approved": "2026-09-16",
+      "type": "local",
+      "places": ["Conway"],
+      "summary": "Town election rules"
+    },
+    {
+      "year": 2026,
+      "chapter": 215,
+      "approved": "2026-09-16",
+      "type": "local",
+      "places": ["Raynham"],
+      "summary": "Additional liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 216,
+      "approved": "2026-09-16",
+      "type": "local",
+      "places": ["Salem"],
+      "summary": "Seasonal to annual liquor licenses"
+    },
+    {
+      "year": 2026,
+      "chapter": 217,
+      "approved": "2026-09-16",
+      "type": "local",
+      "places": ["Westfield"],
+      "summary": "Traffic commission changes"
+    },
+    {
+      "year": 2026,
+      "chapter": 218,
+      "approved": "2026-09-22",
+      "type": "local",
+      "places": ["Beverly"],
+      "summary": "Police chief employment continuation"
+    },
+    {
+      "year": 2026,
+      "chapter": 219,
+      "approved": "2026-09-22",
+      "type": "local",
+      "places": ["Bellingham"],
+      "summary": "Finance director serving as accountant"
+    },
+    {
+      "year": 2026,
+      "chapter": 220,
+      "approved": "2026-09-24",
+      "type": "local",
+      "places": ["Monterey"],
+      "summary": "Police officer employment continuation"
+    },
+    {
+      "year": 2026,
+      "chapter": 221,
+      "approved": "2026-09-30",
+      "type": "local",
+      "places": ["Walpole"],
+      "summary": "Sewer and water advisory board"
+    },
+    {
+      "year": 2026,
+      "chapter": 222,
+      "approved": "2026-09-30",
+      "type": "local",
+      "places": ["Nantucket"],
+      "summary": "School Street conveyance"
+    },
+    {
+      "year": 2026,
+      "chapter": 223,
+      "approved": "2026-09-30",
+      "type": "local",
+      "places": ["Edgartown"],
+      "summary": "Affordable housing trust spending"
+    },
+    {
+      "year": 2026,
+      "chapter": 224,
+      "approved": "2026-09-30",
+      "type": "local",
+      "places": ["West Tisbury"],
+      "summary": "Affordable housing trust spending"
+    },
+    {
+      "year": 2026,
+      "chapter": 225,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Hull"],
+      "summary": "Parking fine schedule"
+    },
+    {
+      "year": 2026,
+      "chapter": 226,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Bourne"],
+      "summary": "Additional liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 227,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Southborough"],
+      "summary": "Additional liquor license"
+    },
+    {
+      "year": 2026,
+      "chapter": 228,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Arlington"],
+      "summary": "Senior tax exemption amendment"
+    },
+    {
+      "year": 2026,
+      "chapter": 229,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Dracut"],
+      "summary": "Water sales to customers"
+    },
+    {
+      "year": 2026,
+      "chapter": 230,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Natick"],
+      "summary": "Police chief employment beyond 65"
+    },
+    {
+      "year": 2026,
+      "chapter": 231,
+      "approved": "2026-10-01",
+      "type": "local",
+      "places": ["Natick"],
+      "summary": "Deputy police chief employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 232,
+      "approved": "2026-10-05",
+      "type": "local",
+      "places": ["Milford"],
+      "summary": "Town meeting nomination process"
+    },
+    {
+      "year": 2026,
+      "chapter": 233,
+      "approved": "2026-10-05",
+      "type": "local",
+      "places": ["Beverly"],
+      "summary": "Fire alarm operator reclassification"
+    },
+    {
+      "year": 2026,
+      "chapter": 234,
+      "approved": "2026-10-05",
+      "type": "local",
+      "places": ["Groton"],
+      "summary": "Town charter amendment"
+    },
+    {
+      "year": 2026,
+      "chapter": 235,
+      "approved": "2026-10-09",
+      "type": "employee",
+      "places": [],
+      "summary": "Retirement injury benefits for officer"
+    },
+    {
+      "year": 2026,
+      "chapter": 236,
+      "approved": "2026-10-09",
+      "type": "local",
+      "places": ["Petersham"],
+      "summary": "Police employment continuation"
+    },
+    {
+      "year": 2026,
+      "chapter": 237,
+      "approved": "2026-10-09",
+      "type": "local",
+      "places": ["Williamstown"],
+      "summary": "Library trustee term lengths"
+    },
+    {
+      "year": 2026,
+      "chapter": 238,
+      "approved": "2026-10-09",
+      "type": "local",
+      "places": ["Chelmsford"],
+      "summary": "Bridge renamed in honor"
+    },
+    {
+      "year": 2026,
+      "chapter": 239,
+      "approved": "2026-10-09",
+      "type": "local",
+      "places": ["Lenox"],
+      "summary": "Highway section named for honoree"
+    },
+    {
+      "year": 2026,
+      "chapter": 240,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Oxford"],
+      "summary": "Town manager residency removed"
+    },
+    {
+      "year": 2026,
+      "chapter": 241,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Boylston"],
+      "summary": "Employment contract authorization"
+    },
+    {
+      "year": 2026,
+      "chapter": 242,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Auburn"],
+      "summary": "Small property tax abatements"
+    },
+    {
+      "year": 2026,
+      "chapter": 243,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Falmouth"],
+      "summary": "Land acquisition and disposal"
+    },
+    {
+      "year": 2026,
+      "chapter": 244,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Holbrook"],
+      "summary": "Firefighter appointment age waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 245,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Upton"],
+      "summary": "Fire chief employment continuation"
+    },
+    {
+      "year": 2026,
+      "chapter": 246,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Grafton"],
+      "summary": "Means-tested senior tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 247,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Hopkinton"],
+      "summary": "Bridge renamed in honor"
+    },
+    {
+      "year": 2026,
+      "chapter": 248,
+      "approved": "2026-10-14",
+      "type": "local",
+      "places": ["Berlin"],
+      "summary": "Recall election provisions"
+    },
+    {
+      "year": 2026,
+      "chapter": 249,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Police officer age requirement waiver"
+    },
+    {
+      "year": 2026,
+      "chapter": 250,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Berlin"],
+      "summary": "Enlarges town select board"
+    },
+    {
+      "year": 2026,
+      "chapter": 251,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Provincetown"],
+      "summary": "Housing trust gets occupancy restrictions"
+    },
+    {
+      "year": 2026,
+      "chapter": 252,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Easthampton"],
+      "summary": "Extends license issuance deadline"
+    },
+    {
+      "year": 2026,
+      "chapter": 253,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Holyoke"],
+      "summary": "Amends city charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 254,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Sudbury"],
+      "summary": "Changes senior property tax exemption"
+    },
+    {
+      "year": 2026,
+      "chapter": 255,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Dudley"],
+      "summary": "Waives firefighter maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 256,
+      "approved": "2026-10-21",
+      "type": "local",
+      "places": ["Barnstable"],
+      "summary": "Vessel transport in two villages"
+    },
+    {
+      "year": 2026,
+      "chapter": 257,
+      "approved": "2026-10-26",
+      "type": "local",
+      "places": ["Auburn"],
+      "summary": "Expands senior property tax abatements"
+    },
+    {
+      "year": 2026,
+      "chapter": 258,
+      "approved": "2026-10-27",
+      "type": "local",
+      "places": ["Medfield"],
+      "summary": "Continues deputy fire chief's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 259,
+      "approved": "2026-10-27",
+      "type": "local",
+      "places": ["Ayer"],
+      "summary": "Further regulates Ayer library"
+    },
+    {
+      "year": 2026,
+      "chapter": 260,
+      "approved": "2026-10-27",
+      "type": "local",
+      "places": ["Hyannis"],
+      "summary": "Renames transportation center after a person"
+    },
+    {
+      "year": 2026,
+      "chapter": 261,
+      "approved": "2026-10-30",
+      "type": "local",
+      "places": ["Dennis"],
+      "summary": "Amends waterways improvement fund"
+    },
+    {
+      "year": 2026,
+      "chapter": 262,
+      "approved": "2026-10-30",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for an employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 263,
+      "approved": "2026-10-30",
+      "type": "local",
+      "places": ["Dalton"],
+      "summary": "Changes fire district water board size"
+    },
+    {
+      "year": 2026,
+      "chapter": 264,
+      "approved": "2026-10-30",
+      "type": "local",
+      "places": ["Pittsfield"],
+      "summary": "Amends city charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 265,
+      "approved": "2026-11-05",
+      "type": "local",
+      "places": ["Westford"],
+      "summary": "Grants extra off-premises alcohol license"
+    },
+    {
+      "year": 2026,
+      "chapter": 266,
+      "approved": "2026-11-05",
+      "type": "local",
+      "places": ["Plymouth"],
+      "summary": "Amends town charter"
+    },
+    {
+      "year": 2026,
+      "chapter": 267,
+      "approved": "2026-11-11",
+      "type": "local",
+      "places": ["Worcester"],
+      "summary": "Defines retirement advisory council quorum"
+    },
+    {
+      "year": 2026,
+      "chapter": 268,
+      "approved": "2026-11-11",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for an employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 269,
+      "approved": "2026-11-11",
+      "type": "local",
+      "places": ["Newton"],
+      "summary": "Allows liens for unpaid municipal charges"
+    },
+    {
+      "year": 2026,
+      "chapter": 270,
+      "approved": "2026-11-11",
+      "type": "local",
+      "places": ["Topsfield"],
+      "summary": "Continues police chief's employment"
+    },
+    {
+      "year": 2026,
+      "chapter": 271,
+      "approved": "2026-11-17",
+      "type": "local",
+      "places": ["Barre"],
+      "summary": "Changes public works department"
+    },
+    {
+      "year": 2026,
+      "chapter": 272,
+      "approved": "2026-11-17",
+      "type": "local",
+      "places": ["Revere"],
+      "summary": "Releases state land use restrictions"
+    },
+    {
+      "year": 2026,
+      "chapter": 273,
+      "approved": "2026-11-24",
+      "type": "local",
+      "places": ["Wellesley"],
+      "summary": "Allows print-free digital legal notices"
+    },
+    {
+      "year": 2026,
+      "chapter": 274,
+      "approved": "2026-11-24",
+      "type": "local",
+      "places": ["Shrewsbury"],
+      "summary": "Raises estate value limit for abatements"
+    },
+    {
+      "year": 2026,
+      "chapter": 275,
+      "approved": "2026-11-24",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for an employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 276,
+      "approved": "2026-11-24",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 277,
+      "approved": "2026-11-24",
+      "type": "employee",
+      "places": [],
+      "summary": "Sick leave bank for an employee"
+    },
+    {
+      "year": 2026,
+      "chapter": 278,
+      "approved": "2026-11-24",
+      "type": "commemorative",
+      "places": [],
+      "summary": "Designates April 5 awareness day"
+    },
+    {
+      "year": 2026,
+      "chapter": 279,
+      "approved": "2026-12-01",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 280,
+      "approved": "2026-12-01",
+      "type": "local",
+      "places": ["Boston"],
+      "summary": "Waives police maximum age for one person"
+    },
+    {
+      "year": 2026,
+      "chapter": 281,
+      "approved": "2026-12-01",
+      "type": "statewide",
+      "places": [],
+      "summary": "Updates the move over law"
+    },
+    {
+      "year": 2026,
+      "chapter": 282,
+      "approved": "2026-11-03",
+      "type": "ballot",
+      "places": [],
+      "summary": "Election day registration"
+    },
+    {
+      "year": 2026,
+      "chapter": 283,
+      "approved": "2026-11-03",
+      "type": "ballot",
+      "places": [],
+      "summary": "Labor relations for public counsel employees"
+    },
+    {
+      "year": 2026,
+      "chapter": 284,
+      "approved": "2026-11-03",
+      "type": "ballot",
+      "places": [],
+      "summary": "Public records access"
+    },
+    {
+      "year": 2026,
+      "chapter": 285,
+      "approved": "2026-11-03",
+      "type": "ballot",
+      "places": [],
+      "summary": "Water and nature protection"
+    }
+  ],
+  "budgets": [
+    {
+      "fiscalYear": "FY26",
+      "year": 2025,
+      "chapter": 9,
+      "approved": "2025-07-04",
+      "firstSection": 4,
+      "lastSection": 138,
+      "sectionsUrl": "https://budget.digital.mass.gov/summary/fy26/outside-section"
+    },
+    {
+      "fiscalYear": "FY27",
+      "year": 2026,
+      "chapter": 137,
+      "approved": "2026-07-09",
+      "firstSection": 4,
+      "lastSection": 135,
+      "sectionsUrl": "https://budget.digital.mass.gov/summary/fy27/outside-section"
+    }
+  ]
+}

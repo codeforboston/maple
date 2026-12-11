@@ -1,0 +1,118 @@
+{
+  "eyebrow": "Massachusetts · {{court}} General Court",
+  "title": "{{years}} Legislature Wrapped",
+  "lede": "Through {{last}}, {{total}} bills became law this session. {{local}} of them, {{percent}}%, apply to a single city, town or district.",
+  "figures": {
+    "total": "laws in all",
+    "local": "for one city, town or district",
+    "statewide": "statewide laws from the Legislature",
+    "ballot": "approved by voters",
+    "budget": "budget acts",
+    "show": "Show these laws in the list: {{count}} {{label}}"
+  },
+  "highlights": {
+    "title": "Highlights",
+    "busiestMonth": "Busiest month",
+    "busiestDay": "Busiest day",
+    "topPlace": "Most local laws",
+    "places": "Places with a law of their own",
+    "laws_one": "{{count}} law",
+    "laws_other": "{{count}} laws"
+  },
+  "explore": {
+    "title": "Explore every law",
+    "intro": "Use the filters, or select a bar on a chart, to narrow the list. Each chart counts the laws the other filters leave.",
+    "search": "Search",
+    "searchPlaceholder": "Words, a place, or a chapter like 2026 c. 65",
+    "type": "Type",
+    "anyType": "All types",
+    "place": "Place",
+    "anyPlace": "All places",
+    "month": "Month",
+    "anyMonth": "All months",
+    "sort": "Order",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "clear": "Clear filters",
+    "remove": "Remove filter: {{label}}",
+    "showing_one": "{{count}} law",
+    "showing_other": "{{count}} laws",
+    "of": "of {{total}}",
+    "matching": "matching {{query}}"
+  },
+  "charts": {
+    "types": "By type",
+    "months": "By month approved",
+    "places": "Places with the most local laws",
+    "noPlaces": "None of the laws these filters leave names a place.",
+    "noLaws": "No laws match.",
+    "monthPrompt": "Point at or select a month to see its count.",
+    "barLabel_one": "{{label}}: {{count}} law",
+    "barLabel_other": "{{label}}: {{count}} laws",
+    "monthsLabel": "Laws approved each month. Select a month to list its laws."
+  },
+  "types": {
+    "local": "Local",
+    "employee": "One employee",
+    "statewide": "Statewide",
+    "budget": "Budget",
+    "commemorative": "Commemorative",
+    "borrowing": "Borrowing",
+    "ballot": "Ballot question"
+  },
+  "typeDefinitions": {
+    "local": "Applies to one city, town, county, district or site. Many begin as a request from the community, called a home rule petition.",
+    "employee": "Sets up a sick leave bank or a benefit for one named public employee.",
+    "statewide": "Every other law the Legislature passed that applies across the state.",
+    "budget": "The annual, interim and supplemental budgets.",
+    "commemorative": "Names a day or honors a group.",
+    "borrowing": "Authorizes state bonds or sets their terms.",
+    "ballot": "Approved by voters at the November 3, 2026 state election."
+  },
+  "definitionsTitle": "What the types mean",
+  "table": {
+    "caption": "Laws of the session",
+    "act": "Act",
+    "approved": "Approved",
+    "type": "Type",
+    "place": "Place",
+    "description": "Description",
+    "actLabel": "{{year}} c. {{chapter}}",
+    "actLink": "Chapter {{chapter}} of the Acts of {{year}}, on the Legislature's website",
+    "none": "No law matches these filters.",
+    "more": "Show {{count}} more",
+    "all": "Show all {{count}}",
+    "note": "Descriptions are MAPLE's short summaries, not the acts' official titles. Each act links to its official text."
+  },
+  "budget": {
+    "title": "Budgets carry law changes too",
+    "body": "{{acts}} budget acts became law this session, including the two annual budgets. Those two carried {{sections}} outside sections between them.",
+    "explain": "Outside sections are the parts of a budget bill that come after the spending lines. Many change state law. Others move money between funds or set effective dates. They are not counted as separate laws on this page, and the outside sections of supplemental budgets are not counted here.",
+    "row": "{{fiscalYear}} budget: {{count}} outside sections",
+    "list": "See the list",
+    "show": "Show the budget acts"
+  },
+  "conferences": {
+    "title": "Bills the House and Senate had to reconcile",
+    "body": "MAPLE tracked {{count}} bills that went to a conference committee, where negotiators from each chamber settle the differences between two versions.",
+    "status": {
+      "enacted": "Law",
+      "reportFiled": "Final bill filed",
+      "appointed": "In conference",
+      "dissolved": "Ended without a bill"
+    },
+    "note": "Budget conferences are not included."
+  },
+  "about": {
+    "title": "How MAPLE counted, and what has not been checked",
+    "sources": "The laws come from the Legislature's session law lists, read on {{readOn}}:",
+    "sources2025": "Acts of 2025",
+    "sources2026": "Acts of 2026",
+    "through": "Laws approved after {{last}} are not included yet. The session runs into early January 2027.",
+    "ai": "Each law's type, place and description were read from its official title with an AI tool, and have not been checked act by act.",
+    "crossCheck": "As a cross-check, the counts for each type match Progressive Massachusetts' tally of the 220 laws signed by July 2, 2026.",
+    "ballot": "Laws approved by voters are the acts dated November 3, 2026 whose text opens \"Be it enacted by the People\". Chapter 285's page could not be read; it is counted with them because it shares their date.",
+    "budgets": "Outside sections are counted from the first and last section numbers on the state budget site for each annual budget:",
+    "conferences": "Conference committee statuses are MAPLE's own, the same as on its conference pages."
+  }
+}
