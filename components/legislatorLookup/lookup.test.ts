@@ -296,6 +296,14 @@ describe("seatFor", () => {
     )
   })
 
+  it("skips members with no district", () => {
+    const members = [
+      { ...index.representatives[0], MemberCode: "R0", District: null },
+      ...index.representatives
+    ] as unknown as MemberSearchIndex["representatives"]
+    expect(seatFor("House", "8th Suffolk", members).member?.id).toBe("R1")
+  })
+
   it("returns no member for a vacant seat", () => {
     expect(seatFor("House", "1st Franklin", index.representatives)).toEqual({
       district: "1st Franklin",

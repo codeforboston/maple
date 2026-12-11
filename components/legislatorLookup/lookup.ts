@@ -184,7 +184,11 @@ export function seatFor(
   members: MemberSearchIndexItem[]
 ): Seat {
   const id = districtId(branch, district)
-  const member = members.find(m => districtId(branch, m.District) === id)
+  // The index can hold members with no district (dev's does), whose District
+  // is missing even though its type says string.
+  const member = members.find(
+    m => typeof m.District === "string" && districtId(branch, m.District) === id
+  )
   return {
     district,
     member: member
