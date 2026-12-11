@@ -86,6 +86,7 @@ export const maple = {
   conferences: () => `/conferences`,
   conferenceExplorer: () => `/conferences/explorer`,
   conferenceTutorial: () => `/conferences/tutorial`,
+  guidedSignUp: () => `/get-started`,
   /** With `cosign`, the page opens that input's cosign panel. */
   conference: ({
     court,
