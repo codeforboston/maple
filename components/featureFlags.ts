@@ -26,7 +26,9 @@ export const FeatureFlags = z.object({
    * off, they appear nowhere and their pages are not found */
   closedConferences: z.boolean().default(false),
   /** Guided sign-up at /get-started: a short tour that ends in an account */
-  guidedSignUp: z.boolean().default(false)
+  guidedSignUp: z.boolean().default(false),
+  /** Find your legislators by typing your address, above the pickers */
+  legislatorAddressLookup: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -51,7 +53,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislators: true,
     conferences: true,
     closedConferences: true,
-    guidedSignUp: true
+    guidedSignUp: true,
+    legislatorAddressLookup: true
   },
   production: {
     testimonyDiffing: false,
@@ -65,7 +68,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislators: false,
     conferences: true,
     closedConferences: true,
-    guidedSignUp: false
+    guidedSignUp: false,
+    legislatorAddressLookup: false
   },
   test: {
     testimonyDiffing: false,
@@ -79,7 +83,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislators: false,
     conferences: true,
     closedConferences: true,
-    guidedSignUp: false
+    guidedSignUp: false,
+    legislatorAddressLookup: false
   }
 }
 
