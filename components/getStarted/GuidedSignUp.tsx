@@ -398,6 +398,9 @@ export type GuidedSignUpViewProps = {
   followPicker: ReactNode
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
+  /** Whether the pickers have the address lookup above them, which changes
+   * how the legislators step explains finding them. */
+  addressLookup?: boolean
 }
 
 /**
@@ -422,7 +425,8 @@ export function GuidedSignUpView({
   onOrgSignUp,
   legislatorPicker,
   followPicker,
-  showHearings = false
+  showHearings = false,
+  addressLookup = false
 }: GuidedSignUpViewProps) {
   const { t } = useTranslation("getStarted")
   const { t: tLearn } = useTranslation("learn")
@@ -917,7 +921,13 @@ export function GuidedSignUpView({
               {heading(t("legislators.heading"))}
               {authenticated ? (
                 <>
-                  <p className="lead-text">{t("legislators.lead")}</p>
+                  <p className="lead-text">
+                    {t(
+                      addressLookup
+                        ? "legislators.leadWithLookup"
+                        : "legislators.lead"
+                    )}
+                  </p>
                   {legislatorPicker}
                   {nav}
                 </>
@@ -1110,7 +1120,7 @@ const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
 export function GuidedSignUp() {
   const dispatch = useAppDispatch()
   const { authenticated, user } = useAuth()
-  const { hearingsAndTranscriptions } = useFlags()
+  const { hearingsAndTranscriptions, legislatorAddressLookup } = useFlags()
   const router = useRouter()
   const {
     step: stepNamed,
@@ -1183,6 +1193,7 @@ export function GuidedSignUp() {
         ) : null
       }
       showHearings={hearingsAndTranscriptions}
+      addressLookup={legislatorAddressLookup}
     />
   )
 }
