@@ -1,14 +1,24 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
 import {
+  BillRefSchema,
+  LegislatorSchema,
   ListSchema,
   SearchSchema,
+  SponsorSchema,
+  VotesSchema,
   TestimonySearchSchema,
   applyBillPostFilters,
   currentCourt,
   distinctBillValues,
   getDb,
+  findLegislators,
+  getBillHearings,
+  getBillLobbying,
+  getBillStatus,
+  getBillVotes,
   getEmbedding,
+  getSponsoredBills,
   listSponsors,
   searchBills,
   searchTestimony,
@@ -274,6 +284,66 @@ export function registerTools(server: McpServer) {
         }
       ]
     })
+  )
+
+  // -------------------------------------------------------------------------
+  // One bill, a legislator, roll calls: direct reads, the same queries and
+  // names as Ask MAPLE's tools (chat-agent/src/tools.ts).
+  // -------------------------------------------------------------------------
+  const direct = (
+    name: string,
+    description: string,
+    inputSchema: z.ZodRawShape,
+    run: (args: unknown) => Promise<unknown>
+  ) =>
+    server.registerTool(
+      name,
+      { description, inputSchema },
+      async (args: any) => ({
+        content: [
+          {
+            type: "text" as const,
+            text: JSON.stringify(await run(args), null, 2)
+          }
+        ]
+      })
+    )
+
+  direct(
+    "get_bill",
+    "Where one bill stands: latest action, recent history, next hearing. When its latest action hands it on to another bill (a new draft, a reprint), follows the chain to the bill that carries on (laterVersions), and reports the conference committee on any of them, with its conferees. Null when MAPLE has no such bill.",
+    BillRefSchema,
+    getBillStatus
+  )
+  direct(
+    "get_bill_hearings",
+    "A bill's committee hearings: date, status, the agenda topic, video and transcript availability, and links on MAPLE and malegislature.gov.",
+    BillRefSchema,
+    getBillHearings
+  )
+  direct(
+    "get_bill_lobbying",
+    "Lobbying disclosures that name a bill (Massachusetts Secretary of State): client, lobbying firm, the position as filed, and the disclosure period. No dollar amounts: an activity's amount is not money spent on this bill alone.",
+    BillRefSchema,
+    getBillLobbying
+  )
+  direct(
+    "get_bill_votes",
+    "Recorded roll calls on a bill: chamber, motion, tally, and how a named legislator voted. Most bills pass on voice votes and have none.",
+    VotesSchema,
+    getBillVotes
+  )
+  direct(
+    "get_sponsored_bills",
+    "The bills a legislator filed as primary sponsor in a session, most recently acted on first. A name matching several sponsors returns them as candidates, with no bills.",
+    SponsorSchema,
+    getSponsoredBills
+  )
+  direct(
+    "find_legislators",
+    "Massachusetts legislators by name, or the representatives and senators whose districts take in a city or town, with the wards or precincts each district covers there.",
+    LegislatorSchema,
+    findLegislators
   )
 }
 

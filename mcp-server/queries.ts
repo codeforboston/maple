@@ -841,3 +841,434 @@ export async function getGeneralLawsSection(
 export type GeneralLawsSection = NonNullable<
   Awaited<ReturnType<typeof getGeneralLawsSection>>
 >
+
+// --- Status, sponsors, legislators and votes ----------------------------------
+// Direct reads behind Ask MAPLE's get_bill, get_sponsored_bills, find_legislators
+// and get_bill_votes tools: search by meaning lists bills as filed, and can't
+// answer where a bill stands, what a legislator filed or who represents a town.
+
+/**
+ * The bill an action hands a bill on to: "Accompanied a new draft, see S2549",
+ * "New draft substituted, see S2561", "Reprinted, as amended, see S2581",
+ * "Accompanied S2619". Null when the action names none.
+ */
+export function replacementIn(action: string): string | null {
+  const m = action.match(/\b(?:see|accompanied)\s+([HS]\d{1,5})\b/i)
+  return m ? m[1].toUpperCase() : null
+}
+
+type HistoryEntry = {
+  date: string | null
+  branch: string | null
+  action: string
+}
+
+const historyOf = (data: any): HistoryEntry[] =>
+  ((data?.history ?? []) as any[]).map(h => ({
+    date: h.Date ?? null,
+    branch: h.Branch ?? null,
+    action: h.Action ?? ""
+  }))
+
+const lastOf = <T>(xs: T[]): T | null => (xs.length ? xs[xs.length - 1] : null)
+
+/** A bill as the chat reports it: the card fields, where it stands, and its pages. */
+export function billStatus(doc: any, court: number) {
+  const data = doc.data() ?? {}
+  const content = data.content ?? {}
+  const history = historyOf(data)
+  return {
+    id: doc.id as string,
+    court,
+    title: (content.Title as string | undefined)?.trim() || null,
+    primarySponsor:
+      (content.PrimarySponsor?.Name as string | undefined) ?? null,
+    summary: data.summary ? String(data.summary).trim().slice(0, 300) : null,
+    committee: (data.currentCommittee?.name as string | undefined) ?? null,
+    testimonyCounts: {
+      support: (data.endorseCount as number) ?? 0,
+      oppose: (data.opposeCount as number) ?? 0,
+      neutral: (data.neutralCount as number) ?? 0
+    },
+    latestAction: lastOf(history),
+    recentHistory: history.slice(-6),
+    nextHearingAt: iso(data.nextHearingAt),
+    url: legislatureBillUrl(court, doc.id),
+    mapleUrl: `/bills/${court}/${doc.id}`,
+    testifyUrl: `/submit-testimony?billId=${doc.id}&court=${court}&step=position`
+  }
+}
+
+export type BillStatus = ReturnType<typeof billStatus>
+
+/** The conference committee, if any, on one of these bills, with its conferees by name. */
+async function conferenceFor(court: number, billIds: string[]) {
+  const col = getDb().collection(`generalCourts/${court}/conferences`)
+  const ids = (chamber: string) =>
+    billIds.filter(id => id.startsWith(chamber)).slice(0, 10)
+  const [senate, house] = await Promise.all(
+    (
+      [
+        ["senateBillId", ids("S")],
+        ["houseBillId", ids("H")]
+      ] as const
+    ).map(([field, values]) =>
+      values.length
+        ? col.where(field, "in", values).limit(1).get()
+        : Promise.resolve(null)
+    )
+  )
+  const doc = senate?.docs[0] ?? house?.docs[0]
+  if (!doc) return null
+  const c = doc.data()
+  const conferees = (c.conferees ?? []) as {
+    memberCode: string
+    branch: string
+    chair?: boolean
+  }[]
+  const members = await Promise.all(
+    conferees.map(m =>
+      getDb().doc(`generalCourts/${court}/members/${m.memberCode}`).get()
+    )
+  )
+  return {
+    name: (c.name as string | undefined)?.trim() || c.title?.trim() || null,
+    /** appointed (still negotiating), reportFiled, enacted or dissolved. */
+    status: (c.status as string) ?? null,
+    senateBillId: (c.senateBillId as string) ?? null,
+    houseBillId: (c.houseBillId as string) ?? null,
+    reportBillId: (c.reportBillId as string | undefined) ?? null,
+    conferees: conferees.map((m, i) => ({
+      name:
+        (members[i].get("content.Name") as string | undefined) ?? m.memberCode,
+      branch: m.branch,
+      chair: !!m.chair
+    })),
+    mapleUrl: `/conferences/${court}/${(c.id as string) ?? doc.id}`
+  }
+}
+
+/**
+ * Where a bill stands. When its latest action hands it on to another bill (a
+ * new draft, a reprint), follows the chain to the bill that carries on, up to
+ * six steps, and finds the conference committee on any of them. Null when
+ * MAPLE has no such bill.
+ */
+export async function getBillStatus(args: unknown) {
+  const ref = z.object(BillRefSchema).parse(args)
+  const court = ref.court ?? (await currentCourt())
+  const billId = ref.billId
+  const bills = getDb().collection(`generalCourts/${court}/bills`)
+  const first = await bills.doc(billId).get()
+  if (!first.exists) return null
+  const versions = [first]
+  for (let step = 0; step < 6; step++) {
+    const latest = lastOf(historyOf(versions[versions.length - 1].data()))
+    const next = replacementIn(latest?.action ?? "")
+    if (!next || versions.some(v => v.id === next)) break
+    const doc = await bills.doc(next).get()
+    if (!doc.exists) break
+    versions.push(doc)
+  }
+  return {
+    bill: billStatus(first, court),
+    /** The bills it was handed on to, in order; the last one carries on. */
+    laterVersions: versions.slice(1).map(d => billStatus(d, court)),
+    conference: await conferenceFor(
+      court,
+      versions.map(v => v.id)
+    )
+  }
+}
+
+/** Lower case, accents and punctuation dropped, split into words. */
+const nameWords = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+
+/**
+ * True when every word the person typed starts a word of the name, so "Pat
+ * Jehlen" matches "Patricia D. Jehlen" and "jehlen" matches too.
+ */
+export function nameMatches(typed: string, name: string): boolean {
+  const words = nameWords(name)
+  const asked = nameWords(typed)
+  return asked.length > 0 && asked.every(a => words.some(w => w.startsWith(a)))
+}
+
+export const SponsorSchema = {
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .describe("The legislator's name, e.g. Patricia D. Jehlen or Jehlen"),
+  court: BillRefSchema.court
+}
+
+const MAX_SPONSORED = 60
+
+/**
+ * The bills a legislator filed as primary sponsor in a session, most recently
+ * acted on first. A name that matches several sponsors returns them to choose
+ * from, and no bills.
+ */
+export async function getSponsoredBills(args: unknown) {
+  const { name, ...ref } = z.object(SponsorSchema).parse(args)
+  const court = ref.court ?? (await currentCourt())
+  const sponsors = await distinctBillValues(
+    court,
+    "content.PrimarySponsor.Name"
+  )
+  const exact = sponsors.find(s => s.toLowerCase() === name.toLowerCase())
+  const matches = exact ? [exact] : sponsors.filter(s => nameMatches(name, s))
+  if (matches.length !== 1)
+    return {
+      sponsor: null,
+      candidates: matches.slice(0, 10),
+      total: 0,
+      bills: []
+    }
+  const snapshot = await getDb()
+    .collection(`generalCourts/${court}/bills`)
+    .where("content.PrimarySponsor.Name", "==", matches[0])
+    .get()
+  const bills = snapshot.docs
+    .map(d => billStatus(d, court))
+    .sort((a, b) =>
+      (b.latestAction?.date ?? "").localeCompare(a.latestAction?.date ?? "")
+    )
+  return {
+    sponsor: matches[0],
+    candidates: [],
+    total: bills.length,
+    bills: bills.slice(0, MAX_SPONSORED)
+  }
+}
+
+// Mirrors normalizeDistrictName and districtId in functions/src/districts/normalize.ts
+// (the agent's image copies only this file); a test in chat-agent holds them equal.
+const ORDINALS: Record<string, number> = Object.fromEntries(
+  [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+    "thirteenth",
+    "fourteenth",
+    "fifteenth",
+    "sixteenth",
+    "seventeenth",
+    "eighteenth",
+    "nineteenth"
+  ].map((w, i) => [w, i + 1])
+)
+const TENS_ORDINALS: Record<string, number> = { twentieth: 20, thirtieth: 30 }
+const TENS: Record<string, number> = { twenty: 20, thirty: 30 }
+
+function ordinalOf(word: string): number | undefined {
+  const numeric = word.match(/^(\d+)(st|nd|rd|th)?$/i)
+  if (numeric) return Number(numeric[1])
+  return ORDINALS[word] ?? TENS_ORDINALS[word]
+}
+
+export function districtKey(branch: "House" | "Senate", district: string) {
+  const words = district
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[-–—]/g, " ")
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\band\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+  const [first, second] = words
+  let normalized = words
+  const ordinal = first ? ordinalOf(first) : undefined
+  if (ordinal) normalized = [String(ordinal), ...words.slice(1)]
+  else if (first && TENS[first] && second && ORDINALS[second])
+    normalized = [String(TENS[first] + ORDINALS[second]), ...words.slice(2)]
+  return `${branch.toLowerCase()}-${normalized.join("-")}`
+}
+
+type IndexedMember = {
+  Name: string
+  MemberCode: string
+  District: string
+  Party: string
+  EmailAddress: string
+  Branch: "House" | "Senate"
+}
+
+const membersOf = (court: number) =>
+  cached(`members:${court}`, async () => {
+    const index = (
+      await getDb().doc(`generalCourts/${court}/indexes/memberSearch`).get()
+    ).data()
+    return [
+      ...((index?.representatives ?? []) as any[]).map(m => ({
+        ...m,
+        Branch: "House"
+      })),
+      ...((index?.senators ?? []) as any[]).map(m => ({
+        ...m,
+        Branch: "Senate"
+      }))
+    ] as IndexedMember[]
+  })
+
+const districtsOf = (court: number) =>
+  cached(`districts:${court}`, async () =>
+    (
+      await getDb().collection(`generalCourts/${court}/districts`).get()
+    ).docs.map(d => ({
+      id: d.id,
+      municipalities: ((d.get("municipalities") ?? []) as any[]).map(m => ({
+        name: String(m.name ?? ""),
+        subdivisions: ((m.subdivisions ?? []) as string[]).map(String)
+      }))
+    }))
+  )
+
+export const LegislatorSchema = {
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe("Part of a legislator's name"),
+  town: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe("A city or town, for who represents it"),
+  court: BillRefSchema.court
+}
+
+const legislatorView = (m: IndexedMember, court: number) => ({
+  name: m.Name,
+  branch: m.Branch,
+  district: m.District,
+  party: m.Party,
+  email: m.EmailAddress,
+  memberCode: m.MemberCode,
+  mapleUrl: `/legislators/${court}/${m.MemberCode}`,
+  url: `https://malegislature.gov/Legislators/Profile/${m.MemberCode}`
+})
+
+/**
+ * Legislators by name, or the representatives and senators whose districts
+ * take in a town. A town split between districts lists each, with the wards
+ * or precincts that district covers.
+ */
+export async function findLegislators(args: unknown) {
+  const { name, town, ...ref } = z.object(LegislatorSchema).parse(args)
+  const court = ref.court ?? (await currentCourt())
+  const members = await membersOf(court)
+  if (name && !town)
+    return members
+      .filter(m => nameMatches(name, m.Name ?? ""))
+      .slice(0, 10)
+      .map(m => ({ ...legislatorView(m, court), wards: [] as string[] }))
+  if (!town) return []
+  const wanted = nameWords(town).join(" ")
+  const byKey = new Map(
+    members.map(m => [districtKey(m.Branch, m.District ?? ""), m])
+  )
+  const results = []
+  for (const d of await districtsOf(court)) {
+    const place = d.municipalities.find(
+      p => nameWords(p.name).join(" ") === wanted
+    )
+    const member = place && byKey.get(d.id)
+    if (!member || (name && !nameMatches(name, member.Name))) continue
+    results.push({
+      ...legislatorView(member, court),
+      wards: place.subdivisions
+    })
+  }
+  return results.sort(
+    (a, b) => a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name)
+  )
+}
+
+export const VotesSchema = {
+  ...BillRefSchema,
+  legislator: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe("Part of a legislator's name, for how they voted")
+}
+
+/**
+ * The recorded roll calls on a bill, from MAPLE's votes collection: the
+ * motion, the tally, and how the named legislator voted. Voice votes and
+ * committee votes aren't roll calls, so most bills have none.
+ */
+export async function getBillVotes(args: unknown) {
+  const { billId, legislator, ...ref } = z.object(VotesSchema).parse(args)
+  const court = ref.court ?? (await currentCourt())
+  const snapshot = await getDb()
+    .collection("votes")
+    .where("generalCourtNumber", "==", court)
+    .where("bill", "==", billId)
+    .limit(20)
+    .get()
+  const named = legislator
+    ? (await membersOf(court)).filter(m =>
+        nameMatches(legislator!, m.Name ?? "")
+      )
+    : []
+  const rollCalls = await Promise.all(
+    snapshot.docs.map(async d => {
+      const r = d.data()
+      const votes = (await d.ref.collection("vote").get()).docs.map(v => ({
+        memberCode: v.id,
+        response: v.get("response") as string
+      }))
+      const tally: Record<string, number> = {}
+      for (const v of votes) tally[v.response] = (tally[v.response] ?? 0) + 1
+      return {
+        branch: (r.branch as string) ?? null,
+        rollCallNumber: (r.rollCallNumber as number) ?? null,
+        motion: (r.questionMotion as string | null) ?? null,
+        /** House roll calls carry a time; Senate ones don't. */
+        time: iso(r.time),
+        tally,
+        votesOf: named
+          .filter(m => m.Branch === r.branch)
+          .map(m => ({
+            name: m.Name,
+            response:
+              votes.find(v => v.memberCode === m.MemberCode)?.response ?? null
+          })),
+        url: (r.downloadUrl as string | undefined) ?? null
+      }
+    })
+  )
+  return rollCalls.sort(
+    (a, b) =>
+      (a.branch ?? "").localeCompare(b.branch ?? "") ||
+      (a.rollCallNumber ?? 0) - (b.rollCallNumber ?? 0)
+  )
+}
