@@ -7,7 +7,7 @@
     {
       "id": "lsr-filed",
       "name": "LSR filed",
-      "kind": "drafting",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDrafting",
       "explanation": "A member's drafting request (\"legislative service request\"), accepted only inside a filing window.",
       "heldBy": "Office of Legislative Services",
       "leavesBy": "decision: the sponsor signs off the draft. date: unsigned by the deadline, it may be withdrawn (HR 36, HR 39)."
@@ -15,7 +15,7 @@
     {
       "id": "in-committee",
       "name": "In committee",
-      "kind": "committee",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
       "explanation": "Introduced and referred. Every bill gets a public hearing and a report.",
       "heldBy": "Policy committee",
       "leavesBy": "decision: a report (Ought to Pass, Ought to Pass with Amendment, Inexpedient to Legislate, Refer for Interim Study). date: no report in time."
@@ -23,7 +23,7 @@
     {
       "id": "retained",
       "name": "Retained in Committee",
-      "kind": "parked",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
       "explanation": "House, year one. The committee keeps the bill for the second-year session. No floor vote.",
       "heldBy": "House policy committee",
       "leavesBy": "decision: the committee reports it by the retained-bill deadline (HR 45)."
@@ -31,7 +31,7 @@
     {
       "id": "rereferred",
       "name": "Rereferred to Committee",
-      "kind": "parked",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
       "explanation": "Senate, year one. The same idea, but the Senate adopts it on the floor.",
       "heldBy": "Senate policy committee",
       "leavesBy": "decision: reported for action by the fourth legislative day of year two (SR 4-2)."
@@ -39,7 +39,7 @@
     {
       "id": "on-calendar",
       "name": "On the calendar",
-      "kind": "calendar",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCalendar",
       "explanation": "Reported, with majority and any minority report printed. Consent calendar, regular calendar, or \"Without Recommendation\".",
       "heldBy": "The chamber",
       "leavesBy": "decision of the chamber on the report."
@@ -47,7 +47,7 @@
     {
       "id": "on-floor",
       "name": "On the floor",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "Second reading: amendments, then the motion on the report. If that motion fails, another may be made.",
       "heldBy": "The chamber",
       "leavesBy": "decision: Ought to Pass adopted, Inexpedient to Legislate, interim study, table, indefinitely postpone, special order."
@@ -55,7 +55,7 @@
     {
       "id": "laid-on-table",
       "name": "Laid on Table",
-      "kind": "parked",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
       "explanation": "Set aside with its pending question until a vote takes it off.",
       "heldBy": "The chamber",
       "leavesBy": "decision. date: dies at the end of the annual session (House); made Inexpedient to Legislate by SR 3-23 (Senate)."
@@ -63,7 +63,7 @@
     {
       "id": "second-committee",
       "name": "In second committee",
-      "kind": "committee",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
       "explanation": "After the chamber adopts Ought to Pass, money and some other bills go to a second committee, which need not hold a hearing.",
       "heldBy": "Second committee",
       "leavesBy": "rule in (HR 47, SR 4-5). decision out: a second report, calendar and floor vote."
@@ -71,7 +71,7 @@
     {
       "id": "reconsideration",
       "name": "Under notice of reconsideration",
-      "kind": "parked",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
       "explanation": "A member on the winning side has given notice; the Clerk holds the bill.",
       "heldBy": "Clerk",
       "leavesBy": "decision, or date: the notice expires (HR 25, SR 2-14)."
@@ -79,7 +79,7 @@
     {
       "id": "sent-other-chamber",
       "name": "Passed, sent to the other chamber",
-      "kind": "transit",
+      "kind": "org.mapletestimony.ple.procedure#placeKindTransit",
       "explanation": "Ordered to third reading and read a third time, in the House by one blanket resolution at the end of the day.",
       "heldBy": "In transit",
       "leavesBy": "Message to the other chamber, by crossover day."
@@ -87,7 +87,7 @@
     {
       "id": "awaiting-concurrence",
       "name": "Awaiting concurrence",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "The second chamber amended it; the first must concur, non-concur (which kills it in the Senate), or ask for a conference.",
       "heldBy": "Originating chamber",
       "leavesBy": "decision (SR 3-22)."
@@ -95,7 +95,7 @@
     {
       "id": "conference-requested",
       "name": "Conference requested",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "Waiting for the other chamber to accede and name conferees.",
       "heldBy": "Other chamber",
       "leavesBy": "decision."
@@ -103,7 +103,7 @@
     {
       "id": "conference",
       "name": "Committee of conference",
-      "kind": "reconciliation",
+      "kind": "org.mapletestimony.ple.procedure#placeKindReconciliation",
       "explanation": "Conferees meet in public. Only the prime sponsor has a right to be heard.",
       "heldBy": "Committee of conference",
       "leavesBy": "decision: a report signed by all. date: the sign-off deadline passes, and the bill is dead."
@@ -111,7 +111,7 @@
     {
       "id": "conference-report-filed",
       "name": "Conference report filed",
-      "kind": "calendar",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCalendar",
       "explanation": "Each chamber may act only on a later day.",
       "heldBy": "Both chambers",
       "leavesBy": "decision of each chamber."
@@ -119,7 +119,7 @@
     {
       "id": "enrolling",
       "name": "Enrolling",
-      "kind": "finishing",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFinishing",
       "explanation": "Final copy checked; an enrolled bill amendment may be adopted.",
       "heldBy": "Enrolled bills committees",
       "leavesBy": "decision: each chamber adopts the enrolled bills report."
@@ -127,7 +127,7 @@
     {
       "id": "before-governor",
       "name": "Before the Governor",
-      "kind": "executive",
+      "kind": "org.mapletestimony.ple.procedure#placeKindExecutive",
       "explanation": "Five days, Sundays excepted, to sign or return.",
       "heldBy": "Governor",
       "leavesBy": "decision. date: five days pass and it is law, unless adjournment prevents its return (art. 44)."
@@ -135,7 +135,7 @@
     {
       "id": "vetoed",
       "name": "Vetoed, awaiting veto day",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "Returned with objections; waits for a session held for vetoes.",
       "heldBy": "House of origin, then the other",
       "leavesBy": "decision: two-thirds of each house overrides."
@@ -143,26 +143,26 @@
     {
       "id": "law",
       "name": "Law",
-      "kind": "enacted",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
       "explanation": "Signed, law without signature, or veto overridden. Numbered as a chapter."
     },
     {
       "id": "itl",
       "name": "Inexpedient to Legislate",
-      "kind": "dead",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
       "explanation": "The chamber kills the bill. A substantially similar bill is barred in year two (HR 36, SR 3-21)."
     },
     {
       "id": "interim-study",
       "name": "Interim Study (year two)",
-      "kind": "dead",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
       "explanation": "The chamber sends the bill to its committee for study. The bill cannot pass; the committee files a report in the autumn.",
       "heldBy": "Policy committee"
     },
     {
       "id": "other-dead",
       "name": "Other dead ends",
-      "kind": "dead",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
       "explanation": "Indefinitely postponed; \"Died on Table\"; \"Died, Session ended\"; withdrawn; veto sustained; pocket veto."
     }
   ],
@@ -170,147 +170,153 @@
     {
       "from": "lsr-filed",
       "to": "in-committee",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "in-committee",
       "to": "retained",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "in-committee",
       "to": "rereferred",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "retained",
       "to": "on-calendar",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "rereferred",
       "to": "on-calendar",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "in-committee",
       "to": "on-calendar",
-      "causes": ["decision", "date"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
     },
     {
       "from": "on-calendar",
       "to": "on-floor",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "laid-on-table",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "laid-on-table",
       "to": "on-floor",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "second-committee",
-      "causes": ["rule"]
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
     },
     {
       "from": "second-committee",
       "to": "on-calendar",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "sent-other-chamber",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "sent-other-chamber",
       "to": "in-committee",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "awaiting-concurrence",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "awaiting-concurrence",
       "to": "conference-requested",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "conference-requested",
       "to": "conference",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "conference",
       "to": "conference-report-filed",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "enrolling",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "awaiting-concurrence",
       "to": "enrolling",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "conference-report-filed",
       "to": "enrolling",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "enrolling",
       "to": "before-governor",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "before-governor",
       "to": "law",
-      "causes": ["decision", "date"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
     },
     {
       "from": "before-governor",
       "to": "vetoed",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "vetoed",
       "to": "law",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "itl",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "on-floor",
       "to": "interim-study",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "laid-on-table",
       "to": "other-dead",
-      "causes": ["date"]
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
     },
     {
       "from": "conference",
       "to": "other-dead",
-      "causes": ["date"]
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
     },
     {
       "from": "vetoed",
       "to": "other-dead",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     }
   ],
   "clocks": [

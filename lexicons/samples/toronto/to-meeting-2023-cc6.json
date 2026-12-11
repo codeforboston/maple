@@ -2,8 +2,8 @@
   "$type": "org.mapletestimony.ple.meeting",
   "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
   "dates": ["2023-05-10", "2023-05-11", "2023-05-12"],
-  "kind": "sitting",
-  "status": "held",
+  "kind": "org.mapletestimony.ple.meeting#kindSitting",
+  "status": "org.mapletestimony.ple.meeting#statusHeld",
   "name": "City Council, meeting 6",
   "agenda": [
     {

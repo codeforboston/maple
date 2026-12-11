@@ -30,17 +30,16 @@
           "kind": {
             "type": "string",
             "knownValues": [
-              "legislature",
-              "chamber",
-              "committee",
-              "jointCommittee",
-              "conferenceCommittee",
-              "executive",
-              "office",
-              "advisor",
-              "reviewer"
-            ],
-            "description": "legislature: the whole lawmaking body, or a unicameral council. jointCommittee: members of two chambers. conferenceCommittee: drawn from two chambers to agree one text. office: a clerk, solicitor or official. advisor: gives a required opinion. reviewer: outside the legislature, can stop or strike a measure."
+              "org.mapletestimony.ple.body#kindLegislature",
+              "org.mapletestimony.ple.body#kindChamber",
+              "org.mapletestimony.ple.body#kindCommittee",
+              "org.mapletestimony.ple.body#kindJointCommittee",
+              "org.mapletestimony.ple.body#kindConferenceCommittee",
+              "org.mapletestimony.ple.body#kindExecutive",
+              "org.mapletestimony.ple.body#kindOffice",
+              "org.mapletestimony.ple.body#kindAdvisor",
+              "org.mapletestimony.ple.body#kindReviewer"
+            ]
           },
           "parent": {
             "type": "string",
@@ -53,6 +52,42 @@
           }
         }
       }
+    },
+    "kindLegislature": {
+      "type": "token",
+      "description": "The whole lawmaking body, or a unicameral council."
+    },
+    "kindChamber": {
+      "type": "token",
+      "description": "One house of a legislature that has two."
+    },
+    "kindCommittee": {
+      "type": "token",
+      "description": "A smaller body of members that examines measures and reports on them."
+    },
+    "kindJointCommittee": {
+      "type": "token",
+      "description": "Members of two chambers."
+    },
+    "kindConferenceCommittee": {
+      "type": "token",
+      "description": "Drawn from two chambers to agree one text."
+    },
+    "kindExecutive": {
+      "type": "token",
+      "description": "The head of government whose assent, or veto, completes a measure: a governor, a mayor, a president."
+    },
+    "kindOffice": {
+      "type": "token",
+      "description": "A clerk, solicitor or official."
+    },
+    "kindAdvisor": {
+      "type": "token",
+      "description": "Gives a required opinion."
+    },
+    "kindReviewer": {
+      "type": "token",
+      "description": "Outside the legislature, can stop or strike a measure."
     },
     "formerName": {
       "type": "object",

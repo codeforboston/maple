@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4885",
-  "kind": "committeeReport",
+  "kind": "org.mapletestimony.ple.text#kindCommitteeReport",
   "identifier": "H4885",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-conference-h4139",
   "date": "2024-07-17",

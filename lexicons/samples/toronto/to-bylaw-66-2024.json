@@ -12,7 +12,7 @@
   ],
   "relations": [
     {
-      "type": "corrects",
+      "type": "org.mapletestimony.ple.measure#typeCorrects",
       "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16"
     }
   ],
@@ -21,7 +21,7 @@
       "date": "2024-02-07",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "City Council voted in favour of this by-law on February 7, 2024",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "mayors-window",
@@ -30,7 +30,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -40,14 +40,14 @@
       "text": "Written approval of this by-law was given by Mayoral Decision 2-2024 dated February 7, 2024",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
     {
       "date": "2024-02-07",
       "text": "Enacted and passed on February 7, 2024.",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "enacted-bylaw"

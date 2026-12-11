@@ -13,7 +13,7 @@
   "sponsors": [
     {
       "name": "Adam Gomez",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "A_G0",
       "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-gomez"
     }
@@ -29,7 +29,7 @@
       "date": "2023-02-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "House concurred",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "joint-committee",
@@ -38,7 +38,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -58,7 +58,7 @@
       "text": "House concurred",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -73,7 +73,7 @@
       "text": "House concurred",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -81,7 +81,7 @@
       "date": "2024-07-01",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "text": "Accompanied a study order, see S2851",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "study-order"

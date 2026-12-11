@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
-  "kind": "enacted",
+  "kind": "org.mapletestimony.ple.text#kindEnacted",
   "identifier": "n° 2023-270",
   "date": "2023-04-14",
   "sources": [

@@ -2,6 +2,6 @@
   "$type": "org.mapletestimony.ple.body",
   "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
   "name": "House of Representatives",
-  "kind": "chamber",
+  "kind": "org.mapletestimony.ple.body#kindChamber",
   "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-general-court"
 }

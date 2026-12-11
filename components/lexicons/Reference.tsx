@@ -8,13 +8,18 @@ import {
   Lexicons,
   objectOf,
   shortField,
+  valuesOf,
   typeOf
 } from "./fields"
 import styles from "./lexicons.module.css"
 
-/** What a property or def is: its description and limits. */
-const About = ({ prop }: { prop: any }) => {
+/** What a property or def is: its description, its limits, and the values
+ * it takes, each with its token's meaning. */
+const About = ({ prop, lexicons }: { prop: any; lexicons: Lexicons }) => {
+  const { t } = useTranslation("lexicons")
   const limits = constraints(prop)
+  const inner = itemsOf(prop)
+  const values = valuesOf(inner)
   return (
     <>
       {prop.description ? (
@@ -22,6 +27,23 @@ const About = ({ prop }: { prop: any }) => {
       ) : null}
       {limits.length ? (
         <div className={styles.refConstraints}>{limits.join(" · ")}</div>
+      ) : null}
+      {values ? (
+        <>
+          <div className={styles.refConstraints}>
+            {t(inner.enum ? "reference.oneOf" : "reference.known")}
+          </div>
+          <dl className={styles.refValues}>
+            {values.map(token => (
+              <React.Fragment key={token}>
+                <dt>
+                  <code>{lexicons.valueName(token)}</code>
+                </dt>
+                <dd>{lexicons.def(token).node.description}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
+        </>
       ) : null}
     </>
   )
@@ -43,7 +65,7 @@ const Inside = ({ to, ...walk }: Walk & { to: Def }) => {
   const next = opens(here, to.nsid, to.node)
   return (
     <>
-      <About prop={to.node} />
+      <About prop={to.node} lexicons={walk.lexicons} />
       {next ? <Inside {...here} to={next} /> : null}
       <Fields {...walk} at={to} />
     </>
@@ -74,7 +96,7 @@ const Fields = ({ at, ...walk }: Walk & { at: Def }) => {
               ) : null}
               <span className={styles.refType}>{typeOf(prop, at.nsid)}</span>
             </span>
-            <About prop={prop} />
+            <About prop={prop} lexicons={walk.lexicons} />
           </>
         )
         const to = opens(inner, at.nsid, prop)

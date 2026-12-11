@@ -13,11 +13,11 @@
   "sponsors": [
     {
       "name": "Councillor Paula Fletcher",
-      "role": "primary"
+      "role": "org.mapletestimony.ple.measure#rolePrimary"
     },
     {
       "name": "Councillor Gord Perks",
-      "role": "cosponsor"
+      "role": "org.mapletestimony.ple.measure#roleCosponsor"
     }
   ],
   "events": [
@@ -36,7 +36,7 @@
       "date": "2023-05-11",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "Motion to Waive Referral (Carried)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "before-council",
@@ -45,8 +45,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "threshold": "twoThirdsPresent",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "threshold": "org.mapletestimony.ple.measure#thresholdTwoThirdsPresent",
           "yeas": 18,
           "nays": 7
         }
@@ -58,7 +58,7 @@
       "text": "Adoption of Part 1 of the motion only",
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 16,
           "nays": 3
         }
@@ -68,7 +68,7 @@
       "date": "2023-05-12",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "Adoption of the balance of the motion",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "adopted-nothing-further"
@@ -76,7 +76,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 19,
           "nays": 1
         }

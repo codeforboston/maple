@@ -18,8 +18,12 @@
           },
           "form": {
             "type": "string",
-            "knownValues": ["oral", "written", "position", "petition"],
-            "description": "oral: spoken at a meeting. written: a letter, communication or contribution. position: a position registered without a statement, as on a sign-in sheet. petition: signed by many."
+            "knownValues": [
+              "org.mapletestimony.ple.submission#formOral",
+              "org.mapletestimony.ple.submission#formWritten",
+              "org.mapletestimony.ple.submission#formPosition",
+              "org.mapletestimony.ple.submission#formPetition"
+            ]
           },
           "date": {
             "type": "ref",
@@ -42,7 +46,11 @@
           },
           "position": {
             "type": "string",
-            "knownValues": ["support", "oppose", "neutral"],
+            "knownValues": [
+              "org.mapletestimony.ple.submission#positionSupport",
+              "org.mapletestimony.ple.submission#positionOppose",
+              "org.mapletestimony.ple.submission#positionNeutral"
+            ],
             "description": "Only where the body itself records a position."
           },
           "submitters": {
@@ -69,6 +77,34 @@
         }
       }
     },
+    "formOral": {
+      "type": "token",
+      "description": "Spoken at a meeting."
+    },
+    "formWritten": {
+      "type": "token",
+      "description": "A letter, communication or contribution."
+    },
+    "formPosition": {
+      "type": "token",
+      "description": "A position registered without a statement, as on a sign-in sheet."
+    },
+    "formPetition": {
+      "type": "token",
+      "description": "Signed by many."
+    },
+    "positionSupport": {
+      "type": "token",
+      "description": "For the measure."
+    },
+    "positionOppose": {
+      "type": "token",
+      "description": "Against the measure."
+    },
+    "positionNeutral": {
+      "type": "token",
+      "description": "Neither for nor against."
+    },
     "submitter": {
       "type": "object",
       "description": "Who gave it, named only where that is an organisation or an office holder. Private individuals are left out of the record.",
@@ -80,9 +116,20 @@
         },
         "kind": {
           "type": "string",
-          "knownValues": ["organisation", "official"]
+          "knownValues": [
+            "org.mapletestimony.ple.submission#kindOrganisation",
+            "org.mapletestimony.ple.submission#kindOfficial"
+          ]
         }
       }
+    },
+    "kindOrganisation": {
+      "type": "token",
+      "description": "Given on behalf of an organisation."
+    },
+    "kindOfficial": {
+      "type": "token",
+      "description": "Given by an official in their role, such as an agency head or a city officer."
     }
   }
 }

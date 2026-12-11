@@ -1,14 +1,14 @@
 {
   "$type": "org.mapletestimony.ple.submission",
   "receivedBy": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
-  "form": "written",
+  "form": "org.mapletestimony.ple.submission#formWritten",
   "date": "2023-03-27",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
   "place": "conseil-constitutionnel",
   "submitters": [
     {
       "name": "CFE-CGC Énergies",
-      "kind": "organisation"
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
     }
   ],
   "published": true,

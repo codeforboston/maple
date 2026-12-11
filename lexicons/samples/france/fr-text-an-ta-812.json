@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2022-295",
-  "kind": "adopted",
+  "kind": "org.mapletestimony.ple.text#kindAdopted",
   "identifier": "T.A. n° 812",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
   "date": "2022-02-23",

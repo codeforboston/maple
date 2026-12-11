@@ -1,10 +1,17 @@
-import { collectionOf, Lexicons, shortField } from "./fields"
+import {
+  collectionOf,
+  Lexicons,
+  objectOf,
+  rkey,
+  shortField,
+  valuesOf
+} from "./fields"
 import { loadLexicons, loadSamples } from "./load"
 import { anatomy, deadlines, lanes, SampleIndex, thread, Wire } from "./records"
 
-const index = new SampleIndex(loadSamples())
 const docs = loadLexicons()
 const lexicons = new Lexicons(docs)
+const index = new SampleIndex(loadSamples(), lexicons)
 const kinds = lexicons.placeKinds()
 const sample = (name: string) =>
   index.samples.find(s => s.uri.endsWith(`/${name}`))!
@@ -135,5 +142,52 @@ describe("lexicon wiring", () => {
     expect(y.length).toBeGreaterThan(0)
     expect(y.every(w => w.inferred)).toBeTruthy()
     expect(y.map(field)).toContain("measure#placement.place")
+  })
+})
+
+describe("lexicon values", () => {
+  /** Every listed value in a stored record, with the list it must come
+   * from. atproto checks an enum, but not knownValues. */
+  const listed = (nsid: string, schema: any, value: any, at: string) => {
+    const { nsid: from, node } = lexicons.follow(nsid, schema)
+    const list = valuesOf(node)
+    const out: { at: string; value: any; list: string[] }[] = []
+    if (list) out.push({ at, value, list })
+    else if (node.type === "array")
+      value.forEach((v: any, i: number) =>
+        out.push(...listed(from, node.items, v, `${at}[${i}]`))
+      )
+    else if (node.type === "object")
+      for (const [k, v] of Object.entries(value))
+        if (node.properties?.[k])
+          out.push(...listed(from, node.properties[k], v, `${at}.${k}`))
+    return out
+  }
+
+  it("stores every listed value as one of its list's tokens", () => {
+    const values = loadSamples().flatMap(s =>
+      listed(
+        s.record.$type,
+        { type: "ref", ref: `${s.record.$type}#main` },
+        s.record,
+        rkey(s.uri)
+      )
+    )
+    expect(values.length).toBeGreaterThan(600)
+    expect(values.filter(v => !v.list.includes(v.value))).toEqual([])
+  })
+
+  it("names the values the drawing keys its marks and colours on", () => {
+    expect(lexicons.placeKinds()).toEqual(
+      expect.arrayContaining(["floor", "dead", "enacted"])
+    )
+    const outcome = objectOf(
+      lexicons.def("org.mapletestimony.ple.measure#decision").node
+    ).properties.outcome
+    expect(valuesOf(outcome)!.map(t => lexicons.valueName(t))).toEqual([
+      "adopted",
+      "rejected",
+      "partial"
+    ])
   })
 })

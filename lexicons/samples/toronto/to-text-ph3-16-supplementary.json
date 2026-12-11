@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16",
-  "kind": "staffReport",
+  "kind": "org.mapletestimony.ple.text#kindStaffReport",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning",
   "date": "2023-05-08",
   "title": "Supplementary Report",

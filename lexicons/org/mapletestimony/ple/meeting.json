@@ -27,18 +27,21 @@
           "kind": {
             "type": "string",
             "knownValues": [
-              "hearing",
-              "workSession",
-              "executiveSession",
-              "conference",
-              "sitting",
-              "publicMeeting"
-            ],
-            "description": "hearing: a committee hears the public or invited witnesses. workSession: a committee or subcommittee works on a text without voting. executiveSession: a committee deliberates and votes. conference: a committee of conference meets. sitting: the full body meets. publicMeeting: a meeting a statute requires, where anyone who attends may speak."
+              "org.mapletestimony.ple.meeting#kindHearing",
+              "org.mapletestimony.ple.meeting#kindWorkSession",
+              "org.mapletestimony.ple.meeting#kindExecutiveSession",
+              "org.mapletestimony.ple.meeting#kindConference",
+              "org.mapletestimony.ple.meeting#kindSitting",
+              "org.mapletestimony.ple.meeting#kindPublicMeeting"
+            ]
           },
           "status": {
             "type": "string",
-            "knownValues": ["scheduled", "held", "cancelled"],
+            "knownValues": [
+              "org.mapletestimony.ple.meeting#statusScheduled",
+              "org.mapletestimony.ple.meeting#statusHeld",
+              "org.mapletestimony.ple.meeting#statusCancelled"
+            ],
             "description": "What the record last said of the meeting. A notice of a meeting that was later cancelled stays a record, with status cancelled."
           },
           "name": {
@@ -68,6 +71,42 @@
           }
         }
       }
+    },
+    "kindHearing": {
+      "type": "token",
+      "description": "A committee hears the public or invited witnesses."
+    },
+    "kindWorkSession": {
+      "type": "token",
+      "description": "A committee or subcommittee works on a text without voting."
+    },
+    "kindExecutiveSession": {
+      "type": "token",
+      "description": "A committee deliberates and votes."
+    },
+    "kindConference": {
+      "type": "token",
+      "description": "A committee of conference meets."
+    },
+    "kindSitting": {
+      "type": "token",
+      "description": "The full body meets."
+    },
+    "kindPublicMeeting": {
+      "type": "token",
+      "description": "A meeting a statute requires, where anyone who attends may speak."
+    },
+    "statusScheduled": {
+      "type": "token",
+      "description": "Noticed, with no record yet that it met."
+    },
+    "statusHeld": {
+      "type": "token",
+      "description": "The record says it met."
+    },
+    "statusCancelled": {
+      "type": "token",
+      "description": "Noticed, then called off."
     },
     "agendaItem": {
       "type": "object",

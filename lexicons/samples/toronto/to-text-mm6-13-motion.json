@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-mm6-13",
-  "kind": "asFiled",
+  "kind": "org.mapletestimony.ple.text#kindAsFiled",
   "identifier": "2023.MM6.13",
   "title": "A Clean Energy Future for Toronto",
   "uri": "https://www.toronto.ca/legdocs/mmis/2023/mm/bgrd/backgroundfile-236260.pdf",

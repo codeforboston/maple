@@ -13,7 +13,7 @@
   "sponsors": [
     {
       "name": "Maura T. Healey",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "GOV7",
       "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-healey"
     }
@@ -23,7 +23,7 @@
       "date": "2023-09-14",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "Read; and referred to the committee on House Ways and Means",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "branch-committee",
@@ -45,7 +45,7 @@
       "date": "2024-12-31",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "No further action taken",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "dead-at-dissolution"

@@ -35,8 +35,11 @@ export const LexiconExplorer = ({
 }: LexiconExplorerProps) => {
   const { t } = useTranslation("lexicons")
   const router = useRouter()
-  const index = useMemo(() => new SampleIndex(samples), [samples])
   const lexicons = useMemo(() => new Lexicons(docs), [docs])
+  const index = useMemo(
+    () => new SampleIndex(samples, lexicons),
+    [samples, lexicons]
+  )
   const wiring = router.query.wiring === "on"
   const view = router.query.view === "reference" ? "reference" : "drawing"
 

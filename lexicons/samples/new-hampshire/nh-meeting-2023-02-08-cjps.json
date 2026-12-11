@@ -2,8 +2,8 @@
   "$type": "org.mapletestimony.ple.meeting",
   "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house-cjps",
   "dates": ["2023-02-08"],
-  "kind": "hearing",
-  "status": "scheduled",
+  "kind": "org.mapletestimony.ple.meeting#kindHearing",
+  "status": "org.mapletestimony.ple.meeting#statusScheduled",
   "location": "SH Reps Hall",
   "agenda": [
     {

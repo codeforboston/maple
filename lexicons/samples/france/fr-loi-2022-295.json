@@ -85,12 +85,12 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "n° 3292",
       "text": "Texte n° 3292 ... déposé à l'Assemblée Nationale le 25 août 2020",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "depot",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -98,12 +98,12 @@
       "date": "2020-08-25",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "text": "Renvoyé(e) à la commission des affaires sociales.",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "commission",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -117,12 +117,12 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
       "identifier": "n° 3383",
       "text": "Texte de la commission n° 3383",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "ordre-du-jour",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -131,7 +131,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "T.A. n° 488",
       "text": "Texte n° 488 adopté par l'Assemblée nationale le 8 octobre 2020",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -139,7 +139,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -148,11 +148,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "n° 23 (2020-2021)",
       "text": "Texte n° 23 (2020-2021) transmis au Sénat le 9 octobre 2020",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "commission",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -165,12 +165,12 @@
       "date": "2021-01-13",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "text": "Résultat des travaux de la commission n° 264 (2020-2021)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "ordre-du-jour",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -179,7 +179,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "T.A. n° 45 (2020-2021)",
       "text": "Texte n° 45 (2020-2021) rejeté par l'adoption d'une question préalable le 20 janvier 2021",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -187,7 +187,7 @@
       ],
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -196,11 +196,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "n° 3793",
       "text": "Texte n° 3793 transmis à l'Assemblée nationale le 21 janvier 2021",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "commission",
-          "reading": "second"
+          "reading": "org.mapletestimony.ple.measure#readingSecond"
         }
       ]
     },
@@ -208,12 +208,12 @@
       "date": "2021-02-10",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "text": "Rapport n° 3879 ... déposé le 10 février 2021",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "ordre-du-jour",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "second"
+          "reading": "org.mapletestimony.ple.measure#readingSecond"
         }
       ]
     },
@@ -222,7 +222,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "T.A. n° 719",
       "text": "Texte n° 719 adopté avec modifications par l'Assemblée nationale le 30 novembre 2021",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -230,7 +230,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -239,11 +239,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "n° 242 (2021-2022)",
       "text": "Texte n° 242 (2021-2022) transmis au Sénat le 1er décembre 2021",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "commission",
-          "reading": "second"
+          "reading": "org.mapletestimony.ple.measure#readingSecond"
         }
       ]
     },
@@ -252,18 +252,18 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "T.A. n° 74 (2021-2022)",
       "text": "Texte n° 74 (2021-2022) rejeté par l'adoption d'une question préalable le 19 janvier 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [],
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
     {
       "date": "2022-01-19",
       "text": "Convocation de la commission mixte paritaire chargée de proposer un texte commun",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "cmp",
@@ -275,11 +275,11 @@
       "date": "2022-01-20",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2022-avortement",
       "text": "Commission mixte paritaire (désaccord)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [],
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -293,11 +293,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "n° 4929",
       "text": "Texte n° 4929 transmis à l'Assemblée nationale le 20 janvier 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "commission",
-          "reading": "nouvelleLecture"
+          "reading": "org.mapletestimony.ple.measure#readingNouvelleLecture"
         }
       ]
     },
@@ -306,7 +306,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "T.A. n° 799",
       "text": "Texte n° 799 adopté par l'Assemblée nationale le 10 février 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -314,7 +314,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -323,7 +323,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "T.A. n° 104 (2021-2022)",
       "text": "Texte n° 104 (2021-2022) rejeté par l'adoption d'une question préalable le 16 février 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -331,7 +331,7 @@
       ],
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -340,11 +340,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "n° 5048",
       "text": "Texte n° 5048 transmis à l'Assemblée nationale le 17 février 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "commission",
-          "reading": "lectureDefinitive"
+          "reading": "org.mapletestimony.ple.measure#readingLectureDefinitive"
         }
       ]
     },
@@ -353,7 +353,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "T.A. n° 812",
       "text": "Texte n° 812 adopté définitivement par l'Assemblée nationale le 23 février 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "texte-definitif",
@@ -362,7 +362,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -371,7 +371,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-president",
       "identifier": "n° 2022-295",
       "text": "Loi visant à renforcer le droit à l'avortement (n° 2022-295 du 2 mars 2022), parue au JO n° 52 du 3 mars 2022",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "loi"

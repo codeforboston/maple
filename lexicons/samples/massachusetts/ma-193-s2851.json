@@ -13,29 +13,29 @@
   "sponsors": [
     {
       "name": "Joint Committee on the Judiciary",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "J19"
     }
   ],
   "relations": [
     {
-      "type": "accompanies",
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
       "identifier": "S936"
     },
     {
-      "type": "accompanies",
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
       "identifier": "S980"
     },
     {
-      "type": "accompanies",
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
       "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-s1000"
     },
     {
-      "type": "accompanies",
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
       "identifier": "S1069"
     },
     {
-      "type": "accompanies",
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
       "identifier": "S1108"
     }
   ],
@@ -54,7 +54,7 @@
       "date": "2024-07-01",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "text": "Order reported favorably by committee and referred to the committee on Rules of the two branches, acting concurrently",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "study-order",
@@ -66,7 +66,7 @@
       "date": "2024-07-18",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "text": "Discharged to the committee on Senate Rules",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "branch-committee",
@@ -78,7 +78,7 @@
       "date": "2024-12-31",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "text": "No further action taken",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "dead-at-dissolution"

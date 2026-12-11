@@ -27,13 +27,13 @@
   "sponsors": [
     {
       "name": "House Committee on Ways and Means",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "H34"
     }
   ],
   "relations": [
     {
-      "type": "reportedInPartFrom",
+      "type": "org.mapletestimony.ple.measure#typeReportedInPartFrom",
       "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4090"
     }
   ],
@@ -55,7 +55,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4135",
       "text": "Bill reported favorably by committee and referred to the committee on House Steering, Policy and Scheduling",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "branch-committee",
@@ -68,7 +68,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4135",
       "text": "Committee reported that the matter be placed in the Orders of the Day for the next sitting",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "second-reading",
@@ -89,7 +89,7 @@
       "text": "Point of order NOT well taken",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -100,8 +100,8 @@
       "text": "Decision of the Chair sustained on appeal - 132 YEAS to 27 NAYS (See YEA and NAY No. 59)",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 132,
           "nays": 27
         }
@@ -114,7 +114,7 @@
       "text": "Rules suspended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -123,7 +123,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4135",
       "text": "Read second, ordered to a third reading, rules suspended and read third",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "third-reading",
@@ -132,7 +132,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -143,7 +143,7 @@
       "text": "Amendment 8 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -154,7 +154,7 @@
       "text": "Amendment 14 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -165,7 +165,7 @@
       "text": "Amendment 20 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -176,7 +176,7 @@
       "text": "Amendment 21 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -187,7 +187,7 @@
       "text": "Amendment 32 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -198,7 +198,7 @@
       "text": "Amendment 33 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -209,7 +209,7 @@
       "text": "Amendment 44 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -220,7 +220,7 @@
       "text": "Amendment 47 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -231,8 +231,8 @@
       "text": "Amendment 12 adopted, as changed - 158 YEAS to 0 NAYS (See YEA and NAY No. 60)",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 158,
           "nays": 0
         }
@@ -245,7 +245,7 @@
       "text": "Amendment 6 adopted",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "text": "Amendment 19 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -267,7 +267,7 @@
       "text": "Amendment 31 adopted",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -278,7 +278,7 @@
       "text": "Amendment 46 adopted",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -289,7 +289,7 @@
       "text": "Amendment 38 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -300,7 +300,7 @@
       "text": "Amendment 28 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -311,7 +311,7 @@
       "text": "Amendment 34 adopted, as amended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -322,7 +322,7 @@
       "text": "Further amendment 34.1 adopted, precluding vote",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -333,8 +333,8 @@
       "text": "Amendment 42 rejected - 26 YEAS to 133 NAYS (See YEA and NAY No. 61)",
       "decisions": [
         {
-          "outcome": "rejected",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 26,
           "nays": 133
         }
@@ -347,7 +347,7 @@
       "text": "Amendment 30 adopted, as changed",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -358,7 +358,7 @@
       "text": "Amendment 40 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -369,7 +369,7 @@
       "text": "Amendment 45 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -380,7 +380,7 @@
       "text": "Amendment 15 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -391,7 +391,7 @@
       "text": "Amendment 16 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -402,7 +402,7 @@
       "text": "Amendment 17 rejected",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -423,7 +423,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4139",
       "text": "Passed to be engrossed - 120 YEAS to 38 NAYS (See YEA and NAY No. 62)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "engrossed-transit"
@@ -431,8 +431,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 120,
           "nays": 38
         }
@@ -445,7 +445,7 @@
       "text": "Order relative to subject matter adopted",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -462,8 +462,8 @@
       "text": "Motion (Tarr) to refer the matter to the joint committee on Public Safety and Homeland Security negatived -see Roll Call #109 (Yeas 9 to Nays 31)",
       "decisions": [
         {
-          "outcome": "rejected",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 9,
           "nays": 31
         }
@@ -474,7 +474,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4139",
       "text": "Read second",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "second-reading",
@@ -505,7 +505,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4139",
       "text": "Read third",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "third-reading",
@@ -518,7 +518,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4139",
       "text": "Passed to be engrossed -see Roll Call #114 (Yeas 37 to Nays 3)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "pending-concurrence",
@@ -527,8 +527,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 37,
           "nays": 3
         }
@@ -541,7 +541,7 @@
       "text": "Rules suspended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -552,7 +552,7 @@
       "text": "House NON-concurred in the Senate amendment",
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -569,7 +569,7 @@
       "text": "Rules suspended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -578,7 +578,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4139",
       "text": "Committee of conference appointed (Creem-Lovely-Tarr), in concurrence",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference",
@@ -597,7 +597,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4885",
       "text": "Reported from the committee of conference",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference-report-waiting"
@@ -621,7 +621,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4885",
       "text": "Referred to the committee on House Steering, Policy and Scheduling",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "branch-committee",
@@ -634,7 +634,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4885",
       "text": "Committee reported that the matter be placed in the Orders of the Day for the next sitting, the question being on acceptance",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference-report-before-branch",
@@ -649,7 +649,7 @@
       "text": "Rules suspended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -658,7 +658,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4885",
       "text": "Committee of conference report accepted - 124 YEAS to 33 NAYS (See YEA and NAY No. 135)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference-report-before-branch",
@@ -667,8 +667,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 124,
           "nays": 33
         }
@@ -681,8 +681,8 @@
       "text": "Rules suspended -see Roll Call #205 (Yeas 35 to Nays 5)",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 35,
           "nays": 5
         }
@@ -695,8 +695,8 @@
       "text": "Motion to postpone to July 24, 2024 negatived -see Roll Call #206 (Yeas 5 to Nays 35)",
       "decisions": [
         {
-          "outcome": "rejected",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 5,
           "nays": 35
         }
@@ -709,8 +709,8 @@
       "text": "Motion to read conference report -see Roll Call #207 (Yeas 6 to Nays 34)",
       "decisions": [
         {
-          "outcome": "rejected",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 6,
           "nays": 34
         }
@@ -721,7 +721,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4885",
       "text": "Committee of conference report accepted, in concurrence -see Roll Call #208 (Yeas 35 to Nays 5)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "engrossing"
@@ -729,8 +729,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 35,
           "nays": 5
         }
@@ -741,7 +741,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "identifier": "H4885",
       "text": "Enacted",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "enactment",
@@ -750,7 +750,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -759,7 +759,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "identifier": "H4885",
       "text": "Enacted and laid before the Governor",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "before-governor",
@@ -768,7 +768,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -777,7 +777,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-governor",
       "identifier": "H4885",
       "text": "Signed by the Governor, Chapter 135 of the Acts of 2024",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "law"
@@ -785,7 +785,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     }

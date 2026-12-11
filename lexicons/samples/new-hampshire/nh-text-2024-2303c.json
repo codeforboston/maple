@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/nh-2024-hb318",
-  "kind": "committeeReport",
+  "kind": "org.mapletestimony.ple.text#kindCommitteeReport",
   "identifier": "2024-2303c",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-conference-hb318",
   "date": "2024-06-07",

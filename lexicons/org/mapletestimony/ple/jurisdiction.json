@@ -16,7 +16,11 @@
           },
           "level": {
             "type": "string",
-            "knownValues": ["national", "state", "municipal"]
+            "knownValues": [
+              "org.mapletestimony.ple.jurisdiction#levelNational",
+              "org.mapletestimony.ple.jurisdiction#levelState",
+              "org.mapletestimony.ple.jurisdiction#levelMunicipal"
+            ]
           },
           "sources": {
             "type": "ref",
@@ -24,6 +28,18 @@
           }
         }
       }
+    },
+    "levelNational": {
+      "type": "token",
+      "description": "A country."
+    },
+    "levelState": {
+      "type": "token",
+      "description": "A state or province within a country."
+    },
+    "levelMunicipal": {
+      "type": "token",
+      "description": "A city, town or other local government."
     }
   }
 }

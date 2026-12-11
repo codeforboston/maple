@@ -17,15 +17,14 @@
           "kind": {
             "type": "string",
             "knownValues": [
-              "asFiled",
-              "amendment",
-              "redraft",
-              "committeeReport",
-              "staffReport",
-              "adopted",
-              "enacted"
-            ],
-            "description": "asFiled: the text as introduced. amendment: a proposed change to another text. redraft: a new draft that replaces the text before it. committeeReport: a committee's report on the measure. staffReport: an official's report to a committee or council. adopted: a text a chamber or council adopted, not yet law. enacted: the text with effect, as a law, chapter or by-law."
+              "org.mapletestimony.ple.text#kindAsFiled",
+              "org.mapletestimony.ple.text#kindAmendment",
+              "org.mapletestimony.ple.text#kindRedraft",
+              "org.mapletestimony.ple.text#kindCommitteeReport",
+              "org.mapletestimony.ple.text#kindStaffReport",
+              "org.mapletestimony.ple.text#kindAdopted",
+              "org.mapletestimony.ple.text#kindEnacted"
+            ]
           },
           "identifier": {
             "type": "ref",
@@ -56,6 +55,34 @@
           }
         }
       }
+    },
+    "kindAsFiled": {
+      "type": "token",
+      "description": "The text as introduced."
+    },
+    "kindAmendment": {
+      "type": "token",
+      "description": "A proposed change to another text."
+    },
+    "kindRedraft": {
+      "type": "token",
+      "description": "A new draft that replaces the text before it."
+    },
+    "kindCommitteeReport": {
+      "type": "token",
+      "description": "A committee's report on the measure."
+    },
+    "kindStaffReport": {
+      "type": "token",
+      "description": "An official's report to a committee or council."
+    },
+    "kindAdopted": {
+      "type": "token",
+      "description": "A text a chamber or council adopted, not yet law."
+    },
+    "kindEnacted": {
+      "type": "token",
+      "description": "The text with effect, as a law, chapter or by-law."
     }
   }
 }

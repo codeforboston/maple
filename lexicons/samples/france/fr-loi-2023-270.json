@@ -45,12 +45,12 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-gouvernement",
       "identifier": "n° 760",
       "text": "Projet de loi de financement rectificative de la sécurité sociale pour 2023, n° 760, déposé le lundi 23 janvier 2023.",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "depot",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -58,12 +58,12 @@
       "date": "2023-01-23",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "text": "Renvoyé(e) à la commission des affaires sociales.",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "commission",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -71,12 +71,12 @@
       "date": "2023-02-01",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an-affaires-sociales",
       "text": "Rapport ... n° 814, déposé le mercredi 1er février 2023.",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "ordre-du-jour",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -84,12 +84,12 @@
       "date": "2023-02-06",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "text": "Discussion en séance publique Lundi 6 février 2023",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "seance",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -101,7 +101,7 @@
     {
       "date": "2023-02-17",
       "text": "Texte résultant des délibérations de l'Assemblée nationale à l'issue du délai de vingt jours mentionné au deuxième alinéa de l'article 47-1 de la Constitution",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "transmission"
@@ -113,11 +113,11 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "n° 368 (2022-2023)",
       "text": "Texte n° 368 (2022-2023) transmis en application de l'article 47-1, alinéa 2, de la Constitution le 18 février 2023",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "commission",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -125,12 +125,12 @@
       "date": "2023-02-28",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "text": "Rapport n° 375 (2022-2023) ... déposé le 28 février 2023",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "ordre-du-jour",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -138,12 +138,12 @@
       "date": "2023-03-03",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "text": "Motion tendant à proposer au Président de la République de soumettre au référendum le projet de loi",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "seance",
           "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
-          "reading": "first"
+          "reading": "org.mapletestimony.ple.measure#readingFirst"
         }
       ]
     },
@@ -154,7 +154,7 @@
       "decisions": [
         {
           "question": "Motion tendant à proposer au Président de la République de soumettre au référendum le projet de loi",
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -168,7 +168,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "T.A. n° 68 (2022-2023)",
       "text": "Texte n° 68 (2022-2023) adopté par le Sénat le 11 mars 2023",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "transmission"
@@ -176,7 +176,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 195,
           "nays": 112
         }
@@ -185,7 +185,7 @@
     {
       "date": "2023-03-13",
       "text": "Convocation de la commission mixte paritaire chargée de proposer un texte commun",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "cmp",
@@ -197,7 +197,7 @@
       "date": "2023-03-15",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2023-plfrss",
       "text": "Commission Mixte Paritaire ... Accord",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "lecture-cmp",
@@ -210,7 +210,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -225,7 +225,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
       "identifier": "T.A. n° 73 (2022-2023)",
       "text": "adopté, dans les conditions prévues à l'article 45, alinéa 3, de la Constitution, par le Sénat ... le 16 mars 2023, T.A. n° 73",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "lecture-cmp",
@@ -234,7 +234,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 193,
           "nays": 114
         }
@@ -244,7 +244,7 @@
       "date": "2023-03-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-premier-ministre",
       "text": "Engagement de responsabilité du Gouvernement (Art.49.3) sur le vote du projet de loi ... dans sa version proposée par la commission mixte paritaire",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "art-49-3",
@@ -264,14 +264,14 @@
       "decisions": [
         {
           "question": "Motion de censure; 287 votes were needed",
-          "outcome": "rejected",
-          "threshold": "absoluteMajorityAll",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "threshold": "org.mapletestimony.ple.measure#thresholdAbsoluteMajorityAll",
           "yeas": 278
         },
         {
           "question": "The second motion de censure",
-          "outcome": "rejected",
-          "threshold": "absoluteMajorityAll"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "threshold": "org.mapletestimony.ple.measure#thresholdAbsoluteMajorityAll"
         }
       ]
     },
@@ -280,7 +280,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-an",
       "identifier": "T.A. n° 91",
       "text": "considéré comme adopté par l'Assemblée nationale en application de l'article 49, alinéa 3 de la Constitution le 20 mars 2023, T.A. n° 91",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "texte-definitif",
@@ -289,8 +289,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "withoutVote"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodWithoutVote"
         }
       ]
     },
@@ -298,7 +298,7 @@
       "date": "2023-03-21",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-premier-ministre",
       "text": "Saisine du Conseil constitutionnel par M. le Premier ministre",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conseil-constitutionnel"
@@ -324,7 +324,7 @@
       "date": "2023-04-14",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
       "text": "Décision du Conseil constitutionnel n° 2023-849 DC du 14 avril 2023 partiellement conforme",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "texte-definitif",
@@ -333,7 +333,7 @@
       ],
       "decisions": [
         {
-          "outcome": "partial"
+          "outcome": "org.mapletestimony.ple.measure#outcomePartial"
         }
       ]
     },
@@ -342,7 +342,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-president",
       "identifier": "n° 2023-270",
       "text": "Loi n°2023-270 du vendredi 14 avril 2023 de financement rectificative de la sécurité sociale pour 2023 ... Publiée au Journal Officiel du samedi 15 avril 2023",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "loi"

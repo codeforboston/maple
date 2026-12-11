@@ -2,8 +2,8 @@
   "$type": "org.mapletestimony.ple.meeting",
   "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-conference-hb318",
   "dates": ["2024-06-06"],
-  "kind": "conference",
-  "status": "scheduled",
+  "kind": "org.mapletestimony.ple.meeting#kindConference",
+  "status": "org.mapletestimony.ple.meeting#statusScheduled",
   "location": "LOB 206-208",
   "agenda": [
     {

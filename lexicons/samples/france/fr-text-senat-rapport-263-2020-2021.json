@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2022-295",
-  "kind": "committeeReport",
+  "kind": "org.mapletestimony.ple.text#kindCommitteeReport",
   "identifier": "n° 263 (2020-2021)",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-senat",
   "date": "2021-01-13",

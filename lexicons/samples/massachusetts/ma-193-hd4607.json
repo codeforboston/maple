@@ -13,7 +13,7 @@
   "sponsors": [
     {
       "name": "Michael S. Day",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "MSD1",
       "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-day"
     }
@@ -24,7 +24,7 @@
       "date": "2023-10-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "Referred to the committee on House Rules",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "late-file-gate",
@@ -36,7 +36,7 @@
       "date": "2024-12-31",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "No further action taken",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "dead-at-dissolution"

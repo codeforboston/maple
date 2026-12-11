@@ -46,7 +46,7 @@
       "date": "2023-04-13",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning",
       "text": "(April 13, 2023) Report from Chief Planner and Executive Director, City Planning",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "committee-agenda",
@@ -60,7 +60,7 @@
       "text": "That the length of public presentations be limited to 3 minutes.",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -75,7 +75,7 @@
       "text": "Motion to Amend Item (Additional)",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -85,7 +85,7 @@
       "text": "Motion to Amend Item (Additional)",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -95,7 +95,7 @@
       "text": "Motion to Amend Item (Additional)",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -104,7 +104,7 @@
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
       "identifier": "2023.PH3.16",
       "text": "Motion to Adopt Item as Amended (Carried)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "recommended",
@@ -117,7 +117,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -130,7 +130,7 @@
       "date": "2023-05-10",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "The Deputy Mayor has designated Item PH3.16 ... as the Second Key Matter",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "before-council",
@@ -144,8 +144,8 @@
       "text": "Motion to Refer Item",
       "decisions": [
         {
-          "outcome": "rejected",
-          "threshold": "majority",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "threshold": "org.mapletestimony.ple.measure#thresholdMajority",
           "yeas": 8,
           "nays": 16
         }
@@ -155,7 +155,7 @@
       "date": "2023-05-10",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "Motion to Adopt Item as Amended (Carried)",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "awaiting-bill",
@@ -164,7 +164,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 18,
           "nays": 7
         }
@@ -174,7 +174,7 @@
       "date": "2023-05-12",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "That leave be granted to introduce Bills 357 to 358, 360 to 381 and 383 to 444",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "bill-before-council",
@@ -183,7 +183,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "date": "2023-05-12",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
       "text": "declared as By-laws and passed subject to Section 226.9",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "mayors-window",
@@ -200,7 +200,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },

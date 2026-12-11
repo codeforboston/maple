@@ -16,7 +16,7 @@
       "recordedDate": "2022-12-23",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Introduced 01/04/2023 and referred to Criminal Justice and Public Safety",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "in-committee",
@@ -38,7 +38,7 @@
       "date": "2023-02-27",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Majority Committee Report: Inexpedient to Legislate HB59-FN 02/16/2023 (Vote 10-9; RC) HC 14 P. 9",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-calendar",
@@ -47,7 +47,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 10,
           "nays": 9
         }
@@ -62,7 +62,7 @@
       "date": "2023-03-09",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Inexpedient to Legislate: MA RC 197-175 03/09/2023 HJ 8 P. 17",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "itl"
@@ -70,8 +70,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 197,
           "nays": 175
         }

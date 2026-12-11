@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4885",
-  "kind": "adopted",
+  "kind": "org.mapletestimony.ple.text#kindAdopted",
   "identifier": "H4139",
   "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
   "date": "2023-10-18",

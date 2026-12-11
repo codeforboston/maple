@@ -1,7 +1,7 @@
 {
   "$type": "org.mapletestimony.ple.text",
   "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4885",
-  "kind": "enacted",
+  "kind": "org.mapletestimony.ple.text#kindEnacted",
   "identifier": "Chapter 135 of the Acts of 2024",
   "date": "2024-07-25",
   "title": "An Act modernizing firearm laws",

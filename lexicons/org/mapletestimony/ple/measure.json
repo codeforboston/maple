@@ -108,9 +108,25 @@
         },
         "role": {
           "type": "string",
-          "knownValues": ["primary", "cosponsor", "byRequest"]
+          "knownValues": [
+            "org.mapletestimony.ple.measure#rolePrimary",
+            "org.mapletestimony.ple.measure#roleCosponsor",
+            "org.mapletestimony.ple.measure#roleByRequest"
+          ]
         }
       }
+    },
+    "rolePrimary": {
+      "type": "token",
+      "description": "The member who filed the measure or leads it."
+    },
+    "roleCosponsor": {
+      "type": "token",
+      "description": "A member who joined the measure after the primary sponsor."
+    },
+    "roleByRequest": {
+      "type": "token",
+      "description": "A member who filed it for someone else without endorsing it, as Massachusetts files a citizen's petition \"By Request\"."
     },
     "relation": {
       "type": "object",
@@ -119,12 +135,11 @@
         "type": {
           "type": "string",
           "knownValues": [
-            "reportedInPartFrom",
-            "accompanies",
-            "corrects",
-            "replaces"
-          ],
-          "description": "reportedInPartFrom: this measure was reported out of part of the other, which stayed where it was. accompanies: the other measure accompanies this one, as bills accompany a study order. corrects: this measure amends the other's enacted text to fix errors. replaces: this measure carries the other's text on under a new number."
+            "org.mapletestimony.ple.measure#typeReportedInPartFrom",
+            "org.mapletestimony.ple.measure#typeAccompanies",
+            "org.mapletestimony.ple.measure#typeCorrects",
+            "org.mapletestimony.ple.measure#typeReplaces"
+          ]
         },
         "measure": {
           "type": "string",
@@ -137,6 +152,22 @@
           "description": "The other measure's number, where there is no record of it."
         }
       }
+    },
+    "typeReportedInPartFrom": {
+      "type": "token",
+      "description": "This measure was reported out of part of the other, which stayed where it was."
+    },
+    "typeAccompanies": {
+      "type": "token",
+      "description": "The other measure accompanies this one, as bills accompany a study order."
+    },
+    "typeCorrects": {
+      "type": "token",
+      "description": "This measure amends the other's enacted text to fix errors."
+    },
+    "typeReplaces": {
+      "type": "token",
+      "description": "This measure carries the other's text on under a new number."
     },
     "event": {
       "type": "object",
@@ -210,14 +241,30 @@
         "reading": {
           "type": "string",
           "knownValues": [
-            "first",
-            "second",
-            "nouvelleLecture",
-            "lectureDefinitive"
+            "org.mapletestimony.ple.measure#readingFirst",
+            "org.mapletestimony.ple.measure#readingSecond",
+            "org.mapletestimony.ple.measure#readingNouvelleLecture",
+            "org.mapletestimony.ple.measure#readingLectureDefinitive"
           ],
           "description": "Where the procedure counts readings across chambers."
         }
       }
+    },
+    "readingFirst": {
+      "type": "token",
+      "description": "A chamber's first reading of the text."
+    },
+    "readingSecond": {
+      "type": "token",
+      "description": "A chamber's second reading, after the other chamber has changed the text."
+    },
+    "readingNouvelleLecture": {
+      "type": "token",
+      "description": "A further reading in each French chamber, after the joint committee (CMP) fails or its text is rejected."
+    },
+    "readingLectureDefinitive": {
+      "type": "token",
+      "description": "The Assemblée nationale's final reading, deciding alone after a nouvelle lecture."
     },
     "decision": {
       "type": "object",
@@ -230,28 +277,31 @@
         },
         "outcome": {
           "type": "string",
-          "knownValues": ["adopted", "rejected", "partial"]
+          "knownValues": [
+            "org.mapletestimony.ple.measure#outcomeAdopted",
+            "org.mapletestimony.ple.measure#outcomeRejected",
+            "org.mapletestimony.ple.measure#outcomePartial"
+          ]
         },
         "threshold": {
           "type": "string",
           "knownValues": [
-            "majority",
-            "twoThirdsPresent",
-            "twoThirdsAll",
-            "moreThanOneThird",
-            "absoluteMajorityAll"
+            "org.mapletestimony.ple.measure#thresholdMajority",
+            "org.mapletestimony.ple.measure#thresholdTwoThirdsPresent",
+            "org.mapletestimony.ple.measure#thresholdTwoThirdsAll",
+            "org.mapletestimony.ple.measure#thresholdMoreThanOneThird",
+            "org.mapletestimony.ple.measure#thresholdAbsoluteMajorityAll"
           ]
         },
         "method": {
           "type": "string",
           "knownValues": [
-            "voice",
-            "rollCall",
-            "division",
-            "consent",
-            "withoutVote"
-          ],
-          "description": "withoutVote: adopted with no vote on the text, as under article 49.3."
+            "org.mapletestimony.ple.measure#methodVoice",
+            "org.mapletestimony.ple.measure#methodRollCall",
+            "org.mapletestimony.ple.measure#methodDivision",
+            "org.mapletestimony.ple.measure#methodConsent",
+            "org.mapletestimony.ple.measure#methodWithoutVote"
+          ]
         },
         "yeas": {
           "type": "integer",
@@ -262,6 +312,58 @@
           "minimum": 0
         }
       }
+    },
+    "outcomeAdopted": {
+      "type": "token",
+      "description": "The question was carried."
+    },
+    "outcomeRejected": {
+      "type": "token",
+      "description": "The question failed."
+    },
+    "outcomePartial": {
+      "type": "token",
+      "description": "Part was adopted or upheld and part was not, as when a court strikes some provisions of a law."
+    },
+    "thresholdMajority": {
+      "type": "token",
+      "description": "More yeas than nays among the members voting."
+    },
+    "thresholdTwoThirdsPresent": {
+      "type": "token",
+      "description": "Two-thirds of the members present, as Toronto needs to waive a motion's referral."
+    },
+    "thresholdTwoThirdsAll": {
+      "type": "token",
+      "description": "Two-thirds of all members, as an override of a veto needs."
+    },
+    "thresholdMoreThanOneThird": {
+      "type": "token",
+      "description": "More than one third of all members, as a Toronto Mayor's priority by-law needs."
+    },
+    "thresholdAbsoluteMajorityAll": {
+      "type": "token",
+      "description": "More than half of all members, whether they vote or not, as a motion de censure needs."
+    },
+    "methodVoice": {
+      "type": "token",
+      "description": "Members answer aloud together and the chair judges the result."
+    },
+    "methodRollCall": {
+      "type": "token",
+      "description": "Each member's vote is called and recorded by name."
+    },
+    "methodDivision": {
+      "type": "token",
+      "description": "Members are counted, standing or by a device, and the totals recorded."
+    },
+    "methodConsent": {
+      "type": "token",
+      "description": "Adopted without debate or a vote, with other items nobody objected to, as on a consent calendar."
+    },
+    "methodWithoutVote": {
+      "type": "token",
+      "description": "Adopted with no vote on the text, as under article 49.3."
     }
   }
 }

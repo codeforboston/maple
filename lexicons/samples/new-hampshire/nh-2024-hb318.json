@@ -20,7 +20,7 @@
       "recordedDate": "2023-01-09",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Introduced (in recess of) 01/05/2023 and referred to Criminal Justice and Public Safety HJ 3 P. 11",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "in-committee",
@@ -42,7 +42,7 @@
       "date": "2023-02-15",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Retained in Committee",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "retained",
@@ -149,7 +149,7 @@
       "date": "2023-11-17",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Committee Report: Ought to Pass with Amendment # 2023-2460h (NT) 11/15/2023 (Vote 20-0; CC) HC 49 P. 7",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-calendar",
@@ -158,7 +158,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 20,
           "nays": 0
         }
@@ -170,8 +170,8 @@
       "text": "Amendment # 2023-2460h: AA VV 01/03/2024 HJ 1 P. 38",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -179,7 +179,7 @@
       "date": "2024-01-03",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Ought to Pass with Amendment 2023-2460h: MA VV 01/03/2024 HJ 1 P. 38",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-floor",
@@ -188,8 +188,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -197,7 +197,7 @@
       "date": "2024-01-03",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Referred to Finance 01/03/2024 HJ 1 P. 40",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "second-committee",
@@ -239,7 +239,7 @@
       "date": "2024-04-03",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Committee Report: Ought to Pass with Amendment # 2024-1404h (NT) 04/03/2024 (Vote 24-1; RC) HC 14 P. 8",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-calendar",
@@ -248,7 +248,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 24,
           "nays": 1
         }
@@ -260,8 +260,8 @@
       "text": "Amendment # 2024-1404h (NT): AA VV 04/11/2024 HJ 11 P. 10",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -269,7 +269,7 @@
       "date": "2024-04-11",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Ought to Pass with Amendment 2024-1404h: MA VV 04/11/2024 HJ 11 P. 16",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "sent-other-chamber"
@@ -277,8 +277,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -287,7 +287,7 @@
       "recordedDate": "2024-04-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Introduced 04/11/2024 and Referred to Judiciary; SJ 10",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "in-committee",
@@ -304,7 +304,7 @@
       "date": "2024-05-09",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Committee Report: Ought to Pass with Amendment # 2024-1872s, 05/16/2024, Vote 5-0; SC 19",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-calendar",
@@ -313,7 +313,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 5,
           "nays": 0
         }
@@ -325,8 +325,8 @@
       "text": "Special Order to 05/16/2024, Without Objection, MA; 05/15/2024 SJ 12",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "consent"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodConsent"
         }
       ]
     },
@@ -336,8 +336,8 @@
       "text": "Committee Amendment # 2024-1872s, AA, VV; 05/16/2024; SJ 13",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -345,7 +345,7 @@
       "date": "2024-05-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Sen. Chandley Floor Amendment # 2024-1998s, RC 10Y-13N, AF; 05/16/2024; SJ 13",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-floor",
@@ -354,8 +354,8 @@
       ],
       "decisions": [
         {
-          "outcome": "rejected",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 10,
           "nays": 13
         }
@@ -365,7 +365,7 @@
       "date": "2024-05-16",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Ought to Pass with Amendment 2024-1872s, RC 22Y-1N, MA; Refer to Finance Rule 4-5; 05/16/2024; SJ 13",
-      "cause": "rule",
+      "cause": "org.mapletestimony.ple.defs#causeRule",
       "places": [
         {
           "place": "second-committee",
@@ -374,8 +374,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 22,
           "nays": 1
         }
@@ -385,7 +385,7 @@
       "date": "2024-05-21",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Committee Report: Ought to Pass with Amendment # 2024-2096s, 05/22/2024, Vote 6-1; SC 20A",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "on-calendar",
@@ -394,7 +394,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
           "yeas": 6,
           "nays": 1
         }
@@ -406,8 +406,8 @@
       "text": "Special Order to 05/23/2024, Without Objection, MA; 05/22/2024 SJ 14",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "consent"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodConsent"
         }
       ]
     },
@@ -417,8 +417,8 @@
       "text": "Special Order to after HB 1410, Without Objection, MA; 05/23/2024; SJ 14",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "consent"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodConsent"
         }
       ]
     },
@@ -428,8 +428,8 @@
       "text": "Committee Amendment # 2024-2096s, AA, VV; 05/23/2024; SJ 15",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -439,8 +439,8 @@
       "text": "Sen. Carson Floor Amendment # 2024-2178s, AA, VV; 05/23/2024; SJ 15",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -448,7 +448,7 @@
       "date": "2024-05-23",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Ought to Pass with Amendments 2024-2096s and 2024-2178s, MA, VV; OT3rdg; 05/23/2024; SJ 15",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "awaiting-concurrence",
@@ -457,8 +457,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -466,7 +466,7 @@
       "date": "2024-05-29",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "House Non-Concurs with Senate Amendment 2024-2096s and 2024-2178s and Requests CofC (Reps. Roy, Harriott-Gathright, A. Murray, Rhodes): MA VV 05/29/2024 HJ 14 P. 179",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference-requested",
@@ -475,8 +475,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -484,7 +484,7 @@
       "date": "2024-05-30",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Sen. Carson Accedes to House Request for Committee of Conference, MA, VV; 05/30/2024; SJ 16",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference",
@@ -493,8 +493,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -522,7 +522,7 @@
       "date": "2024-06-07",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-senate",
       "text": "Conference Committee Report Filed, # 2024-2303c; 06/13/2024",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "conference-report-filed"
@@ -535,8 +535,8 @@
       "text": "Conference Committee Report # 2024-2303c; RC 24Y-0N, Adopted; 06/13/2024; SJ 17",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "rollCall",
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodRollCall",
           "yeas": 24,
           "nays": 0
         }
@@ -546,7 +546,7 @@
       "date": "2024-06-13",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Conference Committee Report 2024-2303c: Adopted, VV 06/13/2024 HJ 16 P. 17",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "enrolling"
@@ -554,8 +554,8 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -566,8 +566,8 @@
       "text": "Enrolled Adopted, VV, (In recess 06/13/2024); SJ 18",
       "decisions": [
         {
-          "outcome": "adopted",
-          "method": "voice"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "method": "org.mapletestimony.ple.measure#methodVoice"
         }
       ]
     },
@@ -576,7 +576,7 @@
       "recordedDate": "2024-07-23",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Enrolled (in recess of) 06/13/2024 HJ 16 P. 56",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "before-governor",
@@ -589,7 +589,7 @@
       "recordedDate": "2024-08-07",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house",
       "text": "Signed by Governor Sununu 08/01/2024; Chapter 317; I. Sec 2 eff 11/1/24 II Rem eff 8/2/24 HJ 16",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "law"

@@ -9,7 +9,7 @@
  * came from, so each mark can name the lexicon field that drew it.
  */
 
-import { PLE, type Path } from "./fields"
+import { Lexicons, PLE, type Path } from "./fields"
 
 /** A sample record and the at-uri other records use for it. */
 export type Sample = { uri: string; record: any }
@@ -118,11 +118,25 @@ export type Anatomy = {
   items: AnatomyItem[]
 }
 
+/** The samples as the explorer draws them: each listed value by its name
+ * (floor, adopted) rather than its token. Paths into them are unchanged, so
+ * every wire still points at the field as stored. */
 export class SampleIndex {
+  readonly samples: Sample[]
   private readonly byUri: Map<string, Sample>
   private readonly byType = new Map<string, Sample[]>()
 
-  constructor(readonly samples: Sample[]) {
+  constructor(stored: Sample[], lexicons: Lexicons) {
+    const named = (v: any): any =>
+      typeof v === "string"
+        ? lexicons.valueName(v)
+        : Array.isArray(v)
+        ? v.map(named)
+        : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, named(x)]))
+        : v
+    const samples = stored.map(s => ({ ...s, record: named(s.record) }))
+    this.samples = samples
     this.byUri = new Map(samples.map(s => [s.uri, s]))
     for (const s of samples) {
       const list = this.byType.get(s.record.$type)

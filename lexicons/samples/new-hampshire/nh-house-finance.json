@@ -2,6 +2,6 @@
   "$type": "org.mapletestimony.ple.body",
   "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/nh",
   "name": "Finance",
-  "kind": "committee",
+  "kind": "org.mapletestimony.ple.body#kindCommittee",
   "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house"
 }

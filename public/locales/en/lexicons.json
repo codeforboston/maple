@@ -8,7 +8,9 @@
   "reference": {
     "intro": "Every ple record lexicon and its fields, read from the lexicon files. A field whose type is another definition opens to show it.",
     "key": "Record key: {{key}}",
-    "required": "required"
+    "required": "required",
+    "oneOf": "One of:",
+    "known": "Known values, among others:"
   },
   "jurisdiction": "Jurisdiction",
   "period": "Sitting period",

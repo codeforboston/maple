@@ -331,6 +331,22 @@
   overflow-wrap: anywhere;
 }
 
+/* A list's values, each beside its meaning. */
+.refValues {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 10px;
+  margin: 2px 0 0;
+}
+
+.refValues dt {
+  font-weight: normal;
+}
+
+.refValues dd {
+  margin: 0;
+}
+
 /* A referenced def, opened under its field. */
 .refInside {
   margin: 4px 0 0;

@@ -25,8 +25,24 @@
     },
     "cause": {
       "type": "string",
-      "enum": ["decision", "rule", "date"],
-      "description": "Why a measure leaves a place. decision: a body or office holder decides. rule: an earlier decision sends it on automatically. date: a deadline passes and nobody decides anything."
+      "enum": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeRule",
+        "org.mapletestimony.ple.defs#causeDate"
+      ],
+      "description": "Why a measure leaves a place."
+    },
+    "causeDecision": {
+      "type": "token",
+      "description": "A body or office holder decides."
+    },
+    "causeRule": {
+      "type": "token",
+      "description": "An earlier decision sends it on automatically."
+    },
+    "causeDate": {
+      "type": "token",
+      "description": "A deadline passes and nobody decides anything."
     },
     "sources": {
       "type": "array",

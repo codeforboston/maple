@@ -13,173 +13,173 @@
   "sponsors": [
     {
       "name": "Michael S. Day",
-      "role": "primary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
       "memberId": "MSD1",
       "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-day"
     },
     {
       "name": "David Paul Linsky",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "DPL1"
     },
     {
       "name": "Christopher Hendricks",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "C_H1"
     },
     {
       "name": "Jennifer Balinsky Armini",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JBA1"
     },
     {
       "name": "Mindy Domb",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "M_D2"
     },
     {
       "name": "Tram T. Nguyen",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "TTN1"
     },
     {
       "name": "Adrianne Pusateri Ramos",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "APR1"
     },
     {
       "name": "Rodney M. Elliott",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "RME1"
     },
     {
       "name": "Patricia A. Duffy",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "PAD1"
     },
     {
       "name": "David M. Rogers",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "DMR1"
     },
     {
       "name": "Kenneth I. Gordon",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "KIG1"
     },
     {
       "name": "James C. Arena-DeRosa",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JCD1"
     },
     {
       "name": "Tricia Farley-Bouvier",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "TFB1"
     },
     {
       "name": "Rita A. Mendes",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "RAM1"
     },
     {
       "name": "Natalie M. Higgins",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "N_H1"
     },
     {
       "name": "Jack Patrick Lewis",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JPL1"
     },
     {
       "name": "David Henry Argosky LeBoeuf",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "DAL1"
     },
     {
       "name": "Daniel Cahill",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "DFC1"
     },
     {
       "name": "Christine P. Barber",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "CPB2"
     },
     {
       "name": "Carlos González",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "C_G1"
     },
     {
       "name": "Steven Ultrino",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "S_G2"
     },
     {
       "name": "John Francis Moran",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JFM1"
     },
     {
       "name": "Dawne Shand",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "D_S1"
     },
     {
       "name": "Carmine Lawrence Gentile",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "CLG1"
     },
     {
       "name": "John J. Mahoney",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JJM2"
     },
     {
       "name": "Michelle L. Ciccolo",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "M_C2"
     },
     {
       "name": "James J. O'Day",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "JJO1"
     },
     {
       "name": "Tommy Vitolo",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "T_V1"
     },
     {
       "name": "William J. Driscoll, Jr.",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "WJD1"
     },
     {
       "name": "Ruth B. Balser",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "RBB1"
     },
     {
       "name": "Vanna Howard",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "V_H1"
     },
     {
       "name": "Daniel J. Ryan",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "djr1"
     },
     {
       "name": "Marjorie C. Decker",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "MCD1"
     },
     {
       "name": "Samantha Montaño",
-      "role": "cosponsor",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor",
       "memberId": "S_M1"
     }
   ],
@@ -189,7 +189,7 @@
       "date": "2023-06-26",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "Referred to the committee on House Rules, reported, referred to the committee on Joint Rules, reported, rules suspended and referred to the committee on The Judiciary",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [
         {
           "place": "docketed",
@@ -198,7 +198,7 @@
       ],
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -208,7 +208,7 @@
       "text": "Joint Rule 12 suspended",
       "decisions": [
         {
-          "outcome": "adopted"
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
         }
       ]
     },
@@ -216,11 +216,11 @@
       "date": "2023-07-10",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
       "text": "Senate NON-concurred in the reference to the committee on The Judiciary and referred to the committee on Public Safety and Homeland Security",
-      "cause": "decision",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
       "places": [],
       "decisions": [
         {
-          "outcome": "rejected"
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected"
         }
       ]
     },
@@ -228,7 +228,7 @@
       "date": "2024-12-31",
       "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
       "text": "No further action taken",
-      "cause": "date",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
       "places": [
         {
           "place": "dead-at-dissolution"

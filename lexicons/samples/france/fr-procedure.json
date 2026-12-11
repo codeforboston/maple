@@ -7,7 +7,7 @@
     {
       "id": "avant-projet",
       "name": "Avant-projet, avis du Conseil d'État",
-      "kind": "drafting",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDrafting",
       "explanation": "A government bill is drafted, sent for a mandatory legal opinion, and adopted in the Conseil des ministres.",
       "heldBy": "Government, Conseil d'État",
       "leavesBy": "decision of the Government to table it, in the chamber it chooses; finance and social security bills go to the AN first (C art. 39)."
@@ -15,7 +15,7 @@
     {
       "id": "depot",
       "name": "Dépôt",
-      "kind": "filed",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFiled",
       "explanation": "Tabled. The text gets a number in that chamber.",
       "heldBy": "The chamber's Présidence",
       "leavesBy": "decision: the Président refers it to a committee (RAN art. 85)."
@@ -23,7 +23,7 @@
     {
       "id": "art-40",
       "name": "Recevabilité financière (art. 40)",
-      "kind": "gate",
+      "kind": "org.mapletestimony.ple.procedure#placeKindGate",
       "explanation": "A member's bill may not cut public revenue or add a public charge.",
       "heldBy": "Bureau of the chamber",
       "leavesBy": "decision."
@@ -31,7 +31,7 @@
     {
       "id": "etude-impact",
       "name": "Contrôle de l'étude d'impact",
-      "kind": "gate",
+      "kind": "org.mapletestimony.ple.procedure#placeKindGate",
       "explanation": "Ten days in which the first chamber may find a government bill's impact study deficient.",
       "heldBy": "Conférence des présidents",
       "leavesBy": "date: ten days. decision: the Conseil constitutionnel rules in eight days if the Government disagrees (C art. 39)."
@@ -39,7 +39,7 @@
     {
       "id": "commission",
       "name": "Commission saisie au fond",
-      "kind": "committee",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
       "explanation": "The lead committee hears, amends and adopts a text, which becomes the text the floor debates. Not so for finance and social security bills.",
       "heldBy": "The committee and its rapporteur",
       "leavesBy": "decision: the committee adopts its report (C art. 42)."
@@ -47,7 +47,7 @@
     {
       "id": "ordre-du-jour",
       "name": "Inscription à l'ordre du jour",
-      "kind": "calendar",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCalendar",
       "explanation": "Waiting to be scheduled. Two weeks in four belong to the Government.",
       "heldBy": "Government or Conférence des présidents",
       "leavesBy": "decision. date: not before six weeks after tabling in the first chamber, four after transmission in the second (C art. 42, art. 48)."
@@ -55,7 +55,7 @@
     {
       "id": "seance",
       "name": "Séance publique",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "The floor: general debate, motions, articles and amendments, vote on the whole.",
       "heldBy": "The chamber",
       "leavesBy": "decision: adopted, adopted unchanged, or rejected. date: the art. 47 and 47-1 clocks for finance and social security bills."
@@ -63,7 +63,7 @@
     {
       "id": "art-49-3",
       "name": "Engagement de responsabilité (art. 49.3)",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "At the AN, the Prime Minister stakes the Government on the text. Debate stops.",
       "heldBy": "Government and the AN",
       "leavesBy": "date: no motion of censure within 24 hours, and the text is \"considéré comme adopté\". decision: a motion is voted, and fails or brings down the Government."
@@ -71,7 +71,7 @@
     {
       "id": "transmission",
       "name": "Transmission",
-      "kind": "transit",
+      "kind": "org.mapletestimony.ple.procedure#placeKindTransit",
       "explanation": "Sent to the other chamber, where it gets a new number.",
       "heldBy": "Président of the chamber, or the Government",
       "leavesBy": "\"sans délai\" (RAN art. 115)."
@@ -79,7 +79,7 @@
     {
       "id": "cmp",
       "name": "Commission mixte paritaire",
-      "kind": "reconciliation",
+      "kind": "org.mapletestimony.ple.procedure#placeKindReconciliation",
       "explanation": "Conciliation on the provisions still in dispute.",
       "heldBy": "CMP",
       "leavesBy": "decision of the Prime Minister to convene it, after two readings each, or one under the accelerated procedure. Then decision of the CMP: agreement or failure (C art. 45)."
@@ -87,7 +87,7 @@
     {
       "id": "lecture-cmp",
       "name": "Lecture des conclusions de la CMP",
-      "kind": "floor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
       "explanation": "Each chamber votes on the CMP's text. Only amendments the Government accepts are allowed.",
       "heldBy": "Each chamber",
       "leavesBy": "decision."
@@ -95,7 +95,7 @@
     {
       "id": "texte-definitif",
       "name": "Texte définitif",
-      "kind": "executive",
+      "kind": "org.mapletestimony.ple.procedure#placeKindExecutive",
       "explanation": "Adopted in the same terms by both chambers, or finally by the AN. Sent to the Government.",
       "heldBy": "Président de la République",
       "leavesBy": "decision: promulgation within 15 days (C art. 10); or a request that Parliament deliberate again."
@@ -103,7 +103,7 @@
     {
       "id": "conseil-constitutionnel",
       "name": "Conseil constitutionnel",
-      "kind": "review",
+      "kind": "org.mapletestimony.ple.procedure#placeKindReview",
       "explanation": "Review before promulgation, on referral by the President, the Prime Minister, either chamber's president, 60 deputies or 60 senators.",
       "heldBy": "Conseil constitutionnel",
       "leavesBy": "decision within one month: conforming, partly conforming, or not (C art. 61)."
@@ -111,19 +111,19 @@
     {
       "id": "loi",
       "name": "Loi promulguée",
-      "kind": "enacted",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
       "explanation": "Signed, numbered like 2023-270, published in the Journal officiel."
     },
     {
       "id": "rejete",
       "name": "Rejeté définitivement",
-      "kind": "dead",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
       "explanation": "The AN rejects both candidate texts at lecture définitive (RAN art. 114)."
     },
     {
       "id": "retire-caduc",
       "name": "Retiré, caduc, censuré",
-      "kind": "dead",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
       "explanation": "Withdrawn; lapsed; or struck down whole by the Conseil constitutionnel."
     }
   ],
@@ -131,117 +131,132 @@
     {
       "from": "avant-projet",
       "to": "depot",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "depot",
       "to": "art-40",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "depot",
       "to": "etude-impact",
-      "causes": ["rule"]
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
     },
     {
       "from": "art-40",
       "to": "commission",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "etude-impact",
       "to": "commission",
-      "causes": ["date", "decision"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDate",
+        "org.mapletestimony.ple.defs#causeDecision"
+      ]
     },
     {
       "from": "depot",
       "to": "commission",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "commission",
       "to": "ordre-du-jour",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "ordre-du-jour",
       "to": "seance",
-      "causes": ["decision", "date"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
     },
     {
       "from": "seance",
       "to": "art-49-3",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "art-49-3",
       "to": "transmission",
-      "causes": ["date", "decision"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDate",
+        "org.mapletestimony.ple.defs#causeDecision"
+      ]
     },
     {
       "from": "seance",
       "to": "transmission",
-      "causes": ["decision", "date"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
     },
     {
       "from": "transmission",
       "to": "commission",
-      "causes": ["rule"]
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
     },
     {
       "from": "seance",
       "to": "cmp",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "cmp",
       "to": "lecture-cmp",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "lecture-cmp",
       "to": "texte-definitif",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "lecture-cmp",
       "to": "commission",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "seance",
       "to": "texte-definitif",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "art-49-3",
       "to": "texte-definitif",
-      "causes": ["date", "decision"]
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDate",
+        "org.mapletestimony.ple.defs#causeDecision"
+      ]
     },
     {
       "from": "texte-definitif",
       "to": "conseil-constitutionnel",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "conseil-constitutionnel",
       "to": "texte-definitif",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "texte-definitif",
       "to": "loi",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "seance",
       "to": "rejete",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     },
     {
       "from": "conseil-constitutionnel",
       "to": "retire-caduc",
-      "causes": ["decision"]
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
     }
   ],
   "clocks": [

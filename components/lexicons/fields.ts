@@ -79,11 +79,13 @@ const STRUCTURE = new Set([
   "required",
   "record",
   "key",
-  "format" // typeOf names it
+  "format", // typeOf names it
+  "knownValues", // the reference lists them, each with its token's meaning
+  "enum"
 ])
 
 /** What a property or def allows beyond its type, in words the reference
- * shows: `max 2000 graphemes`, `known values: primary, cosponsor`. Throws on a
+ * shows: `max 2000 graphemes`, `min 1 items`. Throws on a
  * keyword it does not know, so a lexicon gaining one fails a test rather than
  * dropping off the reference. An array's own limits and its items' are both
  * shown. */
@@ -105,12 +107,6 @@ export const constraints = (prop: any): string[] => {
       case "minimum":
         out.push(`minimum ${value}`)
         break
-      case "knownValues":
-        out.push(`known values: ${value.join(", ")}`)
-        break
-      case "enum":
-        out.push(`one of: ${value.join(", ")}`)
-        break
       default:
         throw new Error(`no reference wording for the ${key} keyword`)
     }
@@ -119,17 +115,50 @@ export const constraints = (prop: any): string[] => {
   return out
 }
 
+/** A property's or def's list of values, closed (enum) or open
+ * (knownValues). */
+export const valuesOf = (prop: any): string[] | undefined =>
+  prop.enum ?? prop.knownValues
+
 export class Lexicons {
   private readonly byId: Map<string, Lexicon>
   private readonly chains = new Map<string, readonly string[]>()
+  private readonly names = new Map<string, string>()
 
   constructor(readonly docs: Lexicon[]) {
     this.byId = new Map(docs.map(d => [d.id, d]))
+    // A list's tokens are named by the list, then the value: the place kind
+    // procedure#placeKindFloor is the value floor. A token named otherwise
+    // throws, rather than showing up whole where its value belongs.
+    for (const doc of docs)
+      for (const [def, node] of Object.entries(doc.defs)) {
+        const lists: [string, any][] = [
+          [def, node],
+          ...Object.entries<any>(objectOf(node).properties ?? {})
+        ]
+        for (const [list, prop] of lists)
+          for (const token of valuesOf(itemsOf(prop)) ?? []) {
+            const name = token.split("#")[1] ?? ""
+            if (!name.startsWith(list) || name === list)
+              throw new Error(`${token} is not named by its list, ${list}`)
+            const value = name.slice(list.length)
+            this.names.set(token, value[0].toLowerCase() + value.slice(1))
+          }
+      }
   }
 
-  /** The place kinds in the order the procedure lexicon lists them. */
+  /** A listed value by its name, without its token's lexicon and list:
+   * `floor` for procedure#placeKindFloor. Anything else as it is. */
+  valueName(value: any) {
+    return this.names.get(value) ?? value
+  }
+
+  /** The place kinds by name, in the order the procedure lexicon lists
+   * them. */
   placeKinds(): string[] {
-    return this.byId.get(`${PLE}.procedure`)!.defs.placeKind.enum
+    return this.byId
+      .get(`${PLE}.procedure`)!
+      .defs.placeKind.enum.map((token: string) => this.valueName(token))
   }
 
   /** The lexicons that define a record, which a repo can hold. */
@@ -137,14 +166,28 @@ export class Lexicons {
     return this.docs.filter(doc => doc.defs.main?.type === "record")
   }
 
+  /** The def a full key names, such as a token's: `nsid#def`. Throws when
+   * there is none. */
+  def(key: string, from = key): Def {
+    const { nsid, def } = refTarget(from, key)
+    const node = this.byId.get(nsid)?.defs[def]
+    if (!node) throw new Error(`${from}: no definition ${key}`)
+    return { nsid, def, key: defKey(nsid, def), node }
+  }
+
   /** The def a ref node in the lexicon `from` names, or undefined when the
-   * node is not a ref. Throws on a ref to a def that does not exist. */
+   * node is not a ref. */
   deref(from: string, node: any): Def | undefined {
-    if (node?.type !== "ref") return undefined
-    const { nsid, def } = refTarget(from, node.ref)
-    const target = this.byId.get(nsid)?.defs[def]
-    if (!target) throw new Error(`${from}: no definition ${node.ref}`)
-    return { nsid, def, key: defKey(nsid, def), node: target }
+    return node?.type === "ref" ? this.def(node.ref, from) : undefined
+  }
+
+  /** A schema node with its refs followed and a record unwrapped to its
+   * object, and the lexicon it ends up in. */
+  follow(nsid: string, node: any): { nsid: string; def?: string; node: any } {
+    let at: { nsid: string; def?: string; node: any } = { nsid, node }
+    for (let to; (to = this.deref(at.nsid, at.node)); )
+      at = { nsid: to.nsid, def: to.def, node: objectOf(to.node) }
+    return at
   }
 
   /** Every property of every object in the lexicons, in file order. */
@@ -190,11 +233,9 @@ export class Lexicons {
       throw new Error(`${collection} ${path.join(".")}: ${why}`)
     }
     for (const seg of path) {
-      let to
-      while ((to = this.deref(at.nsid, node))) {
-        at = to
-        node = objectOf(to.node)
-      }
+      const to = this.follow(at.nsid, node)
+      if (to.def) at = { nsid: to.nsid, def: to.def }
+      node = to.node
       if (node.type === "union") fail("unions are not resolved")
       if (node.type === "array") {
         if (typeof seg !== "number") fail(`${seg} indexes an array`)
