@@ -730,6 +730,19 @@ describe("GuidedSignUpView", () => {
     expect(screen.queryByTestId("pickers")).not.toBeInTheDocument()
   })
 
+  it("explains the address box on the legislators step when it is on", () => {
+    render(
+      view({ step: "legislators", authenticated: true, addressLookup: true })
+    )
+    expect(screen.getByText("legislators.leadWithLookup")).toBeInTheDocument()
+    expect(screen.queryByText("legislators.lead")).not.toBeInTheDocument()
+  })
+
+  it("points to the legislature's tool when the address box is off", () => {
+    render(view({ step: "legislators", authenticated: true }))
+    expect(screen.getByText("legislators.lead")).toBeInTheDocument()
+  })
+
   it("moves on to the legislators once the person has signed in", () => {
     const { rerender } = render(view({ step: "account" }))
     rerender(view({ step: "account", authenticated: true }))

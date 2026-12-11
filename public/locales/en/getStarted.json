@@ -255,6 +255,7 @@
   "legislators": {
     "heading": "Find Who Represents You",
     "lead": "Everyone in Massachusetts has one state representative and one state senator. Pick yours, and they are saved to your profile. Not sure who they are? The link under the two boxes finds them from your address.",
+    "leadWithLookup": "Everyone in Massachusetts has one state representative and one state senator. Type your home address and pick it from the list to find yours; they are saved to your profile. You can also choose them yourself.",
     "needAccount": "Create an account or sign in to save your legislators.",
     "toAccount": "Back to the Account Step",
     "onBill": "Your Legislators and {{bill}}",

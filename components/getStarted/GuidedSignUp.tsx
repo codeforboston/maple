@@ -471,6 +471,9 @@ export type GuidedSignUpViewProps = {
   legislators?: TourLegislator[]
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
+  /** Whether the pickers have the address lookup above them, which changes
+   * how the legislators step explains finding them. */
+  addressLookup?: boolean
   /** The day it is, for saying that a session is ending or has ended. */
   today?: Date
 }
@@ -510,6 +513,7 @@ export function GuidedSignUpView({
   followPicker,
   legislators = [],
   showHearings = false,
+  addressLookup = false,
   today
 }: GuidedSignUpViewProps) {
   const { t } = useTranslation("getStarted")
@@ -1165,7 +1169,13 @@ export function GuidedSignUpView({
               {heading(t("legislators.heading"))}
               {authenticated ? (
                 <>
-                  <p className="lead-text">{t("legislators.lead")}</p>
+                  <p className="lead-text">
+                    {t(
+                      addressLookup
+                        ? "legislators.leadWithLookup"
+                        : "legislators.lead"
+                    )}
+                  </p>
                   {legislatorPicker}
                   {/* With a bill chosen, whether each of the person's own
                       legislators is on its list of sponsors: what the record
@@ -1444,7 +1454,7 @@ const HearingVoices = dynamic(() => import("./HearingVoices"), { ssr: false })
 export function GuidedSignUp() {
   const dispatch = useAppDispatch()
   const { authenticated, user } = useAuth()
-  const { hearingsAndTranscriptions } = useFlags()
+  const { hearingsAndTranscriptions, legislatorAddressLookup } = useFlags()
   const router = useRouter()
   const {
     step: stepNamed,
@@ -1586,6 +1596,7 @@ export function GuidedSignUp() {
         ) : null
       }
       showHearings={hearingsAndTranscriptions}
+      addressLookup={legislatorAddressLookup}
     />
   )
 }
