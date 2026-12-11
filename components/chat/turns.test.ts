@@ -72,3 +72,45 @@ test("a tool still running has no rows yet", () => {
   expect(turn.steps[0].done).toBe(false)
   expect(turn.noResults).toBe(false)
 })
+
+test("cards also come from get_bill and get_sponsored_bills, whose rows sit under `bills`", () => {
+  const call = (
+    callId: string,
+    name: string,
+    result: unknown
+  ): AgUiMessage[] => [
+    {
+      id: `a-${callId}`,
+      role: "assistant",
+      toolCalls: [
+        { id: callId, function: { name, arguments: '{"billId":"S333"}' } }
+      ]
+    },
+    {
+      id: `t-${callId}`,
+      role: "tool",
+      toolCallId: callId,
+      content: JSON.stringify(result)
+    }
+  ]
+  const [turn] = toTurns([
+    { id: "u1", role: "user", content: "did the phones bill pass?" },
+    ...call("c1", "get_bill", {
+      bills: [bill("S333"), bill("S2581")],
+      currentVersion: "S2581",
+      conference: { name: "Phone-Free Schools" }
+    }),
+    ...call("c2", "get_bill_lobbying", { billId: "S2581", filings: 4 }),
+    {
+      id: "a1",
+      role: "assistant",
+      content: "[S.333](/bills/192/S333) became [S.2581](/bills/192/S2581)."
+    }
+  ])
+  expect(turn.bills.map(b => b.id)).toEqual(["S333", "S2581"])
+  expect(turn.steps.map(s => [s.name, s.rows?.length])).toEqual([
+    ["get_bill", 2],
+    ["get_bill_lobbying", undefined]
+  ])
+  expect(turn.noResults).toBe(false)
+})

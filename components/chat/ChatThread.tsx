@@ -14,7 +14,13 @@ import {
 } from "./ChatStates"
 import { Composer } from "./Composer"
 import { ToolDisclosure } from "./ToolDisclosure"
-import { toTurns, type AgUiMessage, type Step, type Turn } from "./turns"
+import {
+  BILL_TOOLS,
+  toTurns,
+  type AgUiMessage,
+  type Step,
+  type Turn
+} from "./turns"
 import { WorkingSpinner } from "./WorkingSpinner"
 
 const SLOW_MS = 30_000
@@ -79,7 +85,35 @@ function stepLabel(t: TFunction, s: Step): string {
   const count = s.rows?.length ?? 0
   const query = String(s.args.query ?? "")
   const bill = s.args.billId ? formatBillNumber(String(s.args.billId)) : ""
+  const name = String(s.args.name ?? "")
+  const town = String(s.args.town ?? "")
   switch (s.name) {
+    case "get_bill":
+      return s.done
+        ? t("steps.billStatusDone", { bill })
+        : t("steps.billStatus", { bill })
+    case "get_bill_hearings":
+      return s.done
+        ? t("steps.hearingsDone", { bill, count })
+        : t("steps.hearings", { bill })
+    case "get_bill_lobbying":
+      return s.done
+        ? t("steps.lobbyingDone", { bill })
+        : t("steps.lobbying", { bill })
+    case "get_bill_votes":
+      return s.done
+        ? t("steps.votesDone", { bill, count })
+        : t("steps.votes", { bill })
+    case "get_sponsored_bills":
+      return s.done
+        ? t("steps.sponsoredDone", { name, count })
+        : t("steps.sponsored", { name })
+    case "find_legislators":
+      if (town)
+        return s.done
+          ? t("steps.legislatorsForDone", { town })
+          : t("steps.legislatorsFor", { town })
+      return s.done ? t("steps.legislatorsDone") : t("steps.legislators")
     case "search_bills":
       return s.done
         ? t("steps.searchedBills", { query, count })
@@ -94,15 +128,17 @@ function stepLabel(t: TFunction, s: Step): string {
         : t("steps.readingTestimony")
     case "list_sponsors":
       return s.done ? t("steps.sponsorsDone") : t("steps.sponsors")
-    default:
+    case "search_my_past_chats":
       return s.done ? t("steps.pastChatsDone") : t("steps.pastChats")
+    default:
+      return s.done ? t("steps.lookedUp") : t("steps.lookingUp")
   }
 }
 
 function summaryOf(t: TFunction, turn: Turn): string {
   const bills = new Set(
     turn.steps
-      .filter(s => s.name === "search_bills")
+      .filter(s => BILL_TOOLS.has(s.name))
       .flatMap(s => (s.rows ?? []).map(r => r.id))
   )
   const testified = new Set(
@@ -114,6 +150,11 @@ function summaryOf(t: TFunction, turn: Turn): string {
   if (bills.size) parts.push(t("summary.bills", { count: bills.size }))
   if (testified.size)
     parts.push(t("summary.testimony", { count: testified.size }))
+  const used = (name: string) => turn.steps.some(s => s.name === name && s.done)
+  if (used("get_bill_hearings")) parts.push(t("summary.hearings"))
+  if (used("get_bill_lobbying")) parts.push(t("summary.lobbying"))
+  if (used("get_bill_votes")) parts.push(t("summary.votes"))
+  if (used("find_legislators")) parts.push(t("summary.legislators"))
   return parts.join(", ")
 }
 
@@ -312,13 +353,14 @@ export function ChatThread({
                       summary={summaryOf(t, turn)}
                       steps={turn.steps.map(s => ({
                         label: stepLabel(t, s),
-                        items:
-                          s.name === "search_bills"
-                            ? (s.rows ?? []).map(r => ({
+                        items: BILL_TOOLS.has(s.name)
+                          ? (s.rows ?? [])
+                              .filter(r => typeof r?.id === "string")
+                              .map(r => ({
                                 id: r.id,
                                 title: r.title
                               }))
-                            : undefined
+                          : undefined
                       }))}
                     />
                   )

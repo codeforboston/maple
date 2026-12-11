@@ -46,7 +46,6 @@ export function CappedList({ children }: { children?: ReactNode }) {
   return <ul>{items.slice(0, MAX_LIST_ITEMS)}</ul>
 }
 
-/** Only MAPLE bill pages, never a URL the model copied from third-party text. */
 /** The answer as screen readers should hear it: link text without URLs, no ** or list markers. */
 export const plainText = (md: string) =>
   md
@@ -57,6 +56,25 @@ export const plainText = (md: string) =>
 export const isBillPath = (href?: string) =>
   !!href && /^\/bills\/\d+\/[A-Z0-9]+$/.test(href)
 
+/** The MAPLE pages the chat's tools return links to. */
+const MAPLE_PATHS = [
+  /^\/bills\/\d+\/[A-Z0-9]+$/,
+  /^\/conferences\/\d+\/[a-z0-9-]+$/,
+  /^\/hearing\/\d+$/,
+  /^\/legislators\/\d+\/[A-Za-z0-9_]+$/,
+  /^\/lobbying\/bills\/\d+\/[A-Z0-9]+$/,
+  /^\/submit-testimony\?billId=[A-Z0-9]+&court=\d+&step=position$/,
+  /^\/writing-effective-testimony$/
+]
+
+export const isMaplePath = (href?: string) =>
+  !!href && MAPLE_PATHS.some(p => p.test(href))
+
+/** The legislature's own pages (a bill, a hearing, a legislator's profile, its address lookup). */
+export const isLegislaturePage = (href?: string) =>
+  !!href && /^https:\/\/malegislature\.gov\/[A-Za-z0-9/_-]+$/.test(href)
+
+/** Only MAPLE's own pages and the legislature's, never a URL the model copied from third-party text. */
 export function BillLinkOnly({
   href,
   children
@@ -64,13 +82,19 @@ export function BillLinkOnly({
   href?: string
   children?: ReactNode
 }) {
-  return isBillPath(href) ? (
-    <a href={MAPLE_SITE + href} {...external}>
-      {children}
-    </a>
-  ) : (
-    <>{children}</>
-  )
+  if (isMaplePath(href))
+    return (
+      <a href={MAPLE_SITE + href} {...external}>
+        {children}
+      </a>
+    )
+  if (isLegislaturePage(href))
+    return (
+      <a href={href} {...external}>
+        {children}
+      </a>
+    )
+  return <>{children}</>
 }
 
 export function AnswerMarkdown({

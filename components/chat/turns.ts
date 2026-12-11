@@ -12,17 +12,32 @@ export type AgUiMessage = {
 export type Step = {
   name: string
   args: Record<string, unknown>
-  /** Parsed JSON rows once the tool has returned; undefined while it runs or if it returned text. */
+  /** Parsed JSON rows once the tool has returned (an array, or an object's `bills`); undefined while it runs or if it returned text. */
   rows?: any[]
   done: boolean
 }
+
+/** Tools whose rows are bills, so their results can become cards. */
+export const BILL_TOOLS = new Set([
+  "search_bills",
+  "get_bill",
+  "get_sponsored_bills"
+])
+
+/** A tool result's rows: the array itself, or the `bills` an object lists. */
+const rowsOf = (parsed: unknown): any[] | undefined =>
+  Array.isArray(parsed)
+    ? parsed
+    : Array.isArray((parsed as { bills?: unknown })?.bills)
+    ? (parsed as { bills: any[] }).bills
+    : undefined
 
 export type Turn = {
   id: string
   question: string
   steps: Step[]
   answer: string
-  /** Bills the answer links to, from this or an earlier turn's search_bills results: cards come from tool results, never model text. */
+  /** Bills the answer links to, from this or an earlier turn's bill results (BILL_TOOLS): cards come from tool results, never model text. */
   bills: ChatBill[]
   /** Searched for bills but the answer cites none. */
   noResults: boolean
@@ -71,7 +86,7 @@ export function toTurns(messages: AgUiMessage[]): Turn[] {
       turn.steps.push({
         name: tc.function.name,
         args: parse(tc.function.arguments, {}),
-        rows: Array.isArray(rows) ? rows : undefined,
+        rows: rowsOf(rows),
         done: result !== undefined
       })
     }
@@ -83,7 +98,7 @@ export function toTurns(messages: AgUiMessage[]): Turn[] {
   const known = new Map<string, ChatBill>()
   for (const turn of turns) {
     for (const b of turn.steps
-      .filter(s => s.name === "search_bills")
+      .filter(s => BILL_TOOLS.has(s.name))
       .flatMap(s => (s.rows ?? []) as ChatBill[]))
       known.set(`${b.court}/${b.id}`, b)
     // Match through the markdown link's ")" so 192/H1 doesn't match inside 192/H1440; order as cited.
