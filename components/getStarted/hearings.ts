@@ -62,11 +62,11 @@ type HearingRecord = {
 
 const HEARING_FIELDS =
   "id,eventId,startsAt,committeeCode,committeeName,description,agendaTopics,billNumbers,court,hasVideo"
-const BILL_FIELDS =
+export const BILL_FIELDS =
   "number,title,summary,currentCommittee,nextHearingAt,testimonyCount,endorseCount,opposeCount,neutralCount,primarySponsor,cosponsorCount"
 
 /** As many results as the search gives at once. */
-const PAGE = 250
+export const PAGE = 250
 
 /** A description short enough to stand in for a hearing's missing title;
  * longer ones are notices, not names. */
@@ -137,7 +137,7 @@ const searchClient = () =>
     connectionTimeoutSeconds: 10
   }))
 
-type Found<T> = {
+export type Found<T> = {
   found: number
   hits?: { document: T }[]
   facet_counts?: {
@@ -149,7 +149,7 @@ type Found<T> = {
 
 /** One or more searches in one request. A search the server refuses fails
  * them all, so a list is never quietly short. */
-async function query<T>(searches: object[]): Promise<Found<T>[]> {
+export async function query<T>(searches: object[]): Promise<Found<T>[]> {
   // The client's own type for the answer depends on the shape of each
   // search; the tour reads the few parts above.
   const { results } = (await searchClient().multiSearch.perform({

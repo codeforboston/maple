@@ -18,13 +18,31 @@
       "Find who represents you",
       "Let MAPLE keep watch"
     ],
-    "note": "MAPLE is free and nonpartisan. You won't need an account until step 5.",
+    "homeItem": "Say where you live (optional)",
+    "note": "MAPLE is free and nonpartisan. You won't need an account until step {{step}}.",
     "start": "Get Started",
     "skip": "Skip to creating an account"
   },
   "topic": {
     "heading": "What Do You Care About?",
     "lead": "Pick an issue. Each one is a subject that a committee of the Legislature works on. You can also skip this and search every bill."
+  },
+  "home": {
+    "heading": "Where Do You Live?",
+    "lead": "Type your home address to find your state representative and state senator. The next step then shows you bills they filed or signed on to, and bills about your city or town alone.",
+    "kept": "If you create an account later in the tour, MAPLE saves your two legislators to your profile. It does not save your address.",
+    "optional": "This step is optional. Leave the box empty and continue to see bills from across the state.",
+    "loading": "Loading the list of legislators",
+    "failed": "MAPLE could not load the list of legislators. You can continue without this step.",
+    "found": "Found {{address}}.",
+    "representative": "Your state representative: {{name}}, {{district}} district.",
+    "senator": "Your state senator: {{name}}, {{district}} district.",
+    "vacant": {
+      "representative": "MAPLE has no sitting state representative for the {{district}} district, so that seat may be vacant.",
+      "senator": "MAPLE has no sitting state senator for the {{district}} district, so that seat may be vacant."
+    },
+    "town": "Your city or town: {{town}}.",
+    "change": "Not right? Type another address above."
   },
   "issues": {
     "housing": "Housing",
@@ -156,6 +174,34 @@
       "none": "No bills match. Try other words.",
       "failed": "The bill search is not answering. Try again in a moment, or go on without a bill.",
       "more": "Showing up to {{count}} bills. Type in the box to find others. Summaries are written by AI and may not be accurate."
+    },
+    "yourLegislators": "Your Legislators",
+    "yours": {
+      "sponsor": "Filed by your {{role}}, {{name}}.",
+      "cosponsor": "Your {{role}}, {{name}}, signed on."
+    }
+  },
+  "close": {
+    "search": "Search for Other Bills",
+    "yours": {
+      "heading": "From Your Legislators",
+      "lead_one": "Your legislators filed or signed on to {{count}} bill this session. Those they filed come first.",
+      "lead_other": "Your legislators filed or signed on to {{count}} bills this session. Those they filed come first.",
+      "leadTopic_one": "Your legislators filed or signed on to {{count}} bill on {{topic}} this session. Those they filed come first.",
+      "leadTopic_other": "Your legislators filed or signed on to {{count}} bills on {{topic}} this session. Those they filed come first.",
+      "none": "MAPLE has no bills this session that your legislators filed or signed on to.",
+      "noneTopic": "MAPLE has no bills on {{topic}} this session that your legislators filed or signed on to.",
+      "loading": "Loading your legislators' bills",
+      "failed": "MAPLE could not load your legislators' bills. You can still choose from the bills below."
+    },
+    "town": {
+      "heading": "About {{town}}",
+      "lead_one": "{{count}} bill this session is about {{town}} alone.",
+      "lead_other": "{{count}} bills this session are about {{town}} alone.",
+      "homeRule": "Many bills like these are home rule petitions: a city or town's own request for a law that applies only to it.",
+      "none": "MAPLE found no bills about {{town}} alone this session.",
+      "loading": "Loading the bills about {{town}}",
+      "failed": "MAPLE could not load the bills about {{town}}."
     }
   },
   "group": {
@@ -265,7 +311,10 @@
     "cosponsor": "{{name}}, your {{role}}, has signed on to {{bill}} as a cosponsor.",
     "none": "{{name}}, your {{role}}, is not listed as a sponsor of {{bill}}.",
     "stanceNote": "A cosponsor is a legislator who has added their name to a bill. Not being listed does not mean a legislator opposes it.",
-    "pickFirst": "Pick your legislators above to see whether they have signed on to {{bill}}."
+    "pickFirst": "Pick your legislators above to see whether they have signed on to {{bill}}.",
+    "savedFromHome": "MAPLE saved the legislators for the address you typed to your profile. If they are not right, change them below.",
+    "homeDiffers": "Your profile already lists legislators, so MAPLE left them as they are. The address you typed is represented by {{names}}.",
+    "useHome": "Save those to my profile instead"
   },
   "follow": {
     "heading": "Let MAPLE Keep Watch",

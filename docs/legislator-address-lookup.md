@@ -20,6 +20,14 @@ The steps for typed text:
 
 After a lookup fills in the pickers, an **Undo** button puts back the legislators the user had before.
 
+## In the guided sign-up
+
+The guided sign-up (`/get-started`, [components/getStarted/](../components/getStarted/)) uses the same box on a step of its own, "Where Do You Live?", between choosing an issue and choosing a bill, while this flag is on. It is optional, and it needs no account:
+
+- What the address finds (the two legislators and the city or town, which is the geocoder's `MUNICIPALITY`) is kept in the page's memory while the tour is open. It is not put in the page's address or anywhere else, and a reload forgets it.
+- The bill step then lists the bills those legislators filed or signed on to, on the chosen issue's topic, with those they filed first; and the bills about the city or town alone. Every bill the tour lists says when one of the person's legislators filed it or signed on. The legislators' bills come from their member records (`SponsoredBills`, `CoSponsoredBills`). A town's bills are those the Legislature lists under the town (the bill search's `city` field) together with those whose title names it as a city or town ("the town of Acton"); see `listTownBills` in `components/getStarted/closeToHome.ts` for why both.
+- Once the person has an account, the legislators fill the profile's empty seats. Seats the profile already has are left alone, and the legislators step offers to replace them.
+
 ## When it goes wrong
 
 - If MassGIS doesn't answer, the user is pointed to the legislature's own [find your legislator tool](https://malegislature.gov/Search/FindMyLegislator), as before.

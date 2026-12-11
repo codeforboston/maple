@@ -39,9 +39,29 @@ jest.mock("components/hooks", () => ({ useAppDispatch: jest.fn() }))
 jest.mock("components/EditProfilePage/YourLegislators", () => ({
   YourLegislators: () => null
 }))
+// The flags a test switches on, such as the address lookup.
+let mockFlags: Record<string, boolean> = {}
 jest.mock("components/featureFlags", () => ({
-  useFlags: () => ({ hearingsAndTranscriptions: false })
+  useFlags: () => ({ hearingsAndTranscriptions: false, ...mockFlags })
 }))
+// What the address box finds, in the stand-in for it below: an address in
+// Newton, its representative and its senator.
+const mockFound = {
+  address: "1000 COMMONWEALTH AVE, NEWTON, MA, 02459",
+  municipality: "NEWTON",
+  representative: {
+    district: "12th Middlesex",
+    member: { id: "REP1", district: "12th Middlesex", name: "Rep Example" }
+  },
+  senator: {
+    district: "Middlesex and Suffolk",
+    member: {
+      id: "SEN1",
+      district: "Middlesex and Suffolk",
+      name: "Sen Example"
+    }
+  }
+}
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
 jest.mock("components/db/bills", () => ({ getBill: jest.fn() }))
 jest.mock("components/db/profile", () => ({ useProfile: jest.fn() }))
@@ -105,6 +125,18 @@ jest.mock("next/dynamic", () => (load: () => unknown) => {
       )
   if (file.includes("HearingVoices"))
     return (props: object) => handed("hearing-voices", props)
+  if (file.includes("HomeLookup"))
+    return ({ onFound, ...props }: any) =>
+      createElement(
+        "div",
+        null,
+        handed("home-lookup", props),
+        button("stub.home", () => onFound(mockFound))
+      )
+  if (file.includes("LegislatorBills"))
+    return ({ onChoose, ...props }: any) => handed("legislator-bills", props)
+  if (file.includes("TownBills"))
+    return ({ onChoose, ...props }: any) => handed("town-bills", props)
   return ({ onChoose }: { onChoose: (id: string) => void }) =>
     button("stub.pick", () => onChoose("H100"))
 })
@@ -115,8 +147,9 @@ jest.mock("next-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (!opts) return key
       if (!opts.returnObjects) return `${key}(${Object.values(opts).join(",")})`
-      // The lists the view reads: the welcome's seven lines, the process's
-      // six stages, and what a person can do at each stage.
+      // The lists the view reads: the welcome's seven lines (eight with the
+      // step that asks where a person lives), the process's six stages, and
+      // what a person can do at each stage.
       if (key === "welcome.items")
         return Array.from({ length: 7 }, (_, i) => `${key}.${i}`)
       if (key === "process.acts")
@@ -819,6 +852,136 @@ describe("GuidedSignUpView", () => {
     expect(stepHeading("done.heading")).toBeInTheDocument()
   })
 
+  describe("with the address lookup on", () => {
+    const on = { addressLookup: true, homeLookup: <div data-testid="home" /> }
+
+    it("asks where a person lives between the issue and the bills", () => {
+      render(view(on))
+      // Eight lines now, and the account at step six.
+      expect(screen.getAllByRole("listitem")).toHaveLength(8)
+      expect(screen.getByText("welcome.homeItem")).toBeInTheDocument()
+      expect(screen.getByText("welcome.note(6)")).toBeInTheDocument()
+      click("welcome.start")
+      expect(screen.getByText("progress(1,8)")).toBeInTheDocument()
+      click("continue")
+      expect(stepHeading("home.heading")).toBeInTheDocument()
+      expect(screen.getByText("progress(2,8)")).toBeInTheDocument()
+      expect(screen.getByTestId("home")).toBeInTheDocument()
+      // It is optional, and says what is kept.
+      expect(screen.getByText("home.optional")).toBeInTheDocument()
+      expect(screen.getByText("home.kept")).toBeInTheDocument()
+      click("continue")
+      expect(stepHeading("bill.heading")).toBeInTheDocument()
+      click("back")
+      click("back")
+      expect(stepHeading("topic.heading")).toBeInTheDocument()
+    })
+
+    it("numbers the account as step six", () => {
+      render(view({ ...on, step: "account" }))
+      expect(screen.getByText("progress(6,8)")).toBeInTheDocument()
+    })
+
+    it("puts the person's legislators' bills first and their town's last", () => {
+      render(
+        view({
+          ...on,
+          step: "bill",
+          legislatorBills: <div data-testid="theirs" />,
+          townBills: <div data-testid="town" />
+        })
+      )
+      const order = ["theirs", PICK, "town"].map(name =>
+        name === PICK ? screen.getByText(PICK) : screen.getByTestId(name)
+      )
+      for (let i = 1; i < order.length; i++)
+        expect(
+          order[i - 1].compareDocumentPosition(order[i]) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy()
+      // The search gets a heading of its own under the person's lists.
+      expect(
+        screen.getByRole("heading", { level: 3, name: "close.search" })
+      ).toBeInTheDocument()
+    })
+
+    it("leaves the lists out once a bill is chosen", () => {
+      render(
+        view({
+          ...on,
+          step: "bill",
+          bill: BILL,
+          legislatorBills: <div data-testid="theirs" />,
+          townBills: <div data-testid="town" />
+        })
+      )
+      expect(screen.queryByTestId("theirs")).not.toBeInTheDocument()
+      expect(screen.queryByTestId("town")).not.toBeInTheDocument()
+    })
+
+    it("says where the person's legislators stand on the chosen bill, before any account", () => {
+      render(
+        view({
+          ...on,
+          step: "bill",
+          bill: BILL,
+          legislators: [
+            { role: "representative", name: "Rep Example", stance: "none" },
+            { role: "senator", name: "Sen Example", stance: "cosponsor" }
+          ]
+        })
+      )
+      expect(
+        screen.getByRole("heading", { name: "bill.yourLegislators" })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          "legislators.cosponsor(Sen Example,legislators.senator,H.100)"
+        )
+      ).toBeInTheDocument()
+      expect(screen.getByText("legislators.stanceNote")).toBeInTheDocument()
+    })
+
+    it("says when it saved the legislators from the address to the profile", () => {
+      render(
+        view({
+          ...on,
+          step: "legislators",
+          authenticated: true,
+          homeSaved: true
+        })
+      )
+      expect(screen.getByText("legislators.savedFromHome")).toBeInTheDocument()
+      expect(
+        screen.queryByText("legislators.leadWithLookup")
+      ).not.toBeInTheDocument()
+    })
+
+    it("offers to replace legislators the profile already had", () => {
+      const onUseHome = jest.fn()
+      render(
+        view({
+          ...on,
+          step: "legislators",
+          authenticated: true,
+          onUseHome,
+          homeNames: ["Rep Example", "Sen Example"]
+        })
+      )
+      expect(
+        screen.getByText("legislators.homeDiffers(Rep Example and Sen Example)")
+      ).toBeInTheDocument()
+      click("legislators.useHome")
+      expect(onUseHome).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it("has no such step with the address lookup off", () => {
+    render(view({ step: "topic" }))
+    click("continue")
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+  })
+
   it("sends a signed-out person back to the account step to follow", () => {
     render(view({ step: "follow" }))
     expect(screen.queryByTestId("follow")).not.toBeInTheDocument()
@@ -1121,14 +1284,14 @@ describe("GuidedSignUp", () => {
     address({ step: "bill", issue: "housing", hearing: "5367" })
     const { unmount } = render(<GuidedSignUp />)
     expect(screen.getByTestId("hearing-bills")).toHaveTextContent(
-      JSON.stringify({ issue: "housing", hearing: 5367 })
+      JSON.stringify({ issue: "housing", hearing: 5367, seats: null })
     )
     expect(screen.queryByText(PICK)).not.toBeInTheDocument()
     unmount()
     address({ step: "bill", issue: "housing", hearing: "all" })
     render(<GuidedSignUp />)
     expect(screen.getByTestId("hearing-bills")).toHaveTextContent(
-      JSON.stringify({ issue: "housing", hearing: "all" })
+      JSON.stringify({ issue: "housing", hearing: "all", seats: null })
     )
   })
 
@@ -1387,6 +1550,192 @@ describe("GuidedSignUp", () => {
       undefined,
       quietly
     )
+  })
+
+  describe("with the address lookup on", () => {
+    beforeEach(() => {
+      mockFlags = { legislatorAddressLookup: true }
+    })
+    afterEach(() => {
+      mockFlags = {}
+    })
+
+    /** The page, then the same page at another address, keeping its state as
+     * a shallow route change does. */
+    const at = (query: Record<string, string>) => {
+      const routes = address(query)
+      const page = render(<GuidedSignUp />)
+      return {
+        ...routes,
+        go: (next: Record<string, string>) => {
+          const moved = address(next)
+          page.rerender(<GuidedSignUp />)
+          return moved
+        }
+      }
+    }
+
+    const seats = {
+      representative: mockFound.representative.member,
+      senator: mockFound.senator.member
+    }
+
+    it("goes from a part of an issue to where the person lives, then to its bills", () => {
+      const { push, go } = at({ step: "topic", issue: "housing" })
+      click("stub.hearing")
+      expect(push).toHaveBeenCalledWith(
+        {
+          pathname: "/get-started",
+          query: { step: "home", issue: "housing", hearing: "5367" }
+        },
+        undefined,
+        quietly
+      )
+      // Once the person has been there, a part of an issue goes straight
+      // to its bills.
+      go({ step: "home", issue: "housing", hearing: "5367" })
+      const back = go({ step: "topic", issue: "housing" })
+      click("stub.hearing")
+      expect(back.push).toHaveBeenCalledWith(
+        {
+          pathname: "/get-started",
+          query: { step: "bill", issue: "housing", hearing: "5367" }
+        },
+        undefined,
+        quietly
+      )
+    })
+
+    it("takes the person's legislators and town to the bill step, and the address nowhere", () => {
+      const { push, replace, go } = at({ step: "home", issue: "housing" })
+      click("stub.home")
+      expect(screen.getByTestId("home-lookup")).toHaveTextContent(
+        JSON.stringify({ found: mockFound })
+      )
+      // Finding them changes nothing in the page's address.
+      expect(push).not.toHaveBeenCalled()
+      expect(replace).not.toHaveBeenCalled()
+      go({ step: "bill", issue: "housing", hearing: "5367" })
+      // The bills of the issue's topic.
+      expect(screen.getByTestId("legislator-bills")).toHaveTextContent(
+        JSON.stringify({ seats, topic: "housing" })
+      )
+      expect(screen.getByTestId("town-bills")).toHaveTextContent(
+        JSON.stringify({ municipality: "NEWTON", seats })
+      )
+      expect(screen.getByTestId("hearing-bills")).toHaveTextContent(
+        JSON.stringify({ issue: "housing", hearing: 5367, seats })
+      )
+    })
+
+    it("has no lists of a person's own before it knows where they live", () => {
+      at({ step: "bill" })
+      expect(screen.queryByTestId("legislator-bills")).not.toBeInTheDocument()
+      expect(screen.queryByTestId("town-bills")).not.toBeInTheDocument()
+    })
+
+    it("uses the legislators saved to a signed-in person's profile", () => {
+      jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+      jest.mocked(useProfile).mockReturnValue({
+        profile: { representative: seats.representative },
+        loading: false
+      } as any)
+      at({ step: "bill", topic: "housing" })
+      expect(screen.getByTestId("legislator-bills")).toHaveTextContent(
+        JSON.stringify({
+          seats: { representative: seats.representative, senator: null },
+          topic: "housing"
+        })
+      )
+      // With no address typed, there is no town.
+      expect(screen.queryByTestId("town-bills")).not.toBeInTheDocument()
+    })
+
+    it("fills the profile's empty seats once there is an account", async () => {
+      const updateRep = jest.fn().mockResolvedValue(undefined)
+      const updateSenator = jest.fn().mockResolvedValue(undefined)
+      const { go } = at({ step: "home" })
+      click("stub.home")
+      expect(updateRep).not.toHaveBeenCalled()
+      jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+      jest.mocked(useProfile).mockReturnValue({
+        profile: {},
+        loading: false,
+        updateRep,
+        updateSenator
+      } as any)
+      go({ step: "legislators" })
+      expect(updateRep).toHaveBeenCalledWith(seats.representative)
+      expect(updateSenator).toHaveBeenCalledWith(seats.senator)
+      expect(
+        await screen.findByText("legislators.savedFromHome")
+      ).toBeInTheDocument()
+      // Once for each address.
+      go({ step: "legislators", again: "yes" })
+      expect(updateRep).toHaveBeenCalledTimes(1)
+    })
+
+    it("waits for a new account's profile before saving to it", () => {
+      const updateRep = jest.fn().mockResolvedValue(undefined)
+      const { go } = at({ step: "home" })
+      click("stub.home")
+      jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+      jest.mocked(useProfile).mockReturnValue({
+        profile: undefined,
+        loading: true,
+        updateRep
+      } as any)
+      go({ step: "legislators" })
+      expect(updateRep).not.toHaveBeenCalled()
+    })
+
+    it("leaves a seat the profile has, and offers to replace it", async () => {
+      const other = { id: "REP9", district: "1st Elsewhere", name: "Other Rep" }
+      const updateRep = jest.fn().mockResolvedValue(undefined)
+      const updateSenator = jest.fn().mockResolvedValue(undefined)
+      const { go } = at({ step: "home" })
+      click("stub.home")
+      jest.mocked(useAuth).mockReturnValue({ authenticated: true } as any)
+      jest.mocked(useProfile).mockReturnValue({
+        profile: { representative: other },
+        loading: false,
+        updateRep,
+        updateSenator
+      } as any)
+      go({ step: "legislators" })
+      // The empty seat is filled; the other is left as it was.
+      expect(updateSenator).toHaveBeenCalledWith(seats.senator)
+      expect(updateRep).not.toHaveBeenCalled()
+      expect(
+        screen.getByText("legislators.homeDiffers(Rep Example and Sen Example)")
+      ).toBeInTheDocument()
+      // Until then the step does not say it saved them.
+      expect(
+        screen.queryByText("legislators.savedFromHome")
+      ).not.toBeInTheDocument()
+      click("legislators.useHome")
+      expect(updateRep).toHaveBeenCalledWith(seats.representative)
+      // The profile now lists them.
+      jest.mocked(useProfile).mockReturnValue({
+        profile: seats,
+        loading: false,
+        updateRep,
+        updateSenator
+      } as any)
+      go({ step: "legislators", again: "yes" })
+      expect(
+        await screen.findByText("legislators.savedFromHome")
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText(/^legislators\.homeDiffers/)
+      ).not.toBeInTheDocument()
+    })
+  })
+
+  it("opens on the welcome for the step that asks where a person lives, with the lookup off", () => {
+    address({ step: "home" })
+    render(<GuidedSignUp />)
+    expect(stepHeading("welcome.heading")).toBeInTheDocument()
   })
 })
 

@@ -20,6 +20,7 @@ import {
 } from "components/search/searchParams"
 import { currentGeneralCourt } from "functions/src/shared"
 import { BillChoice, ChoiceList } from "./BillChoice"
+import { Seats, useYours } from "./closeToHome"
 import { BillRecord, countUpcomingHearings } from "./hearings"
 
 export { BillChoice }
@@ -67,14 +68,17 @@ type Order = (typeof ORDERS)[number]["key"]
 
 function Search({
   topic,
+  seats,
   onChoose
 }: {
   topic: TopicKey | null
+  seats?: Seats | null
   onChoose: (id: string) => void
 }) {
   const { t } = useTranslation("getStarted")
   const { t: tHome } = useTranslation("homepage")
   const fieldId = useId()
+  const { yoursFor } = useYours(currentGeneralCourt, seats)
   // The search starts on the chosen topic's bills. A person whose bill is
   // filed under another topic can look through all of them.
   const [onTopic, setOnTopic] = useState(true)
@@ -183,7 +187,11 @@ function Search({
             <ChoiceList>
               {hits.map(bill => (
                 <li key={bill.number}>
-                  <BillChoice bill={bill} onChoose={onChoose} />
+                  <BillChoice
+                    bill={bill}
+                    yours={yoursFor(bill.number)}
+                    onChoose={onChoose}
+                  />
                 </li>
               ))}
             </ChoiceList>
@@ -215,6 +223,9 @@ function Search({
 export default function BillPicker(props: {
   /** The topic chosen earlier, to start the search on its bills. */
   topic: TopicKey | null
+  /** The person's own legislators, where the tour knows them, to say which
+   * bills they filed or signed on to. */
+  seats?: Seats | null
   /** Called with the bill's id, as MAPLE writes it ("H1234"). */
   onChoose: (id: string) => void
 }) {

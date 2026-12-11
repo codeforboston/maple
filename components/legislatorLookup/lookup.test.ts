@@ -475,6 +475,7 @@ describe("lookUpLegislators", () => {
       )
     ).resolves.toEqual({
       address: home.address,
+      municipality: "BOSTON",
       representative: {
         district: "8th Suffolk",
         member: { id: "R1", district: "8th Suffolk", name: "Pat Example" }

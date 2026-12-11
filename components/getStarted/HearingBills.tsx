@@ -5,6 +5,7 @@ import { Button, Form, Spinner } from "components/bootstrap"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
 import { BillChoice, ChoiceList } from "./BillChoice"
+import { Seats, useYours } from "./closeToHome"
 import {
   BillRecord,
   billIdsOf,
@@ -41,12 +42,16 @@ const byNumber = (a: BillRecord, b: BillRecord) =>
 export default function HearingBills({
   issue,
   hearing,
+  seats,
   onChoose,
   onBack
 }: {
   issue: IssueKey | null
   /** A hearing's number, or "all" for every bill heard on the issue. */
   hearing: number | "all"
+  /** The person's own legislators, where the tour knows them, to say which
+   * bills they filed or signed on to. */
+  seats?: Seats | null
   /** Called with the bill's id, as MAPLE writes it ("H1234"). */
   onChoose: (id: string) => void
   /** Goes back to the issue's parts. */
@@ -57,6 +62,7 @@ export default function HearingBills({
   const fieldId = useId()
   const [order, setOrder] = useState<Order>("cosponsored")
   const [shown, setShown] = useState(CHOICES)
+  const { yoursFor } = useYours(currentGeneralCourt, seats)
 
   // The hearings in question, then their bills. A hearing from another
   // session is not one the tour can show bills for: it looks bills up in
@@ -205,6 +211,7 @@ export default function HearingBills({
             <BillChoice
               bill={bill}
               mentions={named[bill.number]}
+              yours={yoursFor(bill.number)}
               onChoose={onChoose}
             />
           </li>

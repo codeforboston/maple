@@ -174,6 +174,9 @@ export type Seat = {
 export type LegislatorLookupResult = {
   /** The address as matched, for the user to check */
   address: string
+  /** The city or town the address is in, as MassGIS writes it, e.g. BOSTON
+   * for a Roxbury address */
+  municipality: string
   representative: Seat
   senator: Seat
 }
@@ -217,6 +220,7 @@ export async function lookUpLegislators(
   }
   return {
     address: candidate.address,
+    municipality: candidate.municipality,
     representative: seatFor("House", districts.house, index.representatives),
     senator: seatFor("Senate", districts.senate, index.senators)
   }

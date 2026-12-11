@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { formatBillId } from "components/formatting"
+import type { Yours } from "./closeToHome"
 import type { BillRecord } from "./hearings"
 
 /** As long a summary as a choice shows. */
@@ -68,11 +69,15 @@ const abridged = (text: string) =>
 export function BillChoice({
   bill,
   mentions = 0,
+  yours = [],
   onChoose
 }: {
   bill: BillRecord
   /** How many times the bill was named at its hearing, where that is known. */
   mentions?: number
+  /** Where the bill has the person's own legislators, where the tour knows
+   * who they are. */
+  yours?: Yours[]
   onChoose: (id: string) => void
 }) {
   const { t } = useTranslation("getStarted")
@@ -91,6 +96,16 @@ export function BillChoice({
       {bill.summary && (
         <span className="summary">{abridged(bill.summary)}</span>
       )}
+      {/* The person's own legislators, where they filed it or signed on:
+          the reason to look at it first. */}
+      {yours.map(({ role, name, how }) => (
+        <span key={role} className="facts voices">
+          {t(`bill.yours.${how}`, {
+            name,
+            role: t(`legislators.${role}`)
+          })}
+        </span>
+      ))}
       {/* Who is weighing in, where anyone has: the point of looking. */}
       {mentions > 0 && (
         <span className="facts voices">

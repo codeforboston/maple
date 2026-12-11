@@ -7,7 +7,7 @@ import styled from "styled-components"
 import { authStepChanged, useAuth } from "components/auth/redux"
 import { Button, Form } from "components/bootstrap"
 import { Bill, getBill } from "components/db/bills"
-import { useProfile } from "components/db/profile"
+import { ProfileMember, useProfile } from "components/db/profile"
 import { YourLegislators } from "components/EditProfilePage/YourLegislators"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
@@ -15,18 +15,22 @@ import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
 import BillVoices from "./BillVoices"
+import type { Seats } from "./closeToHome"
 import FollowPicker from "./FollowPicker"
-import { isIssue, IssueKey } from "./issues"
+import { isIssue, IssueKey, issueOf } from "./issues"
+import type { LegislatorLookupResult } from "components/legislatorLookup"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
 import { Internal, maple } from "components/links"
 import { currentGeneralCourt, generalCourts } from "functions/src/shared"
 
 /** The steps in order. The welcome opens the tour and "done" closes it;
- * neither is counted in the progress line. */
+ * neither is counted in the progress line. "home", where a person can say
+ * where they live, is there only while the address lookup is on. */
 export const STEPS = [
   "welcome",
   "topic",
+  "home",
   "bill",
   "process",
   "practice",
@@ -37,8 +41,10 @@ export const STEPS = [
 ] as const
 export type Step = (typeof STEPS)[number]
 
-/** The numbered steps, as the welcome lists them. */
-const NUMBERED: readonly Step[] = STEPS.slice(1, -1)
+/** The steps the tour has: all of them with the address lookup on, and
+ * without the step that uses it otherwise. */
+export const stepsOf = (addressLookup: boolean): readonly Step[] =>
+  addressLookup ? STEPS : STEPS.filter(step => step !== "home")
 
 export const isStep = (value: unknown): value is Step =>
   STEPS.includes(value as Step)
@@ -463,16 +469,30 @@ export type GuidedSignUpViewProps = {
   onOrgSignUp: () => void
   /** The pickers for a representative and a senator, shown once signed in. */
   legislatorPicker: ReactNode
+  /** The address box of the step that asks where a person lives. */
+  homeLookup?: ReactNode
+  /** Bills the person's own legislators filed or signed on to, and bills
+   * about their city or town, once the tour knows where they live: on the
+   * bill step while no bill is chosen. */
+  legislatorBills?: ReactNode
+  townBills?: ReactNode
+  /** Whether the tour saved the legislators it found from the address to the
+   * profile, once there was an account. */
+  homeSaved?: boolean
+  /** Saves the legislators found from the address in place of others the
+   * profile already lists; offered only then, with their names. */
+  onUseHome?: () => void
+  homeNames?: string[]
   /** What to follow: the bill, the people or organizations the link suggests,
    * and the organizations that testified on the bill. Shown once signed in. */
   followPicker: ReactNode
-  /** The person's own legislators, once saved, and where the chosen bill's
-   * sponsor list has each. */
+  /** The person's own legislators, once known (from the address, or saved to
+   * the profile), and where the chosen bill's sponsor list has each. */
   legislators?: TourLegislator[]
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
-  /** Whether the pickers have the address lookup above them, which changes
-   * how the legislators step explains finding them. */
+  /** Whether the address lookup is on: the tour then asks where a person
+   * lives before showing bills, and the pickers have the lookup above them. */
   addressLookup?: boolean
   /** The day it is, for saying that a session is ending or has ended. */
   today?: Date
@@ -510,13 +530,19 @@ export function GuidedSignUpView({
   onSignIn,
   onOrgSignUp,
   legislatorPicker,
+  homeLookup,
+  legislatorBills,
+  townBills,
+  homeSaved = false,
+  onUseHome,
+  homeNames = [],
   followPicker,
   legislators = [],
   showHearings = false,
   addressLookup = false,
   today
 }: GuidedSignUpViewProps) {
-  const { t } = useTranslation("getStarted")
+  const { t, i18n } = useTranslation("getStarted")
   const { t: tLearn } = useTranslation("learn")
   const { t: tHome } = useTranslation("homepage")
   const { t: tAuth } = useTranslation("auth")
@@ -537,11 +563,14 @@ export function GuidedSignUpView({
   const letterRef = useRef<HTMLDivElement>(null)
   const firstStep = useRef(true)
 
-  const index = STEPS.indexOf(step)
-  const numbered = NUMBERED.indexOf(step)
+  const steps = stepsOf(addressLookup)
+  // The numbered steps, as the welcome lists them.
+  const numberedSteps = steps.slice(1, -1)
+  const index = steps.indexOf(step)
+  const numbered = numberedSteps.indexOf(step)
   const go = (to: Step) => onChange({ step: to })
-  const next = () => go(STEPS[Math.min(index + 1, STEPS.length - 1)])
-  const back = () => go(STEPS[Math.max(index - 1, 0)])
+  const next = () => go(steps[Math.min(index + 1, steps.length - 1)])
+  const back = () => go(steps[Math.max(index - 1, 0)])
 
   // A new step starts at its top, with its heading announced. Without this a
   // person who scrolled down to Continue lands partway down the next step,
@@ -575,7 +604,12 @@ export function GuidedSignUpView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated])
 
-  const welcomeItems = t("welcome.items", { returnObjects: true }) as string[]
+  // The welcome's list, with the step that asks where a person lives where
+  // the tour has it.
+  const welcomeItems = [
+    ...(t("welcome.items", { returnObjects: true }) as string[])
+  ]
+  if (addressLookup) welcomeItems.splice(1, 0, t("welcome.homeItem"))
   const chapters = tLearn("process.chapters", {
     returnObjects: true
   }) as Chapter[]
@@ -776,14 +810,14 @@ export function GuidedSignUpView({
               <p>
                 {t("progress", {
                   current: numbered + 1,
-                  total: NUMBERED.length
+                  total: numberedSteps.length
                 })}
               </p>
               <div className="track" aria-hidden="true">
                 <div
                   className="bar"
                   style={{
-                    width: `${((numbered + 1) / NUMBERED.length) * 100}%`
+                    width: `${((numbered + 1) / numberedSteps.length) * 100}%`
                   }}
                 />
               </div>
@@ -809,7 +843,11 @@ export function GuidedSignUpView({
                   <li key={i}>{item}</li>
                 ))}
               </PlainList>
-              <p className="note">{t("welcome.note")}</p>
+              <p className="note">
+                {t("welcome.note", {
+                  step: numberedSteps.indexOf("account") + 1
+                })}
+              </p>
               <Actions>
                 <Button onClick={next}>{t("welcome.start")}</Button>
                 <Button variant="link" onClick={() => go("account")}>
@@ -825,6 +863,17 @@ export function GuidedSignUpView({
               {/* A chosen issue introduces its own parts. */}
               {!issue && <p className="lead-text">{t("topic.lead")}</p>}
               {issuePicker}
+              {nav}
+            </>
+          )}
+
+          {step === "home" && (
+            <>
+              {heading(t("home.heading"))}
+              <p className="lead-text">{t("home.lead")}</p>
+              {homeLookup}
+              <p className="note">{t("home.kept")}</p>
+              <p className="note">{t("home.optional")}</p>
               {nav}
             </>
           )}
@@ -908,6 +957,33 @@ export function GuidedSignUpView({
                             </p>
                           </>
                         )}
+                        {/* The person's own legislators on the bill, once the
+                            tour knows them: what the record says, and no
+                            more. */}
+                        {legislators.some(legislator => legislator.stance) && (
+                          <>
+                            <h4>{t("bill.yourLegislators")}</h4>
+                            <ul>
+                              {legislators.map(
+                                legislator =>
+                                  legislator.stance && (
+                                    <li key={legislator.role}>
+                                      {t(`legislators.${legislator.stance}`, {
+                                        name: legislator.name,
+                                        role: t(
+                                          `legislators.${legislator.role}`
+                                        ),
+                                        bill: billNumber
+                                      })}
+                                    </li>
+                                  )
+                              )}
+                            </ul>
+                            <p className="fine">
+                              {t("legislators.stanceNote")}
+                            </p>
+                          </>
+                        )}
                         {hearingVoices && (
                           <>
                             <h4>{t("hearing.heading")}</h4>
@@ -961,7 +1037,15 @@ export function GuidedSignUpView({
                       {t("bill.missing", { bill: billNumber })}
                     </p>
                   )}
+                  {legislatorBills}
+                  {/* The person's own choice, the part of an issue or the
+                      search, with a heading of its own when lists about
+                      them come first. */}
+                  {legislatorBills && !hearing && (
+                    <h3 className="subheading">{t("close.search")}</h3>
+                  )}
                   {hearing ? hearingBills : billPicker}
+                  {townBills && <div className="mt-4">{townBills}</div>}
                   <p className="note">{t("bill.optional")}</p>
                 </>
               )}
@@ -1171,11 +1255,33 @@ export function GuidedSignUpView({
                 <>
                   <p className="lead-text">
                     {t(
-                      addressLookup
+                      // Saved, unless a seat the profile had is left as it
+                      // was: the note below says which.
+                      homeSaved && !onUseHome
+                        ? "legislators.savedFromHome"
+                        : addressLookup
                         ? "legislators.leadWithLookup"
                         : "legislators.lead"
                     )}
                   </p>
+                  {onUseHome && (
+                    <div className="mb-3">
+                      <p className="mb-2">
+                        {t("legislators.homeDiffers", {
+                          names: new Intl.ListFormat(i18n?.language ?? "en", {
+                            type: "conjunction"
+                          }).format(homeNames)
+                        })}
+                      </p>
+                      <Button
+                        variant="outline-secondary"
+                        size="sm"
+                        onClick={onUseHome}
+                      >
+                        {t("legislators.useHome")}
+                      </Button>
+                    </div>
+                  )}
                   {legislatorPicker}
                   {/* With a bill chosen, whether each of the person's own
                       legislators is on its list of sponsors: what the record
@@ -1448,6 +1554,30 @@ const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
 const IssuePicker = dynamic(() => import("./IssuePicker"), { ssr: false })
 const HearingBills = dynamic(() => import("./HearingBills"), { ssr: false })
 const HearingVoices = dynamic(() => import("./HearingVoices"), { ssr: false })
+/** The address box, and the bills from a person's legislators and about
+ * their town: their own chunks too, with the list of legislators and the
+ * search. */
+const HomeLookup = dynamic(() => import("./HomeLookup"), { ssr: false })
+const LegislatorBills = dynamic(
+  () => import("./LocalBills").then(m => m.LegislatorBills),
+  { ssr: false }
+)
+const TownBills = dynamic(() => import("./LocalBills").then(m => m.TownBills), {
+  ssr: false
+})
+
+/** Two seats as the profile keeps them, or null where neither is known. */
+const seatsOf = (
+  representative?: ProfileMember | null,
+  senator?: ProfileMember | null
+): Seats | null =>
+  representative || senator
+    ? { representative: representative ?? null, senator: senator ?? null }
+    : null
+
+const sameSeats = (a: Seats | null, b: Seats | null) =>
+  (a?.representative?.id ?? null) === (b?.representative?.id ?? null) &&
+  (a?.senator?.id ?? null) === (b?.senator?.id ?? null)
 
 /** The guided sign-up with the site's own sign-up, bill search and legislator
  * pickers. */
@@ -1464,7 +1594,11 @@ export function GuidedSignUp() {
     bill: billNamed,
     ...others
   } = router.query
-  const step = isStep(stepNamed) ? stepNamed : "welcome"
+  // The step that asks where a person lives is there only with the lookup on.
+  const step =
+    isStep(stepNamed) && stepsOf(legislatorAddressLookup).includes(stepNamed)
+      ? stepNamed
+      : "welcome"
   const topic = isTopic(topicNamed) ? topicNamed : null
   const issue = isIssue(issueNamed) ? issueNamed : null
   const hearing = hearingFrom(hearingNamed)
@@ -1483,13 +1617,86 @@ export function GuidedSignUp() {
   // (?follow=id,id). Left in the address with the rest, so they stay there
   // from step to step.
   const suggested = followIdsFrom(router.query.follow)
-  // The person's own legislators, once they are saved to the profile, and
-  // whether each is on the chosen bill's list of sponsors.
-  const { profile } = useProfile()
+
+  // What the address a person typed found: their legislators and their city
+  // or town. It is kept here while the tour is open, and not in the page's
+  // address or anywhere else: a reload forgets it. Only the two legislators
+  // are ever saved, to the profile, once there is an account.
+  const [home, setHome] = useState<LegislatorLookupResult | null>(null)
+  // Whether the person has been to that step: a part of an issue leads there
+  // first, and straight to its bills after.
+  const [homeVisited, setHomeVisited] = useState(false)
+  useEffect(() => {
+    if (step === "home") setHomeVisited(true)
+  }, [step])
+  const afterTopic: Step =
+    legislatorAddressLookup && !homeVisited ? "home" : "bill"
+
+  const profileHook = useProfile()
+  const { profile } = profileHook
+  const saved = authenticated
+    ? seatsOf(profile?.representative, profile?.senator)
+    : null
+  const found = home
+    ? seatsOf(home.representative.member, home.senator.member)
+    : null
+  // The legislators the bill step's lists are about: the address just typed,
+  // or else those saved to the profile.
+  const seats = found ?? saved
+
+  // Once there is an account, the legislators found from the address fill
+  // the profile's empty seats, once for each address. Seats the profile
+  // already has are left alone; the legislators step offers to replace them.
+  const [homeSaved, setHomeSaved] = useState(false)
+  const savedFor = useRef<LegislatorLookupResult | null>(null)
+  useEffect(() => {
+    // The profile counts as loading until its record exists, which for a new
+    // account is a moment after signing up.
+    if (!authenticated || !home || profileHook.loading) return
+    if (savedFor.current === home) return
+    savedFor.current = home
+    const saves = [
+      home.representative.member && !profile?.representative
+        ? profileHook.updateRep?.(home.representative.member)
+        : null,
+      home.senator.member && !profile?.senator
+        ? profileHook.updateSenator?.(home.senator.member)
+        : null
+    ].filter(Boolean)
+    if (saves.length > 0)
+      Promise.all(saves).then(
+        () => setHomeSaved(true),
+        () => setHomeSaved(false)
+      )
+    // Only when the account, the address or the profile's record arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authenticated, home, profileHook.loading])
+  const replaceWithHome =
+    authenticated &&
+    !profileHook.loading &&
+    found &&
+    saved &&
+    !sameSeats(found, saved)
+      ? () => {
+          void Promise.all([
+            profileHook.updateRep?.(found.representative),
+            profileHook.updateSenator?.(found.senator)
+          ]).then(() => setHomeSaved(true))
+        }
+      : undefined
+  const homeNames = found
+    ? [found.representative, found.senator].flatMap(member =>
+        member ? [member.name] : []
+      )
+    : undefined
+
+  // The person's own legislators and whether each is on the chosen bill's
+  // list of sponsors: those saved to the profile once there is an account
+  // with them, and before that those the address found.
   const legislators: TourLegislator[] = (
     ["representative", "senator"] as const
   ).flatMap(role => {
-    const member = authenticated ? profile?.[role] : undefined
+    const member = (saved ?? found)?.[role]
     return member
       ? [
           {
@@ -1549,8 +1756,12 @@ export function GuidedSignUp() {
           // Another issue, or another part of one, is a fresh start on its
           // bills.
           onIssue={key => change({ issue: key, hearing: null, bill: null })}
-          onHearing={id => change({ step: "bill", hearing: id, bill: null })}
-          onSearch={() => change({ step: "bill", hearing: null, bill: null })}
+          onHearing={id =>
+            change({ step: afterTopic, hearing: id, bill: null })
+          }
+          onSearch={() =>
+            change({ step: afterTopic, hearing: null, bill: null })
+          }
         />
       }
       hearingBills={
@@ -1558,13 +1769,18 @@ export function GuidedSignUp() {
           <HearingBills
             issue={issue}
             hearing={hearing}
+            seats={seats}
             onChoose={id => change({ bill: id })}
             onBack={() => change({ step: "topic", hearing: null })}
           />
         ) : null
       }
       billPicker={
-        <BillPicker topic={topic} onChoose={id => change({ bill: id })} />
+        <BillPicker
+          topic={topic}
+          seats={seats}
+          onChoose={id => change({ bill: id })}
+        />
       }
       hearingVoices={
         bill && billHearing ? (
@@ -1583,6 +1799,33 @@ export function GuidedSignUp() {
       onSignIn={() => dispatch(authStepChanged("signIn"))}
       onOrgSignUp={() => dispatch(authStepChanged("orgSignUp"))}
       legislatorPicker={authenticated ? <YourLegislators /> : null}
+      homeLookup={
+        legislatorAddressLookup ? (
+          <HomeLookup found={home} onFound={setHome} />
+        ) : null
+      }
+      legislatorBills={
+        seats ? (
+          <LegislatorBills
+            seats={seats}
+            // The topic the chosen issue is listed under, or the one chosen.
+            topic={issue ? issueOf(issue).topic : topic}
+            onChoose={id => change({ bill: id })}
+          />
+        ) : null
+      }
+      townBills={
+        home?.municipality ? (
+          <TownBills
+            municipality={home.municipality}
+            seats={seats}
+            onChoose={id => change({ bill: id })}
+          />
+        ) : null
+      }
+      homeSaved={homeSaved}
+      onUseHome={replaceWithHome}
+      homeNames={homeNames}
       followPicker={
         authenticated ? (
           <FollowPicker

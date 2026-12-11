@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "next-i18next"
 import {
   ChangeEvent,
   KeyboardEvent,
+  ReactNode,
   useEffect,
   useId,
   useRef,
@@ -58,6 +59,10 @@ export type AddressLookupProps = {
   /** Puts back the legislators the last lookup replaced. When given, an
    * "Undo" button follows a match. */
   onUndo?: () => Promise<unknown> | void
+  /** What to say after a match, in place of "we've filled in your
+   * legislators below": for a page with no pickers below, such as the guided
+   * sign-up's step that asks where a person lives. */
+  foundNote?: (result: LegislatorLookupResult) => ReactNode
 }
 
 /**
@@ -78,7 +83,8 @@ export type AddressLookupProps = {
 export const AddressLookup = ({
   index,
   onFound,
-  onUndo
+  onUndo,
+  foundNote
 }: AddressLookupProps) => {
   const { t } = useTranslation("editProfile")
   const inputId = useId()
@@ -334,9 +340,12 @@ export const AddressLookup = ({
       </div>
 
       <div aria-live="polite" className="mt-2">
-        {status.kind === "found" && (
-          <Found result={status.result} onUndo={onUndo && undo} />
-        )}
+        {status.kind === "found" &&
+          (foundNote ? (
+            foundNote(status.result)
+          ) : (
+            <Found result={status.result} onUndo={onUndo && undo} />
+          ))}
 
         {status.kind === "undone" && (
           <p className="mb-0">{t("legislator.lookup.undone")}</p>
