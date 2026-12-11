@@ -33,16 +33,82 @@ export const collectionOf = (uri: string) => uri.split("/")[3]
 /** The record key an at-uri names. */
 export const rkey = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1)
 
-const typeOf = (prop: any): string => {
+/** The def a ref in the lexicon `from` names: `#event` is local, and a bare
+ * nsid names its main def. */
+export const refTarget = (from: string, ref: string) => {
+  const [nsid, def = "main"] = ref.startsWith("#")
+    ? [from, ref.slice(1)]
+    : ref.split("#")
+  return { nsid, def }
+}
+
+/** A def's object: a record's record, or the def itself. */
+export const objectOf = (node: any) =>
+  node.type === "record" ? node.record : node
+
+/** A property's type as the lexicons' readers say it: `string (at-uri)`,
+ * `measure#identifier[]`, with a ref named from the lexicon `from`. */
+export const typeOf = (prop: any, from: string): string => {
   const items = prop.type === "array" ? prop.items : undefined
   const inner = items ?? prop
-  const name =
-    inner.type === "ref"
-      ? shortField(inner.ref)
-      : inner.format
-      ? `${inner.type} (${inner.format})`
-      : inner.type
+  const ref = inner.type === "ref" && refTarget(from, inner.ref)
+  const name = ref
+    ? shortField(ref.def === "main" ? ref.nsid : `${ref.nsid}#${ref.def}`)
+    : inner.format
+    ? `${inner.type} (${inner.format})`
+    : inner.type
   return items ? `${name}[]` : name
+}
+
+/** The schema keywords a property or def can carry that say what it is,
+ * rather than constrain it. */
+const STRUCTURE = new Set([
+  "type",
+  "description",
+  "ref",
+  "items",
+  "properties",
+  "required",
+  "record",
+  "key",
+  "format" // typeOf names it
+])
+
+/** What a property or def allows beyond its type, in words the reference
+ * shows: `max 2000 graphemes`, `known values: primary, cosponsor`. Throws on a
+ * keyword it does not know, so a lexicon gaining one fails a test rather than
+ * dropping off the reference. An array's own limits and its items' are both
+ * shown. */
+export const constraints = (prop: any): string[] => {
+  const out: string[] = []
+  const unit = prop.type === "array" ? "items" : "bytes"
+  for (const [key, value] of Object.entries<any>(prop)) {
+    if (STRUCTURE.has(key)) continue
+    switch (key) {
+      case "maxGraphemes":
+        out.push(`max ${value} graphemes`)
+        break
+      case "maxLength":
+        out.push(`max ${value} ${unit}`)
+        break
+      case "minLength":
+        out.push(`min ${value} ${unit}`)
+        break
+      case "minimum":
+        out.push(`minimum ${value}`)
+        break
+      case "knownValues":
+        out.push(`known values: ${value.join(", ")}`)
+        break
+      case "enum":
+        out.push(`one of: ${value.join(", ")}`)
+        break
+      default:
+        throw new Error(`no reference wording for the ${key} keyword`)
+    }
+  }
+  if (prop.type === "array" && prop.items) out.push(...constraints(prop.items))
+  return out
 }
 
 export class Lexicons {
@@ -62,14 +128,14 @@ export class Lexicons {
   fields(): Field[] {
     return this.docs.flatMap(doc =>
       Object.entries(doc.defs).flatMap(([def, node]) => {
-        const object = node.type === "record" ? node.record : node
+        const object = objectOf(node)
         return Object.entries<any>(object.properties ?? {}).map(
           ([property, prop]) => ({
             id: `${doc.id}#${def}.${property}`,
             lexicon: doc.id,
             def,
             property,
-            type: typeOf(prop),
+            type: typeOf(prop, doc.id),
             description: prop.description
           })
         )
@@ -102,13 +168,11 @@ export class Lexicons {
     }
     for (const seg of path) {
       while (node.type === "ref") {
-        const [nsid, def = "main"] = node.ref.startsWith("#")
-          ? [at.nsid, node.ref.slice(1)]
-          : node.ref.split("#")
+        const { nsid, def } = refTarget(at.nsid, node.ref)
         const target = this.byId.get(nsid)?.defs[def]
         if (!target) fail(`no definition ${node.ref}`)
         at = { nsid, def }
-        node = target.type === "record" ? target.record : target
+        node = objectOf(target)
       }
       if (node.type === "union") fail("unions are not resolved")
       if (node.type === "array") {

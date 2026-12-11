@@ -1,10 +1,11 @@
 import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import React, { useMemo } from "react"
-import { Container, Form } from "components/bootstrap"
+import { Container, Form, Nav } from "components/bootstrap"
 import { DATA_PALETTE } from "components/lobbying/chartTheme"
 import { Anatomy } from "./Anatomy"
 import { Lexicon, Lexicons, rkey } from "./fields"
+import { Reference } from "./Reference"
 import { ColoredThread, River } from "./River"
 import {
   anatomy,
@@ -37,6 +38,7 @@ export const LexiconExplorer = ({
   const index = useMemo(() => new SampleIndex(samples), [samples])
   const lexicons = useMemo(() => new Lexicons(docs), [docs])
   const wiring = router.query.wiring === "on"
+  const view = router.query.view === "reference" ? "reference" : "drawing"
 
   const jurisdictions = index.jurisdictions()
   const jurisdiction = pick(jurisdictions, router.query.jurisdiction)
@@ -72,6 +74,8 @@ export const LexiconExplorer = ({
     period: period && rkey(period.uri),
     wiring: wiring ? "on" : undefined
   }
+  /** The drawing as it is now, so a trip to the reference comes back to it. */
+  const drawn = { ...here, measure: router.query.measure as string | undefined }
 
   /** Goes to the query, keeping the wiring switch unless the query sets it. */
   const navigate = (query: Record<string, string | undefined>) =>
@@ -149,9 +153,8 @@ export const LexiconExplorer = ({
     </>
   )
 
-  const page = (
-    <Container className="py-4">
-      <h1>{t("title")}</h1>
+  const drawingTab = (
+    <>
       <p className="text-secondary" style={{ maxWidth: "48em" }}>
         {t("intro")}
       </p>
@@ -201,11 +204,7 @@ export const LexiconExplorer = ({
           label={t("wiring.toggle")}
           checked={wiring}
           onChange={e =>
-            navigate({
-              ...here,
-              measure: selected && rkey(selected.uri),
-              wiring: e.target.checked ? "on" : undefined
-            })
+            navigate({ ...drawn, wiring: e.target.checked ? "on" : undefined })
           }
         />
       </div>
@@ -218,6 +217,31 @@ export const LexiconExplorer = ({
           </div>
         ) : null}
       </div>
+    </>
+  )
+
+  const page = (
+    <Container className="py-4">
+      <h1>{t("title")}</h1>
+      <Nav
+        variant="tabs"
+        className="mb-3"
+        activeKey={view}
+        onSelect={key =>
+          navigate({
+            ...drawn,
+            view: key === "reference" ? "reference" : undefined
+          })
+        }
+      >
+        <Nav.Item>
+          <Nav.Link eventKey="drawing">{t("tabs.drawing")}</Nav.Link>
+        </Nav.Item>
+        <Nav.Item>
+          <Nav.Link eventKey="reference">{t("tabs.reference")}</Nav.Link>
+        </Nav.Item>
+      </Nav>
+      {view === "reference" ? <Reference lexicons={docs} /> : drawingTab}
     </Container>
   )
 

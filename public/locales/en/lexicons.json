@@ -1,6 +1,20 @@
 {
   "title": "PLE Lexicons",
   "intro": "How a legislature works, drawn from the ple lexicons' sample records. Each line is a measure moving through its procedure's places over a sitting period; select one to see its anatomy.",
+  "tabs": {
+    "drawing": "Drawing",
+    "reference": "Reference"
+  },
+  "reference": {
+    "intro": "Every ple lexicon, its definitions and their fields, read from the lexicon files.",
+    "index": "Lexicons",
+    "record": "record, key {{key}}",
+    "object": "object",
+    "field": "Field",
+    "type": "Type",
+    "about": "Description",
+    "required": "required"
+  },
   "jurisdiction": "Jurisdiction",
   "period": "Sitting period",
   "river": {
