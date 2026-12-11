@@ -1,0 +1,133 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.meeting",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A meeting of a body: a hearing, an executive session, a sitting, a statutory public meeting. Its agenda points at the measures taken up; a measure never points back at its meetings.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["body", "dates"],
+        "properties": {
+          "body": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body that meets. (org.mapletestimony.ple.body)"
+          },
+          "dates": {
+            "type": "array",
+            "minLength": 1,
+            "description": "Every day the meeting sat, in order. A meeting can span several days, and its decisions can be dated to all of them.",
+            "items": {
+              "type": "ref",
+              "ref": "org.mapletestimony.ple.defs#date"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "org.mapletestimony.ple.meeting#kindHearing",
+              "org.mapletestimony.ple.meeting#kindWorkSession",
+              "org.mapletestimony.ple.meeting#kindExecutiveSession",
+              "org.mapletestimony.ple.meeting#kindConference",
+              "org.mapletestimony.ple.meeting#kindSitting",
+              "org.mapletestimony.ple.meeting#kindPublicMeeting"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "knownValues": [
+              "org.mapletestimony.ple.meeting#statusScheduled",
+              "org.mapletestimony.ple.meeting#statusHeld",
+              "org.mapletestimony.ple.meeting#statusCancelled"
+            ],
+            "description": "What the record last said of the meeting. A notice of a meeting that was later cancelled stays a record, with status cancelled."
+          },
+          "name": {
+            "type": "string",
+            "maxGraphemes": 512
+          },
+          "description": {
+            "type": "string",
+            "maxGraphemes": 2000
+          },
+          "location": {
+            "type": "string",
+            "maxGraphemes": 512,
+            "description": "Where it met, as the record gives it."
+          },
+          "agenda": {
+            "type": "array",
+            "description": "The measures taken up, in agenda order.",
+            "items": {
+              "type": "ref",
+              "ref": "#agendaItem"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "kindHearing": {
+      "type": "token",
+      "description": "A committee hears the public or invited witnesses."
+    },
+    "kindWorkSession": {
+      "type": "token",
+      "description": "A committee or subcommittee works on a text without voting."
+    },
+    "kindExecutiveSession": {
+      "type": "token",
+      "description": "A committee deliberates and votes."
+    },
+    "kindConference": {
+      "type": "token",
+      "description": "A committee of conference meets."
+    },
+    "kindSitting": {
+      "type": "token",
+      "description": "The full body meets."
+    },
+    "kindPublicMeeting": {
+      "type": "token",
+      "description": "A meeting a statute requires, where anyone who attends may speak."
+    },
+    "statusScheduled": {
+      "type": "token",
+      "description": "Noticed, with no record yet that it met."
+    },
+    "statusHeld": {
+      "type": "token",
+      "description": "The record says it met."
+    },
+    "statusCancelled": {
+      "type": "token",
+      "description": "Noticed, then called off."
+    },
+    "agendaItem": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The measure, where there is a record of it. (org.mapletestimony.ple.measure)"
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "The number the agenda lists it under."
+        },
+        "topic": {
+          "type": "string",
+          "maxGraphemes": 512,
+          "description": "The agenda's own words for the item."
+        }
+      },
+      "description": "An item on the agenda. It has at least one of measure, identifier and topic."
+    }
+  }
+}

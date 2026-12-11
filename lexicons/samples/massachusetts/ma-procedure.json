@@ -1,0 +1,406 @@
+{
+  "$type": "org.mapletestimony.ple.procedure",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
+  "name": "Massachusetts General Court, Joint, House and Senate Rules of the 194th",
+  "description": "Read on 2026-12-10 from the rules of the 194th General Court. The traced bills are from the 193rd, which ran under older Joint Rules; lexicons/DESIGN.md notes where they differ. The second branch repeats the branch committees, the readings and third reading.",
+  "places": [
+    {
+      "id": "docketed",
+      "name": "Docketed",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFiled",
+      "explanation": "A petition with its bill has been filed and has a docket number (HD, SD) but no bill number or committee.",
+      "heldBy": "Clerk of the branch of filing",
+      "leavesBy": "decision: the Clerk refers it and the other branch concurs (HR 24, SR 20). date: filed after the deadline, it goes to the late-file gate (JR 12)."
+    },
+    {
+      "id": "late-file-gate",
+      "name": "Late-file gate",
+      "kind": "org.mapletestimony.ple.procedure#placeKindGate",
+      "explanation": "Filed after the third Friday of January in year one. Admitted only on the Rules committees' report and two-thirds of each branch.",
+      "heldBy": "Branch Rules, then the Rules committees jointly",
+      "leavesBy": "decision: \"Joint Rule 12 suspended\" and referred; or left to die."
+    },
+    {
+      "id": "local-approval-gate",
+      "name": "Local-approval gate",
+      "kind": "org.mapletestimony.ple.procedure#placeKindGate",
+      "explanation": "A bill for one city or town that lacks that town's approval.",
+      "heldBy": "Branch Rules",
+      "leavesBy": "decision: approval arrives and it is referred; otherwise an adverse report (JR 7B)."
+    },
+    {
+      "id": "joint-committee",
+      "name": "In joint committee",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
+      "explanation": "Referred to a subject committee, which must hold a public hearing and report.",
+      "heldBy": "Joint standing committee",
+      "leavesBy": "decision: a report (ought to pass, with amendment, new draft, ought not to pass, study order, discharge to another committee). date: the reporting deadline."
+    },
+    {
+      "id": "health-care-financing",
+      "name": "In Health Care Financing",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
+      "explanation": "Second joint committee for health-care matters reported favourably.",
+      "heldBy": "Joint Committee on Health Care Financing",
+      "leavesBy": "rule in, decision out (JR 1E)."
+    },
+    {
+      "id": "branch-committee",
+      "name": "In a branch committee",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
+      "explanation": "House Steering, Policy and Scheduling; Senate Rules; either Ways and Means.",
+      "heldBy": "That committee",
+      "leavesBy": "rule in after first reading (HR 33, HR 41, SR 26, SR 27). decision out: reported to the Orders of the Day, sometimes as a new draft with a new number."
+    },
+    {
+      "id": "second-reading",
+      "name": "Orders of the Day, second reading",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "On the branch's calendar: debate and amendment, then the question on ordering to a third reading.",
+      "heldBy": "The branch",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "bills-third-reading",
+      "name": "Bills in the Third Reading",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
+      "explanation": "Ordered to a third reading and sent to the committee that checks the text.",
+      "heldBy": "That branch's committee",
+      "leavesBy": "decision: the committee reports, or the branch discharges it (HR 22, SR 33)."
+    },
+    {
+      "id": "third-reading",
+      "name": "Third reading",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "Final amendments, then the question on passing to be engrossed.",
+      "heldBy": "The branch",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "engrossed-transit",
+      "name": "Engrossed, in transit",
+      "kind": "org.mapletestimony.ple.procedure#placeKindTransit",
+      "explanation": "Passed by one branch, on its way to the other.",
+      "heldBy": "Clerks",
+      "leavesBy": "The Clerks transmit it (JR 16)."
+    },
+    {
+      "id": "pending-concurrence",
+      "name": "Amendment pending concurrence",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "The second branch amended it; the first must concur or not.",
+      "heldBy": "First branch",
+      "leavesBy": "decision: concur, or non-concur and ask for a conference (HR 35, SR 36, JR 11)."
+    },
+    {
+      "id": "conference",
+      "name": "In conference",
+      "kind": "org.mapletestimony.ple.procedure#placeKindReconciliation",
+      "explanation": "The branches disagree; six conferees hold it until they report.",
+      "heldBy": "Committee of conference",
+      "leavesBy": "decision: a report, which may be a new bill with a new number."
+    },
+    {
+      "id": "conference-report-waiting",
+      "name": "Conference report, waiting",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCalendar",
+      "explanation": "Filed and public, but not yet open to a vote.",
+      "heldBy": "Clerk and both third-reading committees",
+      "leavesBy": "date: 24 hours, or the second calendar day if filed after 8 p.m. (JR 11B)."
+    },
+    {
+      "id": "conference-report-before-branch",
+      "name": "Conference report before a branch",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "Accept or reject, no amendment.",
+      "heldBy": "Each branch in turn",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "engrossing",
+      "name": "Engrossing",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFinishing",
+      "explanation": "Passed by both; the final copy is prepared.",
+      "heldBy": "Clerks and the Engrossing Division",
+      "leavesBy": "Done when the copy is ready (JR 17, JR 22A)."
+    },
+    {
+      "id": "enactment",
+      "name": "Enactment",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "The question on enactment, House first, then Senate.",
+      "heldBy": "Each branch in turn",
+      "leavesBy": "decision; the Senate Clerk lays it before the Governor (JR 20)."
+    },
+    {
+      "id": "before-governor",
+      "name": "Before the Governor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindExecutive",
+      "explanation": "Ten days to sign, veto, or return with an amendment.",
+      "heldBy": "Governor",
+      "leavesBy": "decision. date: ten days pass and it is law, unless adjournment prevents its return, when it is dead (Amendments Art. XC)."
+    },
+    {
+      "id": "returned-by-governor",
+      "name": "Returned by the Governor",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "Vetoed, or returned with a recommended amendment.",
+      "heldBy": "Branch of origin, then the other",
+      "leavesBy": "decision: two-thirds of each branch overrides; or amend and re-enact, then back to the Governor once."
+    },
+    {
+      "id": "study-order",
+      "name": "In a study order",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
+      "explanation": "The bill \"accompanies\" an order authorizing the committee to study it. The order is a separate document with a number.",
+      "heldBy": "Rules committees jointly, for the order",
+      "leavesBy": "In rule, a bill can be taken out of study (SR 12B 1/2). In practice, dissolution."
+    },
+    {
+      "id": "on-file",
+      "name": "On file",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
+      "explanation": "Placed on file; a member can ask for it back.",
+      "heldBy": "Clerk",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "law",
+      "name": "Law",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
+      "explanation": "Signed, or ten days ran, or the veto was overridden. Numbered as a chapter of the Acts of the year."
+    },
+    {
+      "id": "finally-rejected",
+      "name": "Finally rejected",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
+      "explanation": "An adverse report accepted by the branch (JR 4)."
+    },
+    {
+      "id": "dead-at-dissolution",
+      "name": "Dead at dissolution",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
+      "explanation": "Still pending when the General Court ended. The record says \"No further action taken\"."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "docketed",
+      "to": "late-file-gate",
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
+    },
+    {
+      "from": "docketed",
+      "to": "joint-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "late-file-gate",
+      "to": "joint-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "local-approval-gate",
+      "to": "joint-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "joint-committee",
+      "to": "health-care-financing",
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
+    },
+    {
+      "from": "joint-committee",
+      "to": "branch-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "health-care-financing",
+      "to": "branch-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "joint-committee",
+      "to": "study-order",
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
+    },
+    {
+      "from": "joint-committee",
+      "to": "finally-rejected",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "branch-committee",
+      "to": "second-reading",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "second-reading",
+      "to": "bills-third-reading",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "bills-third-reading",
+      "to": "third-reading",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "third-reading",
+      "to": "engrossed-transit",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "engrossed-transit",
+      "to": "branch-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
+    },
+    {
+      "from": "third-reading",
+      "to": "pending-concurrence",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "pending-concurrence",
+      "to": "conference",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "conference",
+      "to": "conference-report-waiting",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "conference-report-waiting",
+      "to": "conference-report-before-branch",
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
+    },
+    {
+      "from": "third-reading",
+      "to": "engrossing",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "pending-concurrence",
+      "to": "engrossing",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "conference-report-before-branch",
+      "to": "engrossing",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "engrossing",
+      "to": "enactment",
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
+    },
+    {
+      "from": "enactment",
+      "to": "before-governor",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-governor",
+      "to": "law",
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
+    },
+    {
+      "from": "before-governor",
+      "to": "returned-by-governor",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-governor",
+      "to": "dead-at-dissolution",
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
+    },
+    {
+      "from": "returned-by-governor",
+      "to": "law",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "returned-by-governor",
+      "to": "before-governor",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "study-order",
+      "to": "dead-at-dissolution",
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
+    }
+  ],
+  "clocks": [
+    {
+      "id": "filing-deadline",
+      "name": "Filing deadline",
+      "description": "5 p.m. on the third Friday in January of the first annual session.",
+      "rule": "JR 12"
+    },
+    {
+      "id": "reporting-deadline",
+      "name": "Committee reporting deadline",
+      "description": "Set since 2025 by rule of the branch where the matter was filed. In the 193rd, the first Wednesday of February in year two, when unreported bills got an adverse report.",
+      "rule": "JR 10, HR 27"
+    },
+    {
+      "id": "extensions",
+      "name": "Extensions",
+      "description": "Now by the branch of filing alone. In the 193rd, by both branches concurring.",
+      "rule": "JR 30"
+    },
+    {
+      "id": "hearing-notice",
+      "name": "Hearing notice",
+      "description": "10 days; 72 hours in the 193rd.",
+      "rule": "JR 1D"
+    },
+    {
+      "id": "formal-sessions-end",
+      "name": "Formal sessions end",
+      "description": "The third Wednesday of November in year one and July 31 in year two. After that, sessions are informal: no roll calls and no debate.",
+      "rule": "JR 12A"
+    },
+    {
+      "id": "carry-over",
+      "name": "Carry-over",
+      "description": "Everything pending at the end of year one continues in the same legislative status.",
+      "rule": "JR 12B"
+    },
+    {
+      "id": "dissolution",
+      "name": "Dissolution",
+      "description": "The day before the first Wednesday of January after year two. Everything unfinished dies.",
+      "rule": "Amendments Art. X"
+    },
+    {
+      "id": "governor-ten-days",
+      "name": "The Governor's ten days",
+      "description": "Ten days to sign, veto or return with an amendment.",
+      "rule": "Amendments Art. XC"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Laws/Rules/Joint"
+    },
+    {
+      "uri": "https://malegislature.gov/Laws/Rules/House"
+    },
+    {
+      "uri": "https://malegislature.gov/Laws/Rules/Senate"
+    },
+    {
+      "uri": "https://malegislature.gov/Laws/Constitution"
+    },
+    {
+      "uri": "http://web.archive.org/web/20240223132255/https://malegislature.gov/Laws/Rules/Joint"
+    }
+  ]
+}

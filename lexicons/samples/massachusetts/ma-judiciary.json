@@ -1,0 +1,7 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
+  "name": "Joint Committee on the Judiciary",
+  "kind": "org.mapletestimony.ple.body#kindJointCommittee",
+  "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-general-court"
+}

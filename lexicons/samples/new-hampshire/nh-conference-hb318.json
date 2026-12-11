@@ -1,0 +1,7 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/nh",
+  "name": "Committee of conference on HB 318",
+  "kind": "org.mapletestimony.ple.body#kindConferenceCommittee",
+  "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-general-court"
+}

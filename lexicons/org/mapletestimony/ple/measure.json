@@ -1,0 +1,370 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.measure",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A bill, order, item, motion or by-law as it moves through a procedure. A measure is not its number: it carries every identifier issued for it. Where it sits is derived from its events.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["sittingPeriod", "title", "identifiers", "events"],
+        "properties": {
+          "sittingPeriod": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The sitting period the measure was filed in. (org.mapletestimony.ple.sittingPeriod)"
+          },
+          "title": {
+            "type": "string",
+            "maxGraphemes": 2000,
+            "description": "The latest title. Titles change as a measure is amended."
+          },
+          "form": {
+            "type": "string",
+            "maxGraphemes": 100,
+            "description": "What the jurisdiction calls this kind of measure: Bill, Order, Agenda item, Member motion, Projet de loi."
+          },
+          "identifiers": {
+            "type": "array",
+            "minLength": 1,
+            "description": "Every number issued for the measure, in the order issued.",
+            "items": {
+              "type": "ref",
+              "ref": "#identifier"
+            }
+          },
+          "sponsors": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#sponsor"
+            }
+          },
+          "petition": {
+            "type": "string",
+            "maxGraphemes": 50000,
+            "description": "The petition text as filed, where the measure began as one. Measured across 7056 Massachusetts pinslips: p50 224, p99 531, maximum 28049 where a petition names every signatory. This field governs how large a measure record can get; 50000 keeps the worst case around a third of the PDS's 150 KiB request cap."
+          },
+          "relations": {
+            "type": "array",
+            "description": "Measures this one was made from or acts on. Kept on the later measure only: the earlier one never points forward.",
+            "items": {
+              "type": "ref",
+              "ref": "#relation"
+            }
+          },
+          "events": {
+            "type": "array",
+            "description": "What the record says happened, in order, in its own words.",
+            "items": {
+              "type": "ref",
+              "ref": "#event"
+            }
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "identifier": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue"
+        },
+        "issuer": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body that issued it. (org.mapletestimony.ple.body)"
+        },
+        "series": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "description": "Which numbering it belongs to, where the issuer keeps more than one: docket, bill, texte déposé, texte adopté, by-law, chapter, loi."
+        }
+      }
+    },
+    "sponsor": {
+      "type": "object",
+      "description": "A sponsor by name. A member id is often missing: Massachusetts gives none for public and special requests, private citizens and agencies who have no member record.",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxGraphemes": 256
+        },
+        "memberId": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#memberId"
+        },
+        "person": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The sponsor's person record, where there is one. (org.mapletestimony.ple.person)"
+        },
+        "role": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#rolePrimary",
+            "org.mapletestimony.ple.measure#roleCosponsor",
+            "org.mapletestimony.ple.measure#roleByRequest"
+          ]
+        }
+      }
+    },
+    "rolePrimary": {
+      "type": "token",
+      "description": "The member who filed the measure or leads it."
+    },
+    "roleCosponsor": {
+      "type": "token",
+      "description": "A member who joined the measure after the primary sponsor."
+    },
+    "roleByRequest": {
+      "type": "token",
+      "description": "A member who filed it for someone else without endorsing it, as Massachusetts files a citizen's petition \"By Request\"."
+    },
+    "relation": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#typeReportedInPartFrom",
+            "org.mapletestimony.ple.measure#typeAccompanies",
+            "org.mapletestimony.ple.measure#typeCorrects",
+            "org.mapletestimony.ple.measure#typeReplaces"
+          ]
+        },
+        "measure": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The other measure, where there is a record of it. (org.mapletestimony.ple.measure)"
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "The other measure's number, where there is no record of it."
+        }
+      }
+    },
+    "typeReportedInPartFrom": {
+      "type": "token",
+      "description": "This measure was reported out of part of the other, which stayed where it was."
+    },
+    "typeAccompanies": {
+      "type": "token",
+      "description": "The other measure accompanies this one, as bills accompany a study order."
+    },
+    "typeCorrects": {
+      "type": "token",
+      "description": "This measure amends the other's enacted text to fix errors."
+    },
+    "typeReplaces": {
+      "type": "token",
+      "description": "This measure carries the other's text on under a new number."
+    },
+    "event": {
+      "type": "object",
+      "required": ["date", "text"],
+      "properties": {
+        "date": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date",
+          "description": "When it happened, as best the record says."
+        },
+        "recordedDate": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date",
+          "description": "When the record entered it, where that differs."
+        },
+        "body": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body that acted. Absent where the record names none. (org.mapletestimony.ple.body)"
+        },
+        "identifier": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#identifierValue",
+          "description": "Which of the measure's identifiers the record files this under. Absent when the measure has only one."
+        },
+        "text": {
+          "type": "string",
+          "maxGraphemes": 3000,
+          "description": "The record's own words."
+        },
+        "cause": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#cause"
+        },
+        "inferred": {
+          "type": "boolean",
+          "description": "True when the record holds no entry for this and the event was inferred from a clock or a later entry. text then says what was inferred, not what the record said."
+        },
+        "places": {
+          "type": "array",
+          "description": "Where the measure is after this event. Absent: unchanged. Empty: in no place the procedure names. More than one: in several at once.",
+          "items": {
+            "type": "ref",
+            "ref": "#placement"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "description": "Decisions taken in this event. A decision is not a move: its outcome and the place it leads to are separate facts.",
+          "items": {
+            "type": "ref",
+            "ref": "#decision"
+          }
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": ["place"],
+      "properties": {
+        "place": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#localId",
+          "description": "The id of a place in the sitting period's procedure."
+        },
+        "holder": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The body holding the measure there, where the place's holder is a role. (org.mapletestimony.ple.body)"
+        },
+        "reading": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#readingFirst",
+            "org.mapletestimony.ple.measure#readingSecond",
+            "org.mapletestimony.ple.measure#readingNouvelleLecture",
+            "org.mapletestimony.ple.measure#readingLectureDefinitive"
+          ],
+          "description": "Where the procedure counts readings across chambers."
+        }
+      }
+    },
+    "readingFirst": {
+      "type": "token",
+      "description": "A chamber's first reading of the text."
+    },
+    "readingSecond": {
+      "type": "token",
+      "description": "A chamber's second reading, after the other chamber has changed the text."
+    },
+    "readingNouvelleLecture": {
+      "type": "token",
+      "description": "A further reading in each French chamber, after the joint committee (CMP) fails or its text is rejected."
+    },
+    "readingLectureDefinitive": {
+      "type": "token",
+      "description": "The Assemblée nationale's final reading, deciding alone after a nouvelle lecture."
+    },
+    "decision": {
+      "type": "object",
+      "required": ["outcome"],
+      "properties": {
+        "question": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "description": "What was decided, where the event holds more than one decision."
+        },
+        "outcome": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#outcomeAdopted",
+            "org.mapletestimony.ple.measure#outcomeRejected",
+            "org.mapletestimony.ple.measure#outcomePartial"
+          ]
+        },
+        "threshold": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#thresholdMajority",
+            "org.mapletestimony.ple.measure#thresholdTwoThirdsPresent",
+            "org.mapletestimony.ple.measure#thresholdTwoThirdsAll",
+            "org.mapletestimony.ple.measure#thresholdMoreThanOneThird",
+            "org.mapletestimony.ple.measure#thresholdAbsoluteMajorityAll"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "knownValues": [
+            "org.mapletestimony.ple.measure#methodVoice",
+            "org.mapletestimony.ple.measure#methodRollCall",
+            "org.mapletestimony.ple.measure#methodDivision",
+            "org.mapletestimony.ple.measure#methodConsent",
+            "org.mapletestimony.ple.measure#methodWithoutVote"
+          ]
+        },
+        "yeas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nays": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "outcomeAdopted": {
+      "type": "token",
+      "description": "The question was carried."
+    },
+    "outcomeRejected": {
+      "type": "token",
+      "description": "The question failed."
+    },
+    "outcomePartial": {
+      "type": "token",
+      "description": "Part was adopted or upheld and part was not, as when a court strikes some provisions of a law."
+    },
+    "thresholdMajority": {
+      "type": "token",
+      "description": "More yeas than nays among the members voting."
+    },
+    "thresholdTwoThirdsPresent": {
+      "type": "token",
+      "description": "Two-thirds of the members present, as Toronto needs to waive a motion's referral."
+    },
+    "thresholdTwoThirdsAll": {
+      "type": "token",
+      "description": "Two-thirds of all members, as an override of a veto needs."
+    },
+    "thresholdMoreThanOneThird": {
+      "type": "token",
+      "description": "More than one third of all members, as a Toronto Mayor's priority by-law needs."
+    },
+    "thresholdAbsoluteMajorityAll": {
+      "type": "token",
+      "description": "More than half of all members, whether they vote or not, as a motion de censure needs."
+    },
+    "methodVoice": {
+      "type": "token",
+      "description": "Members answer aloud together and the chair judges the result."
+    },
+    "methodRollCall": {
+      "type": "token",
+      "description": "Each member's vote is called and recorded by name."
+    },
+    "methodDivision": {
+      "type": "token",
+      "description": "Members are counted, standing or by a device, and the totals recorded."
+    },
+    "methodConsent": {
+      "type": "token",
+      "description": "Adopted without debate or a vote, with other items nobody objected to, as on a consent calendar."
+    },
+    "methodWithoutVote": {
+      "type": "token",
+      "description": "Adopted with no vote on the text, as under article 49.3."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$type": "org.mapletestimony.ple.person",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
+  "name": "Adam Gomez",
+  "memberId": "A_G0",
+  "roles": [
+    {
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "title": "Senator"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/api/GeneralCourts/193/LegislativeMembers/A_G0"
+    }
+  ]
+}

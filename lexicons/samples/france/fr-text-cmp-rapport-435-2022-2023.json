@@ -1,0 +1,16 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
+  "kind": "org.mapletestimony.ple.text#kindCommitteeReport",
+  "identifier": "n° 435 (2022-2023)",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-cmp-2023-plfrss",
+  "date": "2023-03-15",
+  "sources": [
+    {
+      "uri": "https://www.assemblee-nationale.fr/dyn/16/dossiers/plrfss_pour_2023"
+    },
+    {
+      "uri": "https://www.senat.fr/dossier-legislatif/pjl22-368.html"
+    }
+  ]
+}

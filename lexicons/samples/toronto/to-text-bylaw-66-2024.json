@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-bylaw-66-2024",
+  "kind": "org.mapletestimony.ple.text#kindEnacted",
+  "identifier": "66-2024",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+  "date": "2024-02-07",
+  "title": "To amend By-law 474-2023",
+  "uri": "https://www.toronto.ca/legdocs/bylaws/2024/law0066.pdf"
+}

@@ -1,0 +1,94 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/to-2022-2026",
+  "title": "A Clean Energy Future for Toronto",
+  "form": "Member motion",
+  "identifiers": [
+    {
+      "value": "2023.MM6.13",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-clerk",
+      "series": "item"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Councillor Paula Fletcher",
+      "role": "org.mapletestimony.ple.measure#rolePrimary"
+    },
+    {
+      "name": "Councillor Gord Perks",
+      "role": "org.mapletestimony.ple.measure#roleCosponsor"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-05-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Notice of this Motion has been given. This Motion is subject to referral to the Infrastructure and Environment Committee. A two-thirds vote is required to waive referral.",
+      "places": [
+        {
+          "place": "motion-awaiting-referral",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council"
+        }
+      ]
+    },
+    {
+      "date": "2023-05-11",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Motion to Waive Referral (Carried)",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "before-council",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "threshold": "org.mapletestimony.ple.measure#thresholdTwoThirdsPresent",
+          "yeas": 18,
+          "nays": 7
+        }
+      ]
+    },
+    {
+      "date": "2023-05-12",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Adoption of Part 1 of the motion only",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "yeas": 16,
+          "nays": 3
+        }
+      ]
+    },
+    {
+      "date": "2023-05-12",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Adoption of the balance of the motion",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "adopted-nothing-further"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "yeas": 19,
+          "nays": 1
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://secure.toronto.ca/council/agenda-item.do?item=2023.MM6.13"
+    },
+    {
+      "uri": "https://www.toronto.ca/legdocs/mmis/2023/mm/bgrd/backgroundfile-236260.pdf"
+    }
+  ]
+}

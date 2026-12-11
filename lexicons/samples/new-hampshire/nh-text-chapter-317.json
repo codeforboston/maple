@@ -1,0 +1,12 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/nh-2024-hb318",
+  "kind": "org.mapletestimony.ple.text#kindEnacted",
+  "identifier": "Chapter 317",
+  "date": "2024-08-01",
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr=431&sy=2024&txtsessionyear=2024&txtbillnumber=HB318"
+    }
+  ]
+}

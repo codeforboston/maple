@@ -1,0 +1,89 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.text",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A document a measure carried or produced: a text as filed, an amendment, a redraft, a committee report, an adopted or enacted text. A text is not the measure: one measure has many, often under different numbers.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["measure", "kind"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The measure this is a text of. (org.mapletestimony.ple.measure)"
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "org.mapletestimony.ple.text#kindAsFiled",
+              "org.mapletestimony.ple.text#kindAmendment",
+              "org.mapletestimony.ple.text#kindRedraft",
+              "org.mapletestimony.ple.text#kindCommitteeReport",
+              "org.mapletestimony.ple.text#kindStaffReport",
+              "org.mapletestimony.ple.text#kindAdopted",
+              "org.mapletestimony.ple.text#kindEnacted"
+            ]
+          },
+          "identifier": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#identifierValue",
+            "description": "The number printed on it."
+          },
+          "issuer": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body that issued it. (org.mapletestimony.ple.body)"
+          },
+          "date": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#date"
+          },
+          "title": {
+            "type": "string",
+            "maxGraphemes": 2000
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the document itself is published."
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "kindAsFiled": {
+      "type": "token",
+      "description": "The text as introduced."
+    },
+    "kindAmendment": {
+      "type": "token",
+      "description": "A proposed change to another text."
+    },
+    "kindRedraft": {
+      "type": "token",
+      "description": "A new draft that replaces the text before it."
+    },
+    "kindCommitteeReport": {
+      "type": "token",
+      "description": "A committee's report on the measure."
+    },
+    "kindStaffReport": {
+      "type": "token",
+      "description": "An official's report to a committee or council."
+    },
+    "kindAdopted": {
+      "type": "token",
+      "description": "A text a chamber or council adopted, not yet law."
+    },
+    "kindEnacted": {
+      "type": "token",
+      "description": "The text with effect, as a law, chapter or by-law."
+    }
+  }
+}

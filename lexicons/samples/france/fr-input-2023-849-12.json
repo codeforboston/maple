@@ -1,0 +1,68 @@
+{
+  "$type": "org.mapletestimony.ple.submission",
+  "receivedBy": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-conseil-constitutionnel",
+  "form": "org.mapletestimony.ple.submission#formWritten",
+  "date": "2023-03-27",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2023-270",
+  "place": "conseil-constitutionnel",
+  "submitters": [
+    {
+      "name": "CFDT",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "CGT",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "FO",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "CFE-CGC",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "CFTC",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "UNSA",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "Solidaires",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "FSU",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "UNEF",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "FAGE",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "La Voie lycéenne",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "FIDL",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    },
+    {
+      "name": "MNL",
+      "kind": "org.mapletestimony.ple.submission#kindOrganisation"
+    }
+  ],
+  "published": true,
+  "sources": [
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/sites/default/files/as/root/bank_mm/decisions/2023849dc/2023849dc_contributions.pdf"
+    }
+  ]
+}

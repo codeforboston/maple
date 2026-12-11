@@ -1,0 +1,17 @@
+{
+  "$type": "org.mapletestimony.ple.person",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/ma",
+  "name": "Maura T. Healey",
+  "memberId": "GOV7",
+  "roles": [
+    {
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-governor",
+      "title": "Governor"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/api/GeneralCourts/193/Documents/H4090"
+    }
+  ]
+}

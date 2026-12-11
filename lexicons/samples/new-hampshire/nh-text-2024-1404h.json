@@ -1,0 +1,13 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/nh-2024-hb318",
+  "kind": "org.mapletestimony.ple.text#kindAmendment",
+  "identifier": "2024-1404h",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house-finance",
+  "date": "2024-04-03",
+  "sources": [
+    {
+      "uri": "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr=431&sy=2024&txtsessionyear=2024&txtbillnumber=HB318"
+    }
+  ]
+}

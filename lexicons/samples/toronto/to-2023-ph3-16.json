@@ -1,0 +1,234 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/to-2022-2026",
+  "title": "Expanding Housing Options in Neighbourhoods: Multiplex Study - Final Report",
+  "form": "Agenda item",
+  "identifiers": [
+    {
+      "value": "2023.PH3.16",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-clerk",
+      "series": "item"
+    },
+    {
+      "value": "Bill 436",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "series": "bill"
+    },
+    {
+      "value": "Bill 437",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "series": "bill"
+    },
+    {
+      "value": "473-2023",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "series": "by-law"
+    },
+    {
+      "value": "474-2023",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "series": "by-law"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-04-03",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-clerk",
+      "text": "NOTICE OF PUBLIC MEETING To be held by the Planning and Housing Committee (Under the Planning Act)",
+      "places": [
+        {
+          "place": "with-staff",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-13",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning",
+      "text": "(April 13, 2023) Report from Chief Planner and Executive Director, City Planning",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "committee-agenda",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "text": "That the length of public presentations be limited to 3 minutes.",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "text": "held a statutory public meeting on April 27, 2023, and notice was given in accordance with the Planning Act."
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "text": "Motion to Amend Item (Additional)",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "text": "Motion to Amend Item (Additional)",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "text": "Motion to Amend Item (Additional)",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-04-27",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-phc",
+      "identifier": "2023.PH3.16",
+      "text": "Motion to Adopt Item as Amended (Carried)",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "recommended",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-clerk"
+        },
+        {
+          "place": "with-staff",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-05-08",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-city-planning",
+      "text": "Supplementary Report"
+    },
+    {
+      "date": "2023-05-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "The Deputy Mayor has designated Item PH3.16 ... as the Second Key Matter",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "before-council",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council"
+        }
+      ]
+    },
+    {
+      "date": "2023-05-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Motion to Refer Item",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeRejected",
+          "threshold": "org.mapletestimony.ple.measure#thresholdMajority",
+          "yeas": 8,
+          "nays": 16
+        }
+      ]
+    },
+    {
+      "date": "2023-05-10",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "Motion to Adopt Item as Amended (Carried)",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "awaiting-bill",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-solicitor"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted",
+          "yeas": 18,
+          "nays": 7
+        }
+      ]
+    },
+    {
+      "date": "2023-05-12",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "That leave be granted to introduce Bills 357 to 358, 360 to 381 and 383 to 444",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "bill-before-council",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-05-12",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+      "text": "declared as By-laws and passed subject to Section 226.9",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "mayors-window",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-mayor"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-05-15",
+      "text": "Enacted and passed on May 15, 2023.",
+      "places": [
+        {
+          "place": "enacted-bylaw"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://secure.toronto.ca/council/agenda-item.do?item=2023.PH3.16"
+    },
+    {
+      "uri": "https://secure.toronto.ca/council/report.do?meeting=2023.CC6&type=minutes"
+    },
+    {
+      "uri": "https://www.toronto.ca/legdocs/mmis/2023/ph/bgrd/backgroundfile-235906.pdf"
+    },
+    {
+      "uri": "https://www.toronto.ca/legdocs/bylaws/2023/law0473.pdf"
+    },
+    {
+      "uri": "https://www.toronto.ca/legdocs/bylaws/2023/law0474.pdf"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/nh",
+  "name": "Criminal Justice and Public Safety",
+  "kind": "org.mapletestimony.ple.body#kindCommittee",
+  "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/nh-house"
+}

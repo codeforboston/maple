@@ -1,0 +1,324 @@
+{
+  "$type": "org.mapletestimony.ple.procedure",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/to",
+  "name": "Toronto City Council, Municipal Code Chapter 27 and the City of Toronto Act, 2006",
+  "description": "Read on 2026-12-10, from Chapter 27 as consolidated 25 June 2026. The traced items are from 2023.",
+  "places": [
+    {
+      "id": "with-staff",
+      "name": "With staff",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDrafting",
+      "explanation": "A City official is writing a report. Also where an item goes when referred to staff.",
+      "heldBy": "A City official",
+      "leavesBy": "The report reaches the Clerk by a committee's agenda deadline (Ch27 § 27-17.1)."
+    },
+    {
+      "id": "committee-agenda",
+      "name": "On a committee agenda",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCommittee",
+      "explanation": "Published for a committee meeting; open to written comments and requests to speak.",
+      "heldBy": "The committee",
+      "leavesBy": "decision: adopt, amend, defer, refer, receive, forward without recommendation, note and file. A tie or no decision is still reported to Council (§ 27-17.10)."
+    },
+    {
+      "id": "decided-at-committee",
+      "name": "Decided at committee, final",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
+      "explanation": "On a delegated matter the community council's decision is the City's.",
+      "heldBy": "Community council"
+    },
+    {
+      "id": "recommended",
+      "name": "Recommended to Council",
+      "kind": "org.mapletestimony.ple.procedure#placeKindCalendar",
+      "explanation": "The committee's recommendations wait for the next Council meeting whose deadline they meet.",
+      "heldBy": "City Clerk",
+      "leavesBy": "date: the Council agenda deadline (§ 27-7.4)."
+    },
+    {
+      "id": "motion-awaiting-referral",
+      "name": "Member motion awaiting referral",
+      "kind": "org.mapletestimony.ple.procedure#placeKindGate",
+      "explanation": "A member's motion is on the Council agenda with a committee named beside it.",
+      "heldBy": "City Council",
+      "leavesBy": "rule: referred to the named committee. decision: two-thirds of members present waive referral (§ 27-8.3)."
+    },
+    {
+      "id": "before-council",
+      "name": "Before City Council",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "On the meeting's order paper. Items no member holds are adopted together without debate.",
+      "heldBy": "City Council",
+      "leavesBy": "decision: adopted on consent, or held and then adopted, amended, referred, deferred or received."
+    },
+    {
+      "id": "deferred",
+      "name": "Deferred",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
+      "explanation": "Postponed to a date, an event or indefinitely.",
+      "heldBy": "The body that deferred it",
+      "leavesBy": "date or decision (§ 27-9.10)."
+    },
+    {
+      "id": "referred",
+      "name": "Referred",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
+      "explanation": "Sent to a committee, an official or the Mayor to report back, in three months unless stated.",
+      "heldBy": "Whoever it was referred to",
+      "leavesBy": "decision: a report back (§ 27-9.11)."
+    },
+    {
+      "id": "noted-filed",
+      "name": "Noted and filed",
+      "kind": "org.mapletestimony.ple.procedure#placeKindParked",
+      "explanation": "The committee is not ready to recommend and tells Council so.",
+      "heldBy": "The committee",
+      "leavesBy": "decision."
+    },
+    {
+      "id": "received",
+      "name": "Received",
+      "kind": "org.mapletestimony.ple.procedure#placeKindDead",
+      "explanation": "No action; filed in the Clerk's records.",
+      "heldBy": "City Clerk",
+      "leavesBy": "Reopening needs two-thirds (§ 27-8.6)."
+    },
+    {
+      "id": "awaiting-bill",
+      "name": "Adopted, awaiting bill",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFinishing",
+      "explanation": "Council has decided; the City Solicitor must draft the by-law. This can take minutes or years.",
+      "heldBy": "City Solicitor",
+      "leavesBy": "The Solicitor prepares a bill for a meeting (§ 27-15.1). No clock."
+    },
+    {
+      "id": "bill-before-council",
+      "name": "Bill before Council",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "A numbered draft by-law, introduced and passed with many others in one motion at the end of the meeting.",
+      "heldBy": "City Council",
+      "leavesBy": "decision (§ 27-15.4)."
+    },
+    {
+      "id": "mayors-window",
+      "name": "Voted, in the Mayor's window",
+      "kind": "org.mapletestimony.ple.procedure#placeKindExecutive",
+      "explanation": "Council voted for the by-law, but it is \"deemed not to have been passed\" until the Mayor approves in writing or the window closes.",
+      "heldBy": "The Mayor",
+      "leavesBy": "decision: written approval, or a veto. date: two days after the vote, or fourteen if the Mayor gave notice (COTA s. 226.9)."
+    },
+    {
+      "id": "vetoed",
+      "name": "Vetoed",
+      "kind": "org.mapletestimony.ple.procedure#placeKindFloor",
+      "explanation": "The Mayor has vetoed with reasons.",
+      "heldBy": "City Council",
+      "leavesBy": "decision: two-thirds of all members override within 21 days. date: otherwise dead."
+    },
+    {
+      "id": "enacted-bylaw",
+      "name": "Enacted by-law",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
+      "explanation": "Signed, sealed and numbered like 474-2023. In force that day unless it says otherwise (Ch27 § 27-15.9).",
+      "heldBy": "City Clerk"
+    },
+    {
+      "id": "appeal",
+      "name": "Appeal period, or under appeal",
+      "kind": "org.mapletestimony.ple.procedure#placeKindReview",
+      "explanation": "A zoning by-law can be appealed for 20 days after notice of its passing; under appeal it is not in force.",
+      "heldBy": "Ontario Land Tribunal",
+      "leavesBy": "date: no appeal, and it is in force from the day passed. decision of the Tribunal (PA s. 34)."
+    },
+    {
+      "id": "adopted-nothing-further",
+      "name": "Adopted, nothing further",
+      "kind": "org.mapletestimony.ple.procedure#placeKindEnacted",
+      "explanation": "Council's decision needed no by-law."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "with-staff",
+      "to": "committee-agenda",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "committee-agenda",
+      "to": "decided-at-committee",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "committee-agenda",
+      "to": "recommended",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "committee-agenda",
+      "to": "deferred",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "committee-agenda",
+      "to": "referred",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "committee-agenda",
+      "to": "noted-filed",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "deferred",
+      "to": "committee-agenda",
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDate",
+        "org.mapletestimony.ple.defs#causeDecision"
+      ]
+    },
+    {
+      "from": "referred",
+      "to": "committee-agenda",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "noted-filed",
+      "to": "committee-agenda",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "motion-awaiting-referral",
+      "to": "committee-agenda",
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
+    },
+    {
+      "from": "motion-awaiting-referral",
+      "to": "before-council",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "recommended",
+      "to": "before-council",
+      "causes": ["org.mapletestimony.ple.defs#causeDate"]
+    },
+    {
+      "from": "before-council",
+      "to": "deferred",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-council",
+      "to": "referred",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-council",
+      "to": "received",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-council",
+      "to": "adopted-nothing-further",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "before-council",
+      "to": "awaiting-bill",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "awaiting-bill",
+      "to": "bill-before-council",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "bill-before-council",
+      "to": "mayors-window",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "mayors-window",
+      "to": "enacted-bylaw",
+      "causes": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeDate"
+      ]
+    },
+    {
+      "from": "mayors-window",
+      "to": "vetoed",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "vetoed",
+      "to": "enacted-bylaw",
+      "causes": ["org.mapletestimony.ple.defs#causeDecision"]
+    },
+    {
+      "from": "enacted-bylaw",
+      "to": "appeal",
+      "causes": ["org.mapletestimony.ple.defs#causeRule"]
+    }
+  ],
+  "clocks": [
+    {
+      "id": "register-to-speak",
+      "name": "Register to speak",
+      "description": "By noon of the business day before the committee meets.",
+      "rule": "Ch27 § 27-4.5"
+    },
+    {
+      "id": "notice-of-motion",
+      "name": "Notice of motion",
+      "description": "By 4:30 p.m. on the agenda deadline day; motion without notice by noon the business day before Council.",
+      "rule": "Ch27 § 27-8.3, § 27-8.4"
+    },
+    {
+      "id": "hold-list",
+      "name": "Hold list",
+      "description": "By 4:30 p.m. on the last business day before Council.",
+      "rule": "Ch27 § 27-7.6"
+    },
+    {
+      "id": "report-back",
+      "name": "Report back",
+      "description": "Three months on a referral if nothing else is said.",
+      "rule": "Ch27 § 27-9.11"
+    },
+    {
+      "id": "reopening",
+      "name": "Reopening a decision",
+      "description": "Barred for 12 months without two-thirds; an election lifts the bar.",
+      "rule": "Ch27 § 27-8.6"
+    },
+    {
+      "id": "mayors-window",
+      "name": "The Mayor's window",
+      "description": "Two days, or fourteen with notice; override within 21 days.",
+      "rule": "COTA s. 226.9"
+    },
+    {
+      "id": "zoning",
+      "name": "Zoning",
+      "description": "Public meeting no earlier than 20 days after notice; appeal within 20 days of notice of passing.",
+      "rule": "PA s. 34"
+    },
+    {
+      "id": "end-of-term",
+      "name": "End of term",
+      "description": "Outstanding report requests do not carry forward. No rule was found that deferred or referred items lapse.",
+      "rule": "Ch27 § 27-17.11"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://www.toronto.ca/legdocs/municode/1184_027.pdf"
+    },
+    {
+      "uri": "https://www.ontario.ca/laws/statute/06c11"
+    },
+    {
+      "uri": "https://www.ontario.ca/laws/statute/90p13"
+    }
+  ]
+}

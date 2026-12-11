@@ -1,0 +1,71 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.defs",
+  "description": "Shared definitions for the ple lexicons: the legislative process as a clerk would recognise it.",
+  "defs": {
+    "source": {
+      "type": "object",
+      "description": "A primary source the record was read from.",
+      "required": ["uri"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "maxGraphemes": 300
+        }
+      }
+    },
+    "date": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "A calendar date as YYYY-MM-DD, optionally followed by a time. Not format=datetime: legislative records give days, rarely times, and never time zones."
+    },
+    "cause": {
+      "type": "string",
+      "enum": [
+        "org.mapletestimony.ple.defs#causeDecision",
+        "org.mapletestimony.ple.defs#causeRule",
+        "org.mapletestimony.ple.defs#causeDate"
+      ],
+      "description": "Why a measure leaves a place."
+    },
+    "causeDecision": {
+      "type": "token",
+      "description": "A body or office holder decides."
+    },
+    "causeRule": {
+      "type": "token",
+      "description": "An earlier decision sends it on automatically."
+    },
+    "causeDate": {
+      "type": "token",
+      "description": "A deadline passes and nobody decides anything."
+    },
+    "sources": {
+      "type": "array",
+      "description": "The primary sources a record was read from.",
+      "items": {
+        "type": "ref",
+        "ref": "#source"
+      }
+    },
+    "localId": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "An id unique within one procedure record: a place or a clock."
+    },
+    "identifierValue": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "A measure's number as printed: H4885, HB 318, 2023.PH3.16, 474-2023, 2023-270."
+    },
+    "memberId": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "A legislature's own id for a member or office holder, where it issues one."
+    }
+  }
+}

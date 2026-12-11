@@ -1,0 +1,152 @@
+{
+  "$type": "org.mapletestimony.ple.meeting",
+  "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-judiciary",
+  "dates": ["2023-12-19"],
+  "kind": "org.mapletestimony.ple.meeting#kindHearing",
+  "status": "org.mapletestimony.ple.meeting#statusHeld",
+  "description": "Motor Vehicles, Criminal Records & Miscellaneous",
+  "location": "A-2, 24 Beacon Street, Boston",
+  "agenda": [
+    {
+      "identifier": "H1413"
+    },
+    {
+      "identifier": "H1416"
+    },
+    {
+      "identifier": "H1423"
+    },
+    {
+      "identifier": "H1444"
+    },
+    {
+      "identifier": "H1451"
+    },
+    {
+      "identifier": "H1479"
+    },
+    {
+      "identifier": "H1486"
+    },
+    {
+      "identifier": "H1493"
+    },
+    {
+      "identifier": "H1503"
+    },
+    {
+      "identifier": "H1507"
+    },
+    {
+      "identifier": "H1508"
+    },
+    {
+      "identifier": "H1574"
+    },
+    {
+      "identifier": "H1583"
+    },
+    {
+      "identifier": "H1598"
+    },
+    {
+      "identifier": "H1609"
+    },
+    {
+      "identifier": "H1622"
+    },
+    {
+      "identifier": "H1637"
+    },
+    {
+      "identifier": "H1663"
+    },
+    {
+      "identifier": "H1666"
+    },
+    {
+      "identifier": "H1667"
+    },
+    {
+      "identifier": "H1701"
+    },
+    {
+      "identifier": "H1719"
+    },
+    {
+      "identifier": "H1720"
+    },
+    {
+      "identifier": "H1733"
+    },
+    {
+      "identifier": "H1735"
+    },
+    {
+      "identifier": "H1787"
+    },
+    {
+      "identifier": "H1790"
+    },
+    {
+      "identifier": "H1803"
+    },
+    {
+      "identifier": "H1819"
+    },
+    {
+      "identifier": "H4045"
+    },
+    {
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-s1000",
+      "identifier": "S1000"
+    },
+    {
+      "identifier": "S1002"
+    },
+    {
+      "identifier": "S1014"
+    },
+    {
+      "identifier": "S1023"
+    },
+    {
+      "identifier": "S1066"
+    },
+    {
+      "identifier": "S1080"
+    },
+    {
+      "identifier": "S1119"
+    },
+    {
+      "identifier": "S2294"
+    },
+    {
+      "identifier": "S2450"
+    },
+    {
+      "identifier": "S936"
+    },
+    {
+      "identifier": "S979"
+    },
+    {
+      "identifier": "S988"
+    },
+    {
+      "identifier": "S998"
+    },
+    {
+      "identifier": "S313"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/api/Hearings/4809"
+    },
+    {
+      "uri": "https://malegislature.gov/Events/Hearings/Detail/4809"
+    }
+  ]
+}

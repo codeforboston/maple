@@ -18,6 +18,7 @@ import {
   NavbarLinkAiTools,
   NavbarLinkEffective,
   NavbarLinkHearings,
+  NavbarLinkLexicons,
   NavbarLinkLobbying,
   NavbarLinkProcess,
   NavbarLinkWhyUse,
@@ -123,6 +124,9 @@ const MobileNav: React.FC<{
         <NavbarLinkTestimony handleClick={closeNav} />
         {flags().lobbyingTable ? (
           <NavbarLinkLobbying handleClick={closeNav} />
+        ) : null}
+        {flags().pleLexicons ? (
+          <NavbarLinkLexicons handleClick={closeNav} />
         ) : null}
         {authenticated ? <NavbarLinkNewsfeed handleClick={closeNav} /> : <></>}
         <NavDropdown className={"navLink-primary"} title={t("learn")}>
@@ -256,8 +260,8 @@ const DesktopNav: React.FC<{
   const { t } = useTranslation(["common", "auth"])
 
   // How much of the bar folds into the Browse More menu, by how much room its
-  // links have: 0, none (every link on the bar); 1, Conference Committees and
-  // Lobbying; 2, Hearings and Testimony as well. Bills always stays out. The
+  // links have: 0, none (every link on the bar); 1, Conference Committees,
+  // Lobbying and PLE Lexicons; 2, Hearings and Testimony as well. Bills always stays out. The
   // bar is measured at each step, before paint and whenever it or its links
   // change size; when its links overflow, the window width they need at that
   // step is kept, and below it the next step is taken. The links do not shrink
@@ -335,7 +339,8 @@ const DesktopNav: React.FC<{
         <div className={`desktop-navbar-items align-items-center d-flex gap-2`}>
           {/* Bills, then the rest on the bar while there's room for them, in
               the bar's order (Conference Committees next to Bills):
-              Conference Committees and Lobbying go into Browse More first,
+              Conference Committees, Lobbying and PLE Lexicons go into Browse
+              More first,
               then Hearings and Testimony (folded, above). */}
           <div className={`align-self-center`}>
             <NavbarLinkBills />
@@ -372,9 +377,18 @@ const DesktopNav: React.FC<{
             </div>
           ) : null}
 
+          {folded < 1 && flags().pleLexicons ? (
+            <div className={`align-self-center`}>
+              <NavbarLinkLexicons />
+            </div>
+          ) : null}
+
           {/* Only with something in it. */}
           {folded === 2 ||
-          (folded === 1 && (flags().conferences || flags().lobbyingTable)) ? (
+          (folded === 1 &&
+            (flags().conferences ||
+              flags().lobbyingTable ||
+              flags().pleLexicons)) ? (
             <div className={`align-self-center`}>
               <Dropdown>
                 <Dropdown.Toggle
@@ -394,6 +408,7 @@ const DesktopNav: React.FC<{
                   {flags().lobbyingTable ? (
                     <NavbarLinkLobbying dropdown />
                   ) : null}
+                  {flags().pleLexicons ? <NavbarLinkLexicons dropdown /> : null}
                 </Dropdown.Menu>
               </Dropdown>
             </div>

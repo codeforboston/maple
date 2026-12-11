@@ -1,0 +1,94 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "Order relative to authorizing the joint committee on the Judiciary to make an investigation and study of certain current Senate documents relative to judicial matters.",
+  "form": "Order",
+  "identifiers": [
+    {
+      "value": "S2851",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "series": "bill"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Joint Committee on the Judiciary",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
+      "memberId": "J19"
+    }
+  ],
+  "relations": [
+    {
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
+      "identifier": "S936"
+    },
+    {
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
+      "identifier": "S980"
+    },
+    {
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-s1000"
+    },
+    {
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
+      "identifier": "S1069"
+    },
+    {
+      "type": "org.mapletestimony.ple.measure#typeAccompanies",
+      "identifier": "S1108"
+    }
+  ],
+  "events": [
+    {
+      "date": "2024-07-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Reported from the committee on The Judiciary"
+    },
+    {
+      "date": "2024-07-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Accompanied by S936, S980, S1000, S1069 and S1108"
+    },
+    {
+      "date": "2024-07-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Order reported favorably by committee and referred to the committee on Rules of the two branches, acting concurrently",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "study-order",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-rules-concurrent"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Discharged to the committee on Senate Rules",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "branch-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate-rules"
+        }
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "No further action taken",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
+      "places": [
+        {
+          "place": "dead-at-dissolution"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/S2851"
+    }
+  ]
+}

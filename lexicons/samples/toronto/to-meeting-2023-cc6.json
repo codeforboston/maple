@@ -1,0 +1,23 @@
+{
+  "$type": "org.mapletestimony.ple.meeting",
+  "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/to-council",
+  "dates": ["2023-05-10", "2023-05-11", "2023-05-12"],
+  "kind": "org.mapletestimony.ple.meeting#kindSitting",
+  "status": "org.mapletestimony.ple.meeting#statusHeld",
+  "name": "City Council, meeting 6",
+  "agenda": [
+    {
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-ph3-16",
+      "identifier": "2023.PH3.16"
+    },
+    {
+      "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/to-2023-mm6-13",
+      "identifier": "2023.MM6.13"
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://secure.toronto.ca/council/report.do?meeting=2023.CC6&type=minutes"
+    }
+  ]
+}

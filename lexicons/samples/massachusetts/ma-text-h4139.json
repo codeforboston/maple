@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/ma-193-h4885",
+  "kind": "org.mapletestimony.ple.text#kindAdopted",
+  "identifier": "H4139",
+  "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+  "date": "2023-10-18",
+  "title": "An Act modernizing firearm laws",
+  "uri": "https://malegislature.gov/Bills/193/H4139"
+}

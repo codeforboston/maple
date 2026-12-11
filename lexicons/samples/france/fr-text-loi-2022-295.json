@@ -1,0 +1,15 @@
+{
+  "$type": "org.mapletestimony.ple.text",
+  "measure": "at://did:web:samples.invalid/org.mapletestimony.ple.measure/fr-loi-2022-295",
+  "kind": "org.mapletestimony.ple.text#kindEnacted",
+  "identifier": "n° 2022-295",
+  "date": "2022-03-02",
+  "sources": [
+    {
+      "uri": "https://www.senat.fr/dossier-legislatif/ppl20-023.html"
+    },
+    {
+      "uri": "https://www.assemblee-nationale.fr/dyn/15/dossiers/renforcement_du_droit_a_lavortement"
+    }
+  ]
+}

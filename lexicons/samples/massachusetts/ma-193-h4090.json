@@ -1,0 +1,61 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "An Act making appropriations for the fiscal year 2023 for supplementing certain existing appropriations and for certain other activities and projects",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "H4090",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "series": "bill"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Maura T. Healey",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
+      "memberId": "GOV7",
+      "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-healey"
+    }
+  ],
+  "events": [
+    {
+      "date": "2023-09-14",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "Read; and referred to the committee on House Ways and Means",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "branch-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house-ways-means"
+        }
+      ]
+    },
+    {
+      "date": "2023-10-18",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "Reported, in part, by H4135"
+    },
+    {
+      "date": "2023-11-08",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "Reported, in part, by H4167"
+    },
+    {
+      "date": "2024-12-31",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "No further action taken",
+      "cause": "org.mapletestimony.ple.defs#causeDate",
+      "places": [
+        {
+          "place": "dead-at-dissolution"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/H4090"
+    }
+  ]
+}

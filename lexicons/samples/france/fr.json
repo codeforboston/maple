@@ -1,0 +1,10 @@
+{
+  "$type": "org.mapletestimony.ple.jurisdiction",
+  "name": "République française",
+  "level": "org.mapletestimony.ple.jurisdiction#levelNational",
+  "sources": [
+    {
+      "uri": "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "$type": "org.mapletestimony.ple.measure",
+  "sittingPeriod": "at://did:web:samples.invalid/org.mapletestimony.ple.sittingPeriod/ma-193",
+  "title": "An Act clarifying the child advocate’s authority to access juvenile records",
+  "form": "Bill",
+  "identifiers": [
+    {
+      "value": "S1000",
+      "issuer": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "series": "bill"
+    }
+  ],
+  "sponsors": [
+    {
+      "name": "Adam Gomez",
+      "role": "org.mapletestimony.ple.measure#rolePrimary",
+      "memberId": "A_G0",
+      "person": "at://did:web:samples.invalid/org.mapletestimony.ple.person/ma-person-gomez"
+    }
+  ],
+  "petition": "By Mr. Gomez, a petition (accompanied by bill, Senate, No. 1000) of Adam Gomez for legislation to clarify the child advocate’s authority to access juvenile records.  The Judiciary.",
+  "events": [
+    {
+      "date": "2023-02-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Referred to the committee on The Judiciary"
+    },
+    {
+      "date": "2023-02-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "House concurred",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "joint-committee",
+          "holder": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-judiciary"
+        }
+      ],
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2023-12-12",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-judiciary",
+      "text": "Hearing scheduled for 12/19/2023 from 01:00 PM-05:00 PM in A-2"
+    },
+    {
+      "date": "2024-03-28",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Reporting date extended to Tuesday April 30, 2024, pending concurrence"
+    },
+    {
+      "date": "2024-04-16",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "House concurred",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-05-20",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Reporting date extended to Sunday June 30, 2024, pending concurrence"
+    },
+    {
+      "date": "2024-05-22",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-house",
+      "text": "House concurred",
+      "decisions": [
+        {
+          "outcome": "org.mapletestimony.ple.measure#outcomeAdopted"
+        }
+      ]
+    },
+    {
+      "date": "2024-07-01",
+      "body": "at://did:web:samples.invalid/org.mapletestimony.ple.body/ma-senate",
+      "text": "Accompanied a study order, see S2851",
+      "cause": "org.mapletestimony.ple.defs#causeDecision",
+      "places": [
+        {
+          "place": "study-order"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://malegislature.gov/Bills/193/S1000"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$type": "org.mapletestimony.ple.body",
+  "jurisdiction": "at://did:web:samples.invalid/org.mapletestimony.ple.jurisdiction/fr",
+  "name": "Commission mixte paritaire, projet de loi de financement rectificative de la sécurité sociale pour 2023",
+  "kind": "org.mapletestimony.ple.body#kindConferenceCommittee",
+  "parent": "at://did:web:samples.invalid/org.mapletestimony.ple.body/fr-parlement"
+}

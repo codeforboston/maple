@@ -1,0 +1,108 @@
+{
+  "lexicon": 1,
+  "id": "org.mapletestimony.ple.body",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A body or office that can hold a measure or act on one: a chamber, a committee, an executive, a clerk, a court. An office is distinct from whoever holds it.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["jurisdiction", "name", "kind"],
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The jurisdiction the body belongs to. (org.mapletestimony.ple.jurisdiction)"
+          },
+          "name": {
+            "type": "string",
+            "maxGraphemes": 300,
+            "description": "The current name, in the jurisdiction's own language."
+          },
+          "formerNames": {
+            "type": "array",
+            "description": "Earlier names, each with the date it stopped being used where known. Committees are renamed mid-record.",
+            "items": {
+              "type": "ref",
+              "ref": "#formerName"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "org.mapletestimony.ple.body#kindLegislature",
+              "org.mapletestimony.ple.body#kindChamber",
+              "org.mapletestimony.ple.body#kindCommittee",
+              "org.mapletestimony.ple.body#kindJointCommittee",
+              "org.mapletestimony.ple.body#kindConferenceCommittee",
+              "org.mapletestimony.ple.body#kindExecutive",
+              "org.mapletestimony.ple.body#kindOffice",
+              "org.mapletestimony.ple.body#kindAdvisor",
+              "org.mapletestimony.ple.body#kindReviewer"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The body this one belongs to, such as a committee's chamber. (org.mapletestimony.ple.body)"
+          },
+          "sources": {
+            "type": "ref",
+            "ref": "org.mapletestimony.ple.defs#sources"
+          }
+        }
+      }
+    },
+    "kindLegislature": {
+      "type": "token",
+      "description": "The whole lawmaking body, or a unicameral council."
+    },
+    "kindChamber": {
+      "type": "token",
+      "description": "One house of a legislature that has two."
+    },
+    "kindCommittee": {
+      "type": "token",
+      "description": "A smaller body of members that examines measures and reports on them."
+    },
+    "kindJointCommittee": {
+      "type": "token",
+      "description": "Members of two chambers."
+    },
+    "kindConferenceCommittee": {
+      "type": "token",
+      "description": "Drawn from two chambers to agree one text."
+    },
+    "kindExecutive": {
+      "type": "token",
+      "description": "The head of government whose assent, or veto, completes a measure: a governor, a mayor, a president."
+    },
+    "kindOffice": {
+      "type": "token",
+      "description": "A clerk, solicitor or official."
+    },
+    "kindAdvisor": {
+      "type": "token",
+      "description": "Gives a required opinion."
+    },
+    "kindReviewer": {
+      "type": "token",
+      "description": "Outside the legislature, can stop or strike a measure."
+    },
+    "formerName": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxGraphemes": 300
+        },
+        "until": {
+          "type": "ref",
+          "ref": "org.mapletestimony.ple.defs#date"
+        }
+      }
+    }
+  }
+}
