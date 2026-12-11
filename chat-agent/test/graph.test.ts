@@ -238,9 +238,30 @@ describe("helpers", () => {
         tool_call_id: "c",
         name: "search_bills",
         content: "The search failed."
+      }),
+      new ToolMessage({
+        tool_call_id: "d",
+        name: "get_bill",
+        content: JSON.stringify({
+          bills: [
+            { court: 194, id: "S333" },
+            { court: 194, id: "S2581" }
+          ],
+          currentVersion: "S2581"
+        })
+      }),
+      new ToolMessage({
+        tool_call_id: "e",
+        name: "get_bill_lobbying",
+        content: JSON.stringify({ billId: "H4746", filings: 3 })
       })
     ]
-    expect(billKeys(msgs)).toEqual(["192/H1", "192/S2"])
+    expect(billKeys(msgs)).toEqual([
+      "192/H1",
+      "192/S2",
+      "194/S333",
+      "194/S2581"
+    ])
   })
 
   test("limit message with nothing found still reads as a sentence", () => {

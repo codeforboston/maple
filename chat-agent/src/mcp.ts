@@ -1,5 +1,12 @@
 import * as admin from "firebase-admin"
 import {
+  currentCourt,
+  findLegislators,
+  getBillHearings,
+  getBillLobbying,
+  getBillStatus,
+  getBillVotes,
+  getSponsoredBills,
   listSponsors,
   searchBills,
   searchTestimony
@@ -14,6 +21,8 @@ export type BillHit = {
   summary: string | null
   committee: string | null
   testimonyCounts: { support: number; oppose: number; neutral: number }
+  /** The last entry in the bill's history. A bill folded into a new draft says so here ("Accompanied a new draft, see S2549"); get_bill follows it. */
+  latestAction: { date: string | null; action: string } | null
 }
 
 export type TestimonyHit = {
@@ -35,7 +44,14 @@ export type McpCall = (
 const direct: Record<string, (args: unknown) => Promise<unknown>> = {
   search_bills: searchBills,
   search_testimony: searchTestimony,
-  list_sponsors: listSponsors
+  list_sponsors: listSponsors,
+  current_court: () => currentCourt(),
+  get_bill: getBillStatus,
+  get_bill_hearings: getBillHearings,
+  get_bill_lobbying: getBillLobbying,
+  get_bill_votes: getBillVotes,
+  get_sponsored_bills: getSponsoredBills,
+  find_legislators: findLegislators
 }
 
 /** Runs the MCP server's queries in-process, against the Firestore of this service's project. */
@@ -63,7 +79,13 @@ export function mcpBill(b: any): BillHit {
       support: b.endorseCount ?? 0,
       oppose: b.opposeCount ?? 0,
       neutral: b.neutralCount ?? 0
-    }
+    },
+    latestAction: b.latestAction
+      ? {
+          date: b.latestAction.Date ?? null,
+          action: b.latestAction.Action ?? ""
+        }
+      : null
   }
 }
 

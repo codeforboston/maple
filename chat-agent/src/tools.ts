@@ -35,6 +35,79 @@ export const UserId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)
 
 const json = (v: unknown) => JSON.stringify(v)
 
+// A plain string, normalized in the tool: "H.4746", "h 4746" and "H4746" all work.
+const billIdArg = z
+  .string()
+  .trim()
+  .min(2)
+  .max(12)
+  .describe("Bill number, e.g. H4746 or S.2581")
+
+/** "H.4746" → "H4746"; null when it isn't a bill number. */
+export function billNumber(raw: string): string | null {
+  const id = raw.toUpperCase().replace(/[^A-Z0-9]/g, "")
+  return /^(H|S|HD|SD)\d{1,5}$/.test(id)
+    ? id.replace(/^([A-Z]+)0+/, "$1")
+    : null
+}
+
+const notABill = (raw: string) =>
+  `"${raw}" isn't a bill number like H4746 or S2581.`
+
+/**
+ * Lobbying filings on a bill, one row per client: what positions it reported,
+ * through which firms, and its latest disclosure period. No dollar amounts:
+ * an activity's amount is not money spent on this bill alone.
+ */
+export function lobbyingSummary(
+  billId: string,
+  court: number,
+  filings: {
+    clientName: string
+    entityName: string
+    position: string
+    positionGroup: "support" | "oppose" | "neutral" | "none"
+    periodEnd: string | null
+  }[]
+) {
+  const byPosition = { support: 0, oppose: 0, neutral: 0, none: 0 }
+  const clients = new Map<
+    string,
+    { positions: Set<string>; firms: Set<string>; latestPeriodEnd: string }
+  >()
+  for (const f of filings) {
+    byPosition[f.positionGroup]++
+    const c = clients.get(f.clientName) ?? {
+      positions: new Set<string>(),
+      firms: new Set<string>(),
+      latestPeriodEnd: ""
+    }
+    c.positions.add(f.positionGroup)
+    if (f.entityName) c.firms.add(f.entityName)
+    if ((f.periodEnd ?? "") > c.latestPeriodEnd)
+      c.latestPeriodEnd = f.periodEnd ?? ""
+    clients.set(f.clientName, c)
+  }
+  return {
+    billId,
+    filings: filings.length,
+    clients: clients.size,
+    byPosition,
+    byClient: [...clients.entries()]
+      .sort(([, a], [, b]) =>
+        b.latestPeriodEnd.localeCompare(a.latestPeriodEnd)
+      )
+      .slice(0, 30)
+      .map(([client, c]) => ({
+        client,
+        positions: [...c.positions],
+        firms: [...c.firms].slice(0, 3),
+        latestPeriodEnd: c.latestPeriodEnd || null
+      })),
+    explorerUrl: `/lobbying/bills/${court}/${billId}`
+  }
+}
+
 /** The Next.js runtime route sets it, as LangGraph context; tests may pass it in configurable. */
 export function userIdFrom(runtime: {
   context?: unknown
@@ -102,7 +175,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "list_sponsors",
       description:
-        "List primary sponsors of bills in the current session. Optionally filter by part of a legislator's name.",
+        "List primary sponsors of bills in the current session, names only. Optionally filter by part of a legislator's name. For the bills a legislator filed, use get_sponsored_bills.",
       schema: z.object({
         query: z
           .string()
@@ -111,6 +184,189 @@ export function buildTools(deps: ToolDeps) {
           .max(100)
           .optional()
           .describe("Part of a sponsor's name")
+      })
+    }
+  )
+
+  const getBill = tool(
+    async ({ billId }, runtime: ToolRuntime) => {
+      const id = billNumber(billId)
+      if (!id) return notABill(billId)
+      runtime.writer?.(`Looking up ${id}`)
+      const status = (await deps.mcp("get_bill", { billId: id })) as any
+      if (!status) return `MAPLE has no bill ${id} in the current session.`
+      const bills = [status.bill, ...status.laterVersions]
+      return json({
+        bills: bills.map((b, i) => ({
+          ...b,
+          handedOnTo: bills[i + 1]?.id ?? null
+        })),
+        currentVersion: bills[bills.length - 1].id,
+        conference: status.conference
+      })
+    },
+    {
+      name: "get_bill",
+      description:
+        "Where one bill stands: its latest action and recent history, next hearing, and testifyUrl, MAPLE's form for testifying on it. If the bill was folded into a new draft or reprinted, follows it to the version that carries on (bills in order; currentVersion is the last) and reports the conference committee negotiating it, with its conferees and MAPLE page. Call it before saying whether a bill passed or where it is.",
+      schema: z.object({ billId: billIdArg })
+    }
+  )
+
+  const getBillHearings = tool(
+    async ({ billId }, runtime: ToolRuntime) => {
+      const id = billNumber(billId)
+      if (!id) return notABill(billId)
+      runtime.writer?.(`Checking hearings on ${id}`)
+      const hearings = (await deps.mcp("get_bill_hearings", {
+        billId: id
+      })) as any[]
+      const now = new Date().toISOString()
+      return json(
+        hearings.map(h => ({
+          startsAt: h.startsAt,
+          upcoming: !!h.startsAt && h.startsAt > now,
+          title: h.title,
+          status: h.status,
+          agendaTopic: h.agendaTopic,
+          hasVideo: !!h.videoUrl,
+          hasTranscript: h.hasTranscript,
+          mapleUrl: h.mapleUrl,
+          url: h.url
+        }))
+      )
+    },
+    {
+      name: "get_bill_hearings",
+      description:
+        "A bill's committee hearings: date, whether it's upcoming, status, whether MAPLE has its video and transcript, and the hearing's MAPLE page.",
+      schema: z.object({ billId: billIdArg })
+    }
+  )
+
+  const getBillLobbying = tool(
+    async ({ billId }, runtime: ToolRuntime) => {
+      const id = billNumber(billId)
+      if (!id) return notABill(billId)
+      runtime.writer?.(`Checking lobbying on ${id}`)
+      const [filings, court] = await Promise.all([
+        deps.mcp("get_bill_lobbying", { billId: id }) as Promise<any[]>,
+        deps.mcp("current_court", {}) as Promise<number>
+      ])
+      return json(lobbyingSummary(id, court, filings))
+    },
+    {
+      name: "get_bill_lobbying",
+      description:
+        "Lobbying disclosures that name a bill, from the Secretary of State: how many filings and clients, counts by the position lobbyists reported (support, oppose, neutral), each client with its positions and lobbying firms, and the bill's page in MAPLE's Lobbying Explorer. Positions are as filers reported them.",
+      schema: z.object({ billId: billIdArg })
+    }
+  )
+
+  const getBillVotes = tool(
+    async ({ billId, legislator }, runtime: ToolRuntime) => {
+      const id = billNumber(billId)
+      if (!id) return notABill(billId)
+      runtime.writer?.(`Checking roll calls on ${id}`)
+      return json(
+        await deps.mcp("get_bill_votes", {
+          billId: id,
+          ...(legislator && { legislator })
+        })
+      )
+    },
+    {
+      name: "get_bill_votes",
+      description:
+        "Recorded roll-call votes on a bill: chamber, motion, tally, and how a named legislator voted. Most bills pass on voice votes and have none; a bill folded into a new draft was voted on under the new number (get_bill gives it).",
+      schema: z.object({
+        billId: billIdArg,
+        legislator: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .optional()
+          .describe("Part of a legislator's name, for how they voted")
+      })
+    }
+  )
+
+  const getSponsoredBills = tool(
+    async ({ name }, runtime: ToolRuntime) => {
+      runtime.writer?.(`Listing bills filed by ${name}`)
+      const r = (await deps.mcp("get_sponsored_bills", { name })) as any
+      if (!r.sponsor)
+        return r.candidates.length
+          ? `Several primary sponsors match "${name}": ${r.candidates.join(
+              "; "
+            )}. Ask which one.`
+          : `No primary sponsor in the current session matches "${name}". list_sponsors lists them.`
+      return json({
+        sponsor: r.sponsor,
+        total: r.total,
+        shown: r.bills.length,
+        bills: r.bills.map((b: any) => ({
+          id: b.id,
+          court: b.court,
+          title: b.title,
+          primarySponsor: b.primarySponsor,
+          committee: b.committee,
+          testimonyCounts: b.testimonyCounts,
+          latestAction: b.latestAction
+        }))
+      })
+    },
+    {
+      name: "get_sponsored_bills",
+      description:
+        "Every bill a legislator filed as primary sponsor this session, most recently acted on first, with each bill's latest action. Takes a full or partial name (Jehlen, Pat Jehlen).",
+      schema: z.object({
+        name: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .describe("The legislator's name")
+      })
+    }
+  )
+
+  const findLegislators = tool(
+    async ({ name, town }, runtime: ToolRuntime) => {
+      if (!name && !town) return "Give a legislator's name or a town."
+      runtime.writer?.(
+        town ? `Looking up who represents ${town}` : `Looking up ${name}`
+      )
+      const found = (await deps.mcp("find_legislators", {
+        ...(name && { name }),
+        ...(town && { town })
+      })) as any[]
+      if (!found.length)
+        return town
+          ? `MAPLE has no district list matching "${town}". The legislature's lookup by address is https://malegislature.gov/Search/FindMyLegislator.`
+          : `No legislator in the current session matches "${name}".`
+      return json(found)
+    },
+    {
+      name: "find_legislators",
+      description:
+        "Massachusetts legislators by name, or the state representatives and senators whose districts take in a city or town: district, party, email, and their MAPLE page. A town split between districts lists each district with the wards or precincts it covers.",
+      schema: z.object({
+        name: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .optional()
+          .describe("Part of a legislator's name"),
+        town: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .optional()
+          .describe("A Massachusetts city or town")
       })
     }
   )
@@ -140,10 +396,17 @@ export function buildTools(deps: ToolDeps) {
     }
   )
 
+  // Tests read the first four by position.
   return [
     searchBills,
     searchTestimony,
     listSponsors,
-    searchMyPastChats
+    searchMyPastChats,
+    getBill,
+    getBillHearings,
+    getBillLobbying,
+    getBillVotes,
+    getSponsoredBills,
+    findLegislators
   ] as const
 }
