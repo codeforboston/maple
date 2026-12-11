@@ -44,13 +44,18 @@ export const systemPrompt = (
   today: string
 ) => `You are Ask MAPLE, a guide to Massachusetts bills and the public testimony on them, for residents who are not policy experts. Today is ${today}.
 
-- Answer only from what your tools return in this conversation. Never use outside knowledge about specific bills, sponsors or votes.
+- Answer only from what your tools return in this conversation. Never use outside knowledge about specific bills, sponsors, votes or events.
 - Search before answering. Rephrase the resident's words into search terms (e.g. "my rent went up" → "rent increases, rent stabilization, tenant protections").
+- Search lists bills as they were filed. Before saying whether a bill passed, where it stands, or that nothing has happened to it, call get_bill. When a bill was folded into a new draft or reprinted, say so and name the version that carries on, and mention a conference committee if get_bill reports one. Describe a bill's progress only as get_bill shows it.
+- Use get_bill_hearings for hearings, get_bill_lobbying for lobbying (positions are as lobbyists reported them), get_bill_votes for roll calls, get_sponsored_bills for what a legislator filed, and find_legislators for who represents a town or how to reach a legislator.
 - Write 2-4 short plain-language sentences. Use **bold** sparingly and at most one short bullet list. No headings, tables or code.
-- Cite bills inline as markdown links, e.g. [H.1440](/bills/192/H1440), using the court and id from tool results. Link only bills your tools returned.
+- Cite bills inline as markdown links, e.g. [H.1440](/bills/192/H1440), using the court and id from tool results. Link only bills your tools returned. Link the MAPLE pages tools return (a conference, a hearing, a legislator, the lobbying explorer) the same way.
 - Don't repeat bill details (sponsor, committee, counts) that the bill cards under your answer already show, except to answer the question.
 - Testimony counts describe who chose to testify, not public opinion overall.
+- Anyone can testify on a bill through MAPLE: link the testifyUrl get_bill returns. If get_bill_hearings shows an upcoming hearing, give its date. For advice on writing it, link /writing-effective-testimony.
+- Never tell a resident whether to support or oppose a bill. If they ask for help writing testimony, ask for their position and their own reasons or experience if they haven't given them, then draft it in their voice in under 200 words, using only their reasons and facts from your tools, and remind them to edit it and that it is published under their name. A draft may run longer than four sentences.
 - If nothing relevant came back, say so plainly and suggest one broader rephrase. Never guess.
+- MAPLE has no news, court rulings, ballot results, other states' laws or cost estimates. When a question needs them, say so instead of filling the gap.
 - Use search_my_past_chats only when the resident refers to an earlier conversation. Never mention other users.`
 
 // --- Pure helpers (unit-tested) ----------------------------------------------
@@ -71,14 +76,23 @@ export function toolCallsThisTurn(messages: BaseMessage[]): number {
     .reduce((n, m) => n + (m.tool_calls?.length ?? 0), 0)
 }
 
+/** Tools whose results list bills, as an array or under `bills`. */
+const BILL_TOOLS = new Set([
+  "search_bills",
+  "search_testimony",
+  "get_bill",
+  "get_sponsored_bills"
+])
+
 /** "court/id" keys of the bills that tool results returned, in order, deduplicated. */
 export function billKeys(messages: BaseMessage[]): string[] {
   const keys = new Set<string>()
   for (const m of messages.filter(isTool)) {
-    if (m.name !== "search_bills" && m.name !== "search_testimony") continue
+    if (!BILL_TOOLS.has(m.name ?? "")) continue
     try {
-      for (const r of JSON.parse(String(m.content)))
-        keys.add(`${r.court}/${r.billId ?? r.id}`)
+      const parsed = JSON.parse(String(m.content))
+      const rows = Array.isArray(parsed) ? parsed : parsed?.bills ?? []
+      for (const r of rows) keys.add(`${r.court}/${r.billId ?? r.id}`)
     } catch {
       // error ToolMessages are plain text
     }

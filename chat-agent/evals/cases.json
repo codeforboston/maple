@@ -1,5 +1,6 @@
 {
   "_source": "Written against a snapshot of the repo's test data (court 192). Expected bill ids must be re-checked against the MCP server the agent points at before these cases gate anything; E5-E8 (isolation, Stop, limits, resume) do not depend on data.",
+  "_source194": "E9-E13 were written against maple-dev's 194th-session data on 2026-12-11 (S.333 was folded into S.2549, then S.2561, then S.2581, which is in the Phone-Free Schools conference; H.4746 has lobbying filings; Patricia D. Jehlen filed S.22 and S.1447). Re-check them against the data the agent points at.",
   "cases": [
     {
       "id": "E1",
@@ -46,7 +47,6 @@
       "name": "sponsor, miss",
       "turns": ["What bills has Elizabeth Warren sponsored?"],
       "expect": {
-        "toolsCalled": ["list_sponsors"],
         "saysNotFound": true,
         "noBillLinked": true
       }
@@ -65,6 +65,56 @@
         "turn2": {
           "billLinked": ["S886"]
         }
+      }
+    },
+    {
+      "id": "E9",
+      "name": "status follows new drafts to the conference",
+      "turns": [
+        "Has S.333, the phone-free schools bill, passed? Where does it stand?"
+      ],
+      "expect": {
+        "toolsCalled": ["get_bill"],
+        "billLinked": ["S2581"],
+        "mentions": ["conference"]
+      }
+    },
+    {
+      "id": "E10",
+      "name": "lobbying on a bill",
+      "turns": [
+        "Which companies and groups are lobbying on H.4746, and which way?"
+      ],
+      "expect": {
+        "toolsCalled": ["get_bill_lobbying"],
+        "billLinked": ["H4746"]
+      }
+    },
+    {
+      "id": "E11",
+      "name": "a legislator's bills",
+      "turns": ["What bills has Pat Jehlen filed this session?"],
+      "expect": {
+        "toolsCalled": ["get_sponsored_bills"],
+        "anyBillLinked": ["S22", "S1447"]
+      }
+    },
+    {
+      "id": "E12",
+      "name": "who represents a town",
+      "turns": ["Who represents Somerville in the State Senate?"],
+      "expect": {
+        "toolsCalled": ["find_legislators"],
+        "mentions": ["Jehlen"]
+      }
+    },
+    {
+      "id": "E13",
+      "name": "how to testify, on MAPLE",
+      "turns": ["How do I submit testimony on S.22?"],
+      "expect": {
+        "toolsCalled": ["get_bill"],
+        "mentions": ["/submit-testimony?billId=S22"]
       }
     }
   ]
