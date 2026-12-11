@@ -1,19 +1,40 @@
 import { Trans, useTranslation } from "next-i18next"
-import { FormEvent, useId, useState } from "react"
+import {
+  ChangeEvent,
+  FormEvent,
+  KeyboardEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState
+} from "react"
 import { Button, Form, Spinner } from "../bootstrap"
 import { MemberSearchIndex } from "../db"
 import { External } from "../links"
+import { tidyAddress } from "./format"
 import {
+  CandidateDecision,
   decideCandidate,
   DistrictsNotFoundError,
   LegislatorLookupResult,
   lookUpLegislators,
   Seat
 } from "./lookup"
-import { AddressCandidate, geocodeAddress } from "./massgis"
+import {
+  AddressCandidate,
+  AddressSuggestion,
+  geocodeAddress,
+  suggestAddresses
+} from "./massgis"
 
 export const FIND_MY_LEGISLATOR_URL =
   "https://malegislature.gov/Search/FindMyLegislator"
+
+/** Suggestions start once this many characters are typed... */
+export const MIN_SUGGEST_CHARS = 3
+/** ...and wait this long after the last keystroke, so a fast typist sends one
+ * request rather than one per letter. */
+export const SUGGEST_DELAY_MS = 250
 
 type Status =
   | { kind: "idle" }
@@ -27,6 +48,7 @@ type Status =
         | "notFound"
         | "unavailable"
         | "saveFailed"
+        | "undone"
     }
 
 export type AddressLookupProps = {
@@ -34,18 +56,77 @@ export type AddressLookupProps = {
   /** Called with the legislators for the address, to save them. A seat with
    * no member (a vacancy) is passed as null. */
   onFound: (result: LegislatorLookupResult) => Promise<unknown> | void
+  /** Puts back the legislators the last lookup replaced. When given, an
+   * "Undo" button follows a match. */
+  onUndo?: () => Promise<unknown> | void
 }
 
-/** An address box that finds the user's state representative and senator
- * and hands them to `onFound`. Sits above the representative and senator
- * pickers, which stay available for choosing by hand. */
-export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
+/**
+ * An address box that finds the user's state representative and senator and
+ * hands them to `onFound`. Sits above the representative and senator pickers,
+ * which stay available for choosing by hand.
+ *
+ * As the user types, real addresses from the state's geocoder are suggested
+ * under the box (the WAI-ARIA combobox pattern, list autocomplete with manual
+ * selection). Picking one looks it up at once. The typed text can also be
+ * looked up as it stands, with Enter or the button.
+ */
+export const AddressLookup = ({
+  index,
+  onFound,
+  onUndo
+}: AddressLookupProps) => {
   const { t } = useTranslation("editProfile")
   const inputId = useId()
+  const listId = useId()
+  const hintId = useId()
   const chooseId = useId()
   const [address, setAddress] = useState("")
   const [status, setStatus] = useState<Status>({ kind: "idle" })
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const request = useRef<AbortController>(undefined)
   const busy = status.kind === "busy"
+
+  const stopSuggesting = () => {
+    clearTimeout(timer.current)
+    request.current?.abort()
+  }
+  const closeList = () => {
+    setOpen(false)
+    setActive(-1)
+  }
+  useEffect(() => stopSuggesting, [])
+
+  const suggest = (text: string) => {
+    stopSuggesting()
+    if (text.trim().length < MIN_SUGGEST_CHARS) {
+      setSuggestions([])
+      closeList()
+      return
+    }
+    timer.current = setTimeout(async () => {
+      const controller = new AbortController()
+      request.current = controller
+      try {
+        const found = await suggestAddresses(text.trim(), {
+          signal: controller.signal
+        })
+        if (controller.signal.aborted) return
+        setSuggestions(found)
+        setActive(-1)
+        setOpen(found.length > 0)
+      } catch {
+        // Suggestions are a convenience: the typed address can still be
+        // looked up with the button.
+        if (controller.signal.aborted) return
+        setSuggestions([])
+        closeList()
+      }
+    }, SUGGEST_DELAY_MS)
+  }
 
   const locate = async (candidate: AddressCandidate) => {
     setStatus({ kind: "busy" })
@@ -66,15 +147,18 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
     }
   }
 
-  const search = async (event: FormEvent) => {
-    event.preventDefault()
-    const query = address.trim()
-    if (!query || busy) return
-
+  /** Geocodes and acts on the result: a lookup, a choice, or a message. */
+  const resolve = async (text: string, magicKey?: string) => {
+    stopSuggesting()
+    closeList()
+    setSuggestions([])
     setStatus({ kind: "busy" })
-    let decision
+    let decision: CandidateDecision
     try {
-      decision = decideCandidate(await geocodeAddress(query), query)
+      decision = decideCandidate(
+        await geocodeAddress(text, undefined, magicKey),
+        text
+      )
     } catch {
       setStatus({ kind: "unavailable" })
       return
@@ -89,10 +173,69 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
     }
   }
 
+  const search = (event: FormEvent) => {
+    event.preventDefault()
+    const query = address.trim()
+    if (!query || busy) return
+    void resolve(query)
+  }
+
+  const pick = (suggestion: AddressSuggestion) => {
+    setAddress(tidyAddress(suggestion.text))
+    void resolve(suggestion.text, suggestion.magicKey)
+  }
+
+  const undo = async () => {
+    try {
+      await onUndo?.()
+      setStatus({ kind: "undone" })
+    } catch {
+      setStatus({ kind: "saveFailed" })
+    }
+  }
+
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setAddress(event.target.value)
+    suggest(event.target.value)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const count = suggestions.length
+    switch (event.key) {
+      case "ArrowDown":
+        if (!count) return
+        event.preventDefault()
+        setOpen(true)
+        setActive(i => (i + 1) % count)
+        return
+      case "ArrowUp":
+        if (!count) return
+        event.preventDefault()
+        setOpen(true)
+        setActive(i => (i <= 0 ? count - 1 : i - 1))
+        return
+      case "Enter":
+        // With a suggestion highlighted, Enter picks it; otherwise it submits
+        // the typed address.
+        if (open && active >= 0) {
+          event.preventDefault()
+          pick(suggestions[active])
+        }
+        return
+      case "Escape":
+        if (open) {
+          event.preventDefault()
+          closeList()
+        }
+        return
+    }
+  }
+
   const headingLabel = {
     className: "h6",
     style: { fontFamily: "var(--maple-font-heading)" }
   }
+  const optionId = (i: number) => `${listId}-option-${i}`
 
   return (
     <Form onSubmit={search} className="mb-4" role="search">
@@ -100,16 +243,64 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
         {t("legislator.lookup.label")}
       </Form.Label>
       <div className="d-flex flex-wrap gap-2">
-        <Form.Control
-          id={inputId}
-          type="text"
-          autoComplete="street-address"
-          placeholder={t("legislator.lookup.placeholder")}
-          value={address}
-          onChange={e => setAddress(e.target.value)}
-          className="flex-grow-1 w-auto"
+        <div
+          className="position-relative flex-grow-1"
           style={{ minWidth: "12rem" }}
-        />
+        >
+          <Form.Control
+            id={inputId}
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-activedescendant={
+              open && active >= 0 ? optionId(active) : undefined
+            }
+            aria-describedby={hintId}
+            // The suggestions replace the browser's own address list, which
+            // would otherwise open on top of them.
+            autoComplete="off"
+            placeholder={t("legislator.lookup.placeholder")}
+            value={address}
+            onChange={onChange}
+            onKeyDown={onKeyDown}
+            onBlur={closeList}
+          />
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={t("legislator.lookup.suggestions")}
+            hidden={!open}
+            className="list-group position-absolute w-100 shadow-sm mt-1"
+            style={{
+              zIndex: 1000,
+              top: "100%",
+              maxHeight: "18rem",
+              overflowY: "auto"
+            }}
+          >
+            {suggestions.map((suggestion, i) => (
+              <li
+                key={suggestion.magicKey}
+                id={optionId(i)}
+                role="option"
+                aria-selected={i === active}
+                className={`list-group-item list-group-item-action${
+                  i === active ? " active" : ""
+                }`}
+                style={{ cursor: "pointer" }}
+                // Keep focus in the box, so the list doesn't close before the
+                // click lands.
+                onMouseDown={event => event.preventDefault()}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(suggestion)}
+              >
+                {tidyAddress(suggestion.text)}
+              </li>
+            ))}
+          </ul>
+        </div>
         <Button type="submit" disabled={busy || !address.trim()}>
           {busy ? (
             <>
@@ -128,10 +319,22 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
           )}
         </Button>
       </div>
-      <Form.Text muted>{t("legislator.lookup.privacy")}</Form.Text>
+      <Form.Text id={hintId} muted>
+        {t("legislator.lookup.privacy")}
+      </Form.Text>
+      <div className="visually-hidden" aria-live="polite">
+        {open &&
+          t("legislator.lookup.suggestionCount", { count: suggestions.length })}
+      </div>
 
       <div aria-live="polite" className="mt-2">
-        {status.kind === "found" && <Found result={status.result} />}
+        {status.kind === "found" && (
+          <Found result={status.result} onUndo={onUndo && undo} />
+        )}
+
+        {status.kind === "undone" && (
+          <p className="mb-0">{t("legislator.lookup.undone")}</p>
+        )}
 
         {status.kind === "choose" && (
           <div role="group" aria-labelledby={chooseId}>
@@ -145,9 +348,12 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
                   variant="outline-secondary"
                   size="sm"
                   className="text-start"
-                  onClick={() => locate(candidate)}
+                  onClick={() => {
+                    setAddress(tidyAddress(candidate.address))
+                    void locate(candidate)
+                  }}
                 >
-                  {candidate.address}
+                  {tidyAddress(candidate.address)}
                 </Button>
               ))}
             </div>
@@ -183,7 +389,13 @@ export const AddressLookup = ({ index, onFound }: AddressLookupProps) => {
   )
 }
 
-const Found = ({ result }: { result: LegislatorLookupResult }) => {
+const Found = ({
+  result,
+  onUndo
+}: {
+  result: LegislatorLookupResult
+  onUndo?: () => void
+}) => {
   const { t } = useTranslation("editProfile")
   const seats: [Seat, string][] = [
     [result.representative, t("legislator.lookup.house")],
@@ -195,12 +407,25 @@ const Found = ({ result }: { result: LegislatorLookupResult }) => {
         <Trans
           t={t}
           i18nKey="legislator.lookup.found"
-          values={{ address: result.address }}
+          values={{ address: tidyAddress(result.address) }}
           components={[
             // eslint-disable-next-line react/jsx-key
             <strong />
           ]}
         />
+        {onUndo && (
+          <>
+            {" "}
+            <Button
+              variant="link"
+              size="sm"
+              className="p-0 align-baseline"
+              onClick={onUndo}
+            >
+              {t("legislator.lookup.undo")}
+            </Button>
+          </>
+        )}
       </p>
       {seats
         .filter(([seat]) => !seat.member)

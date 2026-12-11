@@ -16,7 +16,9 @@ import {
   GEOCODER_URL,
   HOUSE_DISTRICTS_URL,
   LookupUnavailableError,
-  SENATE_DISTRICTS_URL
+  SENATE_DISTRICTS_URL,
+  suggestAddresses,
+  SUGGEST_URL
 } from "./massgis"
 
 /** A candidate as the geocoder returns it; the place fields come from the
@@ -369,6 +371,73 @@ describe("geocodeAddress", () => {
         fakeFetch(() => answer)
       )
     ).rejects.toBeInstanceOf(LookupUnavailableError)
+  })
+})
+
+describe("geocodeAddress with a suggestion", () => {
+  it("passes the suggestion's magicKey along", async () => {
+    const fetch = fakeFetch(url => {
+      expect(url.searchParams.get("SingleLine")).toBe(
+        "10 EXAMPLE ST, BOSTON, MA, 02108"
+      )
+      expect(url.searchParams.get("magicKey")).toBe("key-1")
+      return { candidates: [] }
+    })
+    await geocodeAddress("10 EXAMPLE ST, BOSTON, MA, 02108", fetch, "key-1")
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends no magicKey for typed text", async () => {
+    const fetch = fakeFetch(url => {
+      expect(url.searchParams.has("magicKey")).toBe(false)
+      return { candidates: [] }
+    })
+    await geocodeAddress("10 Example St, Boston", fetch)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("suggestAddresses", () => {
+  it("asks MassGIS for completions and keeps only addresses", async () => {
+    const fetch = fakeFetch(url => {
+      expect(`${url.origin}${url.pathname}`).toBe(SUGGEST_URL)
+      expect(url.searchParams.get("text")).toBe("10 exam")
+      expect(url.searchParams.get("maxSuggestions")).toBe("4")
+      return {
+        suggestions: [
+          {
+            text: "10 EXAMPLE ST, BOSTON, MA, 02108",
+            magicKey: "k1",
+            isCollection: false
+          },
+          { text: "Examples", magicKey: "k2", isCollection: true },
+          { text: "no key" }
+        ]
+      }
+    })
+    await expect(
+      suggestAddresses("10 exam", { max: 4, fetchImpl: fetch })
+    ).resolves.toEqual([
+      { text: "10 EXAMPLE ST, BOSTON, MA, 02108", magicKey: "k1" }
+    ])
+  })
+
+  it("stops when its signal is aborted", async () => {
+    const controller = new AbortController()
+    const fetch = jest.fn(
+      (_: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("Aborted", "AbortError"))
+          )
+        )
+    )
+    const pending = suggestAddresses("10 exam", {
+      signal: controller.signal,
+      fetchImpl: fetch as typeof globalThis.fetch
+    })
+    controller.abort()
+    await expect(pending).rejects.toBeInstanceOf(LookupUnavailableError)
   })
 })
 

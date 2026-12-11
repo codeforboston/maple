@@ -6,6 +6,10 @@ Above the Representative and Senator pickers (Edit Profile, and the "Select Your
 
 Everything runs in the browser. The address goes to MassGIS, the state's mapping office, and never to MAPLE's servers; nothing about it is saved.
 
+**Suggestions as you type.** Once three characters are typed, and a quarter second after the last keystroke, the box asks the same geocoder's [`suggest`](https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/MassGISStatewideGeocodeService/GeocodeServer) operation for up to six real addresses that complete the text, and lists them under the box. An older request still in flight is cancelled. The list follows the WAI-ARIA [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) (list autocomplete with manual selection): the arrow keys move through it, Enter or a click picks, Escape closes it, and a screen reader hears how many suggestions there are. Picking a suggestion sends its text and `magicKey` to `findAddressCandidates`, which returns that exact address, and the lookup continues from step 3 at once. The geocoder writes addresses in capitals; `tidyAddress` in `format.ts` makes them readable. The box turns the browser's own address autofill off, since its list would open on top of the suggestions. Suggestions are statewide and not ranked by distance, so they narrow quickly once a town is typed; a suggestion without a house number ends in the "add your street number" message. If the suggestions fail, the typed text can still be looked up with Enter or the button.
+
+The steps for typed text:
+
 1. **Geocode.** The address is sent to MassGIS's statewide geocoder ([`findAddressCandidates`](https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/MassGISStatewideGeocodeService/GeocodeServer)), which is built on the [statewide address points](https://www.mass.gov/info-details/massgis-data-master-address-data-statewide-address-points-for-geocoding).
 2. **Pick a match** (`decideCandidate` in `lookup.ts`). Only matches precise enough to fall in one district count (`PointAddress`, `Subaddress`, `StreetAddress`). Then:
    - Candidates in the town, Boston neighborhood or ZIP code the user typed are preferred. This matters because the geocoder treats a town that shares its county's name (Worcester, Plymouth, Barnstable, Franklin, …) as matching every town in that county at the same score, and gives Boston addresses their neighborhood (Roxbury, Dorchester, …) as the city.
@@ -13,6 +17,8 @@ Everything runs in the browser. The address goes to MassGIS, the state's mapping
    - Otherwise the user picks from up to five matches, or is asked for a house number or a town.
 3. **Find the districts.** The matched point is looked up in MassGIS's [2021 House](https://www.mass.gov/info-details/massgis-data-massachusetts-house-legislative-districts-2021) and [Senate](https://www.mass.gov/info-details/massgis-data-massachusetts-senate-legislative-districts-2021) district layers (layer 1 of each feature service; layer 0 is outlines).
 4. **Find the members.** The district names are matched to MAPLE's member search index with `districtId` from `functions/src/districts/normalize.ts`. The district layers also carry legislators' names, but those are updated by hand and lag behind, so they are not used. A district with no member in the index is reported as possibly vacant and its picker is cleared.
+
+After a lookup fills in the pickers, an **Undo** button puts back the legislators the user had before.
 
 ## When it goes wrong
 

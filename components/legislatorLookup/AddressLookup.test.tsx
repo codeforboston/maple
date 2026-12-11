@@ -6,7 +6,8 @@ import { AddressLookup } from "./AddressLookup"
 import {
   GEOCODER_URL,
   HOUSE_DISTRICTS_URL,
-  SENATE_DISTRICTS_URL
+  SENATE_DISTRICTS_URL,
+  SUGGEST_URL
 } from "./massgis"
 
 jest.mock("next-i18next", () => ({
@@ -39,14 +40,26 @@ const index: MemberSearchIndex = {
 
 let geocoderCandidates: unknown[] = []
 let geocoderDown = false
+let suggestions: unknown[] = []
+let suggestDown = false
+/** Every request made, to check what was sent. */
+let requests: URL[] = []
 
 beforeEach(() => {
   geocoderDown = false
+  suggestions = []
+  suggestDown = false
+  requests = []
   global.fetch = jest.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input))
+    requests.push(url)
     const base = `${url.origin}${url.pathname}`
     const json = (body: unknown) =>
       ({ ok: true, status: 200, json: async () => body } as Response)
+    if (base === SUGGEST_URL) {
+      if (suggestDown) throw new TypeError("Failed to fetch")
+      return json({ suggestions })
+    }
     if (base === GEOCODER_URL) {
       if (geocoderDown) throw new TypeError("Failed to fetch")
       return json({ candidates: geocoderCandidates })
@@ -66,8 +79,14 @@ const match = (address: string, score: number) => ({
   attributes: { Addr_type: "PointAddress" }
 })
 
+const box = () => screen.getByRole("combobox")
+const geocoderRequests = () =>
+  requests.filter(url => `${url.origin}${url.pathname}` === GEOCODER_URL)
+const suggestRequests = () =>
+  requests.filter(url => `${url.origin}${url.pathname}` === SUGGEST_URL)
+
 async function search(text: string) {
-  await userEvent.type(screen.getByRole("textbox"), text)
+  await userEvent.type(box(), text)
   await userEvent.click(
     screen.getByRole("button", { name: "legislator.lookup.find" })
   )
@@ -100,7 +119,7 @@ it("lets the user pick when the address is ambiguous", async () => {
   await search("1 Sample St")
   await userEvent.click(
     await screen.findByRole("button", {
-      name: "1 SAMPLE ST, BROOKLINE, MA, 02446"
+      name: "1 Sample St, Brookline, MA 02446"
     })
   )
 
@@ -121,4 +140,126 @@ it("points to the legislature's tool when MassGIS is down", async () => {
     await screen.findByText("legislator.lookup.unavailable")
   ).toBeInTheDocument()
   expect(onFound).not.toHaveBeenCalled()
+})
+
+describe("suggestions as you type", () => {
+  beforeEach(() => {
+    suggestions = [
+      { text: "10 EXAMPLE ST, BOSTON, MA, 02108", magicKey: "k1" },
+      { text: "10 EXAMPLE ST, BROOKLINE, MA, 02446", magicKey: "k2" }
+    ]
+  })
+
+  it("lists matching addresses, tidied, under the box", async () => {
+    render(<AddressLookup index={index} onFound={jest.fn()} />)
+
+    await userEvent.type(box(), "10 Exam")
+
+    expect(await screen.findAllByRole("option")).toHaveLength(2)
+    expect(
+      screen.getByRole("option", { name: "10 Example St, Brookline, MA 02446" })
+    ).toBeInTheDocument()
+    expect(box()).toHaveAttribute("aria-expanded", "true")
+    // One request for the finished text, not one per keystroke
+    expect(suggestRequests().map(url => url.searchParams.get("text"))).toEqual([
+      "10 Exam"
+    ])
+  })
+
+  it("waits for a few characters", async () => {
+    render(<AddressLookup index={index} onFound={jest.fn()} />)
+
+    await userEvent.type(box(), "10")
+    await new Promise(resolve => setTimeout(resolve, 400))
+
+    expect(suggestRequests()).toHaveLength(0)
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  it("looks up a clicked suggestion exactly", async () => {
+    geocoderCandidates = [match("10 EXAMPLE ST, BROOKLINE, MA, 02446", 100)]
+    const onFound = jest.fn()
+    render(<AddressLookup index={index} onFound={onFound} />)
+
+    await userEvent.type(box(), "10 Exam")
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "10 Example St, Brookline, MA 02446"
+      })
+    )
+
+    await waitFor(() => expect(onFound).toHaveBeenCalledTimes(1))
+    const [geocode] = geocoderRequests()
+    expect(geocode.searchParams.get("magicKey")).toBe("k2")
+    expect(geocode.searchParams.get("SingleLine")).toBe(
+      "10 EXAMPLE ST, BROOKLINE, MA, 02446"
+    )
+    expect(box()).toHaveValue("10 Example St, Brookline, MA 02446")
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  it("picks with the arrow keys and Enter", async () => {
+    geocoderCandidates = [match("10 EXAMPLE ST, BROOKLINE, MA, 02446", 100)]
+    const onFound = jest.fn()
+    render(<AddressLookup index={index} onFound={onFound} />)
+
+    await userEvent.type(box(), "10 Exam")
+    await screen.findAllByRole("option")
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+
+    const active = screen.getByRole("option", { selected: true })
+    expect(active).toHaveTextContent("10 Example St, Brookline, MA 02446")
+    expect(box()).toHaveAttribute("aria-activedescendant", active.id)
+
+    await userEvent.keyboard("{Enter}")
+
+    await waitFor(() => expect(onFound).toHaveBeenCalledTimes(1))
+    expect(geocoderRequests()[0].searchParams.get("magicKey")).toBe("k2")
+  })
+
+  it("closes on Escape, and Enter then looks up the typed text", async () => {
+    geocoderCandidates = [match("10 EXAMPLE ST, BOSTON, MA, 02108", 100)]
+    const onFound = jest.fn()
+    render(<AddressLookup index={index} onFound={onFound} />)
+
+    await userEvent.type(box(), "10 Example St, Boston")
+    await screen.findAllByRole("option")
+    await userEvent.keyboard("{Escape}")
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+
+    await userEvent.keyboard("{Enter}")
+
+    await waitFor(() => expect(onFound).toHaveBeenCalledTimes(1))
+    const [geocode] = geocoderRequests()
+    expect(geocode.searchParams.get("SingleLine")).toBe("10 Example St, Boston")
+    expect(geocode.searchParams.has("magicKey")).toBe(false)
+  })
+
+  it("still looks up typed text when suggestions fail", async () => {
+    suggestDown = true
+    geocoderCandidates = [match("10 EXAMPLE ST, BOSTON, MA, 02108", 100)]
+    const onFound = jest.fn()
+    render(<AddressLookup index={index} onFound={onFound} />)
+
+    await search("10 Example St, Boston")
+
+    await waitFor(() => expect(onFound).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+})
+
+it("offers to undo a lookup", async () => {
+  geocoderCandidates = [match("10 EXAMPLE ST, BOSTON, MA, 02108", 100)]
+  const onUndo = jest.fn()
+  render(<AddressLookup index={index} onFound={jest.fn()} onUndo={onUndo} />)
+
+  await search("10 Example St, Boston")
+  await userEvent.click(
+    await screen.findByRole("button", { name: "legislator.lookup.undo" })
+  )
+
+  expect(onUndo).toHaveBeenCalledTimes(1)
+  expect(
+    await screen.findByText("legislator.lookup.undone")
+  ).toBeInTheDocument()
 })

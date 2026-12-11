@@ -14,6 +14,8 @@ const MASSGIS =
   "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services"
 
 export const GEOCODER_URL = `${MASSGIS}/MassGISStatewideGeocodeService/GeocodeServer/findAddressCandidates`
+/** The same geocoder's type-ahead: real addresses that complete what's typed. */
+export const SUGGEST_URL = `${MASSGIS}/MassGISStatewideGeocodeService/GeocodeServer/suggest`
 /** Layer 1 of each service holds the district polygons (layer 0 is outlines). */
 export const HOUSE_DISTRICTS_URL = `${MASSGIS}/AGOL/House2021/FeatureServer/1/query`
 export const SENATE_DISTRICTS_URL = `${MASSGIS}/AGOL/Senate2021/FeatureServer/1/query`
@@ -58,10 +60,13 @@ type Fetch = typeof fetch
 async function getJson(
   url: string,
   params: Record<string, string>,
-  fetchImpl: Fetch
+  fetchImpl: Fetch,
+  signal?: AbortSignal
 ): Promise<any> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const cancel = () => controller.abort()
+  signal?.addEventListener("abort", cancel)
   try {
     const response = await fetchImpl(
       `${url}?${new URLSearchParams(params).toString()}`,
@@ -83,18 +88,63 @@ async function getJson(
     throw new LookupUnavailableError("MassGIS request failed", { cause: e })
   } finally {
     clearTimeout(timer)
+    signal?.removeEventListener("abort", cancel)
   }
 }
 
-/** Possible matches for a free-text address, best first. Massachusetts only. */
+export type AddressSuggestion = {
+  /** As the geocoder writes it, e.g. "24 BEACON ST, BOSTON, MA, 02108" */
+  text: string
+  /** Identifies the suggestion to the geocoder, so looking it up returns that
+   * exact address */
+  magicKey: string
+}
+
+/** Up to `max` real addresses that complete the typed text, statewide. */
+export async function suggestAddresses(
+  text: string,
+  {
+    max = 6,
+    signal,
+    fetchImpl = fetch
+  }: {
+    max?: number
+    signal?: AbortSignal
+    fetchImpl?: Fetch
+  } = {}
+): Promise<AddressSuggestion[]> {
+  const body = await getJson(
+    SUGGEST_URL,
+    { text, maxSuggestions: String(max), f: "json" },
+    fetchImpl,
+    signal
+  )
+  const suggestions: any[] = Array.isArray(body?.suggestions)
+    ? body.suggestions
+    : []
+  return suggestions
+    .filter(
+      s =>
+        typeof s?.text === "string" &&
+        typeof s?.magicKey === "string" &&
+        // A collection is a category of places, not an address
+        !s.isCollection
+    )
+    .map(s => ({ text: s.text, magicKey: s.magicKey }))
+}
+
+/** Possible matches for a free-text address, best first. Massachusetts only.
+ * With the `magicKey` of a suggestion, the geocoder returns that address. */
 export async function geocodeAddress(
   address: string,
-  fetchImpl: Fetch = fetch
+  fetchImpl: Fetch = fetch,
+  magicKey?: string
 ): Promise<AddressCandidate[]> {
   const body = await getJson(
     GEOCODER_URL,
     {
       SingleLine: address,
+      ...(magicKey && { magicKey }),
       outFields: "Addr_type,City,MUNICIPALITY,Postal",
       // A town that shares its county's name (Worcester, Plymouth, …) also
       // matches every town in the county, at the same score, so ask for

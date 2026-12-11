@@ -1,7 +1,9 @@
+import { useState } from "react"
 import { Form } from "../bootstrap"
 import {
   MemberSearchIndex,
   ProfileHook,
+  ProfileMember,
   useMemberSearch,
   useProfile
 } from "../db"
@@ -51,13 +53,36 @@ export const LegislatorForm: React.FC<
 > = ({ index, profile }) => {
   const { t } = useTranslation("editProfile")
   const { legislatorAddressLookup } = useFlags()
+  // The legislators the last lookup replaced, so it can be undone.
+  const [replaced, setReplaced] = useState<{
+    representative: ProfileMember | null
+    senator: ProfileMember | null
+  }>()
   // Both seats are set from the address, a vacancy (null) included, so a
   // pick from an earlier address doesn't linger.
-  const applyLookup = ({ representative, senator }: LegislatorLookupResult) =>
-    Promise.all([
+  const applyLookup = async ({
+    representative,
+    senator
+  }: LegislatorLookupResult) => {
+    const before = {
+      representative: profile.profile?.representative ?? null,
+      senator: profile.profile?.senator ?? null
+    }
+    await Promise.all([
       profile.updateRep?.(representative.member),
       profile.updateSenator?.(senator.member)
     ])
+    setReplaced(before)
+  }
+  const undoLookup = replaced
+    ? async () => {
+        await Promise.all([
+          profile.updateRep?.(replaced.representative),
+          profile.updateSenator?.(replaced.senator)
+        ])
+        setReplaced(undefined)
+      }
+    : undefined
   const menuPortal = {
     menuPortalTarget: document.body,
     styles: {
@@ -76,7 +101,11 @@ export const LegislatorForm: React.FC<
   return (
     <div>
       {legislatorAddressLookup && (
-        <AddressLookup index={index} onFound={applyLookup} />
+        <AddressLookup
+          index={index}
+          onFound={applyLookup}
+          onUndo={undoLookup}
+        />
       )}
 
       <Form.Group className="mb-4">
