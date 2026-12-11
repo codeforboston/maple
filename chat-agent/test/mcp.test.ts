@@ -190,9 +190,15 @@ describe("status, lobbying, sponsors and legislators", () => {
       f("Civic Group", "support", "2026-06-30"),
       f("Bank", "neutral", "2025-06-30")
     ])
-    expect(s.filings).toBe(4)
-    expect(s.clients).toBe(3)
-    expect(s.byPosition).toEqual({ support: 1, oppose: 2, neutral: 1, none: 0 })
+    expect(s.filingCount).toBe(4)
+    expect(s.clientCount).toBe(3)
+    // Acme filed twice but is one client.
+    expect(s.clientsByPosition).toEqual({
+      support: 1,
+      oppose: 1,
+      neutral: 1,
+      none: 0
+    })
     expect(s.byClient.map(c => [c.client, c.positions])).toEqual([
       ["Acme", ["oppose"]],
       ["Civic Group", ["support"]],

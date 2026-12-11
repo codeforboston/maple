@@ -12,8 +12,10 @@ export type AgUiMessage = {
 export type Step = {
   name: string
   args: Record<string, unknown>
-  /** Parsed JSON rows once the tool has returned (an array, or an object's `bills`); undefined while it runs or if it returned text. */
+  /** Parsed JSON rows once the tool has returned (an array, or an object's `bills` or `rollCalls`); undefined while it runs or if it returned text. */
   rows?: any[]
+  /** How many the tool found when it returned only some of them (its `total`). */
+  total?: number
   done: boolean
 }
 
@@ -24,13 +26,19 @@ export const BILL_TOOLS = new Set([
   "get_sponsored_bills"
 ])
 
-/** A tool result's rows: the array itself, or the `bills` an object lists. */
-const rowsOf = (parsed: unknown): any[] | undefined =>
-  Array.isArray(parsed)
-    ? parsed
-    : Array.isArray((parsed as { bills?: unknown })?.bills)
-    ? (parsed as { bills: any[] }).bills
-    : undefined
+/** A tool result's rows: the array itself, or the `bills` or `rollCalls` an object lists. */
+const rowsOf = (parsed: unknown): any[] | undefined => {
+  if (Array.isArray(parsed)) return parsed
+  const o = parsed as { bills?: unknown; rollCalls?: unknown } | undefined
+  if (Array.isArray(o?.bills)) return o!.bills as any[]
+  if (Array.isArray(o?.rollCalls)) return o!.rollCalls as any[]
+  return undefined
+}
+
+const totalOf = (parsed: unknown): number | undefined => {
+  const total = (parsed as { total?: unknown } | undefined)?.total
+  return typeof total === "number" ? total : undefined
+}
 
 export type Turn = {
   id: string
@@ -87,6 +95,7 @@ export function toTurns(messages: AgUiMessage[]): Turn[] {
         name: tc.function.name,
         args: parse(tc.function.arguments, {}),
         rows: rowsOf(rows),
+        total: totalOf(rows),
         done: result !== undefined
       })
     }

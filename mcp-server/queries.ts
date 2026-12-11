@@ -1220,10 +1220,37 @@ export const VotesSchema = {
     .describe("Part of a legislator's name, for how they voted")
 }
 
+/** Roll calls read in full per answer; a budget bill can have dozens. */
+const MAX_ROLL_CALLS = 20
+
 /**
- * The recorded roll calls on a bill, from MAPLE's votes collection: the
- * motion, the tally, and how the named legislator voted. Voice votes and
- * committee votes aren't roll calls, so most bills have none.
+ * Up to `max` roll calls, newest first, taking from each chamber in turn so one
+ * chamber's long run of amendment votes doesn't crowd out the other's.
+ */
+export function latestRollCalls<
+  T extends { branch: string | null; rollCallNumber: number | null }
+>(all: T[], max: number): T[] {
+  const byBranch = new Map<string, T[]>()
+  for (const r of all) {
+    const list = byBranch.get(r.branch ?? "") ?? []
+    list.push(r)
+    byBranch.set(r.branch ?? "", list)
+  }
+  const queues = [...byBranch.values()].map(list =>
+    list.sort((a, b) => (b.rollCallNumber ?? 0) - (a.rollCallNumber ?? 0))
+  )
+  const picked: T[] = []
+  while (picked.length < max && queues.some(q => q.length))
+    for (const q of queues)
+      if (q.length && picked.length < max) picked.push(q.shift()!)
+  return picked
+}
+
+/**
+ * The recorded roll calls on a bill, from MAPLE's votes collection: how many
+ * there are, and for the most recent ones the motion, the tally and how the
+ * named legislator voted. Voice votes and committee votes aren't roll calls,
+ * so most bills have none.
  */
 export async function getBillVotes(args: unknown) {
   const { billId, legislator, ...ref } = z.object(VotesSchema).parse(args)
@@ -1232,15 +1259,23 @@ export async function getBillVotes(args: unknown) {
     .collection("votes")
     .where("generalCourtNumber", "==", court)
     .where("bill", "==", billId)
-    .limit(20)
+    .limit(500)
     .get()
+  const chosen = latestRollCalls(
+    snapshot.docs.map(d => ({
+      doc: d,
+      branch: (d.get("branch") as string | undefined) ?? null,
+      rollCallNumber: (d.get("rollCallNumber") as number | undefined) ?? null
+    })),
+    MAX_ROLL_CALLS
+  )
   const named = legislator
     ? (await membersOf(court)).filter(m =>
         nameMatches(legislator!, m.Name ?? "")
       )
     : []
   const rollCalls = await Promise.all(
-    snapshot.docs.map(async d => {
+    chosen.map(async ({ doc: d }) => {
       const r = d.data()
       const votes = (await d.ref.collection("vote").get()).docs.map(v => ({
         memberCode: v.id,
@@ -1266,9 +1301,15 @@ export async function getBillVotes(args: unknown) {
       }
     })
   )
-  return rollCalls.sort(
-    (a, b) =>
-      (a.branch ?? "").localeCompare(b.branch ?? "") ||
-      (a.rollCallNumber ?? 0) - (b.rollCallNumber ?? 0)
-  )
+  return {
+    billId,
+    court,
+    total: snapshot.size,
+    shown: rollCalls.length,
+    rollCalls: rollCalls.sort(
+      (a, b) =>
+        (a.branch ?? "").localeCompare(b.branch ?? "") ||
+        (a.rollCallNumber ?? 0) - (b.rollCallNumber ?? 0)
+    )
+  }
 }

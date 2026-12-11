@@ -73,7 +73,7 @@ test("a tool still running has no rows yet", () => {
   expect(turn.noResults).toBe(false)
 })
 
-test("cards also come from get_bill and get_sponsored_bills, whose rows sit under `bills`", () => {
+test("cards also come from get_bill and get_sponsored_bills, whose rows sit under `bills`; roll calls are rows but not cards", () => {
   const call = (
     callId: string,
     name: string,
@@ -100,7 +100,13 @@ test("cards also come from get_bill and get_sponsored_bills, whose rows sit unde
       currentVersion: "S2581",
       conference: { name: "Phone-Free Schools" }
     }),
-    ...call("c2", "get_bill_lobbying", { billId: "S2581", filings: 4 }),
+    ...call("c2", "get_bill_lobbying", { billId: "S2581", filingCount: 4 }),
+    ...call("c3", "get_bill_votes", {
+      billId: "S2581",
+      total: 30,
+      shown: 2,
+      rollCalls: [{ rollCallNumber: 1 }, { rollCallNumber: 2 }]
+    }),
     {
       id: "a1",
       role: "assistant",
@@ -108,9 +114,12 @@ test("cards also come from get_bill and get_sponsored_bills, whose rows sit unde
     }
   ])
   expect(turn.bills.map(b => b.id)).toEqual(["S333", "S2581"])
-  expect(turn.steps.map(s => [s.name, s.rows?.length])).toEqual([
-    ["get_bill", 2],
-    ["get_bill_lobbying", undefined]
+  expect(turn.steps.map(s => [s.name, s.rows?.length, s.total])).toEqual([
+    ["get_bill", 2, undefined],
+    ["get_bill_lobbying", undefined, undefined],
+    // Roll calls are rows too, with the full count beside the 20 read in full,
+    // but never cards.
+    ["get_bill_votes", 2, 30]
   ])
   expect(turn.noResults).toBe(false)
 })

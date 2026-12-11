@@ -82,7 +82,7 @@ const Sr = styled.div`
 `
 
 function stepLabel(t: TFunction, s: Step): string {
-  const count = s.rows?.length ?? 0
+  const count = s.total ?? s.rows?.length ?? 0
   const query = String(s.args.query ?? "")
   const bill = s.args.billId ? formatBillNumber(String(s.args.billId)) : ""
   const name = String(s.args.name ?? "")

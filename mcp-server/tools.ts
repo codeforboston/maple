@@ -329,7 +329,7 @@ export function registerTools(server: McpServer) {
   )
   direct(
     "get_bill_votes",
-    "Recorded roll calls on a bill: chamber, motion, tally, and how a named legislator voted. Most bills pass on voice votes and have none.",
+    "Recorded roll calls on a bill: how many there are and, for the 20 most recent, the chamber, motion, tally and how a named legislator voted. Most bills pass on voice votes and have none.",
     VotesSchema,
     getBillVotes
   )

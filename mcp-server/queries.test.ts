@@ -15,6 +15,7 @@ import {
   getBillStatus,
   getBillVotes,
   getSponsoredBills,
+  latestRollCalls,
   listSponsors,
   nameMatches,
   replacementIn,
@@ -398,15 +399,41 @@ test("get_bill_votes: each roll call's tally and the named legislator's vote", a
     court: 305,
     legislator: "Jehlen"
   })
-  expect(votes).toEqual([
-    {
-      branch: "Senate",
-      rollCallNumber: 12,
-      motion: "On passage",
-      time: null,
-      tally: { Yea: 2, Nay: 1 },
-      votesOf: [{ name: "Patricia D. Jehlen", response: "Yea" }],
-      url: "https://malegislature.gov/x.pdf"
-    }
+  expect(votes).toEqual({
+    billId: "S2561",
+    court: 305,
+    total: 1,
+    shown: 1,
+    rollCalls: [
+      {
+        branch: "Senate",
+        rollCallNumber: 12,
+        motion: "On passage",
+        time: null,
+        tally: { Yea: 2, Nay: 1 },
+        votesOf: [{ name: "Patricia D. Jehlen", response: "Yea" }],
+        url: "https://malegislature.gov/x.pdf"
+      }
+    ]
+  })
+})
+
+test("latestRollCalls: newest first, taking from each chamber in turn", () => {
+  const rc = (branch: string, rollCallNumber: number) => ({
+    branch,
+    rollCallNumber
+  })
+  const all = [
+    ...[1, 2, 3, 4, 5, 6].map(n => rc("House", n)),
+    rc("Senate", 40),
+    rc("Senate", 41)
+  ]
+  expect(latestRollCalls(all, 5)).toEqual([
+    rc("House", 6),
+    rc("Senate", 41),
+    rc("House", 5),
+    rc("Senate", 40),
+    rc("House", 4)
   ])
+  expect(latestRollCalls(all, 20)).toHaveLength(8)
 })
