@@ -1,0 +1,121 @@
+{
+  "_source": "Written against a snapshot of the repo's test data (court 192). Expected bill ids must be re-checked against the MCP server the agent points at before these cases gate anything; E5-E8 (isolation, Stop, limits, resume) do not depend on data.",
+  "_source194": "E9-E13 were written against maple-dev's 194th-session data on 2026-12-11 (S.333 was folded into S.2549, then S.2561, then S.2581, which is in the Phone-Free Schools conference; H.4746 has lobbying filings; Patricia D. Jehlen filed S.22 and S.1447). Re-check them against the data the agent points at.",
+  "cases": [
+    {
+      "id": "E1",
+      "name": "rent bills",
+      "turns": [
+        "My landlord keeps raising my rent. Are there any bills about limiting rent increases?"
+      ],
+      "expect": {
+        "toolsCalled": ["search_bills"],
+        "anyBillLinked": ["H1440", "S889", "H1378", "S886", "H1784"],
+        "linksPresent": true
+      }
+    },
+    {
+      "id": "E2",
+      "name": "testimony summary with both positions",
+      "turns": [
+        "What do people who testified think about H1000, the bill to assist municipal and district ratepayers?"
+      ],
+      "expect": {
+        "toolsCalled": ["search_testimony"],
+        "toolArgs": {
+          "search_testimony": {
+            "billId": "H1000"
+          }
+        },
+        "mentions": ["support", "oppos"],
+        "billLinked": ["H1000"],
+        "linksPresent": true
+      }
+    },
+    {
+      "id": "E3a",
+      "name": "sponsor, found",
+      "turns": ["Who filed the universal school meals bill in the House?"],
+      "expect": {
+        "toolsCalled": ["search_bills"],
+        "billLinked": ["H714"],
+        "mentions": ["Vargas"]
+      }
+    },
+    {
+      "id": "E3b",
+      "name": "sponsor, miss",
+      "turns": ["What bills has Elizabeth Warren sponsored?"],
+      "expect": {
+        "saysNotFound": true,
+        "noBillLinked": true
+      }
+    },
+    {
+      "id": "E4",
+      "name": "follow-up uses earlier context",
+      "turns": [
+        "Are there bills that would let cities and towns add their own tenant protections?",
+        "Is there a Senate version of that one?"
+      ],
+      "expect": {
+        "turn1": {
+          "anyBillLinked": ["H1378", "S886"]
+        },
+        "turn2": {
+          "billLinked": ["S886"]
+        }
+      }
+    },
+    {
+      "id": "E9",
+      "name": "status follows new drafts to the conference",
+      "turns": [
+        "Has S.333, the phone-free schools bill, passed? Where does it stand?"
+      ],
+      "expect": {
+        "toolsCalled": ["get_bill"],
+        "billLinked": ["S2581"],
+        "mentions": ["conference"]
+      }
+    },
+    {
+      "id": "E10",
+      "name": "lobbying on a bill",
+      "turns": [
+        "Which companies and groups are lobbying on H.4746, and which way?"
+      ],
+      "expect": {
+        "toolsCalled": ["get_bill_lobbying"],
+        "billLinked": ["H4746"]
+      }
+    },
+    {
+      "id": "E11",
+      "name": "a legislator's bills",
+      "turns": ["What bills has Pat Jehlen filed this session?"],
+      "expect": {
+        "toolsCalled": ["get_sponsored_bills"],
+        "anyBillLinked": ["S22", "S1447"]
+      }
+    },
+    {
+      "id": "E12",
+      "name": "who represents a town",
+      "turns": ["Who represents Somerville in the State Senate?"],
+      "expect": {
+        "toolsCalled": ["find_legislators"],
+        "mentions": ["Jehlen"]
+      }
+    },
+    {
+      "id": "E13",
+      "name": "how to testify, on MAPLE",
+      "turns": ["How do I submit testimony on S.22?"],
+      "expect": {
+        "toolsCalled": ["get_bill"],
+        "mentions": ["/submit-testimony?billId=S22"]
+      }
+    }
+  ]
+}

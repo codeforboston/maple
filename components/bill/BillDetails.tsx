@@ -17,6 +17,7 @@ import { FollowBillButton } from "components/shared/FollowButton"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
+import { BriefLink } from "components/brief/BriefLink"
 import {
   currentBallotInitiativeCommittee,
   isCurrentCourt
@@ -125,6 +126,9 @@ export const BillDetails = ({
               className="bg-secondary d-flex justify-content-center mt-4 pb-1 text-light"
             />
             <TestimonyFormPanel bill={bill} />
+            {flags.legislatorBrief && (
+              <BriefLink court={bill.court} billId={bill.id} className="mt-4" />
+            )}
             {flags.billTracker && (
               <BillTrackerConnectedView bill={bill} className="mt-4" />
             )}

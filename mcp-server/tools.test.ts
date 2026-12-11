@@ -401,3 +401,22 @@ describe("list tools", () => {
     now.mockRestore()
   })
 })
+
+it("registers the direct-read tools under the names Ask MAPLE uses", () => {
+  const names: string[] = []
+  jest.isolateModules(() => {
+    require("./tools").registerTools({
+      registerTool: (tool: string) => names.push(tool)
+    })
+  })
+  expect(names).toEqual(
+    expect.arrayContaining([
+      "get_bill",
+      "get_bill_hearings",
+      "get_bill_lobbying",
+      "get_bill_votes",
+      "get_sponsored_bills",
+      "find_legislators"
+    ])
+  )
+})

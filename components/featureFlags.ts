@@ -24,7 +24,12 @@ export const FeatureFlags = z.object({
   conferences: z.boolean().default(false),
   /** Conferences no longer taking input (report filed, enacted, dissolved):
    * off, they appear nowhere and their pages are not found */
-  closedConferences: z.boolean().default(false)
+  closedConferences: z.boolean().default(false),
+  /** Ask MAPLE chat: its pages, API routes and nav link. Needs the chat agent deployed */
+  askMaple: z.boolean().default(false),
+  /** Research briefs on bills for legislative staff (beta): the brief page, its API route and
+   * the link on bill pages. Needs the chat agent deployed */
+  legislatorBrief: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -48,7 +53,9 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: true,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    askMaple: true,
+    legislatorBrief: true
   },
   production: {
     testimonyDiffing: false,
@@ -61,7 +68,9 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: false,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    askMaple: false,
+    legislatorBrief: false
   },
   test: {
     testimonyDiffing: false,
@@ -74,7 +83,9 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: false,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    askMaple: true,
+    legislatorBrief: false
   }
 }
 

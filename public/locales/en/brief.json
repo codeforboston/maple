@@ -1,0 +1,93 @@
+{
+  "back": "← Back to the bill",
+  "heading": "Research brief: {{bill}}",
+  "beta": "Beta",
+  "intro": "For legislative staff. Everything here comes from public records MAPLE keeps, except the two sections marked AI-written, which are checked against those records. Read the official text before relying on any of it.",
+  "loading": "Building the brief. A new one can take up to a minute; after that it opens at once.",
+  "retry": "Try again",
+  "error": {
+    "notFound": "MAPLE doesn't have this bill.",
+    "budget": "This month's limit for new research briefs has been reached. Briefs already built still open.",
+    "failed": "The brief couldn't be built just now."
+  },
+  "none": "None listed",
+  "aiWritten": "AI-written",
+  "position": {
+    "support": "Support",
+    "oppose": "Oppose",
+    "neutral": "Neutral",
+    "mixed": "Mixed positions",
+    "none": "No position"
+  },
+  "facts": {
+    "heading": "At a glance",
+    "sponsor": "Sponsor",
+    "cosponsors_one": "{{count}} cosponsor",
+    "cosponsors_other": "{{count}} cosponsors",
+    "showCosponsors": "Show names",
+    "committee": "Committee",
+    "latestAction": "Latest action",
+    "recentActions": "Recent actions",
+    "officialPage": "Bill on malegislature.gov",
+    "maplePage": "Bill on MAPLE"
+  },
+  "does": {
+    "heading": "What the bill does",
+    "unavailable": "This section couldn't be written this time.",
+    "caution": "Written from the bill text and the current text of the laws it names. It describes; it doesn't evaluate."
+  },
+  "laws": {
+    "heading": "General Laws it names",
+    "citation": "Chapter {{chapter}}, section {{section}}",
+    "repealed": "repealed",
+    "notFound": "not found on malegislature.gov",
+    "unavailable": "couldn't load the current text",
+    "none": "The bill text doesn't name any General Laws sections that MAPLE could find.",
+    "caution": "Found by matching the bill text, so a section can be missed. Links go to the current law, not to the bill's changes."
+  },
+  "hearings": {
+    "heading": "Hearings",
+    "maplePage": "Hearing on MAPLE",
+    "video": "Video",
+    "transcript": "transcript on MAPLE",
+    "none": "No hearings recorded for this bill."
+  },
+  "testimony": {
+    "heading": "Testimony submitted through MAPLE",
+    "none": "No testimony has been submitted through MAPLE on this bill.",
+    "counts": "{{total}} submissions: {{support}} support, {{oppose}} oppose, {{neutral}} neutral.",
+    "byKind": "From {{organization}} organizations, {{legislator}} legislators and {{individual}} individuals.",
+    "formLetters": "Nearly identical submissions",
+    "formLetter": "{{size}} submissions ({{position}}) with nearly the same text:",
+    "themes": "Arguments made",
+    "submissions_one": "{{count}} submission",
+    "submissions_other": "{{count}} submissions",
+    "noThemes": "No arguments could be summarized this time.",
+    "caution": "Only testimony submitted through MAPLE, not everything the committee received, and not a measure of public opinion. Organizations and legislators are quoted; residents are paraphrased."
+  },
+  "lobbying": {
+    "heading": "Lobbying disclosures that name this bill",
+    "none": "No lobbying disclosures name this bill.",
+    "counts": "{{total}} disclosures for {{clients}} clients. A client can appear in several disclosures, so these count disclosures, not clients: {{support}} report support, {{oppose}} oppose, {{neutral}} neutral or monitoring, {{none}} none given.",
+    "client": "Client",
+    "firm": "Filed by",
+    "position": "Reported position",
+    "period": "Period",
+    "noPosition": "None given",
+    "caution": "Positions are as filers reported them to the Secretary of the Commonwealth. Disclosures are filed twice a year, so recent activity may be missing."
+  },
+  "related": {
+    "heading": "Bills malegislature.gov lists as similar",
+    "nearlyIdentical": "nearly identical text",
+    "similarText": "much of the text in common",
+    "differentText": "mostly different text",
+    "none": "None listed.",
+    "caution": "Text comparison is word-for-word overlap, not a judgment about substance."
+  },
+  "about": {
+    "heading": "About this brief",
+    "generated": "Built {{date}} with {{model}}.",
+    "sameForEveryone": "Every office sees the same brief until the bill, its testimony, hearings, lobbying or the laws it names change.",
+    "checks": "Checks removed {{sentences}} sentences, {{themes}} arguments and {{quotes}} quotes that didn't match the records"
+  }
+}

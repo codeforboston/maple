@@ -66,7 +66,7 @@ sequenceDiagram
 
 ### MCP server (`mcp-server/`)
 
-7 tools implemented in `tools.ts`:
+13 tools implemented in `tools.ts`:
 
 | Tool                      | Description                                                                                                            |
 | :------------------------ | :--------------------------------------------------------------------------------------------------------------------- |
@@ -77,6 +77,12 @@ sequenceDiagram
 | `list_topics`             | Returns all valid AI-assigned topic tags by category                                                                   |
 | `list_committees`         | Returns active committee names for use as filters                                                                      |
 | `list_sponsors`           | Returns primary sponsor names for use as filters                                                                       |
+| `get_bill`                | Where a bill stands; follows new drafts and reprints to the bill that carries on, and finds its conference committee   |
+| `get_bill_hearings`       | A bill's committee hearings, with video and transcript availability                                                    |
+| `get_bill_lobbying`       | Lobbying disclosures naming a bill, positions as filed, no dollar amounts                                              |
+| `get_bill_votes`          | Roll calls on a bill: tally, and how a named legislator voted                                                          |
+| `get_sponsored_bills`     | The bills a legislator filed as primary sponsor                                                                        |
+| `find_legislators`        | Legislators by name, or who represents a city or town                                                                  |
 
 Auth (`auth.ts`): checks `X-Maple-Authorization` → `X-Maple-Token` → `Authorization` in that order. Accepts Firebase ID Token or agent key.
 
