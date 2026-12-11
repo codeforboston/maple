@@ -3,7 +3,12 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { LegislatorBills, TownBills } from "./LocalBills"
 import { getMember } from "components/db/members"
 import { listTownBills, rankSeatBills } from "./closeToHome"
-import { BillRecord, listBills } from "./hearings"
+import {
+  BillRecord,
+  listBills,
+  listIssueHearings,
+  TourHearing
+} from "./hearings"
 
 jest.mock("./closeToHome", () => ({
   ...jest.requireActual("./closeToHome"),
@@ -12,7 +17,8 @@ jest.mock("./closeToHome", () => ({
 }))
 jest.mock("./hearings", () => ({
   ...jest.requireActual("./hearings"),
-  listBills: jest.fn()
+  listBills: jest.fn(),
+  listIssueHearings: jest.fn()
 }))
 jest.mock("components/hearing/hearing", () => ({}))
 jest.mock("components/db/members", () => ({ getMember: jest.fn() }))
@@ -103,6 +109,38 @@ describe("LegislatorBills", () => {
       )
     ])
     expect(jest.mocked(rankSeatBills).mock.calls[0][2]).not.toHaveLength(0)
+  })
+
+  it("lists those heard on the issue chosen, by the issue's hearings", async () => {
+    const hearing = (id: number, billIds: string[]): TourHearing => ({
+      id,
+      court: 194,
+      startsAt: 0,
+      committee: "Joint Committee on Housing",
+      committeeCode: "J28",
+      label: "",
+      billIds,
+      hasVideo: false
+    })
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [hearing(1, ["H1", "H5"])],
+      also: [hearing(2, ["H6"])]
+    })
+    jest.mocked(rankSeatBills).mockResolvedValue(["H1"])
+    render(
+      <LegislatorBills
+        seats={SEATS}
+        issue="housing"
+        topic="housing"
+        onChoose={jest.fn()}
+      />
+    )
+    expect(
+      await screen.findByText("close.yours.leadIssue(1,issues.housing)")
+    ).toBeInTheDocument()
+    const [, , topics, within] = jest.mocked(rankSeatBills).mock.lastCall!
+    expect(topics).toEqual([])
+    expect(within).toEqual(new Set(["H1", "H5", "H6"]))
   })
 
   it("says when they have none on the topic", async () => {

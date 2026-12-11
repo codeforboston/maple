@@ -14,7 +14,8 @@ import {
   useYours,
   Yours
 } from "./closeToHome"
-import { BillRecord, listBills } from "./hearings"
+import { BillRecord, billIdsOf, listBills, listIssueHearings } from "./hearings"
+import { IssueKey, issueOf } from "./issues"
 
 /** How many bills each list shows at first, and adds at a time: they sit
  * beside the bills the person chose to look at, so they start short. */
@@ -98,16 +99,24 @@ function Group({
 
 /**
  * The bills the person's own representative and senator filed or signed on
- * to, on the topic chosen if there is one: those a legislator of theirs filed
- * first, then the most co-sponsored. Shown on the guided sign-up's bill step
- * once the tour knows where the person lives.
+ * to: those heard on the issue chosen, if there is one, or else those on the
+ * topic chosen, if there is one; those a legislator of theirs filed first,
+ * then the most co-sponsored. Shown on the guided sign-up's bill step once
+ * the tour knows where the person lives.
+ *
+ * An issue is the bills its committees heard, as the tour's list of its
+ * hearings has them. A topic is broader: MAPLE files a bill under several,
+ * so a topic such as "Housing, Transit & Community" takes in hundreds of a
+ * legislator's bills, many of them about something else.
  */
 export function LegislatorBills({
   seats,
+  issue = null,
   topic,
   onChoose
 }: {
   seats: Seats
+  issue?: IssueKey | null
   topic: TopicKey | null
   onChoose: (id: string) => void
 }) {
@@ -121,11 +130,16 @@ export function LegislatorBills({
     failed: listsFailed
   } = useYours(currentGeneralCourt, seats)
   const topics = useMemo(() => (topic ? topicIndexValues(topic) : []), [topic])
-  const ranked = useAsync(
-    async () =>
-      seatBills ? rankSeatBills(currentGeneralCourt, seatBills, topics) : null,
-    [seatBills, topics]
-  )
+  const ranked = useAsync(async () => {
+    if (!seatBills) return null
+    if (!issue) return rankSeatBills(currentGeneralCourt, seatBills, topics)
+    const { own, also } = await listIssueHearings(
+      issueOf(issue),
+      currentGeneralCourt
+    )
+    const heard = new Set(billIdsOf([...own, ...also]))
+    return rankSeatBills(currentGeneralCourt, seatBills, [], heard)
+  }, [seatBills, topics, issue])
   const ids = useMemo(
     () => ranked.result?.slice(0, shown) ?? [],
     [ranked.result, shown]
@@ -145,6 +159,7 @@ export function LegislatorBills({
   )
 
   const total = ranked.result?.length ?? 0
+  const issueName = issue ? t(`issues.${issue}`) : null
   const topicName = topic ? tHome(`topics.${topic}`) : null
   const failed =
     listsFailed || ranked.error || page.error ? t("close.yours.failed") : null
@@ -154,9 +169,13 @@ export function LegislatorBills({
       lead={
         <p>
           {total === 0
-            ? topicName
+            ? issueName
+              ? t("close.yours.noneIssue", { issue: issueName })
+              : topicName
               ? t("close.yours.noneTopic", { topic: topicName })
               : t("close.yours.none")
+            : issueName
+            ? t("close.yours.leadIssue", { count: total, issue: issueName })
             : topicName
             ? t("close.yours.leadTopic", { count: total, topic: topicName })
             : t("close.yours.lead", { count: total })}

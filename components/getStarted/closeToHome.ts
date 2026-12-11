@@ -113,7 +113,8 @@ export function useYours(court: number, seats?: Seats | null) {
 }
 
 /**
- * The bills the person's legislators filed or signed on to, among those MAPLE
+ * The bills the person's legislators filed or signed on to, among those given
+ * (such as the bills heard on an issue) if any are, or else among those MAPLE
  * files under the given topics (as the index spells them) if any are given:
  * by id, those a legislator of theirs filed first, then the most co-sponsored.
  * The bill search is asked for the lists' bills a page of ids at a time, for
@@ -123,7 +124,8 @@ export function useYours(court: number, seats?: Seats | null) {
 export async function rankSeatBills(
   court: number,
   seats: SeatBills,
-  topics: string[] = []
+  topics: string[] = [],
+  within?: ReadonlySet<string>
 ): Promise<string[]> {
   const ids = Array.from(
     new Set(
@@ -132,11 +134,12 @@ export async function rankSeatBills(
         return bills ? [...bills.sponsored, ...bills.cosponsored] : []
       })
     )
-  )
+  ).filter(id => !within || within.has(id))
   if (ids.length === 0) return []
-  const onTopics = topics.length
-    ? ` && topics.lvl1:=[${topics.map(topic => `\`${topic}\``).join(",")}]`
-    : ""
+  const onTopics =
+    !within && topics.length
+      ? ` && topics.lvl1:=[${topics.map(topic => `\`${topic}\``).join(",")}]`
+      : ""
   const pages = Array.from({ length: Math.ceil(ids.length / PAGE) }, (_, i) =>
     ids.slice(i * PAGE, (i + 1) * PAGE)
   )

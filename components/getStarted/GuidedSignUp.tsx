@@ -1808,6 +1808,7 @@ export function GuidedSignUp() {
         seats ? (
           <LegislatorBills
             seats={seats}
+            issue={issue}
             // The topic the chosen issue is listed under, or the one chosen.
             topic={issue ? issueOf(issue).topic : topic}
             onChoose={id => change({ bill: id })}

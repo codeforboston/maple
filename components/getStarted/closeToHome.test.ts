@@ -234,6 +234,29 @@ describe("the person's legislators", () => {
     )
   })
 
+  it("ranks only the bills it is given, such as those heard on an issue, whatever their topic", async () => {
+    jest
+      .mocked(query)
+      .mockReset()
+      .mockResolvedValueOnce([hits([{ number: "H2", cosponsorCount: 40 }])])
+    expect(
+      await rankSeatBills(
+        194,
+        seatBills,
+        ["Housing > Rent"],
+        new Set(["H2", "H7"])
+      )
+    ).toEqual(["H2"])
+    const [search] = jest.mocked(query).mock.calls[0][0] as any[]
+    expect(search.filter_by).toBe("court:=194 && number:=[H2]")
+  })
+
+  it("asks nothing when none of the bills given are theirs", async () => {
+    jest.mocked(query).mockReset()
+    expect(await rankSeatBills(194, seatBills, [], new Set(["H7"]))).toEqual([])
+    expect(query).not.toHaveBeenCalled()
+  })
+
   it("asks for a long list a page of ids at a time", async () => {
     const many: SeatBills = {
       representative: {

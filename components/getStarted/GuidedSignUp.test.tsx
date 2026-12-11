@@ -1616,9 +1616,9 @@ describe("GuidedSignUp", () => {
       expect(push).not.toHaveBeenCalled()
       expect(replace).not.toHaveBeenCalled()
       go({ step: "bill", issue: "housing", hearing: "5367" })
-      // The bills of the issue's topic.
+      // The bills heard on the issue, or else on its topic.
       expect(screen.getByTestId("legislator-bills")).toHaveTextContent(
-        JSON.stringify({ seats, topic: "housing" })
+        JSON.stringify({ seats, issue: "housing", topic: "housing" })
       )
       expect(screen.getByTestId("town-bills")).toHaveTextContent(
         JSON.stringify({ municipality: "NEWTON", seats })
@@ -1644,6 +1644,7 @@ describe("GuidedSignUp", () => {
       expect(screen.getByTestId("legislator-bills")).toHaveTextContent(
         JSON.stringify({
           seats: { representative: seats.representative, senator: null },
+          issue: null,
           topic: "housing"
         })
       )

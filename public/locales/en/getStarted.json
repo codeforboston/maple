@@ -189,8 +189,11 @@
       "lead_other": "Your legislators filed or signed on to {{count}} bills this session. Those they filed come first.",
       "leadTopic_one": "Your legislators filed or signed on to {{count}} bill on {{topic}} this session. Those they filed come first.",
       "leadTopic_other": "Your legislators filed or signed on to {{count}} bills on {{topic}} this session. Those they filed come first.",
+      "leadIssue_one": "Of the bills heard on {{issue}} this session, your legislators filed or signed on to {{count}}. Those they filed come first.",
+      "leadIssue_other": "Of the bills heard on {{issue}} this session, your legislators filed or signed on to {{count}}. Those they filed come first.",
       "none": "MAPLE has no bills this session that your legislators filed or signed on to.",
       "noneTopic": "MAPLE has no bills on {{topic}} this session that your legislators filed or signed on to.",
+      "noneIssue": "Of the bills heard on {{issue}} this session, MAPLE has none that your legislators filed or signed on to.",
       "loading": "Loading your legislators' bills",
       "failed": "MAPLE could not load your legislators' bills. You can still choose from the bills below."
     },
