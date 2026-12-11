@@ -109,21 +109,45 @@ test("search-all link carries the question into MAPLE's bill search", () => {
   )
 })
 
-test("answer links: MAPLE bill pages stay links; any other URL becomes plain text", () => {
+test("answer links: MAPLE's pages and the legislature's stay links; any other URL becomes plain text", () => {
   const { container } = render(
     <>
       <BillLinkOnly href="/bills/192/H1440">H.1440</BillLinkOnly>
+      <BillLinkOnly href="/conferences/194/phones">conference</BillLinkOnly>
+      <BillLinkOnly href="/hearing/5220">hearing</BillLinkOnly>
+      <BillLinkOnly href="/legislators/194/P_J1">legislator</BillLinkOnly>
+      <BillLinkOnly href="/lobbying/bills/194/H4746">lobbying</BillLinkOnly>
+      <BillLinkOnly href="/submit-testimony?billId=S22&court=194&step=position">
+        testify
+      </BillLinkOnly>
+      <BillLinkOnly href="https://malegislature.gov/Search/FindMyLegislator">
+        lookup
+      </BillLinkOnly>
       <BillLinkOnly href="https://evil.example/bills/192/H1440">
         fake
       </BillLinkOnly>
+      <BillLinkOnly href="https://malegislature.gov.evil.example/x">
+        lookalike
+      </BillLinkOnly>
       <BillLinkOnly href="/bills/192/H1440/../../login">sneaky</BillLinkOnly>
+      <BillLinkOnly href="/submit-testimony?billId=S22&court=194&step=publish">
+        skips ahead
+      </BillLinkOnly>
       <BillLinkOnly href="javascript:alert(1)">js</BillLinkOnly>
     </>
   )
   const links = [...container.querySelectorAll("a")].map(a =>
     a.getAttribute("href")
   )
-  expect(links).toEqual(["/bills/192/H1440"])
+  expect(links).toEqual([
+    "/bills/192/H1440",
+    "/conferences/194/phones",
+    "/hearing/5220",
+    "/legislators/194/P_J1",
+    "/lobbying/bills/194/H4746",
+    "/submit-testimony?billId=S22&court=194&step=position",
+    "https://malegislature.gov/Search/FindMyLegislator"
+  ])
   expect(container.textContent).toContain("fake")
 })
 

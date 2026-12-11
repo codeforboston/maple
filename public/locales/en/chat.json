@@ -80,11 +80,31 @@
     "sponsors": "Looking up sponsors…",
     "sponsorsDone": "Looked up sponsors",
     "pastChats": "Checking your past chats…",
-    "pastChatsDone": "Checked your past chats"
+    "pastChatsDone": "Checked your past chats",
+    "billStatus": "Looking up {{bill}}…",
+    "billStatusDone": "Looked up where {{bill}} stands",
+    "hearings": "Checking hearings on {{bill}}…",
+    "hearingsDone": "Checked hearings on {{bill}} · {{count}} found",
+    "lobbying": "Checking lobbying on {{bill}}…",
+    "lobbyingDone": "Checked lobbying on {{bill}}",
+    "votes": "Checking roll calls on {{bill}}…",
+    "votesDone": "Checked roll calls on {{bill}} · {{count}} found",
+    "sponsored": "Listing bills filed by {{name}}…",
+    "sponsoredDone": "Listed bills filed by {{name}} · {{count}} shown",
+    "legislators": "Looking up legislators…",
+    "legislatorsDone": "Looked up legislators",
+    "legislatorsFor": "Looking up who represents {{town}}…",
+    "legislatorsForDone": "Looked up who represents {{town}}",
+    "lookingUp": "Looking it up…",
+    "lookedUp": "Looked it up"
   },
   "summary": {
     "bills_one": "{{count}} bill found",
     "bills_other": "{{count}} bills found",
-    "testimony": "testimony on {{count}}"
+    "testimony": "testimony on {{count}}",
+    "hearings": "hearings",
+    "lobbying": "lobbying",
+    "votes": "roll calls",
+    "legislators": "legislators"
   }
 }
