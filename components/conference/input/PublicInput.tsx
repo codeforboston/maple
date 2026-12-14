@@ -169,7 +169,6 @@ export function PublicInput({
     setOpened,
     setOpenedView,
     openFromPopup,
-    backInPopup,
     closeOpened
   } = useOpenedEntry(items)
   // The reader's own post being edited in the popup (EntryEditor), by id.
@@ -543,7 +542,6 @@ export function PublicInput({
           onView={setOpenedView}
           pickedCosign={pickedCosign}
           onOpen={openFromPopup}
-          onBack={backInPopup}
           card={popupCard(
             opened,
             ranked.find(u => u.lead === opened)?.cosigns ?? []

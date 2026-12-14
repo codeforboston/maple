@@ -78,24 +78,15 @@ describe("useOpenedEntry", () => {
     )
   })
 
-  it("goes back through the entries the popup came through, to the tab each was on", () => {
-    const { result, rerender } = mount({ input: "t1", view: "cosigns" })
-    expect(result.current.backInPopup).toBeUndefined()
+  it("opens another entry in the popup in the address's place", () => {
+    const { result } = mount({ input: "t1", view: "cosigns" })
     act(() => result.current.openFromPopup(items[1]))
+    expect(mockRouter.push).not.toHaveBeenCalled()
     expect(mockRouter.replace).toHaveBeenLastCalledWith(
       "/?input=t2",
       undefined,
       quiet
     )
-    mockRouter.query = { input: "t2" }
-    rerender()
-    act(() => result.current.backInPopup?.())
-    expect(mockRouter.replace).toHaveBeenLastCalledWith(
-      "/?input=t1&view=cosigns",
-      undefined,
-      quiet
-    )
-    expect(result.current.backInPopup).toBeUndefined()
   })
 
   describe("a cosign", () => {
@@ -113,12 +104,6 @@ describe("useOpenedEntry", () => {
       expect(result.current.opened).toBe(items[0])
       expect(result.current.pickedCosign).toBe(cosign)
       expect(result.current.openedView).toBe("cosigns3")
-    })
-
-    it("opened from its input's popup adds no way back, the popup being the same", () => {
-      const { result } = withCosign({ input: "t1", view: "cosigns" })
-      act(() => result.current.openFromPopup(cosign))
-      expect(result.current.backInPopup).toBeUndefined()
     })
   })
 

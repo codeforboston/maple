@@ -15,26 +15,100 @@ import { Close } from "./Close"
 import { useInputContext } from "./context"
 import { Optional, refusalOf } from "./CosignForm"
 import { X } from "./icons"
-import { ink } from "./tokens"
+import { ink, wash } from "./tokens"
+import Select from "react-select"
 import {
   Actions,
   Field,
   Label,
   LabelRow,
   Missing,
-  Option,
-  OptionHelp,
-  OptionTitle,
-  Options,
   Primary,
   Problem,
   Quiet,
   ReasonField
 } from "./InputForm"
-import { conferencePositions } from "./positions"
+import { conferencePositions, positionColours } from "./positions"
 import { Delivery, useLegislators } from "./Review"
 import { nameOf } from "./accounts"
 import { usePost } from "./usePost"
+
+/** The position, a dropdown set by its class names (classNamePrefix
+ * "position-select"): closed, it looks as the panel's picked position does
+ * (InputForm's Option), in the position's own colours, its name and what it
+ * means, with an arrow to open it; open, each position and what it means,
+ * the one the arrows or pointer are on washed, the picked one in its own
+ * colour. */
+const PositionField = styled.div<{ $position: ConferencePosition }>`
+  font-family: var(--maple-font-body);
+  font-size: 0.8125rem;
+
+  .position-select__control {
+    border: 1px solid ${({ $position }) => positionColours[$position].onBorder};
+    border-radius: 8px;
+    background: ${({ $position }) => positionColours[$position].onBg};
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .position-select__control--is-focused {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+  .position-select__value-container {
+    padding: 10px 14px;
+  }
+  /* Its name and what it means on lines of their own, not cut short. */
+  .position-select__single-value {
+    margin: 0;
+    overflow: visible;
+    white-space: normal;
+    color: ${({ $position }) => positionColours[$position].onInk};
+  }
+  .position-select__indicator-separator {
+    display: none;
+  }
+  .position-select__indicator {
+    color: ${({ $position }) => positionColours[$position].onInk};
+  }
+  .position-select__option {
+    background: none;
+    color: ${ink.strong};
+    cursor: pointer;
+  }
+  .position-select__option--is-focused {
+    background: ${wash.default};
+  }
+`
+
+/** The positions as the dropdown takes them, objects rather than bare
+ * names, which it can't tell from groups of options. */
+type PositionOption = { value: ConferencePosition }
+const positionOptions: PositionOption[] = conferencePositions.map(value => ({
+  value
+}))
+
+/** A position's name, in Lexend as the panel's are (InputForm's
+ * OptionTitle), and under it what it means. */
+const PositionName = styled.span<{ $picked?: boolean }>`
+  display: block;
+  font-family: var(--maple-font-heading);
+  font-weight: ${({ $picked }) => ($picked ? 600 : 400)};
+`
+const PositionMeaning = styled.span<{ $picked?: boolean }>`
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 300;
+  ${({ $picked }) => ($picked ? "" : `color: ${ink.mid};`)}
+`
+
+/** What's asked or said one step at a time, kept out of sight, its room
+ * held so nothing moves, until it's wanted, then shown at once: the reason
+ * once something has changed, and where the update goes once Save has all
+ * it needs, read just before saving. */
+const Reveal = styled.div<{ $shown: boolean }>`
+  visibility: ${({ $shown }) => ($shown ? "visible" : "hidden")};
+`
 
 /** In the popup's card, in its place, at the card's padding. */
 const Editor = styled.div`
@@ -116,9 +190,9 @@ const SheetFoot = styled.div`
 `
 
 /**
- * The reader's own post, edited where the popup shows it (EntryModal): where
- * the update goes, then input's position and words, or a cosign's words
- * alone, empty for none; the reason a change needs; and Save. Saved through
+ * The reader's own post, edited where the popup shows it (EntryModal):
+ * input's position and words, or a cosign's words alone, empty for none;
+ * the reason a change needs; where the update goes; and Save. Saved through
  * the same draft and publish as the panel (usePost), so the versions and
  * revision history are the panel's. A first post still goes through the
  * panel.
@@ -152,6 +226,7 @@ export function EntryEditor({
   const field = useRef<HTMLTextAreaElement>(null)
   const phone = useMatches(MOBILE_LAYOUT)
   const titleId = useId()
+  const positionId = useId()
 
   // Ready to type on arrival, the caret after what is there.
   useEffect(() => {
@@ -189,7 +264,9 @@ export function EntryEditor({
   )
   const written = cosign || !!content.trim()
   const busy = posting || publishTestimony.loading
-  const canSave = changed && written && !!reason.trim() && !busy
+  // All Save needs: where it goes shown from then on (Reveal).
+  const ready = changed && written && !!reason.trim()
+  const canSave = ready && !busy
 
   const failed = edit.error || saveDraft.error || publishTestimony.error
   const refusal = refusalOf(publishTestimony.error)
@@ -201,7 +278,7 @@ export function EntryEditor({
     })
 
   const delivery = (quiet: boolean) => (
-    <div>
+    <Reveal $shown={ready}>
       <Delivery
         update
         quiet={quiet}
@@ -209,29 +286,39 @@ export function EntryEditor({
         representative={representative}
         senator={senator}
       />
-    </div>
+    </Reveal>
   )
+  // A dropdown rather than the panel's cards, as the position is already
+  // chosen and changing it is the rarer edit. Not typed into, so a phone
+  // shows no keyboard for it.
   const positions = !cosign && (
     <div>
-      <Label>{t("input.position_label")}</Label>
-      <Options $asking={false}>
-        {conferencePositions.map(p => {
-          const help = helpOf(p)
-          return (
-            <Option
-              key={p}
-              type="button"
-              $on={p === position}
-              $position={p}
-              aria-pressed={p === position}
-              onClick={() => setPosition(p)}
-            >
-              <OptionTitle>{t(`input.position.${p}.long`)}</OptionTitle>
-              {help && <OptionHelp $on={p === position}>{help}</OptionHelp>}
-            </Option>
-          )
-        })}
-      </Options>
+      <Label id={positionId}>{t("input.position_label")}</Label>
+      <PositionField $position={position}>
+        <Select<PositionOption>
+          aria-labelledby={positionId}
+          options={positionOptions}
+          value={positionOptions.find(o => o.value === position)}
+          onChange={o => o && setPosition(o.value)}
+          isSearchable={false}
+          getOptionLabel={({ value }) => t(`input.position.${value}.long`)}
+          // The same in the field and in the list; in the field, as the
+          // panel's picked position reads, bolder and in its colour.
+          formatOptionLabel={({ value }, { context }) => (
+            <>
+              <PositionName $picked={context === "value"}>
+                {t(`input.position.${value}.long`)}
+              </PositionName>
+              {helpOf(value) && (
+                <PositionMeaning $picked={context === "value"}>
+                  {helpOf(value)}
+                </PositionMeaning>
+              )}
+            </>
+          )}
+          classNamePrefix="position-select"
+        />
+      </PositionField>
     </div>
   )
   const label = (
@@ -265,9 +352,11 @@ export function EntryEditor({
   )
   const after = (
     <>
-      {/* Always there, so it's no surprise; Save needs it once anything
-          has changed. */}
-      <ReasonField value={reason} onChange={setReason} />
+      {/* Its room always there, so nothing moves; shown once anything has
+          changed, when Save needs it. */}
+      <Reveal $shown={changed}>
+        <ReasonField value={reason} onChange={setReason} />
+      </Reveal>
       {failed && (
         <Problem role="alert">
           {t(
@@ -322,13 +411,14 @@ export function EntryEditor({
 
   return (
     <Editor>
-      {delivery(false)}
       {positions}
       <div>
         {label}
         {words(false)}
         {after}
       </div>
+      {/* Where it goes last, just above Save, as on a phone. */}
+      {delivery(false)}
       {actions}
     </Editor>
   )

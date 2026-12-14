@@ -16,7 +16,7 @@ import { Entry, FiledOn, filedOn } from "./Entry"
 import { EntryEditor } from "./EntryEditor"
 import { TypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
-import { ChevronLeft, X } from "./icons"
+import { X } from "./icons"
 import Select from "react-select"
 import { brand, ink, line, positive, wash } from "./tokens"
 
@@ -78,9 +78,8 @@ const Dialog = styled.div`
 /** The popup's title and its way out, and under them its tabs (Tabs), held
  * at the top as the rest scrolls. 20px under the tabs' line, more than the
  * 16px between the things on a tab, so the tabs stand apart from what they
- * show. The X, and the back chevron where there is one, kept to the top,
- * so a title that wraps, as on a phone, doesn't pull them down to its
- * middle. */
+ * show. The X kept to the top, so a title that wraps, as on a phone,
+ * doesn't pull it down to its middle. */
 const Header = styled.div`
   position: sticky;
   top: 0;
@@ -817,7 +816,6 @@ export function EntryModal({
   onView,
   card,
   onOpen,
-  onBack,
   pickedCosign,
   editing,
   onEditing
@@ -838,13 +836,8 @@ export function EntryModal({
    * (PublicInput's popupCard). */
   card: ReactNode
   /** Opens another entry in the popup's place, on the tab given, as a
-   * cosigner's View submission on the Who Cosigned tab does; Back (onBack)
-   * returns. */
+   * cosigner's View submission on the Who Cosigned tab opens their cosign. */
   onOpen?: (entry: ConferenceTestimony, view?: EntryView) => void
-  /** Back to the entry this one was opened from inside the popup, as a
-   * cosign's link to what it cosigns opens it; a chevron at the title's
-   * left. */
-  onBack?: () => void
   /** One of its cosigns, opened as a cosign opens: picked on the
    * Cosigners' Posts tab (useOpenedEntry). */
   pickedCosign?: ConferenceTestimony
@@ -940,15 +933,6 @@ export function EntryModal({
     >
       <Dialog ref={dialog}>
         <Header>
-          {onBack && (
-            <Close
-              type="button"
-              onClick={onBack}
-              aria-label={t("input.popup_back")}
-            >
-              <ChevronLeft size={20} />
-            </Close>
-          )}
           <TitleBlock inert={editingHere} data-held={held}>
             {/* The committee and its bills; under it, who filed it and
                 their position's chip. */}

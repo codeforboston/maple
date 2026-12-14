@@ -46,17 +46,9 @@ export function useOpenedEntry(items: ConferenceTestimony[]) {
   // the popup (PublicInput's popupCard): hidden to start, each time one
   // opens.
   const [popupListOpen, setPopupListOpen] = useState(false)
-  // The entries the popup came through to the one it shows, each with the
-  // tab it was on, as a cosign's link opens what it cosigns, for its back
-  // chevron; newest last. Not kept in the history, so Back and the X still
-  // close the popup whole.
-  const [trail, setTrail] = useState<
-    { entry: ConferenceTestimony; view: EntryView }[]
-  >([])
   const setOpened = (x: ConferenceTestimony, view: EntryView = "input") => {
     pushed.current = true
     setPopupListOpen(false)
-    setTrail([])
     // The page's own place in the history marked first as shallow and not to
     // be scrolled: closing steps back to it (closeOpened), and the router
     // otherwise takes that step as a fresh visit, sending the page to its
@@ -79,30 +71,17 @@ export function useOpenedEntry(items: ConferenceTestimony[]) {
       scroll: false
     })
   }
-  // Inside the popup, another entry in its place, taking the address's
-  // place too, so Back still closes the popup.
-  const showInPopup = (x: ConferenceTestimony, view: EntryView = "input") => {
+  // Inside the popup, another entry in its place, as one of its cosigns
+  // opens, picked on its Cosigners' Posts tab: taking the address's place
+  // too, so Back still closes the popup.
+  const openFromPopup = (x: ConferenceTestimony, view: EntryView = "input") => {
     setPopupListOpen(false)
     router.replace(addressWith(x.id, view), undefined, {
       shallow: true,
       scroll: false
     })
   }
-  // One of the opened entry's own cosigns stays in this popup, picked on its
-  // Cosigners' Posts tab, so it leaves no step to go back to.
-  const openFromPopup = (x: ConferenceTestimony, view?: EntryView) => {
-    if (opened && x.cosignOfId !== opened.id)
-      setTrail(was => [...was, { entry: opened, view: openedView }])
-    showInPopup(x, view)
-  }
-  const backInPopup = () => {
-    const last = trail[trail.length - 1]
-    if (!last) return
-    setTrail(was => was.slice(0, -1))
-    showInPopup(last.entry, last.view)
-  }
   const closeOpened = () => {
-    setTrail([])
     if (pushed.current) {
       pushed.current = false
       router.back()
@@ -118,8 +97,6 @@ export function useOpenedEntry(items: ConferenceTestimony[]) {
     setOpened,
     setOpenedView,
     openFromPopup,
-    /** Only once the popup has come through another entry. */
-    backInPopup: trail.length > 0 ? backInPopup : undefined,
     closeOpened
   }
 }
