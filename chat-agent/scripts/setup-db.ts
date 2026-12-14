@@ -7,10 +7,10 @@ import { readFileSync } from "fs"
 import { join } from "path"
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres"
 import { BRIEF_TABLE_SQL } from "../src/briefStore"
-import { embeddingConfig, getPool } from "../src/db"
+import { closePool, embeddingConfig, getPool } from "../src/db"
 
 async function main() {
-  const db = getPool()
+  const db = await getPool()
   await db.query(readFileSync(join(__dirname, "../sql/001_schema.sql"), "utf8"))
   await db.query(BRIEF_TABLE_SQL)
   // Records the embedding config memories are written with; the startup check compares against it.
@@ -21,7 +21,7 @@ async function main() {
   )
   await new PostgresSaver(db).setup()
   console.log("chat schema and checkpoint tables ready")
-  await db.end()
+  await closePool()
 }
 
 main().catch(err => {
