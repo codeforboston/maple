@@ -90,8 +90,10 @@ const mount = (
     </InputContext.Provider>
   )
 
-// A card's own name, which comes before its cosigns' names.
-const authorOf = (a: HTMLElement) => a.querySelector("span[title]")?.textContent
+// A card's own name, which comes before its cosigns' names: the name just
+// before the first account icon (AccountMark).
+const authorOf = (a: HTMLElement) =>
+  a.querySelector('[role="img"]')?.previousElementSibling?.textContent
 /** The input cards, not the cosigns drawn as smaller cards inside them. */
 const topCards = () =>
   screen

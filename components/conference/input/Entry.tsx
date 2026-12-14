@@ -7,7 +7,9 @@ import { Body, ClampedText } from "./ClampedText"
 import { AccountType, accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { useInputContext } from "./context"
 import { positionColours } from "./positions"
+import { useTooltip } from "./Tooltip"
 import { sc, SMALL_SCALE } from "./scale"
+import { MOBILE_LAYOUT } from "../styles"
 import { brand, ink, line, shadow } from "./tokens"
 import { useWide } from "./useWide"
 
@@ -182,9 +184,15 @@ const AvatarSlot = styled.div`
     align-self: start;
   }
   /* Keeps the avatar level with the name when a cosign's name wraps on
-     narrow cards. */
+     narrow cards, and on mobile a cosign picked in the popup (Entry's
+     plainParent), whose lines would leave it floating mid-card. */
   [data-top] > & {
     align-self: start;
+  }
+  @media ${MOBILE_LAYOUT} {
+    [data-picked] > & {
+      align-self: start;
+    }
   }
 `
 
@@ -311,50 +319,22 @@ const iconDrop = `
   }
 `
 
-/** The account type's name over its icon, shown half a second into a hover
- * (TypeMark). */
-const TypeTip = styled.span`
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  /* Under the sticky title and tabs, as the menus are (menu.tsx). */
-  z-index: 12;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.92);
-  color: #fff;
-  font-family: var(--maple-font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: normal;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0;
-  transition: opacity 0.15s linear;
-`
-
 const TypeMark = styled.span`
-  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   line-height: 1;
-
-  &:hover ${TypeTip} {
-    opacity: 1;
-    transition-delay: 0.5s;
-  }
 `
 
+/** An account's icon, its type's name shown in a tip on hover (useTooltip);
+ * its label says the same to a screen reader. */
 export function AccountMark({ type }: { type: AccountType }) {
   const { t } = useTranslation("conferences")
   const label = t(`input.type_${type}`)
+  const tip = useTooltip(label, { describe: false })
   return (
-    <TypeMark role="img" aria-label={label}>
+    <TypeMark role="img" aria-label={label} {...tip.props}>
       <TypeIcon type={type} />
-      <TypeTip aria-hidden>{label}</TypeTip>
+      {tip.node}
     </TypeMark>
   )
 }
@@ -430,6 +410,11 @@ const PlainParentName = styled(ParentName)`
   margin-bottom: 0;
   border-bottom: 0;
   cursor: text;
+
+  /* Not on mobile, where the popup's header already says whose it is. */
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /** A cosign posted without words of its own says so, set apart from words,
@@ -495,6 +480,14 @@ export const Descriptor = styled.p`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  /* Not on mobile on a cosign picked in the popup, whose account icon says
+     it, to keep the card short. */
+  @media ${MOBILE_LAYOUT} {
+    [data-picked] & {
+      display: none;
+    }
+  }
 `
 
 /** The date a card was filed, at its corner: 13px and in the date's grey on
@@ -805,6 +798,7 @@ export function Entry({
         data-bylined={wide && byline ? "" : undefined}
         data-top={!wide && inContext ? "" : undefined}
         data-ringed={own && !words ? "" : undefined}
+        data-picked={plainParent ? "" : undefined}
       >
         <AvatarSlot>
           <Portrait $own={own}>
@@ -816,9 +810,7 @@ export function Entry({
           <NameRow>
             <Names>
               <Person>
-                <Name title={name} $lexend={lexend}>
-                  {name}
-                </Name>
+                <Name $lexend={lexend}>{name}</Name>
                 <AccountMark type={type} />
               </Person>
               {/* In context, under the input it cosigns, a cosign says it

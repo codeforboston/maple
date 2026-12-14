@@ -686,6 +686,7 @@ function Details({
       followed,
       onEdit: taking ? edit : undefined,
       signedIn: authenticated,
+      taking,
       onCosign: offerCosign ? startCosign : undefined,
       cosignLink: taking
         ? (x: ConferenceTestimony) =>

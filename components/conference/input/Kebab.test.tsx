@@ -44,8 +44,14 @@ const mount = (
   testimony: ConferenceTestimony = mine,
   {
     post,
-    onCosign
-  }: { post?: boolean; onCosign?: (t: ConferenceTestimony) => void } = {}
+    onCosign,
+    entries = []
+  }: {
+    post?: boolean
+    onCosign?: (t: ConferenceTestimony) => void
+    /** The conference's other entries (byId). */
+    entries?: ConferenceTestimony[]
+  } = {}
 ) =>
   render(
     <InputContext.Provider
@@ -56,8 +62,9 @@ const mount = (
         onEdit,
         onCosign,
         signedIn: true,
+        taking: true,
         cosignLink,
-        byId: new Map()
+        byId: new Map([testimony, ...entries].map(x => [x.id, x]))
       }}
     >
       <Kebab testimony={testimony} post={post} />
@@ -117,55 +124,82 @@ describe("Kebab", () => {
     }
     const item = () =>
       screen.queryByRole("menuitem", { name: "input.copy_cosign_link" })
+    // Someone else's input.
+    const theirs = {
+      id: "t2",
+      authorUid: "them",
+      authorRole: "organization",
+      content: "Please pass it."
+    } as unknown as ConferenceTestimony
 
-    it("copies the link from the author's own card", async () => {
+    it("copies the link from someone else's input", async () => {
       const writeText = jest.fn(async () => {})
       Object.assign(navigator, { clipboard: { writeText } })
-      await open({ ...mine, authorRole: "organization" } as ConferenceTestimony)
+      await open(theirs)
       fireEvent.click(item()!)
       expect(
         await screen.findByText("input.cosign_link_copied")
       ).toBeInTheDocument()
-      expect(writeText).toHaveBeenCalledWith("https://maple.test/c?cosign=t1")
+      expect(writeText).toHaveBeenCalledWith("https://maple.test/c?cosign=t2")
     })
 
     it("shows the link where there is no clipboard", async () => {
       Object.assign(navigator, { clipboard: undefined })
-      await open({ ...mine, authorRole: "organization" } as ConferenceTestimony)
+      await open(theirs)
       fireEvent.click(item()!)
       expect(
         await screen.findByText("input.cosign_link_not_copied")
       ).toBeInTheDocument()
     })
 
-    it("is not offered on a cosign", async () => {
+    it("is offered on the reader's own input too", async () => {
+      await open({ ...mine, authorRole: "organization" } as ConferenceTestimony)
+      expect(item()).toBeInTheDocument()
+    })
+
+    it("is not offered on a cosign, only on the input itself", async () => {
       // With words, so the menu has something in it (Report) and shows.
       await open({
-        ...mine,
+        ...theirs,
         cosignOfId: "t0",
         content: "Agreed."
       } as ConferenceTestimony)
       expect(item()).not.toBeInTheDocument()
     })
 
-    it("shows no menu where it would be empty: your own cosign without words", () => {
+    it("leaves Report on the reader's own cosign without words, the way to ask for it to be deleted", async () => {
       mount(undefined, link, {
         ...mine,
         cosignOfId: "t0"
       } as ConferenceTestimony)
-      expect(screen.queryByRole("button")).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+      expect(
+        screen.getByRole("menuitem", { name: "input.report" })
+      ).toBeInTheDocument()
+    })
+
+    it("has no Report on someone else's cosign without words", async () => {
+      mockVisible.add("them")
+      mount(undefined, link, {
+        ...theirs,
+        cosignOfId: "t0",
+        content: ""
+      } as ConferenceTestimony)
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+      expect(
+        screen.queryByRole("menuitem", { name: "input.report" })
+      ).not.toBeInTheDocument()
     })
 
     it("is not offered on a legislator's input", async () => {
-      await open({ ...mine, authorRole: "legislator" } as ConferenceTestimony)
+      await open({ ...theirs, authorRole: "legislator" } as ConferenceTestimony)
       expect(item()).not.toBeInTheDocument()
     })
 
     it("is not offered once the conference has closed", async () => {
-      await open(
-        { ...mine, authorRole: "organization" } as ConferenceTestimony,
-        null
-      )
+      await open(theirs, null)
       expect(item()).not.toBeInTheDocument()
     })
   })
@@ -221,12 +255,18 @@ describe("Kebab", () => {
       authorUid: "them",
       content: "Please pass it."
     } as ConferenceTestimony
-    const open = async (post: boolean, onCosign = jest.fn()) => {
-      mount(undefined, undefined, theirs, { post, onCosign })
+    const open = async (
+      post: boolean,
+      onCosign = jest.fn(),
+      entries: ConferenceTestimony[] = []
+    ) => {
+      mount(undefined, undefined, theirs, { post, onCosign, entries })
       fireEvent.click(screen.getByRole("button"))
       await screen.findByRole("menu")
       return onCosign
     }
+    const cosignItem = () =>
+      screen.queryByRole("menuitem", { name: "input.cosign" })
 
     it("comes first on the popup's post and cosigns it", async () => {
       const onCosign = await open(true)
@@ -243,36 +283,50 @@ describe("Kebab", () => {
       ).not.toBeInTheDocument()
     })
 
+    it("is not offered on the reader's own input", async () => {
+      mount(jest.fn(), undefined, mine, { post: true })
+      fireEvent.click(screen.getByRole("button"))
+      await screen.findByRole("menu")
+      expect(cosignItem()).not.toBeInTheDocument()
+    })
+
     it("says the reader cosigned it once they have, and does nothing", async () => {
       const yours = {
         id: "c1",
         authorUid: "me",
         cosignOfId: "t2"
       } as unknown as ConferenceTestimony
-      render(
-        <InputContext.Provider
-          value={{
-            uid: "me",
-            subject: "Data Privacy",
-            followed: new Set(),
-            signedIn: true,
-            byId: new Map([
-              [theirs.id, theirs],
-              [yours.id, yours]
-            ])
-          }}
-        >
-          <Kebab testimony={theirs} post />
-        </InputContext.Provider>
-      )
-      fireEvent.click(screen.getByRole("button"))
-      await screen.findByRole("menu")
+      await open(true, undefined, [yours])
       expect(
         screen.getByRole("menuitem", { name: "input.you_cosigned_this" })
       ).toHaveAttribute("aria-disabled", "true")
-      expect(
-        screen.queryByRole("menuitem", { name: "input.cosign" })
-      ).not.toBeInTheDocument()
+      expect(cosignItem()).not.toBeInTheDocument()
+    })
+
+    it("is greyed out, saying why, once the reader cosigned another", async () => {
+      const yours = {
+        id: "c1",
+        authorUid: "me",
+        cosignOfId: "t9"
+      } as unknown as ConferenceTestimony
+      const onCosign = await open(true, undefined, [yours])
+      expect(cosignItem()).toHaveAttribute("aria-disabled", "true")
+      expect(cosignItem()).toHaveAccessibleDescription(
+        "input.cosign_unavailable_cosigned"
+      )
+      fireEvent.click(cosignItem()!)
+      expect(onCosign).not.toHaveBeenCalled()
+    })
+
+    it("is greyed out, saying why, once the reader gave their own input", async () => {
+      const yours = {
+        id: "t9",
+        authorUid: "me"
+      } as unknown as ConferenceTestimony
+      await open(true, undefined, [yours])
+      expect(cosignItem()).toHaveAccessibleDescription(
+        "input.cosign_unavailable_input"
+      )
     })
   })
 })

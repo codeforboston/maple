@@ -94,22 +94,27 @@ function PhonePreviews({ web, email }: { web?: ReactNode; email?: ReactNode }) {
     v === "web" ? !!web : !!email
   )
   if (!views.length) return null
+  // With only one, as for an organization, it shows, with no button to pick
+  // it by.
+  const only = views.length === 1 ? views[0] : undefined
+  const shown = only ?? open
   return (
     <>
       <PickRow>
         <PickLabel>{t("input.preview_label")}</PickLabel>
-        {views.map(v => (
-          <Pill
-            key={v}
-            type="button"
-            aria-pressed={open === v}
-            onClick={() => setOpen(was => (was === v ? null : v))}
-          >
-            {t(`review.preview_${v}`)}
-          </Pill>
-        ))}
+        {!only &&
+          views.map(v => (
+            <Pill
+              key={v}
+              type="button"
+              aria-pressed={open === v}
+              onClick={() => setOpen(was => (was === v ? null : v))}
+            >
+              {t(`review.preview_${v}`)}
+            </Pill>
+          ))}
       </PickRow>
-      {open && <PreviewBand>{open === "web" ? web : email}</PreviewBand>}
+      {shown && <PreviewBand>{shown === "web" ? web : email}</PreviewBand>}
     </>
   )
 }
@@ -638,17 +643,24 @@ export function useLegislators(court: number) {
 /**
  * Where conference input goes: public on MAPLE, to the reader's rep and
  * senator, and into the conferees' weekly update. A reader whose profile has
- * neither is told MAPLE can't email them, with the way to add them.
+ * neither is told MAPLE doesn't know them, with the way to add them.
  */
 export function Delivery({
   cosign,
   representative,
-  senator
+  senator,
+  update = false,
+  quiet = false
 }: {
   /** The name of whoever's input this cosigns. */
   cosign?: string
   representative?: LetterMember
   senator?: LetterMember
+  /** An edit to what was posted, worded as an update (EntryEditor). */
+  update?: boolean
+  /** Its lines alone, without the heading, as a note above Save on a
+   * phone's editor (EntryEditor). */
+  quiet?: boolean
 }) {
   const { t } = useTranslation("conferences")
   const org = accountTypeOf(useAuth().claims?.role ?? "user") === "organization"
@@ -656,18 +668,32 @@ export function Delivery({
   const weekly = (
     <Place
       icon={<CalendarDays size={17} strokeWidth={1.8} />}
-      title={t(cosign ? "review.weekly_cosign" : "review.weekly_input")}
+      title={t(
+        update
+          ? "review.weekly_update"
+          : cosign
+          ? "review.weekly_cosign"
+          : "review.weekly_input"
+      )}
     />
   )
   return (
     <>
-      <GoesHeading>
-        {t(cosign ? "review.goes_cosign" : "review.goes_input")}
-      </GoesHeading>
+      {!quiet && (
+        <GoesHeading>
+          {t(
+            update
+              ? "review.goes_update"
+              : cosign
+              ? "review.goes_cosign"
+              : "review.goes_input"
+          )}
+        </GoesHeading>
+      )}
       <Goes>
         <Place
           icon={<CircleCheck size={17} strokeWidth={1.8} />}
-          title={t("review.public_input")}
+          title={t(update ? "review.public_update" : "review.public_input")}
         />
         {/* Where it goes before where it doesn't yet: emailed, then the
             weekly update; or the weekly update, then the way to have it
@@ -678,7 +704,7 @@ export function Delivery({
           <>
             <Place
               icon={<Mail size={17} strokeWidth={1.8} />}
-              title={t("review.emailed")}
+              title={t(update ? "review.emailed_update" : "review.emailed")}
             />
             {weekly}
           </>
@@ -690,8 +716,7 @@ export function Delivery({
               title={
                 // Not emailed: the way to it, in their profile.
                 <Trans t={t} i18nKey="review.emailed_none">
-                  MAPLE doesn’t know who your state legislators are, so it can’t
-                  email them.
+                  MAPLE doesn’t know who your state legislators are.
                   <Internal href="/edit-profile/about-you">
                     Add your state legislators
                   </Internal>

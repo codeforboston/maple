@@ -172,6 +172,18 @@ export function PublicInput({
     backInPopup,
     closeOpened
   } = useOpenedEntry(items)
+  // The reader's own post being edited in the popup (EntryEditor), by id.
+  const [editing, setEditing] = useState<string>()
+  // Edit, from the feed: the popup opened on the post, editing it.
+  const editInPopup = (x: ConferenceTestimony) => {
+    setOpened(x)
+    setEditing(x.id)
+  }
+  // Closing the popup leaves the edit too.
+  const closePopup = () => {
+    setEditing(undefined)
+    closeOpened()
+  }
   // Cards whose cosign list the reader opened or closed, against how it
   // starts (card's open).
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set())
@@ -337,7 +349,13 @@ export function PublicInput({
                 )
               : undefined
           }
-          actions={<Kebab testimony={x} onView={() => setOpened(x)} />}
+          actions={
+            <Kebab
+              testimony={x}
+              onView={() => setOpened(x)}
+              onEditHere={() => editInPopup(x)}
+            />
+          }
           onOpen={setOpened}
         >
           {wide =>
@@ -350,7 +368,11 @@ export function PublicInput({
                 summary={also(wide)}
                 summaryAt={wordless[0]?.publishedAt.toDate()}
                 actions={c => (
-                  <Kebab testimony={c} onView={() => setOpened(c)} />
+                  <Kebab
+                    testimony={c}
+                    onView={() => setOpened(c)}
+                    onEditHere={() => editInPopup(c)}
+                  />
                 )}
               />
             ) : (
@@ -406,7 +428,15 @@ export function PublicInput({
               )
             : undefined
         }
-        actions={<Kebab testimony={x} raised post beforeEdit={closeOpened} />}
+        actions={
+          <Kebab
+            testimony={x}
+            raised
+            post
+            beforeEdit={closePopup}
+            onEditHere={() => setEditing(x.id)}
+          />
+        }
       >
         {wide =>
           popupListOpen &&
@@ -422,7 +452,15 @@ export function PublicInput({
               summary={also(wide)}
               summaryAt={wordless[0]?.publishedAt.toDate()}
               actions={c => (
-                <Kebab testimony={c} raised beforeEdit={closeOpened} />
+                <Kebab
+                  testimony={c}
+                  raised
+                  beforeEdit={closePopup}
+                  onEditHere={() => {
+                    openFromPopup(c)
+                    setEditing(c.id)
+                  }}
+                />
               )}
             />
           ) : (
@@ -496,7 +534,9 @@ export function PublicInput({
       {opened && (
         <EntryModal
           testimony={opened}
-          onClose={closeOpened}
+          onClose={closePopup}
+          editing={editing}
+          onEditing={setEditing}
           cosigns={ranked.find(u => u.lead === opened)?.cosigns}
           mine={mine}
           view={openedView}

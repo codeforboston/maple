@@ -71,20 +71,20 @@ export const Label = styled.p`
   }
 `
 
-const LabelRow = styled.div`
+export const LabelRow = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 `
 
-const Missing = styled.p`
+export const Missing = styled.p`
   margin: 0;
   font-size: 0.75rem;
   color: ${red.refused};
 `
 
-const Options = styled.div<{ $asking: boolean }>`
+export const Options = styled.div<{ $asking: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -99,7 +99,10 @@ const Options = styled.div<{ $asking: boolean }>`
   }
 `
 
-const Option = styled.button<{ $on: boolean; $position: ConferencePosition }>`
+export const Option = styled.button<{
+  $on: boolean
+  $position: ConferencePosition
+}>`
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
@@ -123,7 +126,7 @@ const Option = styled.button<{ $on: boolean; $position: ConferencePosition }>`
 
 /** A position's label, in Lexend, as the page's headings are; what it
  * means under it (OptionHelp) keeps the panel's type. */
-const OptionTitle = styled.span`
+export const OptionTitle = styled.span`
   font-family: var(--maple-font-heading);
 `
 
@@ -160,7 +163,7 @@ const Writing = styled.div`
 /** What a position means, under its label where it needs saying: in the
  * panel's muted grey, or picked (`$on`), in the position's own colour, as
  * its label is. */
-const OptionHelp = styled.span<{ $on: boolean }>`
+export const OptionHelp = styled.span<{ $on: boolean }>`
   display: block;
   margin-top: 2px;
   font-size: 0.75rem;
@@ -417,7 +420,7 @@ export function useAsk(field: RefObject<HTMLElement | null>) {
 }
 
 /** The edit reason a republished filing needs, as it does everywhere else. */
-function ReasonField({
+export function ReasonField({
   value,
   onChange
 }: {

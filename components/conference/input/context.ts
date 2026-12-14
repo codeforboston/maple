@@ -18,6 +18,8 @@ type InputContextValue = {
   onEdit?: () => void
   /** Whether an entry can be followed or reported by this viewer. */
   signedIn: boolean
+  /** Whether the conference takes input now. */
+  taking?: boolean
   /** Open the panel to cosign an entry; absent while the viewer cannot cosign
    * anything here. A signed-out viewer can, which takes them to sign in. */
   onCosign?: (testimony: ConferenceTestimony) => void

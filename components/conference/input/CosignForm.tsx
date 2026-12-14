@@ -541,7 +541,7 @@ function useLinesOf(el: HTMLElement | null) {
   return lines
 }
 
-const Optional = styled(Cosigned)`
+export const Optional = styled(Cosigned)`
   color: ${ink.faint};
 `
 
@@ -557,7 +557,7 @@ const NoteField = styled(Field)<{ $off: boolean }>`
 
 /** A refusal the server words for the reader's situation, rather than the
  * form's general apology. */
-const refusalOf = (error?: Error) =>
+export const refusalOf = (error?: Error) =>
   ((error as FunctionsError | undefined)?.details as RefusalDetails | undefined)
     ?.refusal
 

@@ -1,4 +1,4 @@
-import { ReactNode, useId, useState } from "react"
+import { ReactNode, useState } from "react"
 import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import styled from "styled-components"
@@ -25,6 +25,8 @@ import {
   UserRound
 } from "./icons"
 import { ink, positive, wash } from "./tokens"
+import { MOBILE_LAYOUT } from "../styles"
+import { useTooltip } from "./Tooltip"
 import { Anchor, Floating, Menu, Toggle } from "./menu"
 import { authStepChanged } from "components/auth/redux"
 import { useAppDispatch } from "components/hooks"
@@ -54,45 +56,17 @@ const KebabMenu = styled(Menu)<{ $raised?: boolean }>`
   }
 `
 
-/** Why an action can't be done, over it while it's hovered or has keyboard
- * focus, in the three-dot menu and the popup's Actions card alike; set as
- * the account type's tip on a card is (Entry's TypeTip). Read out as the
- * action's description (aria-describedby), not its name. */
-export const ActionTip = styled.span`
-  position: absolute;
-  bottom: calc(100% - 4px);
-  left: 12px;
-  z-index: 2;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.92);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s linear;
-
-  :hover > &,
-  :focus-visible > & {
-    opacity: 1;
-  }
-`
-
 const Item = styled.button`
   --bs-dropdown-item-padding-y: 7px;
   --bs-dropdown-item-padding-x: 12px;
   && {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 9px;
     font-weight: 500;
   }
   /* Bootstrap's disabled items take no pointer, which would keep the tip
-     (ActionTip) from showing. */
+     (useTooltip) from showing. */
   &&.disabled {
     pointer-events: auto;
     cursor: default;
@@ -115,6 +89,16 @@ const Item = styled.button`
   }
   &[data-done] svg {
     color: ${positive};
+  }
+`
+
+/** The popup's post's menu, only where its Actions card isn't (EntryModal's
+ * ActionsCard, not on mobile), which lists the same: so on mobile alone. */
+const OnMobile = styled.span`
+  display: contents;
+
+  @media not all and ${MOBILE_LAYOUT} {
+    display: none;
   }
 `
 
@@ -233,7 +217,8 @@ export type PostAction = {
   icon: ReactNode
   act?: () => void
   /** Why it can't be done, as a private profile's View User: greyed out,
-   * with why over it (ActionTip), in the menu and the Actions card alike. */
+   * with why in a tip (useTooltip), in the menu and the Actions card
+   * alike. */
   unavailable?: string
   /** Done already, as the reader's cosign: shown, not pressed. */
   done?: boolean
@@ -249,12 +234,16 @@ export function usePostActions(
   {
     onView,
     beforeEdit,
+    onEditHere,
     listed = false,
     post = false
   }: {
     onView?: () => void
     /** Closes the popup, so the edit or cosign panel isn't left under it. */
     beforeEdit?: () => void
+    /** Edits the reader's own post in the popup (EntryEditor) rather than
+     * in the panel. */
+    onEditHere?: () => void
     /** In a list of names (EntryModal's Who Cosigned), away from the entry
      * itself: no Edit or Report, which are done from the entry. */
     listed?: boolean
@@ -265,45 +254,56 @@ export function usePostActions(
 ) {
   const { t } = useTranslation("conferences")
   const router = useRouter()
-  const { uid, onEdit, byId } = useInputContext()
+  const { uid, onEdit, byId, taking } = useInputContext()
 
   const report = useReport(testimony)
   // The author's profile, where the reader may open it, by the rule a bill's
   // testimony links its author's by (TestimonyCard/Author.tsx).
   const profile = usePublicProfile(testimony.authorUid)
   const { linkable, copy, node: copiedNode } = useCopyCosignLink(testimony)
-  // Offered only while the reader can cosign it (useCosign).
   const cosign = useCosign(testimony)
-  // Whether the reader has cosigned it, looked for only on the popup's post.
-  const cosigned =
-    post &&
-    !!uid &&
-    [...byId.values()].some(
-      x => x.authorUid === uid && x.cosignOfId === testimony.id
-    )
+  // The reader's one entry here, their input or their cosign, looked for
+  // only on the popup's post.
+  const mine =
+    post && uid ? [...byId.values()].find(x => x.authorUid === uid) : undefined
+  // On the popup's post, while the conference takes input and the post can
+  // be cosigned, and isn't the reader's own: done, if the reader cosigned
+  // it; greyed out, saying why, if they cosigned another or gave their own
+  // input; otherwise Cosign.
+  const cosignItem: PostAction | undefined =
+    !post || !taking || uncosignable(testimony) || testimony.authorUid === uid
+      ? undefined
+      : mine?.cosignOfId === testimony.id
+      ? {
+          id: "cosigned",
+          label: t("input.you_cosigned_this"),
+          icon: <Check size={15} />,
+          done: true
+        }
+      : mine
+      ? {
+          id: "cosign",
+          label: t("input.cosign"),
+          icon: <BadgeCheck size={15} />,
+          unavailable: t(
+            mine.cosignOfId
+              ? "input.cosign_unavailable_cosigned"
+              : "input.cosign_unavailable_input"
+          )
+        }
+      : cosign
+      ? {
+          id: "cosign",
+          label: t("input.cosign"),
+          icon: <BadgeCheck size={15} />,
+          act: () => {
+            beforeEdit?.()
+            cosign()
+          }
+        }
+      : undefined
   const items: PostAction[] = [
-    ...(cosigned
-      ? [
-          {
-            id: "cosigned",
-            label: t("input.you_cosigned_this"),
-            icon: <Check size={15} />,
-            done: true
-          }
-        ]
-      : post && cosign
-      ? [
-          {
-            id: "cosign",
-            label: t("input.cosign"),
-            icon: <BadgeCheck size={15} />,
-            act: () => {
-              beforeEdit?.()
-              cosign()
-            }
-          }
-        ]
-      : []),
+    ...(cosignItem ? [cosignItem] : []),
     ...(onView
       ? [
           {
@@ -321,10 +321,12 @@ export function usePostActions(
             id: "edit",
             label: t("input.edit"),
             icon: <SquarePen size={15} />,
-            act: () => {
-              beforeEdit?.()
-              onEdit()
-            }
+            act:
+              onEditHere ??
+              (() => {
+                beforeEdit?.()
+                onEdit()
+              })
           }
         ]
       : []),
@@ -361,8 +363,9 @@ export function usePostActions(
           }
         ]
       : []),
-    // A cosign with no words of its own has nothing to report.
-    ...(listed || (testimony.cosignOfId && !testimony.content)
+    // A cosign with no words of its own has nothing to report, unless it's
+    // the reader's own: Report is how they ask for it to be deleted.
+    ...(listed || (testimony.cosignOfId && !testimony.content && !report.own)
       ? []
       : [
           {
@@ -382,6 +385,32 @@ export function usePostActions(
   return { items, node }
 }
 
+/** One of the menu's actions: greyed out where it can't be done, with why
+ * in a tip (useTooltip), or done already, as the reader's cosign. */
+function MenuItem({
+  action: { label, icon, act, done, unavailable }
+}: {
+  action: PostAction
+}) {
+  const tip = useTooltip(unavailable)
+  return (
+    <Dropdown.Item
+      as={Item}
+      type="button"
+      role="menuitem"
+      onClick={act}
+      disabled={done || !!unavailable}
+      data-done={done ? "" : undefined}
+      data-unavailable={unavailable ? "" : undefined}
+      {...tip.props}
+    >
+      {icon}
+      {label}
+      {tip.node}
+    </Dropdown.Item>
+  )
+}
+
 /** An entry's three-dot menu: what a reader can do with it
  * (usePostActions). */
 export function Kebab({
@@ -389,6 +418,7 @@ export function Kebab({
   onView,
   raised = false,
   beforeEdit,
+  onEditHere,
   listed = false,
   post = false
 }: {
@@ -398,59 +428,47 @@ export function Kebab({
   raised?: boolean
   /** Closes the popup, so the edit or cosign panel isn't left under it. */
   beforeEdit?: () => void
+  /** Edits in the popup instead (usePostActions' `onEditHere`). */
+  onEditHere?: () => void
   /** In a list of names (usePostActions' `listed`). */
   listed?: boolean
-  /** The post the popup shows (usePostActions' `post`). */
+  /** The post the popup shows (usePostActions' `post`); on mobile alone,
+   * where its Actions card isn't (OnMobile). */
   post?: boolean
 }) {
   const { t } = useTranslation("conferences")
   const actions = usePostActions(testimony, {
     onView,
     beforeEdit,
+    onEditHere,
     listed,
     post
   })
   const { items } = actions
-  const tipId = useId()
   // No dots that open nothing, as on the reader's own cosign without words.
   if (items.length === 0) return null
 
+  const menu = (
+    <Anchor align="end">
+      <Toggle
+        as={Trigger}
+        type="button"
+        aria-label={t("input.more_actions", { name: nameOf(testimony) })}
+      >
+        <EllipsisVertical size={19} />
+      </Toggle>
+      <Floating>
+        <KebabMenu $gap={4} $portal $raised={raised} role="menu">
+          {items.map(a => (
+            <MenuItem key={a.id} action={a} />
+          ))}
+        </KebabMenu>
+      </Floating>
+    </Anchor>
+  )
   return (
     <>
-      <Anchor align="end">
-        <Toggle
-          as={Trigger}
-          type="button"
-          aria-label={t("input.more_actions", { name: nameOf(testimony) })}
-        >
-          <EllipsisVertical size={19} />
-        </Toggle>
-        <Floating>
-          <KebabMenu $gap={4} $portal $raised={raised} role="menu">
-            {items.map(({ id, label, icon, act, done, unavailable }) => (
-              <Dropdown.Item
-                key={id}
-                as={Item}
-                type="button"
-                role="menuitem"
-                onClick={act}
-                disabled={done || !!unavailable}
-                data-done={done ? "" : undefined}
-                data-unavailable={unavailable ? "" : undefined}
-                aria-describedby={unavailable ? `${tipId}-${id}` : undefined}
-              >
-                {icon}
-                {label}
-                {unavailable && (
-                  <ActionTip id={`${tipId}-${id}`} aria-hidden>
-                    {unavailable}
-                  </ActionTip>
-                )}
-              </Dropdown.Item>
-            ))}
-          </KebabMenu>
-        </Floating>
-      </Anchor>
+      {post ? <OnMobile>{menu}</OnMobile> : menu}
       {actions.node}
     </>
   )

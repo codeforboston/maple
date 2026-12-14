@@ -1,11 +1,4 @@
-import {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState
-} from "react"
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Trans, useTranslation } from "next-i18next"
 import { Internal, maple } from "components/links"
@@ -14,11 +7,13 @@ import { ConferenceTestimony, Testimony } from "components/db"
 import { dbService } from "components/db/api"
 import { MOBILE_LAYOUT } from "../styles"
 import { useInputContext } from "./context"
-import { ActionTip, Kebab, PostAction, usePostActions } from "./Kebab"
+import { Kebab, PostAction, usePostActions } from "./Kebab"
+import { useTooltip } from "./Tooltip"
 import { useLockedScroll } from "./useLockedScroll"
 import { Close } from "./Close"
 import { PersonRow, SmallDisc, YouTag } from "./Cosigns"
 import { Entry, FiledOn, filedOn } from "./Entry"
+import { EntryEditor } from "./EntryEditor"
 import { TypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { ChevronLeft, X } from "./icons"
@@ -69,14 +64,23 @@ const Dialog = styled.div`
     max-width: 1040px;
     border-radius: 12px;
   }
+
+  /* While a post is edited here (EntryEditor), everything but it and the X
+     faded, and inert so nothing else can be pressed. The side's cards one by
+     one, as the side itself lays out no box when stacked (Side). */
+  [data-held],
+  [data-held-side] > * {
+    opacity: 0.4;
+    transition: opacity 0.15s linear;
+  }
 `
 
 /** The popup's title and its way out, and under them its tabs (Tabs), held
  * at the top as the rest scrolls. 20px under the tabs' line, more than the
  * 16px between the things on a tab, so the tabs stand apart from what they
  * show. The X, and the back chevron where there is one, kept to the top,
- * so a title that wraps, as on a phone, runs on below them rather than
- * pulling them down to its middle. */
+ * so a title that wraps, as on a phone, doesn't pull them down to its
+ * middle. */
 const Header = styled.div`
   position: sticky;
   top: 0;
@@ -89,14 +93,6 @@ const Header = styled.div`
   background: var(--maple-surface-page);
   @media (min-width: 950px) {
     border-radius: 12px 12px 0 0;
-  }
-
-  /* On a phone, the X on a line of its own at the top, at the right, and
-     the title under it across the width (Title, Tabs). */
-  @media (max-width: 575.98px) {
-    > button:last-of-type {
-      margin-left: auto;
-    }
   }
 `
 
@@ -126,7 +122,7 @@ const Tabs = styled.div`
   /* On a phone, out to the popup's edges over the header's 20px sides, so a
      tab cut off at the edge shows there is more to scroll to. */
   @media (max-width: 575.98px) {
-    order: 2;
+    flex-basis: calc(100% + 40px);
     margin-right: -20px;
     margin-left: -20px;
     padding: 0 20px;
@@ -219,22 +215,11 @@ const PostsBody = styled.div`
   padding: 0 20px 20px;
 `
 
-/** Whose post is showing, over it: "Name's Post". In Lexend, as the
- * popup's titles are. */
-const PostTitle = styled.p`
-  margin: 0;
-  font-family: var(--maple-font-heading);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: ${ink.strong};
-`
-
 /** The search, set by its class names (classNamePrefix "cosign-search"),
- * as the search pages' sort menu is set (search/SortBy.tsx): a white field on a light
- * edge, squared at 3px, in Nunito, MAPLE blue round it while typed in; in
+ * as the search pages' sort menu is set (search/SortBy.tsx): a white field
+ * on a light edge, squared at 3px, MAPLE blue round it while typed in; in
  * its list, the name the arrows or pointer are on washed, the picked one in
- * MAPLE blue and bold. Across the tab. */
+ * MAPLE blue and bold. Across the tab, and the title of the post picked. */
 const SearchBox = styled.div`
   position: relative;
   font-family: var(--maple-font-body);
@@ -256,6 +241,21 @@ const SearchBox = styled.div`
   .cosign-search__placeholder {
     color: ${ink.mid};
   }
+  /* What it says in the field, the search's prompt or whose post is
+     showing ("Name's Post"), at the size of a heading in Lexend, so the
+     field is also the post's title and hard to pass over; its list keeps
+     Nunito. */
+  .cosign-search__value-container {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-family: var(--maple-font-heading);
+    font-size: 1rem;
+    font-weight: 500;
+    color: ${ink.strong};
+  }
+  .cosign-search__placeholder {
+    font-weight: 400;
+  }
   .cosign-search__option {
     background: none;
     color: ${ink.strong};
@@ -268,6 +268,14 @@ const SearchBox = styled.div`
   }
   .cosign-search__option--is-focused {
     background: ${wash.default};
+  }
+  /* On mobile, the clear X alone, without the dropdown's arrow, so the
+     name has the room. */
+  @media ${MOBILE_LAYOUT} {
+    .cosign-search__indicator-separator,
+    .cosign-search__dropdown-indicator {
+      display: none;
+    }
   }
 `
 
@@ -284,16 +292,11 @@ const OptionRow = styled.span`
   }
 `
 
-/** The title and, under it, the subtitle (Subtitle). On a phone, under the
- * X, on a line of its own across the width, the tabs after it (Header). */
+/** The title and, under it, the subtitle (Subtitle), beside the X at every
+ * width, wrapping in its own column. */
 const TitleBlock = styled.div`
   flex: 1;
   min-width: 0;
-
-  @media (max-width: 575.98px) {
-    flex-basis: 100%;
-    order: 1;
-  }
 `
 
 /** The committee and its bills: "Conference Committee on Subject (S.1 ·
@@ -423,10 +426,9 @@ const Action = styled.button`
     background: ${wash.default};
   }
   /* One that can't be done here, as a private profile's View User: greyed
-     out, why shown over it on hover or focus (ActionTip). Marked, not
+     out, why shown in a tip on hover or focus (useTooltip). Marked, not
      disabled, so a pointer or the keyboard can still reach it for that. */
   &[aria-disabled="true"] {
-    position: relative;
     color: ${ink.faint};
     cursor: default;
   }
@@ -443,8 +445,7 @@ const Action = styled.button`
 
 /** The Actions card: its label, then its buttons down to its foot (no
  * padding there), the last one's hover rounded to the card's corners
- * (ActionGroup). Not clipped, so a tip over a button can reach past it
- * (ActionTip). */
+ * (ActionGroup). */
 const ActionsCard = styled(Panel)`
   padding-bottom: 0;
 
@@ -642,9 +643,14 @@ const Label = styled.p`
  * For the entry the popup opened and for a cosign picked on the Cosigners'
  * Posts tab (PickedCosign) alike. The committee's page is the title's
  * link. */
-function useEntrySide(testimony: ConferenceTestimony, onClose: () => void) {
+function useEntrySide(
+  testimony: ConferenceTestimony,
+  onClose: () => void,
+  onEditHere: () => void
+) {
   const { items: actions, node } = usePostActions(testimony, {
     beforeEdit: onClose,
+    onEditHere,
     post: true
   })
   const [versions, setVersions] = useState<Testimony[]>([])
@@ -666,6 +672,29 @@ function useEntrySide(testimony: ConferenceTestimony, onClose: () => void) {
   return { actions, versions, node }
 }
 
+/** One of the Actions card's buttons: greyed out where it can't be done,
+ * with why in a tip (useTooltip), or done already, as the reader's cosign. */
+function ActionButton({
+  action: { label, icon, act, unavailable, done }
+}: {
+  action: PostAction
+}) {
+  const tip = useTooltip(unavailable)
+  return (
+    <Action
+      type="button"
+      onClick={act}
+      aria-disabled={unavailable || done ? true : undefined}
+      data-done={done ? "" : undefined}
+      {...tip.props}
+    >
+      {icon}
+      {label}
+      {tip.node}
+    </Action>
+  )
+}
+
 /** Beside an entry's card: its Actions, then what is given (the Latest
  * Cosigns), then its revision history where it has been revised. There even
  * when it holds none of these, its width kept, so the card beside it stays
@@ -673,6 +702,7 @@ function useEntrySide(testimony: ConferenceTestimony, onClose: () => void) {
 function SideColumn({
   narrow,
   actions,
+  held = false,
   versions,
   node,
   children
@@ -680,37 +710,24 @@ function SideColumn({
   /** A cosign's, as narrow as the site's Actions card is (Side). */
   narrow: boolean
   actions: PostAction[]
+  /** Its post being edited (EntryEditor): faded and inert until it's saved
+   * or cancelled (Dialog). */
+  held?: boolean
   versions: Testimony[]
   /** The report's modal and copied link's toast (usePostActions). */
   node?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation("conferences")
-  const tipId = useId()
   return (
-    <Side $narrow={narrow}>
+    <Side $narrow={narrow} inert={held} data-held-side={held ? "" : undefined}>
       {node}
       {actions.length > 0 && (
         <ActionsCard>
           <Label>{t("input.actions")}</Label>
           <ActionGroup role="group" aria-label={t("input.actions")}>
-            {actions.map(({ id, label, icon, act, unavailable, done }) => (
-              <Action
-                key={id}
-                type="button"
-                onClick={act}
-                aria-disabled={unavailable || done ? true : undefined}
-                data-done={done ? "" : undefined}
-                aria-describedby={unavailable ? `${tipId}-${id}` : undefined}
-              >
-                {icon}
-                {label}
-                {unavailable && (
-                  <ActionTip id={`${tipId}-${id}`} aria-hidden>
-                    {unavailable}
-                  </ActionTip>
-                )}
-              </Action>
+            {actions.map(a => (
+              <ActionButton key={a.id} action={a} />
             ))}
           </ActionGroup>
         </ActionsCard>
@@ -741,30 +758,47 @@ function SideColumn({
 function PickedCosign({
   cosign,
   mine,
-  onClose
+  onClose,
+  editing,
+  onEditing
 }: {
   cosign: ConferenceTestimony
   mine?: ConferenceTestimony
   onClose: () => void
+  /** Being edited here, the reader's own (EntryEditor). */
+  editing: boolean
+  onEditing: (id?: string) => void
 }) {
-  const { actions, versions, node } = useEntrySide(cosign, onClose)
+  const editHere = () => onEditing(cosign.id)
+  const { actions, versions, node } = useEntrySide(cosign, onClose, editHere)
   return (
     <Solo>
       <Original>
-        <Entry
-          testimony={cosign}
-          own={cosign === mine}
-          bare
-          fullBody
-          plainParent
-          actions={
-            <Kebab testimony={cosign} raised post beforeEdit={onClose} />
-          }
-        />
+        {editing ? (
+          <EntryEditor testimony={cosign} onDone={() => onEditing(undefined)} />
+        ) : (
+          <Entry
+            testimony={cosign}
+            own={cosign === mine}
+            bare
+            fullBody
+            plainParent
+            actions={
+              <Kebab
+                testimony={cosign}
+                raised
+                post
+                beforeEdit={onClose}
+                onEditHere={editHere}
+              />
+            }
+          />
+        )}
       </Original>
       <SideColumn
         narrow={false}
         actions={actions}
+        held={editing}
         versions={versions}
         node={node}
       />
@@ -784,10 +818,16 @@ export function EntryModal({
   card,
   onOpen,
   onBack,
-  pickedCosign
+  pickedCosign,
+  editing,
+  onEditing
 }: {
   testimony: ConferenceTestimony
   onClose: () => void
+  /** The reader's own post being edited here (EntryEditor), by id: the
+   * entry itself or its picked cosign. */
+  editing?: string
+  onEditing: (id?: string) => void
   /** Its cosigns, newest first. */
   cosigns?: ConferenceTestimony[]
   mine?: ConferenceTestimony
@@ -833,6 +873,12 @@ export function EntryModal({
     if (pickedId) setFilterId(pickedId)
   }, [pickedId])
   const picked3 = cosigns.find(c => c.id === filterId)
+  // A post being edited here holds the popup to it, the rest faded and
+  // inert (Dialog), until it's saved or cancelled.
+  const editingHere =
+    editing === testimony.id || (!!picked3 && editing === picked3.id)
+  // What's faded meanwhile (Dialog).
+  const held = editingHere ? "" : undefined
   const tabbed = cosigns.length > 0
   const shown: EntryView = tabbed ? view : "input"
   // Each tab, and each entry opened in the popup, from its top.
@@ -840,11 +886,18 @@ export function EntryModal({
   useEffect(() => {
     if (dialog.current) dialog.current.scrollTop = 0
   }, [shown, testimony])
-  const { actions, versions, node } = useEntrySide(testimony, onClose)
+  const { actions, versions, node } = useEntrySide(testimony, onClose, () =>
+    onEditing(testimony.id)
+  )
 
+  // Escape leaves an edit before it leaves the popup.
   const escape = useCallback(
-    (e: KeyboardEvent) => e.key === "Escape" && onClose(),
-    [onClose]
+    (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (editingHere) onEditing(undefined)
+      else onClose()
+    },
+    [onClose, onEditing, editingHere]
   )
   useEffect(() => {
     document.addEventListener("keydown", escape)
@@ -896,7 +949,7 @@ export function EntryModal({
               <ChevronLeft size={20} />
             </Close>
           )}
-          <TitleBlock>
+          <TitleBlock inert={editingHere} data-held={held}>
             {/* The committee and its bills; under it, who filed it and
                 their position's chip. */}
             <Title>
@@ -929,7 +982,7 @@ export function EntryModal({
             <X size={19} />
           </Close>
           {tabbed && (
-            <Tabs role="tablist">
+            <Tabs role="tablist" inert={editingHere} data-held={held}>
               <Tab
                 type="button"
                 role="tab"
@@ -961,21 +1014,25 @@ export function EntryModal({
         {shown === "cosigns3" ? (
           <PostsBody role="tabpanel">
             {/* A search that is also a select, over every cosigner, newest
-                first. Typing narrows the names it offers; picking one, by
-                click or Enter, shows their post under a title of its own,
-                their name staying in the field, its X a way back to no
-                post. */}
-            <SearchBox>
+                first, and the title of the post picked. Typing narrows the
+                names it offers; picking one, by click or Enter, shows their
+                post under it, the field then saying "Name's Post"; its X a
+                way back to no post. */}
+            <SearchBox inert={editingHere} data-held={held}>
               <Select<ConferenceTestimony>
                 options={cosigns}
                 value={picked3 ?? null}
                 onChange={c => setFilterId(c?.id)}
                 getOptionLabel={nameOf}
                 getOptionValue={c => c.id}
-                formatOptionLabel={c => (
+                // In the list, the name; in the field once picked, whose post
+                // it is, as its title.
+                formatOptionLabel={(c, { context }) => (
                   <OptionRow>
                     <TypeIcon type={accountTypeOf(c.authorRole)} size={15} />
-                    {nameOf(c)}
+                    {context === "value"
+                      ? t("input.cosign_post_title", { name: nameOf(c) })
+                      : nameOf(c)}
                     {c === mine && <YouTag>{t("input.you")}</YouTag>}
                   </OptionRow>
                 )}
@@ -986,21 +1043,17 @@ export function EntryModal({
                 classNamePrefix="cosign-search"
               />
             </SearchBox>
-            {/* The one picked, under "Name's Post", as its own post, its
-                  Actions and revision history beside it; nothing until
-                  someone is. */}
+            {/* The one picked, as its own post, its Actions and revision
+                history beside it; nothing until someone is. */}
             {picked3 && (
-              <>
-                <PostTitle>
-                  {t("input.cosign_post_title", { name: nameOf(picked3) })}
-                </PostTitle>
-                <PickedCosign
-                  key={picked3.id}
-                  cosign={picked3}
-                  mine={mine}
-                  onClose={onClose}
-                />
-              </>
+              <PickedCosign
+                key={picked3.id}
+                cosign={picked3}
+                mine={mine}
+                onClose={onClose}
+                editing={editing === picked3.id}
+                onEditing={onEditing}
+              />
             )}
           </PostsBody>
         ) : shown === "cosigns" ? (
@@ -1026,10 +1079,20 @@ export function EntryModal({
           </CosignsBody>
         ) : (
           <Columns>
-            <Main>{card}</Main>
+            <Main>
+              {editing === testimony.id ? (
+                <EntryEditor
+                  testimony={testimony}
+                  onDone={() => onEditing(undefined)}
+                />
+              ) : (
+                card
+              )}
+            </Main>
             <SideColumn
               narrow={!!testimony.cosignOfId}
               actions={actions}
+              held={editing === testimony.id}
               versions={versions}
               node={node}
             >
