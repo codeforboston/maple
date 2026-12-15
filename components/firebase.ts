@@ -41,7 +41,9 @@ const config: FirebaseOptions = process.env.NEXT_PUBLIC_FIREBASE_CONFIG
 const initialized = first(firebase.apps)
 
 export const app = initialized ?? firebase.initializeApp(config)
+
 export { getApps }
+
 export const getAnalytics = (() => {
   let value: undefined | null | analytics.Analytics
   return async () => {
@@ -58,6 +60,19 @@ export const getAnalytics = (() => {
     return value
   }
 })()
+
+export async function trackEvent(
+  name: string,
+  params?: Record<string, string | number | boolean>
+) {
+  try {
+    const instance = await getAnalytics()
+    if (instance) analytics.logEvent(instance, name, params)
+  } catch (e) {
+    // Analytics should never break the user's action
+    console.warn(`Failed to log analytics event "${name}"`, e)
+  }
+}
 
 export const { Provider } = createService(() => {
   useEffect(() => {
