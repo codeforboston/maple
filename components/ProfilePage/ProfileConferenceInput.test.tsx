@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom"
 import { fireEvent, render, screen } from "@testing-library/react"
 import type { ConferenceTestimony } from "components/db"
-import { ProfileConferenceInput } from "./ProfileConferenceInput"
+import {
+  ConferenceInputList,
+  ProfileConferenceInput
+} from "./ProfileConferenceInput"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -127,5 +130,15 @@ describe("ProfileConferenceInput", () => {
     })
     fireEvent.click(screen.getByRole("button", { name: /Sam Okafor/ }))
     expect(mockPush).toHaveBeenCalledWith("/conferences/194/conf2#input")
+  })
+})
+
+describe("ConferenceInputList", () => {
+  it("lists the input without the profile card's header", () => {
+    mockState = { items: [entry(1)], parents: new Map(), loading: false }
+    render(<ConferenceInputList uid="u1" />)
+    expect(screen.getByText("conferenceInput.summary 1")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Bill 1" })).toBeInTheDocument()
+    expect(screen.queryByText("conferenceInput.header")).not.toBeInTheDocument()
   })
 })

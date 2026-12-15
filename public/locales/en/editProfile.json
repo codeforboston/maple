@@ -15,6 +15,7 @@
   "tabs": {
     "personalInfo": "Personal Information",
     "testimonies": "Testimonies",
+    "conferenceInput": "Conference Committee Input",
     "following": "Following",
     "followers": "Followers",
     "followersWithCount": "Followers ({{count}})"

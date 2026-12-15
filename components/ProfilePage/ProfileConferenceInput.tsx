@@ -18,9 +18,8 @@ import styled from "styled-components"
 const conferenceHref = (x: ConferenceTestimony) =>
   `${maple.conference({ court: x.court, id: x.conferenceId! })}#input`
 
-/** A profile's input on conference committees, each under the conference it
- * was filed on, drawn as the conference page draws it. A cosign names the
- * input it cosigns, which opens that conference. */
+/** A profile's input on conference committees, in the profile page's card
+ * (as its Testimonies). */
 export function ProfileConferenceInput({
   uid,
   isOrg,
@@ -31,37 +30,6 @@ export function ProfileConferenceInput({
   className?: string
 }) {
   const { t } = useTranslation("profile")
-  const { user } = useAuth()
-  const router = useRouter()
-  // Entry reads only the parents from the conference page's context; the
-  // rest serves the actions and the opened entry, which a profile leaves out.
-  const defaults = useContext(InputContext)
-  const { items, parents, loading } = useAuthorConferenceInput(uid)
-
-  let content = null
-  if (!loading && items.length === 0)
-    content = <NoResults>{t("conferenceInput.empty")}</NoResults>
-  else if (!loading)
-    content = (
-      <InputContext.Provider value={{ ...defaults, byId: parents }}>
-        <Summary>
-          {t("conferenceInput.summary", { count: items.length })}
-        </Summary>
-        <List>
-          {items.map(x => (
-            <li key={x.id}>
-              <ConferenceLink testimony={x} />
-              <Entry
-                testimony={x}
-                own={x.authorUid === user?.uid}
-                onOpen={parent => router.push(conferenceHref(parent))}
-              />
-            </li>
-          ))}
-        </List>
-      </InputContext.Provider>
-    )
-
   return (
     <MapleCard
       className={`${className ?? ""} bg-white`}
@@ -70,8 +38,46 @@ export function ProfileConferenceInput({
           {t(isOrg ? "conferenceInput.orgHeader" : "conferenceInput.header")}
         </Head>
       }
-      body={<BootstrapCard.Body>{content}</BootstrapCard.Body>}
+      body={
+        <BootstrapCard.Body>
+          <ConferenceInputList uid={uid} />
+        </BootstrapCard.Body>
+      }
     />
+  )
+}
+
+/** A profile's input on conference committees, each under the conference it
+ * was filed on, drawn as the conference page draws it. A cosign names the
+ * input it cosigns, which opens that conference. */
+export function ConferenceInputList({ uid }: { uid: string }) {
+  const { t } = useTranslation("profile")
+  const { user } = useAuth()
+  const router = useRouter()
+  // Entry reads only the parents from the conference page's context; the
+  // rest serves the actions and the opened entry, which a profile leaves out.
+  const defaults = useContext(InputContext)
+  const { items, parents, loading } = useAuthorConferenceInput(uid)
+
+  if (loading) return null
+  if (items.length === 0)
+    return <NoResults>{t("conferenceInput.empty")}</NoResults>
+  return (
+    <InputContext.Provider value={{ ...defaults, byId: parents }}>
+      <Summary>{t("conferenceInput.summary", { count: items.length })}</Summary>
+      <List>
+        {items.map(x => (
+          <li key={x.id}>
+            <ConferenceLink testimony={x} />
+            <Entry
+              testimony={x}
+              own={x.authorUid === user?.uid}
+              onOpen={parent => router.push(conferenceHref(parent))}
+            />
+          </li>
+        ))}
+      </List>
+    </InputContext.Provider>
   )
 }
 
