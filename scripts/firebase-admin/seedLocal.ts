@@ -25,9 +25,10 @@ import { Script } from "./types"
 const COURT = 194
 const SAMPLE = "student-learning-and-mental-health"
 const WAIT_MS = 300_000
-/** Ids per scraper batch. A batch runs as one function call, bills one after
- * another, and gives up after 240s; a bill whose PDF text cannot be fetched
- * takes about 30s, so small batches, run side by side, each finish in time. */
+/** Ids per scraper batch. A batch runs as one function call, its ids fetched
+ * one after another, and is cut off after 240s for bills (300s for members). A
+ * bill whose PDF text cannot be fetched takes about 30s, so small batches, run
+ * side by side, each finish in time. */
 const PER_BATCH = 4
 /** The sample authors whose profiles are private. */
 const PRIVATE = new Set(["seed-conference-2", "seed-cosign-1"])
