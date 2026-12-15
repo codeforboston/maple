@@ -6,9 +6,6 @@ import LearnBreadcrumb from "../../learn/LearnBreadcrumb"
 import LearnHeader from "../../learn/LearnHeader"
 import LearnLayout from "../../learn/LearnLayout"
 
-// Same body type and list spacing as the How MAPLE Uses AI page
-// (about/MapleAI). DescrContainer is shared, so override locally rather than
-// editing the shared component.
 const TestimonyBody = styled(Container)`
   ${DescrContainer} {
     font-size: var(--learn-small-text, 0.9375rem);
