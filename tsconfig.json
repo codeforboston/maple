@@ -31,6 +31,7 @@
     "analysis",
     "mcp-server",
     "functions/lib",
-    "chat-agent"
+    "chat-agent",
+    "services"
   ]
 }
