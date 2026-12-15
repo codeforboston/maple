@@ -15,6 +15,7 @@ import {
   NavbarLinkConferences,
   DESKTOP_NAV_ITEM_CLASS,
   NavbarLinkPolicies,
+  NavbarLinkTestimony21stCentury,
   NavbarLinkBills,
   NavbarLinkAiTools,
   NavbarLinkEffective,
@@ -143,6 +144,7 @@ const MobileNav: React.FC<{
           <NavbarLinkInTheNews handleClick={closeNav} />
           <NavbarLinkFAQ handleClick={closeNav} />
           <NavbarLinkPolicies handleClick={closeNav} />
+          <NavbarLinkTestimony21stCentury handleClick={closeNav} />
         </NavDropdown>
       </Nav>
     )
@@ -449,6 +451,7 @@ const DesktopNav: React.FC<{
                 <NavbarLinkInTheNews />
                 <NavbarLinkFAQ />
                 <NavbarLinkPolicies />
+                <NavbarLinkTestimony21stCentury />
               </Dropdown.Menu>
             </Dropdown>
           </div>
