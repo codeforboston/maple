@@ -77,6 +77,56 @@ describe("parseSecDistricts", () => {
     ).toHaveLength(160)
   })
 
+  it("ignores the headings in the site's footer", () => {
+    // The live pages wrap the list in <main> and end with a footer that has
+    // an h2 and an h3 of its own.
+    const page = (list: string) => `
+      <div class="page-container">
+        <main id="main-content">${list}</main>
+        <div id="footer-background">
+          <div class="global-footer">
+            <div class="sec-footer-title"><h2>Example Secretary</h2></div>
+            <div class="footer-connect">
+              <h3>Connect with Us</h3>
+              <div><ul><li><a href="#"></a></li></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>`
+
+    const senate = parseSecDistricts(page(buildSenateSnapshotHtml(40)), {
+      branch: "Senate",
+      sourceUrl
+    })
+    const house = parseSecDistricts(page(buildHouseSnapshotHtml(160)), {
+      branch: "House",
+      sourceUrl
+    })
+
+    expect(senate).toHaveLength(40)
+    expect(house).toHaveLength(160)
+    expect(
+      [...senate, ...house].map(district => district.sourceDistrict)
+    ).not.toEqual(
+      expect.arrayContaining(["Example Secretary", "Connect with Us"])
+    )
+  })
+
+  it("drops a heading that has no municipalities under it", () => {
+    const html = `
+      <h1>Massachusetts Senatorial Districts</h1>
+      <h2>Example Senate District</h2>
+      <ul><li>Example Town</li></ul>
+      <h2>About This Page</h2>
+      <p>Not a district.</p>`
+
+    expect(
+      parseSecDistricts(html, { branch: "Senate", sourceUrl }).map(
+        district => district.sourceDistrict
+      )
+    ).toEqual(["Example Senate District"])
+  })
+
   it("parses Senate h2 district sections and preserves split municipalities", () => {
     const html = `
       <h1>Massachusetts Senatorial Districts</h1>
