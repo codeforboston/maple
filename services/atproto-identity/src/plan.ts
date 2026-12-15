@@ -1,4 +1,4 @@
-import type { PlcState } from "@atcute/did-plc"
+import { PlcClientError, type PlcState } from "@atcute/did-plc"
 import { clientFor } from "./plc.js"
 import { specToState, type IdentitySpec } from "./spec.js"
 
@@ -51,9 +51,8 @@ export async function fetchState(
   try {
     return await clientFor(spec).getState(spec.did as PlcState["did"])
   } catch (err) {
-    if (err instanceof Error && /404|not found/i.test(err.message)) {
-      return undefined
-    }
+    // By status, not wording: did-method-plc says "DID not registered".
+    if (err instanceof PlcClientError && err.status === 404) return undefined
     throw err
   }
 }

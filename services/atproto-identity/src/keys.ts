@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs"
 import {
   parsePrivateMultikey,
   Secp256k1PrivateKey,
@@ -6,7 +7,7 @@ import {
 } from "@atcute/crypto"
 import type { DidKeyString } from "@atcute/did-plc"
 import { gcloudBackend, KmsPrivateKey, parseKmsResource } from "./kms.js"
-import { readSecret, writeOwnerOnly, type SecretSource } from "./secrets.js"
+import { readSecret, type SecretSource } from "./secrets.js"
 
 /**
  * Where a rotation key comes from. MAPLE's ops key is a Cloud KMS key
@@ -76,7 +77,10 @@ export async function generateKey(): Promise<GeneratedKey> {
   }
 }
 
-/** Write private material to disk readable only by its owner. */
+/**
+ * A new key on disk, readable only by its owner. Never over an existing file:
+ * that may be the only copy of another key.
+ */
 export function writePrivateKeyFile(path: string, privateKeyHex: string): void {
-  writeOwnerOnly(path, privateKeyHex)
+  writeFileSync(path, privateKeyHex + "\n", { mode: 0o600, flag: "wx" })
 }

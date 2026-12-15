@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
@@ -13,43 +13,20 @@ import {
   assertSafeRotationKeys,
   SafetyError
 } from "../src/apply.js"
-import { generateKey, importPrivateKey } from "../src/keys.js"
+import {
+  generateKey,
+  importPrivateKey,
+  writePrivateKeyFile
+} from "../src/keys.js"
 import { genesisOperation } from "../src/plc.js"
-import { parseSpec, readSpec, type IdentitySpec } from "../src/spec.js"
+import { readSpec } from "../src/spec.js"
+import { freshSpec, scratchSpec } from "./specs.js"
 
 /**
  * No network: everything here is op construction, signing and the safety rails.
  * The live-directory half is test/live, which runs the same code against a
  * real did-plc server and PDS.
  */
-
-const scratchSpec = (spec: unknown): URL => {
-  const dir = mkdtempSync(join(tmpdir(), "identity-op-"))
-  const path = join(dir, "harness.json")
-  writeFileSync(path, JSON.stringify(spec, null, 2) + "\n")
-  return new URL(`file://${path}`)
-}
-
-async function freshSpec(over: Record<string, unknown> = {}) {
-  const recovery = await generateKey()
-  const ops = await generateKey()
-  const signing = await generateKey()
-  const json = {
-    did: "",
-    handle: "maple.test",
-    pdsEndpoint: "http://localhost:2583",
-    plcUrl: "http://localhost:2582",
-    rotationKeys: [recovery.didKey, ops.didKey],
-    ...over
-  }
-  return {
-    json,
-    recovery,
-    ops,
-    signing,
-    spec: parseSpec(json, "test") as IdentitySpec
-  }
-}
 
 describe("genesisOperation", () => {
   it("produces an operation the library's own pre-submit validator accepts", async () => {
@@ -134,6 +111,15 @@ describe("importPrivateKey", () => {
   })
 })
 
+describe("writePrivateKeyFile", () => {
+  it("refuses to overwrite a key that is already there", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "identity-key-")), "key")
+    writePrivateKeyFile(path, "aa")
+    assert.throws(() => writePrivateKeyFile(path, "bb"), /EEXIST/)
+    assert.equal(readFileSync(path, "utf8"), "aa\n")
+  })
+})
+
 describe("assertSafeRotationKeys", () => {
   const recovery = "did:key:zQ3shokFTS3brHcDQrn82RUDfCZESWL1ZdCEJwekUDPQiYBme"
   const ops = "did:key:zQ3shqAP9hyxbtsQCUzsG5PN1JJTa3Z6zjSDA8UkeVeGkQvMY"
@@ -159,6 +145,17 @@ describe("assertSafeRotationKeys", () => {
     )
     assert.doesNotThrow(() =>
       assertSafeRotationKeys([recovery, ops], [ops], true)
+    )
+  })
+
+  it("refuses to move the recovery key down without --i-mean-it", () => {
+    // Still present, but outranked: it could no longer nullify the ops key.
+    assert.throws(
+      () => assertSafeRotationKeys([recovery, ops], [ops, recovery], false),
+      /no longer first/
+    )
+    assert.doesNotThrow(() =>
+      assertSafeRotationKeys([recovery, ops], [ops, recovery], true)
     )
   })
 

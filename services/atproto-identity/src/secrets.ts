@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { promisify } from "node:util"
 
 const exec = promisify(execFile)
@@ -80,9 +80,13 @@ export async function ensureSecret(
 export const generatePassword = (): string =>
   randomBytes(32).toString("base64url")
 
-/** Private material on disk, readable only by its owner. */
+/**
+ * Private material on disk, readable only by its owner. The mode is set again
+ * after writing because open() applies it only to a file it creates.
+ */
 export function writeOwnerOnly(path: string, value: string): void {
   writeFileSync(path, value + "\n", { mode: 0o600 })
+  chmodSync(path, 0o600)
 }
 
 /** Written on stdin, never as an argument, so it never shows in a process list. */

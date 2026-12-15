@@ -1,5 +1,8 @@
 import assert from "node:assert/strict"
 import { createHash, generateKeyPairSync, sign as nodeSign } from "node:crypto"
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, it } from "node:test"
 import { Secp256k1PrivateKey, Secp256k1PublicKey } from "@atcute/crypto"
 import { isSignedOperationValid, signOperation } from "@atcute/did-plc"
@@ -7,6 +10,7 @@ import { generateKey } from "../src/keys.js"
 import {
   derToCompactLowS,
   formatKmsResource,
+  gcloudBackend,
   KmsPrivateKey,
   parseKmsResource,
   pemToCompressedPoint,
@@ -214,5 +218,53 @@ describe("KmsPrivateKey", () => {
     }
     const key = await KmsPrivateKey.load(bad)
     await assert.rejects(key.sign(new Uint8Array([1, 2, 3])), /does not verify/)
+  })
+})
+
+/**
+ * A stand-in for gcloud's two kms commands, doing what the SDK does with its
+ * flags: asymmetric-sign with --digest-algorithm hashes --input-file itself
+ * (command_lib/kms/get_digest.py) and sends that digest to be signed.
+ */
+const FAKE_GCLOUD = `
+const fs = require("node:fs"), crypto = require("node:crypto")
+const args = process.argv.slice(2)
+const flag = n => args.find(a => a.startsWith("--" + n + "="))?.split("=")[1]
+const key = crypto.createPrivateKey(fs.readFileSync(process.env.FAKE_KMS_KEY))
+if (args[1] === "keys" && args[3] === "get-public-key") {
+  const pem = crypto.createPublicKey(key).export({ format: "pem", type: "spki" })
+  fs.writeFileSync(flag("output-file"), pem)
+} else if (args[1] === "asymmetric-sign" && flag("digest-algorithm") === "sha256") {
+  const input = fs.readFileSync(flag("input-file"))
+  const sig = crypto.sign("sha256", input, { key, dsaEncoding: "der" })
+  fs.writeFileSync(flag("signature-file"), sig)
+} else {
+  process.stderr.write("fake gcloud: unexpected " + args.join(" "))
+  process.exit(2)
+}
+`
+
+describe("gcloudBackend", () => {
+  it("signs operations that verify, through gcloud's own digesting of the input file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "identity-fake-gcloud-"))
+    const { privateKey } = localBackend()
+    writeFileSync(
+      join(dir, "key.pem"),
+      privateKey.export({ format: "pem", type: "pkcs8" })
+    )
+    writeFileSync(join(dir, "gcloud"), `#!${process.execPath}\n${FAKE_GCLOUD}`)
+    chmodSync(join(dir, "gcloud"), 0o755)
+
+    const saved = { path: process.env.PATH, key: process.env.FAKE_KMS_KEY }
+    process.env.PATH = `${dir}:${process.env.PATH}`
+    process.env.FAKE_KMS_KEY = join(dir, "key.pem")
+    try {
+      const key = await KmsPrivateKey.load(gcloudBackend(parseKmsResource(KEY)))
+      const data = new Uint8Array([1, 2, 3])
+      assert.equal(await key.verify(await key.sign(data), data), true)
+    } finally {
+      process.env.PATH = saved.path
+      process.env.FAKE_KMS_KEY = saved.key
+    }
   })
 })

@@ -128,6 +128,17 @@ cat > "$SPEC" <<SPECJSON
 }
 SPECJSON
 
+say "plan on a did the directory has never seen"
+# How the directory says "unknown" is its own business; plan must read it as
+# absent, not as an error.
+json 'd.update(did="did:plc:kf6ry3mhqpolvz2unqhnfk4l", rotationKeys=["'"$RECOVERY_DIDKEY"'"]) or json.dumps(d)' \
+  < "$SPEC" > "$STATE/absent.json"
+case "$(identity plan --spec "$STATE/absent.json" 2>&1)" in
+  *"does not know this did"*) ;;
+  *) fail "plan did not report the unknown did as absent" ;;
+esac
+pass "absent, from the directory's own 404"
+
 # The README's command, with files for the secrets and --yes for the prompt.
 up() {
   identity up --spec "$SPEC" --key-file "$OPS_KEY" --password-file "$PASSWORD_FILE" \

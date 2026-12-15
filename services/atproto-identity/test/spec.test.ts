@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 import {
   borrowedRotationKeys,
+  isProdSpec,
   parseSpec,
   PDS_SERVICE_ID,
   PDS_SERVICE_TYPE,
@@ -15,6 +16,7 @@ import {
   updateSpec,
   type IdentitySpec
 } from "../src/spec.js"
+import { scratchSpec } from "./specs.js"
 
 const RECOVERY = "did:key:zQ3shokFTS3brHcDQrn82RUDfCZESWL1ZdCEJwekUDPQiYBme"
 const OPS = "did:key:zQ3shqAP9hyxbtsQCUzsG5PN1JJTa3Z6zjSDA8UkeVeGkQvMY"
@@ -29,13 +31,6 @@ const valid = (over: Partial<IdentitySpec> = {}): unknown => ({
   rotationKeys: [RECOVERY, OPS],
   ...over
 })
-
-const scratchSpec = (spec: unknown): URL => {
-  const dir = mkdtempSync(join(tmpdir(), "identity-spec-"))
-  const path = join(dir, "harness.json")
-  writeFileSync(path, JSON.stringify(spec, null, 2) + "\n")
-  return new URL(`file://${path}`)
-}
 
 describe("parseSpec", () => {
   it("rejects verificationMethods: the PDS owns the signing key", () => {
@@ -216,5 +211,29 @@ describe("borrowedRotationKeys", () => {
     // own key in getRecommendedDidCredentials.
     const spec = parseSpec(valid(), "test")
     assert.deepEqual(borrowedRotationKeys(spec, [OTHER, PDS]), [OTHER, PDS])
+  })
+})
+
+describe("isProdSpec", () => {
+  const did = "did:plc:kf6ry3mhqpolvz2unqhnfk4l"
+  const repoWithProd = (prod: unknown): URL => {
+    const root = mkdtempSync(join(tmpdir(), "identity-repo-"))
+    mkdirSync(join(root, "infra/identity"), { recursive: true })
+    writeFileSync(join(root, "infra/identity/prod.json"), JSON.stringify(prod))
+    return new URL(`file://${root}/`)
+  }
+  const spec = (over: Partial<IdentitySpec>) =>
+    parseSpec(valid(over), "test") as IdentitySpec
+
+  it("before genesis, is prod for anything claiming prod's handle", () => {
+    const root = repoWithProd(valid({ handle: "maple.prod.test" }))
+    assert.equal(isProdSpec(spec({ handle: "maple.prod.test" }), root), true)
+    assert.equal(isProdSpec(spec({}), root), false)
+  })
+
+  it("once minted, is prod for prod's did under any handle", () => {
+    const root = repoWithProd(valid({ did, handle: "maple.prod.test" }))
+    assert.equal(isProdSpec(spec({ did, handle: "renamed.test" }), root), true)
+    assert.equal(isProdSpec(spec({}), root), false)
   })
 })

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import type {
   DidKeyString,
   PlcState,
@@ -41,6 +41,20 @@ export const SIGNING_KEY_ID = "atproto"
 
 export const specPath = (env: string, repoRoot: URL): URL =>
   new URL(`infra/identity/${env}.json`, repoRoot)
+
+/**
+ * Whether a spec is MAPLE's real identity, however it was named: --env prod,
+ * --spec with any path to prod.json, or a copy of it. Decided by what the spec
+ * claims -- prod's did, or before genesis its handle -- not by which file it is.
+ */
+export function isProdSpec(spec: IdentitySpec, repoRoot: URL): boolean {
+  const path = specPath("prod", repoRoot)
+  if (!existsSync(path)) return false
+  const prod = readSpec(path)
+  return (
+    (prod.did !== "" && spec.did === prod.did) || spec.handle === prod.handle
+  )
+}
 
 /** The repo root, resolved from this file rather than from the cwd. */
 export const REPO_ROOT = new URL("../../../", import.meta.url)

@@ -1,5 +1,11 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  writeFileSync
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
@@ -34,11 +40,13 @@ describe("ensureSecret", () => {
     assert.deepEqual(again, { value: "first", created: false })
   })
 
-  it("treats an empty file as nothing stored", async () => {
+  it("treats an empty file as nothing stored, and leaves it owner-only", async () => {
     const source = scratch()
     writeFileSync(source.path, "\n")
+    chmodSync(source.path, 0o644)
     const { created } = await ensureSecret(source, () => "fresh")
     assert.equal(created, true)
+    assert.equal(statSync(source.path).mode & 0o777, 0o600)
   })
 })
 

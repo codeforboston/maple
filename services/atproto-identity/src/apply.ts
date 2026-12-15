@@ -1,5 +1,5 @@
 import type { PrivateKey } from "@atcute/crypto"
-import { normalizeOp } from "@atcute/did-plc"
+import { normalizeOp, PlcClientError } from "@atcute/did-plc"
 import type { DidKeyString, DidPlcString, Operation } from "@atcute/did-plc"
 import { diffState, fetchState } from "./plan.js"
 import {
@@ -39,27 +39,21 @@ export function assertSafeRotationKeys(
   }
   if (liveKeys.length === 0) return
 
-  if (iMeanIt) return
-
-  // Checked before the recovery-key rail below, which it subsumes: when every
-  // key goes at once the first one goes too, and "no key is left to nullify
-  // this" is the more accurate thing to say about it.
-  const dropped = liveKeys.filter(k => !specKeys.includes(k))
-  if (dropped.length === liveKeys.length) {
-    throw new SafetyError(
-      `this operation replaces every existing rotation key at once, so no current key could ` +
-        `nullify it afterwards. Pass --i-mean-it if that is the intent.`
-    )
-  }
-
+  // One rule: the live first key stays first. A key can only nullify the
+  // operations of keys listed after it, so a recovery key that is dropped,
+  // replaced along with everything else, or merely moved down is equally lost.
   const recovery = liveKeys[0]!
-  if (!specKeys.includes(recovery)) {
-    throw new SafetyError(
-      `this operation removes the FIRST rotation key (${recovery}), the one that can nullify ` +
-        `everything the ops key does. That is the recovery key in ADR 0002 §1. ` +
-        `Pass --i-mean-it if you are deliberately rotating it out.`
-    )
-  }
+  if (iMeanIt || specKeys[0] === recovery) return
+  const reason = liveKeys.every(k => !specKeys.includes(k))
+    ? `replaces every existing rotation key at once, so no current key could nullify it afterwards`
+    : !specKeys.includes(recovery)
+    ? `removes the FIRST rotation key (${recovery}), the one that can nullify everything the ` +
+      `ops key does. That is the recovery key in ADR 0002 §1`
+    : `keeps the recovery key (${recovery}) but it is no longer first, so it could not ` +
+      `nullify what ${specKeys[0]} signs`
+  throw new SafetyError(
+    `this operation ${reason}. Pass --i-mean-it if that is the intent.`
+  )
 }
 
 export interface ApplyOptions {
@@ -101,7 +95,30 @@ export async function applyGenesis(
     )
   }
   const { did, op } = await genesisOperation(spec, key, signingDidKey)
-  await clientFor(spec).submitOperation(did, op)
+  try {
+    await clientFor(spec).submitOperation(did, op)
+  } catch (err) {
+    // A reply is a refusal; no reply is not. The did is known before
+    // submitting, so ask: if the directory has it, record it, or the next run
+    // mints another.
+    if (err instanceof PlcClientError) throw err
+    const check = `Check ${auditLogUrl(spec, did)} before running up again.`
+    let seen
+    try {
+      seen = await fetchState({ ...spec, did })
+    } catch (lookupErr) {
+      throw new Error(
+        `genesis of ${did} got no reply, and checking for it failed too. ${check}`,
+        { cause: new AggregateError([err, lookupErr]) }
+      )
+    }
+    if (seen === undefined) {
+      throw new Error(
+        `genesis of ${did} got no reply, and ${spec.plcUrl} does not have it. ${check}`,
+        { cause: err }
+      )
+    }
+  }
   updateSpec(path, { did })
   return { did, op, auditLog: auditLogUrl(spec, did) }
 }

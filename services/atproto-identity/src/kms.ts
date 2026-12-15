@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process"
-import { createHash, createPublicKey, type JsonWebKey } from "node:crypto"
+import { createPublicKey, type JsonWebKey } from "node:crypto"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -82,7 +82,7 @@ export function gcloudBackend(v: KmsKeyVersion): KmsBackend {
     `--version=${v.version}`
   ]
   // gcloud only writes these to files. A private scratch dir per call; the
-  // contents are a public key, a digest and a signature, none of them secret.
+  // contents are a public key, an operation and a signature, none of them secret.
   const withScratch = async <T>(
     fn: (dir: string) => Promise<T>
   ): Promise<T> => {
@@ -109,19 +109,19 @@ export function gcloudBackend(v: KmsKeyVersion): KmsBackend {
       }),
     sign: data =>
       withScratch(async dir => {
-        const digest = join(dir, "digest")
+        const input = join(dir, "operation")
         const sig = join(dir, "sig.der")
-        // The HSM signs the digest we hand it: what leaves this machine is 32
-        // bytes, not the operation. --digest-algorithm names how it was made.
-        writeFileSync(digest, createHash("sha256").update(data).digest(), {
-          mode: 0o600
-        })
+        // The operation itself, not its digest: with --digest-algorithm,
+        // gcloud hashes the input file and sends only that digest, so what
+        // leaves this machine is still 32 bytes. Hashing it here as well would
+        // have the HSM sign sha256(sha256(data)).
+        writeFileSync(input, data, { mode: 0o600 })
         await exec("gcloud", [
           "kms",
           "asymmetric-sign",
           ...flags,
           "--digest-algorithm=sha256",
-          `--input-file=${digest}`,
+          `--input-file=${input}`,
           `--signature-file=${sig}`
         ])
         return new Uint8Array(readFileSync(sig))

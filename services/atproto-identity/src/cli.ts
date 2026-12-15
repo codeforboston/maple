@@ -8,7 +8,13 @@ import {
 } from "./keys.js"
 import { exitCodeFor, formatPlan, plan } from "./plan.js"
 import type { SecretSource } from "./secrets.js"
-import { readSpec, REPO_ROOT, specPath, type IdentitySpec } from "./spec.js"
+import {
+  isProdSpec,
+  readSpec,
+  REPO_ROOT,
+  specPath,
+  type IdentitySpec
+} from "./spec.js"
 import { up } from "./up.js"
 
 const USAGE = `identity <command> [options]
@@ -48,7 +54,7 @@ up:
 Other:
   --i-mean-it           allow an operation that removes the recovery key
   --project <id>        GCP project for the --*-secret flags
-  --yes-really-prod     required for any write with --env prod
+  --yes-really-prod     required for any write to the prod spec, however it is named
 `
 
 type Args = { command: string; flags: Map<string, string>; bools: Set<string> }
@@ -72,7 +78,11 @@ function parseArgs(argv: string[]): Args {
   return { command, flags, bools }
 }
 
-function resolveSpec(args: Args): { path: URL; spec: IdentitySpec } {
+function resolveSpec(args: Args): {
+  path: URL
+  spec: IdentitySpec
+  prod: boolean
+} {
   const explicit = args.flags.get("spec")
   const env = args.flags.get("env")
   if (explicit !== undefined && env !== undefined) {
@@ -85,7 +95,8 @@ function resolveSpec(args: Args): { path: URL; spec: IdentitySpec } {
     explicit !== undefined
       ? new URL(explicit, `file://${process.cwd()}/`)
       : specPath(env!, REPO_ROOT)
-  return { path, spec: readSpec(path) }
+  const spec = readSpec(path)
+  return { path, spec, prod: isProdSpec(spec, REPO_ROOT) }
 }
 
 function resolveKeySource(args: Args): KeySource {
@@ -158,8 +169,8 @@ async function confirmGenesis(args: Args, summary: string): Promise<void> {
  * Applying to prod is a two-key, one-organisation decision (ADR 0002 §2), so it
  * never happens because someone had the wrong shell history.
  */
-function confirmProd(args: Args, action: string): void {
-  if (args.flags.get("env") !== "prod") return
+function confirmProd(args: Args, prod: boolean, action: string): void {
+  if (!prod) return
   if (!args.bools.has("yes-really-prod")) {
     throw new SafetyError(
       `${action} against prod is a change to MAPLE's real identity. Re-run with --yes-really-prod ` +
@@ -209,8 +220,8 @@ async function main(): Promise<number> {
     }
 
     case "apply": {
-      const { spec } = resolveSpec(args)
-      confirmProd(args, "apply")
+      const { spec, prod } = resolveSpec(args)
+      confirmProd(args, prod, "apply")
       const key = await loadPrivateKey(resolveKeySource(args))
       const applied = await applySpec(spec, key, {
         iMeanIt: args.bools.has("i-mean-it")
@@ -222,8 +233,8 @@ async function main(): Promise<number> {
     }
 
     case "nullify": {
-      const { spec } = resolveSpec(args)
-      confirmProd(args, "nullify")
+      const { spec, prod } = resolveSpec(args)
+      confirmProd(args, prod, "nullify")
       const source = resolveKeySource(args)
       const key = await loadPrivateKey(source)
       const keyDid = await key.exportPublicKey("did")
@@ -235,8 +246,8 @@ async function main(): Promise<number> {
     }
 
     case "up": {
-      const { path, spec } = resolveSpec(args)
-      confirmProd(args, "up")
+      const { path, spec, prod } = resolveSpec(args)
+      confirmProd(args, prod, "up")
       const opsKey = await loadPrivateKey(resolveKeySource(args))
       let changed = false
       const did = await up({
