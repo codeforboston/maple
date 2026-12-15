@@ -150,14 +150,17 @@ export function ConferenceRail({
   useTwoWaySticky(nav)
   // When the user clicks a new item in the sidebar, this scrolls the new page
   // to just below the header. It runs before the page shows, so the user
-  // doesn't see the jump.
+  // doesn't see the jump; at once, since the page's smooth scrolling
+  // (Bootstrap's on :root) would otherwise glide there from wherever the
+  // last page was.
   useLayoutEffect(() => {
     const followed = followedFromSidebar()
     const rail = nav.current
     const page = rail?.parentElement
     if (!followed || !rail?.offsetParent || !page) return
     window.scrollTo({
-      top: page.getBoundingClientRect().top + window.scrollY - navbarBottom()
+      top: page.getBoundingClientRect().top + window.scrollY - navbarBottom(),
+      behavior: "instant"
     })
   }, [])
   return (

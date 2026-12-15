@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faStar } from "@fortawesome/free-solid-svg-icons"
 import { shortName } from "../formatting"
 import type { Branch } from "../../functions/src/common"
+import { splitMemberName } from "../../functions/src/shared"
 import { ChevronRight } from "./input/icons"
 import { wash } from "./input/tokens"
 import { Eyebrow, partyColor } from "./styles"
@@ -100,6 +101,10 @@ const partyRing = (size: number) => (size < 32 ? 2.5 : size >= 48 ? 4 : 3)
  * party's ring and the dark line: 2px under 32px, 2.5px, and 3px from 48px. */
 const selectionGap = (size: number) => (size < 32 ? 2 : size >= 48 ? 3 : 2.5)
 
+/** In place of a photo the legislature's site didn't send: the member's
+ * initials, on the photo's ground, in its ring (Portrait). */
+const Initials = styled.span``
+
 /** 36px unless `$size` says otherwise; a parent can resize it through
  * `--portrait-size`. */
 const Portrait = styled.span<{
@@ -113,7 +118,8 @@ const Portrait = styled.span<{
   width: var(--portrait-size, ${({ $size = 36 }) => $size}px);
   height: var(--portrait-size, ${({ $size = 36 }) => $size}px);
 
-  img {
+  img,
+  ${Initials} {
     display: block;
     width: 100%;
     height: 100%;
@@ -132,6 +138,22 @@ const Portrait = styled.span<{
       }px var(--maple-text-strong)`
     }};
     transition: box-shadow 120ms ease, opacity ${FADE_MS}ms ease;
+  }
+  /* The initials centred, a little over a third of the circle tall, as the
+     input cards' are (Entry's Disc), in the muted ink. */
+  ${Initials} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--maple-font-body);
+    font-size: calc(
+      var(--portrait-size, ${({ $size = 36 }) => $size}px) * 0.34
+    );
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--maple-text-muted);
+    user-select: none;
   }
   /* The skeleton (ConfereeFace): while the photo loads, and on under it
      while it fades in, so nothing flashes between the two; the photo and its
@@ -226,16 +248,26 @@ export function ConfereeFace({
   // skeleton, which stays under it until the fade is over (FADE_MS). A photo
   // already in by the time the page is live (from the cache) shows at once.
   const [stage, setStage] = useState<"loading" | "fading" | "done">("loading")
+  // The photo didn't come: the initials stand in at once, with no fade.
+  const [failed, setFailed] = useState(false)
   const img = useRef<HTMLImageElement>(null)
   const fadeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
-    if (img.current?.complete) setStage("done")
+    const el = img.current
+    // Already settled by the time the page is live: in, or broken (complete
+    // with no width).
+    if (el?.complete) {
+      if (!el.naturalWidth) setFailed(true)
+      setStage("done")
+    }
     return () => clearTimeout(fadeTimer.current)
   }, [])
   const arrived = () => {
     setStage("fading")
     fadeTimer.current = setTimeout(() => setStage("done"), FADE_MS + 50)
   }
+  const { first, surname } = splitMemberName(c.name)
+  const initials = `${first?.[0] ?? ""}${surname?.[0] ?? ""}`.toUpperCase()
   return (
     <Portrait
       $ring={partyColor(c.party)}
@@ -244,15 +276,29 @@ export function ConfereeFace({
       data-skeleton={stage !== "done" ? "" : undefined}
       data-loading={stage === "loading" ? "" : undefined}
     >
-      <img
-        ref={img}
-        src={`https://malegislature.gov/Legislators/Profile/170/${c.memberCode}.jpg`}
-        alt={labelled ? c.name : ""}
-        title={labelled ? c.name : undefined}
-        loading="lazy"
-        onLoad={arrived}
-        onError={arrived}
-      />
+      {failed ? (
+        <Initials
+          role={labelled ? "img" : undefined}
+          aria-label={labelled ? c.name : undefined}
+          aria-hidden={labelled ? undefined : true}
+          title={labelled ? c.name : undefined}
+        >
+          {initials}
+        </Initials>
+      ) : (
+        <img
+          ref={img}
+          src={`https://malegislature.gov/Legislators/Profile/170/${c.memberCode}.jpg`}
+          alt={labelled ? c.name : ""}
+          title={labelled ? c.name : undefined}
+          loading="lazy"
+          onLoad={arrived}
+          onError={() => {
+            setFailed(true)
+            setStage("done")
+          }}
+        />
+      )}
       {own && (
         <Star aria-label={t(yoursKey(c))}>
           <FontAwesomeIcon icon={faStar} />

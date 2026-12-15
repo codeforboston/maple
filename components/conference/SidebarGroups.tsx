@@ -158,12 +158,12 @@ export const followedFromSidebar = () => {
 
 /** When a sidebar item leads to a page without the sidebar, like a 404, this
  * takes the user to the top of that page instead of leaving it scrolled
- * down. */
+ * down; at once, not gliding there as the page's smooth scrolling would. */
 const landed = () => {
   Router.events.off("routeChangeComplete", landed)
   if (!followed) return
   followed = false
-  window.scrollTo(0, 0)
+  window.scrollTo({ top: 0, behavior: "instant" })
 }
 
 /** One conference in the sidebar: its name, linked, with its bill numbers.

@@ -49,13 +49,13 @@ describe("ConferenceTabs", () => {
     page.remove()
   })
 
-  it("keeps Next's state on a tab click, its as path taking the hash", () => {
+  it("leaves the address as it is on a tab click", () => {
     document.body.innerHTML = `<div><section id="committee"></section><section id="text"></section></div>`
     const as = "/conferences/194/pet-equity"
     history.replaceState({ as, key: "k" }, "", as)
     render(<ConferenceTabs sections={["committee", "text"]} />)
     fireEvent.click(screen.getByText("tab_text"))
-    expect(history.state).toEqual({ as: `${as}#text`, key: "k" })
-    expect(location.hash).toBe("#text")
+    expect(history.state).toEqual({ as, key: "k" })
+    expect(location.hash).toBe("")
   })
 })

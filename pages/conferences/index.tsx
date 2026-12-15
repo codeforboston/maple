@@ -29,7 +29,7 @@ function ConferencesPage({ see, conferences }: Props) {
   return (
     <Screen>
       {/* On mobile, the tag alone. */}
-      <ConferenceBetaBanner tagOnlyOnMobile />
+      <ConferenceBetaBanner tagOnlyOnMobile tutorial />
       <ConferenceHero see={see} conferences={conferences} />
     </Screen>
   )

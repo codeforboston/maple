@@ -3,14 +3,14 @@ import styled from "styled-components"
 import { ConferenceTestimony } from "components/db"
 import { AccountTypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
-import { Disc, filedOn, PositionChip } from "./Entry"
+import { Disc, FiledOn, PositionChip } from "./Entry"
 import { Paper, Well } from "../ConferenceText"
 import { FULL_LAYOUT, MOBILE_LAYOUT } from "../styles"
 import { ink, line, recess } from "./tokens"
 
 /** Over the whole window but still beside the form (from mobile to lg), where
  * the sheet is narrowest. */
-const NARROW_BESIDE = "(min-width: 768px) and (max-width: 1023.98px)"
+const NARROW_BESIDE = "(max-width: 1023.98px)"
 
 /** The same well the bill text sits in, holding the one sheet. Beside the
  * form it takes the room there and rises into the header's band, empty on
@@ -26,7 +26,9 @@ const Tray = styled(Well)`
   background: ${recess};
 
   @media ${MOBILE_LAYOUT} {
-    max-height: 75vh;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 0;
   }
   @media ${FULL_LAYOUT} {
     margin-top: -48px;
@@ -45,6 +47,9 @@ const Sheet = styled(Paper)`
     padding-top: 1.25rem;
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+  @media ${MOBILE_LAYOUT} {
+    padding: 22px 18px;
   }
 `
 
@@ -68,6 +73,12 @@ const Portrait = styled(Disc)`
   && {
     --disc: 44px;
   }
+
+  @media ${MOBILE_LAYOUT} {
+    && {
+      --disc: 32px;
+    }
+  }
 `
 
 const Name = styled.p`
@@ -82,8 +93,13 @@ const Name = styled.p`
   font-weight: 400;
   color: ${ink.strong};
 
-  .position-chip {
-    font-size: 0.75rem;
+  @media ${FULL_LAYOUT} {
+    .position-chip {
+      font-size: 0.75rem;
+    }
+  }
+  @media ${MOBILE_LAYOUT} {
+    font-size: 0.875rem;
   }
 `
 
@@ -91,6 +107,10 @@ const Descriptor = styled.p`
   margin: 2px 0 0;
   font-size: 0.8125rem;
   color: ${ink.faint};
+
+  @media ${MOBILE_LAYOUT} {
+    display: none;
+  }
 `
 
 /** The date, at the head's end; where the sheet is narrowest, on a line of
@@ -106,6 +126,9 @@ const When = styled.p`
     flex-basis: 100%;
     padding-left: 56px;
   }
+  @media ${MOBILE_LAYOUT} {
+    padding-left: 44px;
+  }
 `
 
 /** The words; where the sheet is narrowest, kept in from its edges a little
@@ -120,12 +143,15 @@ const Words = styled.p`
   @media ${NARROW_BESIDE} {
     padding: 0 0.5rem;
   }
+  @media ${MOBILE_LAYOUT} {
+    padding: 0;
+  }
 `
 
 /** What is being cosigned, whole, to read beside the form that signs it, in
  * the type of the entries in Public Input (Entry.tsx). */
 export function CosignLetter({ parent }: { parent: ConferenceTestimony }) {
-  const { t, i18n } = useTranslation("conferences")
+  const { t } = useTranslation("conferences")
   const type = accountTypeOf(parent.authorRole)
   const name = nameOf(parent)
   return (
@@ -141,7 +167,9 @@ export function CosignLetter({ parent }: { parent: ConferenceTestimony }) {
             </Name>
             <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>
           </div>
-          <When>{filedOn(parent, i18n.language)}</When>
+          <When>
+            <FiledOn testimony={parent} />
+          </When>
         </Head>
         <Words>{parent.content}</Words>
       </Sheet>

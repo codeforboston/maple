@@ -4,6 +4,7 @@ import styled, { css } from "styled-components"
 import { Conferees } from "./Conferees"
 import { DistrictMap, seatsOf } from "./DistrictMap"
 import { ConferenceHearings } from "./ConferenceHearings"
+import { YourLegislators } from "./ConferenceDifferences"
 import { useHover, useMyLegislators } from "./hooks"
 import {
   BESIDE,
@@ -11,7 +12,8 @@ import {
   CARD_WIDE_BESIDE,
   CardTitle,
   CommitteeCard,
-  NOT_BESIDE
+  NOT_BESIDE,
+  phoneBleed
 } from "./styles"
 import { CHAMBERS, ConfereeView, HearingView } from "./types"
 
@@ -24,6 +26,7 @@ const Frame = styled(CommitteeCard)`
       padding: 1rem 1rem 1.25rem;
     }
   }
+  ${phoneBleed}
 `
 
 /** The grid in one row: the two lists then the two maps, the maps equal and
@@ -94,6 +97,14 @@ const Grid = styled.div`
   }
 `
 
+/** Which of them is the reader's own legislator, under the names and maps,
+ * as far below them as the card's rows are apart (Grid's row gap). */
+const Mine = styled(YourLegislators)`
+  && {
+    margin-top: 2rem;
+  }
+`
+
 export function ConferenceCommittee({
   conferees,
   hearings
@@ -134,6 +145,7 @@ export function ConferenceCommittee({
           </Fragment>
         ))}
       </Grid>
+      <Mine conferees={conferees} />
       {/* <div className="mt-4">
         <ConferenceHearings hearings={hearings} />
       </div> */}

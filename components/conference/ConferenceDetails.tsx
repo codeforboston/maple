@@ -315,6 +315,13 @@ const PageTitle = styled(Title)<{ $muted: boolean }>`
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  /* Below 390px, a step smaller, 28px, so the pinned title takes less of a
+     small phone's height. After the rule above, so it wins. */
+  @media (max-width: 389.98px) {
+    && {
+      font-size: 28px;
+    }
+  }
 `
 
 /** The status of a conference that's no longer sitting ("Enacted", "Report
@@ -399,6 +406,12 @@ const TitleBand = styled(Band)`
      it. */
   @media ${MOBILE_LAYOUT} {
     padding-bottom: 1rem;
+  }
+  /* Below 390px, closer above and below the smaller title (PageTitle), as
+     the band stays pinned over a small phone's page. */
+  @media (max-width: 389.98px) {
+    padding-top: 1.125rem;
+    padding-bottom: 0.75rem;
   }
 `
 
@@ -531,14 +544,21 @@ function Details({
   // Cosigning is the reader's one input here, so it is offered only while they
   // have posted none.
   const offerCosign = taking && !mine
-  // Posting puts the panel away and takes the reader to what they filed, once
-  // it has arrived in the feed.
+  // Asks the feed to show the reader what they filed (PublicInput's `seek`).
+  const [seek, setSeek] = useState(0)
+  // A card for the feed to scroll to (PublicInput's `focus`).
+  const [focus, setFocus] = useState<string>()
+  // Posting puts the panel away and scrolls the reader to what they filed,
+  // once it has arrived in the feed: their card, or for a cosign the card it
+  // cosigns, as a link lands on it.
   const [landing, setLanding] = useState(false)
   useEffect(() => {
     if (!landing || !mine) return
     setLanding(false)
-    jumpToSection("your-input")
-  }, [landing, mine])
+    setFocus(
+      mine.cosignOfId && byId.has(mine.cosignOfId) ? mine.cosignOfId : mine.id
+    )
+  }, [landing, mine, byId])
   const posted = () => {
     setOpen(false)
     setLanding(true)
@@ -551,7 +571,6 @@ function Details({
   const linked =
     typeof router.query.cosign === "string" ? router.query.cosign : undefined
   const [refusal, setRefusal] = useState<LinkRefusal>()
-  const [focus, setFocus] = useState<string>()
   // The door last opened for the link: signing in, then verifying the email,
   // which signing in to an unverified account does not ask for by itself.
   const prompted = useRef<"start" | "verifyEmail">(undefined)
@@ -597,7 +616,13 @@ function Details({
     }
     if (mine) {
       setRefusal("filed")
-      done().then(() => jumpToSection("your-input"))
+      done().then(() =>
+        setFocus(
+          mine.cosignOfId && byId.has(mine.cosignOfId)
+            ? mine.cosignOfId
+            : mine.id
+        )
+      )
       return
     }
     startCosign(parent)
@@ -655,9 +680,13 @@ function Details({
     () => ({
       uid: user?.uid,
       subject,
+      bills: [conference.senateBillId, conference.houseBillId]
+        .map(formatBillId)
+        .join(" · "),
       followed,
       onEdit: taking ? edit : undefined,
       signedIn: authenticated,
+      taking,
       onCosign: offerCosign ? startCosign : undefined,
       cosignLink: taking
         ? (x: ConferenceTestimony) =>
@@ -721,7 +750,10 @@ function Details({
                         <FollowConferenceTopicButton conference={conference} />
                       )}
                       {taking && (
-                        <ShareButton onClick={share} disabled={Boolean(mine)} />
+                        <ShareButton
+                          onClick={mine ? () => setSeek(n => n + 1) : share}
+                          filed={Boolean(mine)}
+                        />
                       )}
                     </TitleShare>
                   )}
@@ -787,7 +819,12 @@ function Details({
               )}
               {heard && (
                 <Section>
-                  <PublicInput items={items} loading={loading} focus={focus} />
+                  <PublicInput
+                    items={items}
+                    loading={loading}
+                    focus={focus}
+                    seek={seek}
+                  />
                 </Section>
               )}
               <Section id="text">
@@ -808,7 +845,7 @@ function Details({
                 {taking &&
                   !open &&
                   (mine ? (
-                    <ViewFab onClick={() => jumpToSection("your-input")} />
+                    <ViewFab onClick={() => setSeek(n => n + 1)} />
                   ) : (
                     <ShareFab onClick={share} />
                   ))}
