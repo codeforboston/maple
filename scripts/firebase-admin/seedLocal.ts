@@ -24,11 +24,12 @@ import { Script } from "./types"
  */
 const COURT = 194
 const SAMPLE = "student-learning-and-mental-health"
+/** How long the scrapers may go without bringing anything new in. */
 const WAIT_MS = 300_000
 /** Ids per scraper batch. A batch runs as one function call, its ids fetched
  * one after another, and is cut off after 240s for bills (300s for members). A
- * bill whose PDF text cannot be fetched takes about 30s, so small batches, run
- * side by side, each finish in time. */
+ * bill whose PDF text cannot be fetched takes about 30s, so a small batch
+ * finishes in time. The emulator runs the batches mostly one at a time. */
 const PER_BATCH = 4
 /** The sample authors whose profiles are private. */
 const PRIVATE = new Set(["seed-conference-2", "seed-cosign-1"])
@@ -128,33 +129,41 @@ export const script: Script = async ctx => {
     c.conferees.forEach((m: any) => members.add(m.memberCode))
   }
 
+  const want = [
+    ...[...bills].map(id => `generalCourts/${COURT}/bills/${id}`),
+    ...[...members].map(id => `generalCourts/${COURT}/members/${id}`)
+  ]
+  const findMissing = async () => {
+    const snaps = await db.getAll(...want.map(p => db.doc(p)), {
+      fieldMask: []
+    })
+    return snaps.filter(s => !s.exists).map(s => s.ref)
+  }
+
   // The scrapers run in the functions emulator and write the real documents.
-  for (const [name, ids] of [
-    ["bills", [...bills]],
-    ["members", [...members]]
-  ] as const)
+  // Only what is missing is queued, so a rerun picks up where one stopped.
+  let missing = await findMissing()
+  for (const name of ["bills", "members"]) {
+    const ids = missing.filter(r => r.parent.id === name).map(r => r.id)
     await Promise.all(
       chunk(ids, PER_BATCH).map(ids =>
         db.collection(`/scrapers/${name}/batches`).add({ court: COURT, ids })
       )
     )
-  console.log(`queued ${bills.size} bills and ${members.size} members`)
+  }
+  console.log(`queued ${missing.length} of ${want.length} bills and members`)
 
-  const want = [
-    ...[...bills].map(id => `generalCourts/${COURT}/bills/${id}`),
-    ...[...members].map(id => `generalCourts/${COURT}/members/${id}`)
-  ]
-  const started = Date.now()
-  for (;;) {
-    const snaps = await db.getAll(...want.map(p => db.doc(p)), {
-      fieldMask: []
-    })
-    const missing = snaps.filter(s => !s.exists).length
-    if (!missing) break
-    if (Date.now() - started > WAIT_MS)
-      throw Error(`${missing} bills or members still missing after waiting`)
-    process.stdout.write(`\rwaiting on the scrapers: ${missing} left   `)
+  let lastArrival = Date.now()
+  while (missing.length) {
+    if (Date.now() - lastArrival > WAIT_MS)
+      throw Error(
+        `${missing.length} bills or members still missing after waiting`
+      )
+    process.stdout.write(`\rwaiting on the scrapers: ${missing.length} left   `)
     await new Promise(r => setTimeout(r, 3000))
+    const left = await findMissing()
+    if (left.length < missing.length) lastArrival = Date.now()
+    missing = left
   }
   console.log("\nbills and members are in")
 
