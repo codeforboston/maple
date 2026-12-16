@@ -1,5 +1,5 @@
 # ── Build stage ───────────────────────────────────────────────────────────────
-# Built from the repo root (deploy.sh), so the image can include mcp-server's queries.
+# Built from the repo root, so the image can include mcp-server's queries.
 FROM node:24-slim AS builder
 
 WORKDIR /app/chat-agent
@@ -34,10 +34,10 @@ ENV PORT=8080
 ENV HOST=0.0.0.0
 ENV NODE_ENV=production
 
-# DATABASE_URL and AGENT_SERVICE_TOKEN come from Secret Manager at deploy time
-# (deploy.sh); FIREBASE_PROJECT_ID, CHAT_MODEL, VERTEX_LOCATION and the budgets
-# are plain env vars. Firestore and Vertex AI (Gemini and the embeddings) use the
-# service account's credentials.
+# AGENT_SERVICE_TOKEN comes from Secret Manager; the database connection,
+# FIREBASE_PROJECT_ID, CHAT_MODEL, VERTEX_LOCATION and the budgets are plain env
+# vars (infra/gcp/ask-maple/agent.tf). Cloud SQL, Firestore and Vertex AI
+# (Gemini and the embeddings) use the service account's credentials.
 
 EXPOSE 8080
 

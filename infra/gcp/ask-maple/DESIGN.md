@@ -1,0 +1,67 @@
+# infra/gcp/ask-maple: design
+
+How to apply it is [README.md](README.md). This file is what the root contains and why each piece
+is shaped that way: the context you want before reading the HCL, not a second copy of it.
+
+## The boundary
+
+Terraform owns Ask MAPLE's Google Cloud resources: the database, both Cloud Run services, the
+migration job, their accounts, grants, image repositories and secrets. It is a root of its own
+rather than part of `infra/gcp`, whose design scopes it to atproto; it shares that root's state
+bucket and its rules for grants (`*_iam_member` only, owners apply `iam.tf`). Firestore, which both
+services read, stays with the `firebase` CLI.
+
+Three things are deliberately not Terraform's:
+
+- **Images.** CI builds and deploys every one (below).
+- **Secret values.** State stores them in plaintext, so the root declares secrets and something
+  else writes their versions: `scripts/bootstrap.sh` for the service token, a person for the
+  `postgres` URL.
+- **The schema.** `chat-agent/scripts/setup-db.ts` owns it, and runs from the chat's own image.
+
+## Images
+
+A Cloud Run service or job cannot exist without an image, and CI can only deploy to one that
+exists. Terraform breaks the loop by making each on Google's sample image and then ignoring the
+image for good; the first CI deploy replaces it. So applying config never rolls code, deploying
+code never needs an apply, and a new environment needs nothing built by hand. The cost is that
+"applied" is not "working": the services serve the sample page until CI's first run.
+
+Images are tagged with the commit they were built from, so the running tag says what is running,
+and rolling back is pointing the service at an older tag.
+
+## Migrations
+
+`setup-db` runs as the Cloud Run job `ask-maple-migrate`, which CI points at each new chat image and
+runs to completion before moving the service. A failed migration leaves the service on its old
+image, and the schema a new image needs is in place before it takes traffic. It does not run at
+the chat's startup, because the chat's own login has no right to change the schema (below).
+`setup-db` is idempotent, so running it on every deploy costs a job run and nothing else.
+
+## The database
+
+**Access.** The instance keeps a public IP but has no authorized networks and requires Google's
+connector or `cloud-sql-proxy`, which check the caller's IAM permission and encrypt the connection.
+Every login is an IAM identity: the chat as its service account, the migration job as its own, and
+people only when named in `db_manual_logins`. No password is stored anywhere; the built-in
+`postgres` user's is the break-glass way in. A private IP would need Cloud Run to reach a VPC, and
+was left for later, since the connector already admits only IAM identities.
+
+**Roles.** `ask_maple_owner`, a role nobody logs in as, owns every table. The chat may only read
+and write rows, so a compromised or buggy chat cannot drop or alter anything. The migration job and
+manual logins are members of `cloudsqlsuperuser`, which `setup-db` makes a member of the owner role,
+so they act as it. Tables someone else made (dev's, by `postgres`, before this root) are handed to
+the owner by `setup-db` as `postgres`, from `ask-maple-database-url`, which exists only while
+`postgres_url_secret` is on. Whether an IAM login can create the owner role on a new database
+without it depends on Cloud SQL, not this root; if it cannot, the job stops before changing
+anything and says so.
+
+**Keeping it.** Deletion protection and `prevent_destroy` on the instance and the database;
+backups and point-in-time recovery, kept after the instance is deleted. Migrations only move
+forward; a bad one is undone by a restore, not a rollback.
+
+## Dev's adoption
+
+Dev's resources were made by hand before this root. `import_existing` adopts them on dev's first
+apply, after which those import blocks do nothing and can go. The token secret's import stays: every
+environment's is made by `bootstrap.sh`.
