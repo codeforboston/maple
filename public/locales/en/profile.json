@@ -13,8 +13,8 @@
   },
   "conferenceInput": {
     "empty": "No input on conference committees yet.",
-    "header": "Conference Committee Input",
-    "orgHeader": "Our Conference Committee Input",
+    "header": "Conference Committees",
+    "orgHeader": "Conference Committees",
     "summary_one": "{{count}} input",
     "summary_other": "{{count}} inputs"
   },
