@@ -11,6 +11,7 @@ RUN ln -s chat-agent/node_modules /app/node_modules
 
 COPY chat-agent/tsconfig.json chat-agent/tsconfig.build.json ./
 COPY chat-agent/src ./src
+COPY chat-agent/scripts ./scripts
 COPY mcp-server/queries.ts /app/mcp-server/
 RUN yarn build
 
@@ -25,6 +26,8 @@ RUN yarn install --frozen-lockfile --production && yarn cache clean
 
 # Copy compiled output: dist/chat-agent/src and dist/mcp-server
 COPY --from=builder /app/chat-agent/dist ./dist
+# setup-db, the migration job's command, reads the schema beside itself.
+COPY chat-agent/sql ./dist/chat-agent/sql
 
 # Cloud Run sets PORT; default to 8080 to match Cloud Run's expected port
 ENV PORT=8080

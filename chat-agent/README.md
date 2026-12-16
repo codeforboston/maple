@@ -26,7 +26,7 @@ Needs Node 24.
 cd chat-agent
 yarn install
 cp .env.example .env   # fill it in
-yarn setup-db          # once: chat tables and LangGraph checkpoint tables
+yarn setup-db          # chat tables and LangGraph checkpoint tables; safe to re-run
 yarn start             # http://127.0.0.1:2024
 ```
 
