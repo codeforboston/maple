@@ -8,6 +8,10 @@ adopt = [
   "sql_instance", "sql_database", "agent_account", "agent_repo", "agent_service",
   "mcp_account", "mcp_repo", "mcp_service",
 ]
+# The adopted ask-maple-agent runs an image from before the Cloud SQL
+# connector, which needs the DATABASE_URL the apply removes. So the first
+# apply's revision fails to start and the apply stops at agent_service, while
+# the old revision keeps serving: deploy the chat's image, then apply again.
 
 # Dev's tables were made by the built-in postgres user. The first migration
 # hands them to the owner role as that user, from this secret; once it has

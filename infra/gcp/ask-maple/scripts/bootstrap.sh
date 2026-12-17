@@ -83,4 +83,19 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
+# The old chat-agent/deploy.sh let the chat read ask-maple-database-url, the
+# postgres user's URL; with it the public chat could log in as postgres.
+# Terraform grants by member only, so it never takes that away.
+url_secret=ask-maple-database-url
+agent="serviceAccount:ask-maple-agent@$project.iam.gserviceaccount.com"
+if gcloud secrets describe "$url_secret" --project="$project" >/dev/null 2>&1; then
+  readers=$(gcloud secrets get-iam-policy "$url_secret" --project="$project" \
+    --flatten='bindings[].members' --format='value(bindings.members)')
+  if has "$agent" "$readers"; then
+    echo "bootstrap.sh: ask-maple-agent may read $url_secret. An owner removes it with" >&2
+    echo "  gcloud secrets remove-iam-policy-binding $url_secret --member=$agent --role=roles/secretmanager.secretAccessor --project=$project" >&2
+    exit 1
+  fi
+fi
+
 echo "bootstrapped $env. Next: terraform -chdir=infra/gcp/ask-maple init -backend-config=envs/$env.gcs.tfbackend"
