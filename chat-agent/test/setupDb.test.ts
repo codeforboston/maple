@@ -1,5 +1,7 @@
+import { PGlite } from "@electric-sql/pglite"
 import {
   chatGrantSql,
+  ownerGrantSql,
   ownerRoleSql,
   transferSql,
   urlPoolConfig
@@ -39,6 +41,24 @@ test("the owner role cannot log in, and is created only once", () => {
   )
   expect(create).toContain('create role "ask_maple_owner" nologin')
   expect(grant).toBe('grant "ask_maple_owner" to cloudsqlsuperuser')
+})
+
+test("a grant without the grant option is caught by its check, not by an error", async () => {
+  const pg = new PGlite()
+  await pg.exec(
+    "create role ask_maple_owner nologin; create role migrate nologin"
+  )
+  const held = async (sql: string) => (await pg.query<any>(sql)).rows[0].held
+  for (const { grant, held: check } of ownerGrantSql(
+    "ask_maple_owner",
+    "postgres"
+  )) {
+    await pg.exec(`set role migrate; ${grant}; reset role`)
+    expect(await held(check)).toBe(false)
+    await pg.exec(grant)
+    expect(await held(check)).toBe(true)
+  }
+  await pg.close()
 })
 
 test("the URL's user goes through the connector with its password", async () => {

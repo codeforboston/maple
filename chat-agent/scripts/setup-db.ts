@@ -55,6 +55,30 @@ end $$`,
   }
 }
 
+/** The owner role's rights to create in public and, for PostgresSaver.setup()'s create schema if not exists, in the database. */
+export function ownerGrantSql(owner: string, database: string) {
+  const role = escapeLiteral(owner)
+  return [
+    {
+      grant: `grant usage, create on schema public to ${escapeIdentifier(
+        owner
+      )}`,
+      held: `select has_schema_privilege(${role}, 'public', 'USAGE')
+   and has_schema_privilege(${role}, 'public', 'CREATE') as held`,
+      why: "granting rights on schema public"
+    },
+    {
+      grant: `grant create on database ${escapeIdentifier(
+        database
+      )} to ${escapeIdentifier(owner)}`,
+      held: `select has_database_privilege(${role}, ${escapeLiteral(
+        database
+      )}, 'CREATE') as held`,
+      why: "granting create on the database"
+    }
+  ]
+}
+
 export function transferSql(objects: Owned[], owner: string): string[] {
   return objects.map(
     o =>
@@ -139,18 +163,14 @@ async function prepareRoles(self: Pool, env: Env, owner: string) {
       "create extension if not exists vector",
       "creating the vector extension"
     )
-    await run(
-      `grant usage, create on schema public to ${escapeIdentifier(owner)}`,
-      "granting rights on schema public"
-    )
-    // PostgresSaver.setup() runs create schema if not exists, which checks this right first.
     const { rows: db } = await self.query("select current_database() as name")
-    await run(
-      `grant create on database ${escapeIdentifier(
-        db[0].name
-      )} to ${escapeIdentifier(owner)}`,
-      "granting create on the database"
-    )
+    for (const { grant, held, why } of ownerGrantSql(owner, db[0].name)) {
+      // A grant this login has no grant option for only warns, so check what it was to give.
+      const has = async () => (await self.query(held)).rows[0].held
+      if (await has()) continue
+      await run(grant, why)
+      if (!(await has())) await (await asAdmin(why)).query(grant)
+    }
 
     const { rows: notOwned } = await self.query(NOT_OWNED_SQL, [owner])
     if (notOwned.length === 0) return
