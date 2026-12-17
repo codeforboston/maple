@@ -26,7 +26,7 @@ Needs Node 24.
 cd chat-agent
 yarn install
 cp .env.example .env   # fill it in
-yarn setup-db          # once: chat tables and LangGraph checkpoint tables
+yarn setup-db          # chat tables and LangGraph checkpoint tables; safe to re-run
 yarn start             # http://127.0.0.1:2024
 ```
 
@@ -52,4 +52,4 @@ The site's chat tests are in `components/chat/*.test.ts(x)` and run with the roo
 
 ## Deploy
 
-`deploy.sh <gcp-project>` builds the image from the repo root and deploys it to Cloud Run in that project, which must be the one holding MAPLE's Firestore (`digital-testimony-dev` or `-prod`). It needs two Secret Manager secrets (the database URL and the service token), and grants the service account `roles/datastore.viewer` and `roles/aiplatform.user`; see the comment at the top of the script. For Cloud SQL, set `CLOUDSQL_INSTANCE` to the instance's connection name: the script then adds the Cloud SQL connection and `roles/cloudsql.client`, and the database URL must use the `/cloudsql/` socket. Then set `CHAT_AGENT_URL` and `AGENT_SERVICE_TOKEN` in the Vercel project. The site shows the chat only where the `askMaple` flag is on (`components/featureFlags.ts`): development, not production.
+The service, its database and the MCP server are described in Terraform: [`infra/gcp/ask-maple`](../infra/gcp/ask-maple/README.md) says how to deploy. In Cloud Run it reaches Cloud SQL through Google's connector, logged in with IAM as its service account (`CLOUDSQL_INSTANCE`, `DB_USER`, `DB_NAME`; `src/db.ts`), so there is no database password. Before a new image serves, `scripts/setup-db.ts` runs from it as a Cloud Run job, which also keeps the database's roles: an owner role owns the tables, and the chat may only read and write rows. The site shows the chat only where the `askMaple` flag is on (`components/featureFlags.ts`): development, not production.

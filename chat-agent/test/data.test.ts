@@ -6,6 +6,7 @@ import {
   assertEmbeddingMeta,
   checkEmbeddingMeta,
   normalize,
+  poolConfig,
   searchMemories,
   toVector,
   type EmbedFn
@@ -136,4 +137,57 @@ test("tool schemas have no $ref (Gemini rejects them with a 400)", () => {
   const { toJsonSchema } = require("@langchain/core/utils/json_schema")
   for (const t of buildTools({ db: pg, embed: fakeEmbed, mcp: fakeMcp() }))
     expect(JSON.stringify(toJsonSchema(t.schema))).not.toContain("$ref")
+})
+
+describe("database connection", () => {
+  const stream = () => {
+    throw new Error("not called")
+  }
+  const getOptions = jest.fn(async () => ({ stream }))
+
+  beforeEach(() => getOptions.mockClear())
+
+  test("Cloud SQL: the connector, logged in with IAM as the service account", async () => {
+    const config = await poolConfig(
+      {
+        CLOUDSQL_INSTANCE: "p:us-central1:i",
+        DB_USER: "sa@p.iam",
+        DB_NAME: "ask_maple",
+        DATABASE_URL: "postgres://ignored"
+      },
+      getOptions
+    )
+    expect(getOptions).toHaveBeenCalledWith({
+      instanceConnectionName: "p:us-central1:i",
+      ipType: "PUBLIC",
+      authType: "IAM"
+    })
+    expect(config).toMatchObject({
+      stream,
+      user: "sa@p.iam",
+      database: "ask_maple"
+    })
+    expect(config).not.toHaveProperty("connectionString")
+    expect(config).not.toHaveProperty("password")
+  })
+
+  test("Cloud SQL without a user or database is refused", async () => {
+    await expect(
+      poolConfig({ CLOUDSQL_INSTANCE: "p:us-central1:i" }, getOptions)
+    ).rejects.toThrow(/DB_USER and DB_NAME/)
+    expect(getOptions).not.toHaveBeenCalled()
+  })
+
+  test("a local Postgres by URL", async () => {
+    expect(
+      await poolConfig({ DATABASE_URL: "postgres://localhost/x" }, getOptions)
+    ).toMatchObject({ connectionString: "postgres://localhost/x" })
+    expect(getOptions).not.toHaveBeenCalled()
+  })
+
+  test("neither is an error", async () => {
+    await expect(poolConfig({}, getOptions)).rejects.toThrow(
+      /CLOUDSQL_INSTANCE/
+    )
+  })
 })

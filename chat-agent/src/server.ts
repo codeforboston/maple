@@ -302,11 +302,11 @@ export function createApp({
   return app
 }
 
-if (require.main === module) {
+async function main() {
   const token = process.env.AGENT_SERVICE_TOKEN ?? ""
   if (token.length < 32)
     throw new Error("AGENT_SERVICE_TOKEN must be set (32+ characters)")
-  const pool = getPool()
+  const pool = await getPool()
   const app = createApp({
     db: pool,
     graph: graphFromEnv(new PostgresSaver(pool)),
@@ -318,4 +318,11 @@ if (require.main === module) {
   app.listen(port, host, () =>
     console.log(`chat-agent listening on http://${host}:${port}`)
   )
+}
+
+if (require.main === module) {
+  main().catch(err => {
+    console.error(err)
+    process.exit(1)
+  })
 }

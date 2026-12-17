@@ -1,21 +1,84 @@
 import { PredictionServiceClient, helpers } from "@google-cloud/aiplatform"
-import { Pool } from "pg"
+import {
+  AuthTypes,
+  Connector,
+  IpAddressTypes
+} from "@google-cloud/cloud-sql-connector"
+import { Pool, type PoolConfig } from "pg"
 
 /** Anything with pg's `query(text, params) -> { rows }` shape: a pg Pool, or PGlite in tests. */
 export interface Queryable {
   query(text: string, params?: unknown[]): Promise<{ rows: any[] }>
 }
 
-let pool: Pool | undefined
-export function getPool(): Pool {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set")
-  // A hung query must not hold a run open.
-  pool ??= new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 5,
-    statement_timeout: 10_000
+type Env = Record<string, string | undefined>
+type GetOptions = Connector["getOptions"]
+
+const connectorOptions: GetOptions = opts => {
+  connector ??= new Connector()
+  return connector.getOptions(opts)
+}
+
+/** The connector's socket for a Cloud SQL instance (its connection name), logged in by `authType`. */
+export function cloudSqlConnection(
+  instance: string,
+  authType: AuthTypes,
+  getOptions: GetOptions = connectorOptions
+) {
+  return getOptions({
+    instanceConnectionName: instance,
+    ipType: IpAddressTypes.PUBLIC,
+    authType
   })
+}
+
+/**
+ * How to reach the chat database. With CLOUDSQL_INSTANCE (the instance's connection name), through
+ * Google's Cloud SQL connector, logged in with IAM as DB_USER: no password, and the instance takes
+ * no other kind of connection. Otherwise DATABASE_URL, for a local Postgres.
+ */
+export async function poolConfig(
+  env: Env,
+  getOptions: GetOptions = connectorOptions
+): Promise<PoolConfig> {
+  // A hung query must not hold a run open.
+  const common = { max: 5, statement_timeout: 10_000 }
+  if (env.CLOUDSQL_INSTANCE) {
+    if (!env.DB_USER || !env.DB_NAME)
+      throw new Error("CLOUDSQL_INSTANCE needs DB_USER and DB_NAME")
+    return {
+      ...(await cloudSqlConnection(
+        env.CLOUDSQL_INSTANCE,
+        AuthTypes.IAM,
+        getOptions
+      )),
+      user: env.DB_USER,
+      database: env.DB_NAME,
+      ...common
+    }
+  }
+  if (env.DATABASE_URL) return { connectionString: env.DATABASE_URL, ...common }
+  throw new Error("Set CLOUDSQL_INSTANCE, or DATABASE_URL for a local Postgres")
+}
+
+let connector: Connector | undefined
+let pool: Promise<Pool> | undefined
+export function getPool(): Promise<Pool> {
+  pool ??= poolConfig(process.env).then(
+    config => new Pool(config),
+    err => {
+      pool = undefined
+      throw err
+    }
+  )
   return pool
+}
+
+/** For scripts: ends the pool and the connector's certificate refresh, so the process can exit. */
+export async function closePool() {
+  await (await pool)?.end()
+  connector?.close()
+  pool = connector = undefined
 }
 
 // --- Embeddings ---------------------------------------------------------

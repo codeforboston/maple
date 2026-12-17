@@ -397,7 +397,7 @@ export function chatModelFromEnv(): BaseChatModel {
 /** The production graph, configured from env. The Express service passes a PostgresSaver. */
 export function graphFromEnv(checkpointer?: BaseCheckpointSaver) {
   const pool: db.Queryable = {
-    query: (text, params) => db.getPool().query(text, params)
+    query: async (text, params) => (await db.getPool()).query(text, params)
   }
   return buildGraph({
     model: chatModelFromEnv(),
