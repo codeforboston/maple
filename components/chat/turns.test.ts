@@ -72,3 +72,54 @@ test("a tool still running has no rows yet", () => {
   expect(turn.steps[0].done).toBe(false)
   expect(turn.noResults).toBe(false)
 })
+
+test("cards also come from get_bill and get_sponsored_bills, whose rows sit under `bills`; roll calls are rows but not cards", () => {
+  const call = (
+    callId: string,
+    name: string,
+    result: unknown
+  ): AgUiMessage[] => [
+    {
+      id: `a-${callId}`,
+      role: "assistant",
+      toolCalls: [
+        { id: callId, function: { name, arguments: '{"billId":"S333"}' } }
+      ]
+    },
+    {
+      id: `t-${callId}`,
+      role: "tool",
+      toolCallId: callId,
+      content: JSON.stringify(result)
+    }
+  ]
+  const [turn] = toTurns([
+    { id: "u1", role: "user", content: "did the phones bill pass?" },
+    ...call("c1", "get_bill", {
+      bills: [bill("S333"), bill("S2581")],
+      currentVersion: "S2581",
+      conference: { name: "Phone-Free Schools" }
+    }),
+    ...call("c2", "get_bill_lobbying", { billId: "S2581", filingCount: 4 }),
+    ...call("c3", "get_bill_votes", {
+      billId: "S2581",
+      total: 30,
+      shown: 2,
+      rollCalls: [{ rollCallNumber: 1 }, { rollCallNumber: 2 }]
+    }),
+    {
+      id: "a1",
+      role: "assistant",
+      content: "[S.333](/bills/192/S333) became [S.2581](/bills/192/S2581)."
+    }
+  ])
+  expect(turn.bills.map(b => b.id)).toEqual(["S333", "S2581"])
+  expect(turn.steps.map(s => [s.name, s.rows?.length, s.total])).toEqual([
+    ["get_bill", 2, undefined],
+    ["get_bill_lobbying", undefined, undefined],
+    // Roll calls are rows too, with the full count beside the 20 read in full,
+    // but never cards.
+    ["get_bill_votes", 2, 30]
+  ])
+  expect(turn.noResults).toBe(false)
+})

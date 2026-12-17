@@ -105,6 +105,9 @@ test("health needs no auth; everything else needs the token and a valid user", a
   await close()
 })
 
+// fetch types res.json() as unknown.
+type Thread = { id: string }
+
 test("threads: create, list and get are scoped to the caller", async () => {
   const { call, close } = await serve(graphWith(fakeModel()))
   const res = await call("/threads", {
@@ -112,14 +115,14 @@ test("threads: create, list and get are scoped to the caller", async () => {
     body: JSON.stringify({ title: "rent question" })
   })
   expect(res.status).toBe(201)
-  const { id } = await res.json()
+  const { id } = (await res.json()) as Thread
 
   expect(
-    (await (await call("/threads")).json()).map((t: { id: string }) => t.id)
+    ((await (await call("/threads")).json()) as Thread[]).map(t => t.id)
   ).toContain(id)
   expect(
-    (await call("/threads", { user: B }).then(r => r.json())).map(
-      (t: { id: string }) => t.id
+    ((await call("/threads", { user: B }).then(r => r.json())) as Thread[]).map(
+      t => t.id
     )
   ).not.toContain(id)
   expect((await call(`/threads/${id}`)).status).toBe(200)

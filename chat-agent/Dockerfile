@@ -31,9 +31,10 @@ ENV PORT=8080
 ENV HOST=0.0.0.0
 ENV NODE_ENV=production
 
-# DATABASE_URL, GOOGLE_API_KEY and AGENT_SERVICE_TOKEN come from Secret Manager
-# at deploy time (deploy.sh); FIREBASE_PROJECT_ID, CHAT_MODEL and the budgets are
-# plain env vars. Firestore and Vertex AI use the service account's credentials.
+# DATABASE_URL and AGENT_SERVICE_TOKEN come from Secret Manager at deploy time
+# (deploy.sh); FIREBASE_PROJECT_ID, CHAT_MODEL, VERTEX_LOCATION and the budgets
+# are plain env vars. Firestore and Vertex AI (Gemini and the embeddings) use the
+# service account's credentials.
 
 EXPOSE 8080
 
