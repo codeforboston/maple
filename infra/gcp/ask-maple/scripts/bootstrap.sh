@@ -34,4 +34,53 @@ fi
 if [ -z "$(gcloud secrets versions list "$secret" --filter=state=enabled --limit=1 --format='value(name)' --project="$project")" ]; then
   openssl rand -hex 32 | gcloud secrets versions add "$secret" --data-file=- --project="$project"
 fi
+# What exists already, made by hand before this root, the apply must adopt
+# rather than create, or it stops on "already exists". Each one found must be in
+# adopt (imports.tf). A list prints nothing when nothing exists and fails on any
+# error, which stops the script.
+region=$(tfvar "$env" region)
+instance=$(tfvar "$env" sql_instance_name)
+echo "== resources made by hand in $project"
+has() { grep -qFx "$1" <<<"$2"; }
+instances=$(gcloud sql instances list --format='value(name)' --project="$project")
+accounts=$(gcloud iam service-accounts list --format='value(email)' --project="$project")
+repos=$(gcloud artifacts repositories list --location="$region" --format='value(name.basename())' --project="$project")
+services=$(gcloud run services list --region="$region" --format='value(metadata.name)' --project="$project")
+databases=""
+if has "$instance" "$instances"; then
+  databases=$(gcloud sql databases list --instance="$instance" --format='value(name)' --project="$project")
+fi
+listed=$(awk '/^adopt *=/ { f = 1 } f { print } f && /]/ { exit }' "envs/$env.tfvars")
+missing=""
+checked=""
+# check <key> <name> <names that exist>
+check() {
+  checked="$checked $1"
+  if has "$2" "$3" && ! grep -qF "\"$1\"" <<<"$listed"; then
+    missing="$missing $1"
+  fi
+}
+check sql_instance "$instance" "$instances"
+check sql_database ask_maple "$databases"
+check agent_account "ask-maple-agent@$project.iam.gserviceaccount.com" "$accounts"
+check mcp_account "mcp-server@$project.iam.gserviceaccount.com" "$accounts"
+check agent_repo ask-maple "$repos"
+check mcp_repo maple-mcp "$repos"
+check agent_service ask-maple-agent "$services"
+check mcp_service maple-mcp-server "$services"
+# A key imports.tf can adopt but nothing here checks would go unchecked.
+adoptable=$(sed -n 's/^ *adoptable *= *\[\(.*\)\]/\1/p' imports.tf | tr -d '",')
+[ -n "$adoptable" ] || { echo "bootstrap.sh: cannot read adoptable from imports.tf." >&2; exit 1; }
+for key in $adoptable; do
+  case "$checked " in *" $key "*) ;; *)
+    echo "bootstrap.sh: imports.tf can adopt $key, which this script does not check." >&2
+    exit 1
+    ;;
+  esac
+done
+if [ -n "$missing" ]; then
+  echo "bootstrap.sh: $project already has these; add them to adopt in envs/$env.tfvars:$missing" >&2
+  exit 1
+fi
+
 echo "bootstrapped $env. Next: terraform -chdir=infra/gcp/ask-maple init -backend-config=envs/$env.gcs.tfbackend"

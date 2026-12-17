@@ -60,8 +60,10 @@ anything and says so.
 backups and point-in-time recovery, kept after the instance is deleted. Migrations only move
 forward; a bad one is undone by a restore, not a rollback.
 
-## Dev's adoption
+## Adopting hand-made resources
 
-Dev's resources were made by hand before this root. `import_existing` adopts them on dev's first
-apply, after which those import blocks do nothing and can go. The token secret's import stays: every
-environment's is made by `bootstrap.sh`.
+Some resources were made by hand before this root. Terraform cannot import only what exists, so
+`adopt` names each resource to import, environment by environment, and `bootstrap.sh` refuses to go
+on until it lists everything the project already has. Keys stay after the import, which does nothing
+once state holds the resource. Grants are never imported: creating one that already exists changes
+nothing. Secrets are always imported, since their values are always made outside Terraform.

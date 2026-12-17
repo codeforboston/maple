@@ -56,10 +56,15 @@ variable "token_budgets" {
   }
 }
 
-variable "import_existing" {
-  description = "Adopt resources made by hand before this root existed (imports.tf). Dev only; prod's are created by the apply."
-  type        = bool
-  default     = false
+variable "adopt" {
+  description = "Resources made by hand before this root existed, to import rather than create (imports.tf), by key. scripts/bootstrap.sh says which."
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for k in var.adopt : contains(local.adoptable, k)])
+    error_message = "adopt takes only these keys: ${join(", ", local.adoptable)}."
+  }
 }
 
 # Nothing needs these: deploys and migrations run as the migration job. Add

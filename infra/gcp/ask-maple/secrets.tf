@@ -10,10 +10,10 @@ resource "google_secret_manager_secret" "agent_token" {
   }
 }
 
-# The built-in postgres user's URL, made by hand on dev before this root, which
-# the chat used to log in with. Kept only while postgres_url_secret is on, for
-# the migration job (migrate.tf); turning it off deletes it. Values stay out of
-# state, as above.
+# The built-in postgres user's URL, for a migration the job's own login may not
+# do (migrate.tf). A person makes it and its value, then turns
+# postgres_url_secret on, and the apply adopts it (imports.tf); turning it off
+# deletes it. Values stay out of state, as above.
 resource "google_secret_manager_secret" "postgres_url" {
   count     = var.postgres_url_secret ? 1 : 0
   secret_id = "ask-maple-database-url"

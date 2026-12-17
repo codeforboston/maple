@@ -22,7 +22,9 @@ terraform -chdir=infra/gcp/ask-maple apply -var-file=envs/dev.tfvars
 
 ## A new environment
 
-1. `infra/gcp/ask-maple/scripts/bootstrap.sh <env>`: APIs, and the service token.
+1. `infra/gcp/ask-maple/scripts/bootstrap.sh <env>`: APIs, the service token, and a check for
+   resources made by hand. It names any the environment's `adopt` must list, so the apply imports
+   them.
 2. Apply (Deploy, above). The services serve Google's sample page until step 3.
 3. Run both Ask MAPLE deploy workflows on the environment's branch, from the Actions tab; the chat's
    runs the first migration (The database, below).
@@ -35,11 +37,11 @@ Nobody connects by IP address, and nobody needs a password: the chat and the mig
 with IAM, through Google's connector. To look inside by hand, add your Google account to
 `db_manual_logins` in the environment's tfvars, apply, and connect with `cloud-sql-proxy
 --auto-iam-authn <sql_connection_name output>`; take it out when done. Without one, reset
-`postgres`'s password with `gcloud sql users set-password`. Before CI moves the chat to a new
-image, it runs `setup-db` from it as the job `ask-maple-migrate` (`migrate.tf`); if that fails, the
-service keeps its image. The role `ask_maple_owner` owns every table; the chat may only read and
-write rows. What the job's login may not do (dev's first run, which takes over tables `postgres`
-made) it does as `postgres`, from `ask-maple-database-url`, while `postgres_url_secret` is `true`;
+`postgres`'s password with `gcloud sql users set-password`. Before CI moves the chat to a new image,
+it runs `setup-db` from it as the job `ask-maple-migrate` (`migrate.tf`); if that fails, the service
+keeps its image. The role `ask_maple_owner` owns every table; the chat may only read and write rows.
+What the job's login may not do (dev's first run, which takes over tables `postgres` made) it does
+as `postgres`, from `ask-maple-database-url`, made by hand, while `postgres_url_secret` is `true`;
 without it, it fails and says so. Once that run has passed, set it back to `false` and apply: that
 deletes the secret.
 
