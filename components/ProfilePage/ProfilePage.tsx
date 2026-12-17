@@ -1,17 +1,18 @@
 import { firestore } from "components/firebase"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { FollowContext, OrgFollowStatus } from "components/shared/FollowContext"
-import { collectionGroup, getDocs, query, where } from "firebase/firestore"
+import { collectionGroup, getDocs, query } from "firebase/firestore"
 import { useTranslation } from "next-i18next"
 import ErrorPage from "next/error"
 import { useEffect, useState } from "react"
 import ViewTestimony from "../TestimonyCard/ViewTestimony"
 import { Role, useAuth } from "../auth"
 import { Col, Container, Row, Spinner } from "../bootstrap"
-import { usePublicProfile, usePublishedTestimonyListing } from "../db"
+import { getWhere, usePublicProfile, usePublishedTestimonyListing } from "../db"
 import { PageBanner } from "../shared/PageBanner"
 import { OrgContactInfo } from "./OrgContactInfo"
 import { ProfileAboutSection } from "./ProfileAboutSection"
+import { ProfileConferenceInput } from "./ProfileConferenceInput"
 import { ProfileHeader } from "./ProfileHeader"
 import { ProfileLegislators } from "./ProfileLegislators"
 import { VerifyAccountSection } from "components/shared"
@@ -46,7 +47,8 @@ export function ProfilePage(profileprops: {
     const countPublishedTestimony = async () => {
       const pubTestRef = query(
         collectionGroup(firestore, "publishedTestimony"),
-        where("authorUid", "==", profileprops.id)
+        // As the listing reads it: input on a conference has its own card.
+        ...getWhere({ uid: profileprops.id })
       )
       const publishedTestimony = await getDocs(pubTestRef)
       setTotalUserPubTestimony(publishedTestimony.size)
@@ -163,6 +165,16 @@ export function ProfilePage(profileprops: {
               onProfilePage={true}
               className="mb-4"
               isOrg={isOrg}
+            />
+          </Col>
+        </Row>
+
+        <Row>
+          <Col xs={12}>
+            <ProfileConferenceInput
+              uid={profileprops.id}
+              isOrg={isOrg}
+              className="mb-4"
             />
           </Col>
         </Row>

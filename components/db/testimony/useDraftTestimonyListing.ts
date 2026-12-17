@@ -3,7 +3,8 @@ import {
   collection,
   limit,
   startAfter,
-  orderBy
+  orderBy,
+  where
 } from "firebase/firestore"
 import { firestore } from "../../firebase"
 import { nullableQuery } from "../common"
@@ -47,6 +48,10 @@ async function listTestimony(
   const result = await getDocs(
     nullableQuery(
       collection(firestore, `/users/${refinement.uid}/draftTestimony`),
+      // Input on a conference keeps a draft only as the step before it is
+      // published, and is edited on the conference page, not here. Left out
+      // in the query, so paging counts only what it shows.
+      where("conferenceId", "==", null),
       orderBy("billId"), // Draft doesn't have publishedAt, use billId instead
       limit(limitCount),
       startAfterKey !== null && startAfter(startAfterKey)

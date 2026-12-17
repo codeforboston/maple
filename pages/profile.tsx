@@ -64,6 +64,7 @@ const useProfileRouting = () => {
 export const getStaticProps = createGetStaticTranslationProps([
   "auth",
   "common",
+  "conferences",
   "footer",
   "profile",
   "editProfile",
