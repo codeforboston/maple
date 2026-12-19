@@ -1,5 +1,10 @@
 import { addDays, subDays } from "date-fns"
-import { isValidVideoUrl, withinCutoff, removeCommonWords } from "./helpers"
+import {
+  conferenceBillIds,
+  isValidVideoUrl,
+  withinCutoff,
+  removeCommonWords
+} from "./helpers"
 
 describe("withinCutoff true", () => {
   beforeEach(() => {
@@ -140,5 +145,47 @@ describe("removeCommonWords", () => {
   it("should handle alternate case", () => {
     const result = removeCommonWords(["A b c", "a B c", "a b c", "A r f"])
     expect(result).toEqual(["b c", "B c", "b c", "r f"])
+  })
+})
+
+describe("conferenceBillIds", () => {
+  it.each([
+    [
+      "Conference Committee of the House and Senate to Resolve Differences Between S.3141 and H.5630",
+      ["S3141", "H5630"]
+    ],
+    [
+      "H.4206/S.2749 CONFERENCE COMMITTEE OPENING MEETING \n\n Massachusetts State House\n Room B1",
+      ["H4206", "S2749"]
+    ],
+    [
+      "Energy Committee of Conference Meeting -- H5175 and S3166",
+      ["H5175", "S3166"]
+    ],
+    [
+      "Teacher Benefits Committee of Conference Meeting -- H4361and S3109",
+      ["H4361", "S3109"]
+    ],
+    [
+      "The Public Records Conference Committee (H5469 and S3244) will hold its first public meeting",
+      ["H5469", "S3244"]
+    ],
+    ["Conference Committee on H 12 and S 34, and again on H.12", ["H12", "S34"]]
+  ])("finds the bills in %j", (description, expected) => {
+    expect(conferenceBillIds(description)).toEqual(expected)
+  })
+
+  it("finds nothing when the description names no bills", () => {
+    expect(
+      conferenceBillIds(
+        "Pet equity, treatment and safety Conference Committee Meeting"
+      )
+    ).toEqual([])
+  })
+
+  it("ignores hearings that aren't conference committees", () => {
+    expect(
+      conferenceBillIds("Joint Committee on Health Care Financing: H5630")
+    ).toEqual([])
   })
 })
