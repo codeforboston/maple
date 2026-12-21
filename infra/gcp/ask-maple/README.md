@@ -9,6 +9,8 @@ What is in here and why: [DESIGN.md](DESIGN.md).
 ## Permissions
 
 `roles/editor` on the environment's project for everything, and `roles/owner` for `iam.tf`'s grants.
+Where `billing_budget_usd` is set (prod), every plan and apply also reads its budget on the billing
+account: Billing Account Costs Manager there, or plan and apply stop at the budget.
 
 ## Deploy
 
@@ -65,7 +67,7 @@ which deletes chats older than `retention_days`; CI points it at each new image,
 | **Total**                                | **$27.25** | **$27.25** |
 
 Excluded because they scale with use: Cloud Run (both services scale to zero; `mcp_min_instances`
-keeps the MCP server warm at a cost), Vertex AI (capped by `token_budgets`), backups
+keeps the MCP server warm at a cost), Vertex AI (capped by `token_budgets`, DESIGN.md, Spending), backups
 ($0.08/GiB-month), storage growth ($0.17/GiB-month, autoresize), images ($0.10/GiB-month). A public
 IPv4 bills ($0.01/h) only while the instance is stopped. Too small to table: Secret Manager,
 Cloud Scheduler, service accounts, IAM. List prices, us-central1, read 2026-12-14 from the Cloud

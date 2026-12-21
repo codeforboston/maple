@@ -356,6 +356,7 @@ test("brief: new testimony makes a new brief; the budget stops generation, not c
 
   const more = testimony()
   more.testimony.push({ ...more.testimony[0], id: "t6" })
+  const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
   await expect(
     getBrief(
       deps(model, {
@@ -365,6 +366,8 @@ test("brief: new testimony makes a new brief; the budget stops generation, not c
       "H9001"
     )
   ).rejects.toBeInstanceOf(BriefBudgetError)
+  expect(warn).toHaveBeenCalledWith("token budget reached: briefs")
+  warn.mockRestore()
 })
 
 test("brief: a failed model call still returns the records, uncached", async () => {

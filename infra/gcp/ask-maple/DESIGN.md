@@ -72,3 +72,20 @@ Some resources were made by hand before this root. Terraform cannot import only 
 on until it lists everything the project already has. Keys stay after the import, which does nothing
 once state holds the resource. Grants are never imported: creating one that already exists changes
 nothing. Secrets are always imported, since their values are always made outside Terraform.
+
+## Spending
+
+Anyone can make an account, so the chat's model spend needs a ceiling. Three layers, and only the
+first stops anything:
+
+- **Token caps** in the chat (`token_budgets`): per person, briefs together, and everyone together,
+  per calendar month. A question or brief is refused once a cap is reached. They count tokens, not
+  dollars, because tokens are what the model reports per call; at the measured mix (87% input) a
+  million tokens is about $2.30 (dev, December 2026: 8-14k tokens a question at $1.50/M input and
+  $7.50/M output), so the global cap is set from the dollar ceiling at that rate: $50 a month on
+  prod, $12 on dev.
+- **Alerts** (`monitoring.tf`): Gemini tokens burning at a tenth of the month's cap in a day, and
+  any global or briefs cap reached, since everyone is then refused until the 1st.
+- **A billing budget** on Vertex AI in the project. Google budgets only notify; the only way to make
+  Google stop is to disable billing, which would take all of MAPLE down. It lives on the billing
+  account, so it is applied only where `billing_budget_usd` is set, by someone who holds that.
