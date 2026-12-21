@@ -1,0 +1,65 @@
+name: Deploy the Ask MAPLE chat service
+on:
+  push:
+    # main deploys to dev. prod joins once Terraform has made prod's services,
+    # and the expressions below already pick prod's environment for it.
+    branches:
+      - main
+    paths:
+      - chat-agent/**
+      - mcp-server/queries.ts
+      - .github/workflows/deploy-chat-agent.yml
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    # Don't deploy forks, even if actions are enabled
+    if: github.repository_owner == 'codeforboston'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'prod' && 'prod' || 'dev' }}
+    env:
+      PROJECT_ID: ${{ github.ref_name == 'prod' && 'digital-testimony-prod' || 'digital-testimony-dev' }}
+      REGION: us-central1
+      SERVICE: ask-maple-agent
+      MIGRATE_JOB: ask-maple-migrate
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "yarn"
+          cache-dependency-path: chat-agent/yarn.lock
+      # As in Repo Checks: the link lets mcp-server/queries.ts find its packages.
+      - name: Run the chat service's checks
+        run: |
+          yarn --cwd chat-agent install --frozen-lockfile
+          ln -s chat-agent/node_modules node_modules
+          yarn --cwd chat-agent check-types
+          yarn --cwd chat-agent test
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+      - uses: google-github-actions/setup-gcloud@v3
+      # Built from the repo root: the image includes mcp-server/queries.ts.
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/ask-maple/agent:${GITHUB_SHA::12}"
+          docker build -f chat-agent/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      # The schema this image needs is in place before it serves; a failed
+      # migration stops here and the service keeps its image.
+      - name: Run the migration job on the new image
+        run: |
+          gcloud run jobs update "$MIGRATE_JOB" --image="$IMAGE" \
+            --region="$REGION" --project="$PROJECT_ID"
+          gcloud run jobs execute "$MIGRATE_JOB" --wait \
+            --region="$REGION" --project="$PROJECT_ID"
+      # Only the image changes; the rest of the service is Terraform's.
+      - name: Point the service at the new image
+        run: |
+          gcloud run services update "$SERVICE" --image="$IMAGE" \
+            --region="$REGION" --project="$PROJECT_ID"
+          echo "Deployed \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"

@@ -92,7 +92,7 @@ Transports: HTTP (`index-http.ts`) for Cloud Run; stdio (`index.ts`) for local u
 
 ### Deployment
 
-- **Cloud Run**: `mcp-server/Dockerfile` (two-stage build). Deployed to `digital-testimony-dev` with `max-instances=2`, `--no-allow-unauthenticated`.
+- **Cloud Run**: `mcp-server/Dockerfile` (two-stage build). The service, `max-instances=2` and IAM-checked callers, is in Terraform (`infra/gcp/ask-maple`); each merge to `main` that changes `mcp-server/` deploys its image to `digital-testimony-dev` (`.github/workflows/deploy-mcp-server.yml`).
 - **Firebase Function proxy**: `functions/src/mcp/proxy.ts` (`mcpProxy`). Deployed to dev. Exposes `/api/mcp` via `firebase.json` hosting rewrite once hosting is deployed.
 - **Billing budget**: $60/month alert on dev.
 
@@ -103,7 +103,7 @@ New page at `/learn/ai-tools` (Learn nav menu) explaining setup for non-technica
 ## Remaining work (before prod deploy)
 
 - [ ] Deploy Cloud Run + `mcpProxy` to prod
-- [ ] CI/CD pipeline for Cloud Run image build and deploy on merge
+- [x] CI/CD pipeline for Cloud Run image build and deploy on merge
 - [ ] Hosting deploy needed to activate `/api/mcp` rewrite — nav link should not be publicly promoted until complete
 
 ## Cost estimates
