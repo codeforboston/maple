@@ -9,7 +9,7 @@ import { randomUUID } from "crypto"
 import { mkdirSync, readFileSync, writeFileSync } from "fs"
 import { join } from "path"
 import type { BaseMessage } from "@langchain/core/messages"
-import { getPool } from "../src/db"
+import { closePool, getPool } from "../src/db"
 import { billKeys } from "../src/graph"
 
 const TRIALS = Number(process.env.EVAL_TRIALS ?? 3)
@@ -26,7 +26,6 @@ const call = (path: string, user: string, init: RequestInit = {}) =>
       "content-type": "application/json"
     }
   })
-const db = getPool()
 
 /** AG-UI messages, as the service's history route returns them. */
 type Msg = {
@@ -263,6 +262,7 @@ const median = (xs: number[]) => {
 }
 
 async function main() {
+  const db = await getPool()
   const { cases } = JSON.parse(
     readFileSync(join(__dirname, "cases.json"), "utf8")
   )
@@ -458,7 +458,7 @@ async function main() {
     JSON.stringify({ summary, rows }, null, 2)
   )
   console.log(JSON.stringify(summary, null, 2))
-  await db.end()
+  await closePool()
 }
 
 main().catch(err => {

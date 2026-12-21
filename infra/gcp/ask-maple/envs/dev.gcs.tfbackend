@@ -1,0 +1,3 @@
+# The bucket infra/gcp's state lives in (infra/gcp/scripts/bootstrap.sh); its own prefix.
+bucket = "digital-testimony-dev-tfstate"
+prefix = "ask-maple"

@@ -43,3 +43,13 @@ create table if not exists embedding_meta (
 create index if not exists chat_threads_owner_updated_idx on chat_threads (owner, updated_at desc);
 create index if not exists chat_memories_embedding_idx on chat_memories using hnsw (embedding vector_cosine_ops);
 create index if not exists chat_memories_user_created_idx on chat_memories (user_id, created_at);
+
+-- Research briefs (src/briefStore.ts), cached by a hash of the sources they were built from.
+create table if not exists bill_briefs (
+  court int not null,
+  bill_id text not null,
+  sources_hash text not null,
+  brief jsonb not null,
+  created_at timestamptz not null default now(),
+  primary key (court, bill_id, sources_hash)
+);

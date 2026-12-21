@@ -405,6 +405,18 @@
     google-gax "^4.0.3"
     protobuf.js "^1.1.2"
 
+"@google-cloud/cloud-sql-connector@^1.13.1":
+  version "1.13.1"
+  resolved "https://registry.yarnpkg.com/@google-cloud/cloud-sql-connector/-/cloud-sql-connector-1.13.1.tgz#dc0b4a06e3b1d176c0f76ec2ecdf1d900458255e"
+  integrity sha512-BE7FC8JUgFBmvZQFehIzhGz1jEwQAx7jr2KNPERdgJqFIko0/WyvJuLxnb0pXNCwrmwqIX9bNxquE6PCevuiOw==
+  dependencies:
+    "@google-cloud/sql" "^0.32.0"
+    "@googleapis/sqladmin" "^43.0.0"
+    "@grpc/grpc-js" "^1.14.7"
+    gaxios "^8.3.3"
+    google-auth-library "^11.3.4"
+    p-throttle "^8.1.1"
+
 "@google-cloud/firestore@^7.11.0":
   version "7.11.6"
   resolved "https://registry.yarnpkg.com/@google-cloud/firestore/-/firestore-7.11.6.tgz#0a2b26e215aa4f903267f82370450753b84db16a"
@@ -434,6 +446,13 @@
   resolved "https://registry.yarnpkg.com/@google-cloud/promisify/-/promisify-4.0.0.tgz#a906e533ebdd0f754dca2509933334ce58b8c8b1"
   integrity sha512-Orxzlfb9c67A15cq2JQEyVc7wEsmFBmHjZWZYQMUyJ1qivXyMwdyNOs9odi79hze+2zqdTtu1E19IM/FtqZ10g==
 
+"@google-cloud/sql@^0.32.0":
+  version "0.32.0"
+  resolved "https://registry.yarnpkg.com/@google-cloud/sql/-/sql-0.32.0.tgz#43b8f584e37ad95207be861ee9d711fc530b330f"
+  integrity sha512-s60hH8oXRPc2FMNVfCUEfO8FqlY3cKbbNpmlKuoIVAeMxWbKV0ngncvU5f/A8xLTQoKHkvk3pa5pvcB7nh/qCQ==
+  dependencies:
+    google-gax "^6.0.0"
+
 "@google-cloud/storage@^7.19.0":
   version "7.22.0"
   resolved "https://registry.yarnpkg.com/@google-cloud/storage/-/storage-7.22.0.tgz#57ea83962c50f5c6f29ebc433bd7eb5a37199ba2"
@@ -454,10 +473,25 @@
     retry-request "^7.0.0"
     teeny-request "^9.0.0"
 
+"@googleapis/sqladmin@^43.0.0":
+  version "43.0.0"
+  resolved "https://registry.yarnpkg.com/@googleapis/sqladmin/-/sqladmin-43.0.0.tgz#1dbfd7a774b0b81e9901a37d6c11732a634177cb"
+  integrity sha512-Mq9HGbtyy28i3jclsSrjEG/TT1YOii1RfhcR/Lhombq2s49ZCJgCsD2VbZiNiVBzfH4+0XPLpN8DIlMt6dPbng==
+  dependencies:
+    googleapis-common "^9.0.0"
+
 "@grpc/grpc-js@^1.10.9":
   version "1.14.6"
   resolved "https://registry.yarnpkg.com/@grpc/grpc-js/-/grpc-js-1.14.6.tgz#f3f3d65315bf9b45252f575e4cc142148c587cac"
   integrity sha512-SgC/B3/VZ8lTyOZ4Cwk6f1skWhmkNAaVfiX90qd5u1rRXGKk1//8FTUEN9GvOUq7rfWIqAYkA3CoyumYVpOS6g==
+  dependencies:
+    "@grpc/proto-loader" "^0.8.0"
+    "@js-sdsl/ordered-map" "^4.4.2"
+
+"@grpc/grpc-js@^1.12.6", "@grpc/grpc-js@^1.14.7":
+  version "1.14.7"
+  resolved "https://registry.yarnpkg.com/@grpc/grpc-js/-/grpc-js-1.14.7.tgz#e799e26396c8c8c32465f027b3e713f366143bc6"
+  integrity sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==
   dependencies:
     "@grpc/proto-loader" "^0.8.0"
     "@js-sdsl/ordered-map" "^4.4.2"
@@ -813,7 +847,7 @@
   resolved "https://registry.yarnpkg.com/@nodable/entities/-/entities-3.1.0.tgz#2ab366e0e607fdef8d65c5d84c58d191812bbd4b"
   integrity sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==
 
-"@opentelemetry/api@^1.3.0":
+"@opentelemetry/api@^1.3.0", "@opentelemetry/api@^1.9.0":
   version "1.10.0"
   resolved "https://registry.yarnpkg.com/@opentelemetry/api/-/api-1.10.0.tgz#31d2e3d36ffc6cdd5ce165251e7fa13bbad0fd8a"
   integrity sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==
@@ -2005,7 +2039,7 @@ gaxios@^7.0.0, gaxios@^7.1.4:
     https-proxy-agent "^7.0.1"
     node-fetch "^3.3.2"
 
-gaxios@^8.3.1:
+gaxios@^8.3.1, gaxios@^8.3.3:
   version "8.4.0"
   resolved "https://registry.yarnpkg.com/gaxios/-/gaxios-8.4.0.tgz#c2d1f621d35b8388318a15b01af37ae1306f7c4a"
   integrity sha512-O9Ayh2q7xUkvanXvKfR8E1b1wb9wWTLygHCbzcowF8qtZhrB41GJ2CVr8gM95TJ2QAhjvZc3q6SfBisA8GKQdQ==
@@ -2109,7 +2143,7 @@ google-auth-library@^10.6.1:
     google-logging-utils "1.1.3"
     jws "^4.0.0"
 
-google-auth-library@^11.3.4:
+google-auth-library@^11.3.1, google-auth-library@^11.3.4:
   version "11.4.0"
   resolved "https://registry.yarnpkg.com/google-auth-library/-/google-auth-library-11.4.0.tgz#6686f718266ea089d5f253993b116da30c1fd998"
   integrity sha512-srwp45k3yG3hyZhE/RphOhRyFO5bEW7uSKtDfJ8qBL76bgP7gRO16rFbXAF1yzltPPaPLzSG+irOCrtnMONiQg==
@@ -2151,6 +2185,23 @@ google-gax@^4.0.3, google-gax@^4.3.3:
     retry-request "^7.0.0"
     uuid "^9.0.1"
 
+google-gax@^6.0.0:
+  version "6.18.0"
+  resolved "https://registry.yarnpkg.com/google-gax/-/google-gax-6.18.0.tgz#5414b7be5668098beb98c34f95fdeeb95a0d9bdc"
+  integrity sha512-gv5OTOQ0RDINe2RaXLzYjssxi8C7HmrP+lDOZUFYEr9bXtz5NKF/HprcvjgYQRxxj9C9BA6Gk41eryZQHlcVig==
+  dependencies:
+    "@grpc/grpc-js" "^1.12.6"
+    "@grpc/proto-loader" "^0.8.0"
+    "@opentelemetry/api" "^1.9.0"
+    duplexify "^4.1.3"
+    google-auth-library "^11.3.1"
+    google-logging-utils "^2.3.0"
+    node-fetch "^3.3.2"
+    object-hash "^3.0.0"
+    proto3-json-serializer "^4.1.0"
+    protobufjs "^7.5.4"
+    retry-request "^9.1.0"
+
 google-logging-utils@1.1.3:
   version "1.1.3"
   resolved "https://registry.yarnpkg.com/google-logging-utils/-/google-logging-utils-1.1.3.tgz#17b71f1f95d266d2ddd356b8f00178433f041b17"
@@ -2166,10 +2217,22 @@ google-logging-utils@^1.0.0:
   resolved "https://registry.yarnpkg.com/google-logging-utils/-/google-logging-utils-1.2.0.tgz#89dd643f986c765e61bfa2d01cada2292fe5bfd7"
   integrity sha512-WE9av4wKDZgRjBwgVUabocx8T6/7o3Ca1Fat46FXDhXVAFibzNadedcOXrdgd1Kzmk8tsk/9ZH89Wyf/SqeZ3A==
 
-google-logging-utils@^2.1.0:
+google-logging-utils@^2.1.0, google-logging-utils@^2.3.0:
   version "2.4.0"
   resolved "https://registry.yarnpkg.com/google-logging-utils/-/google-logging-utils-2.4.0.tgz#c09ba6067200a7e4551f93809598a93d2c21ef3c"
   integrity sha512-4HXp/fPuY9ikEz1oCZeYe8fPGvOo0jF9uB2SSSWsDCzHRUeZhTjmpHOHxxeH4V2LnKUFDeHmjYnmvQo+94XpMg==
+
+googleapis-common@^9.0.0:
+  version "9.4.0"
+  resolved "https://registry.yarnpkg.com/googleapis-common/-/googleapis-common-9.4.0.tgz#f20484675332a4128b0e000cabf133fa2968ecec"
+  integrity sha512-Yg3FENeyMgm6QId1ApyWASnsC55Bl8ia9NnB1Lrp/yqjUlSUlNCCREBlPalzN7J61kyQzXgaM+XUrkTACZbE4w==
+  dependencies:
+    extend "^3.0.2"
+    gaxios "^8.3.1"
+    google-auth-library "^11.3.1"
+    google-logging-utils "^2.1.0"
+    qs "^6.16.1"
+    url-template "^2.0.8"
 
 gopd@^1.2.0:
   version "1.2.0"
@@ -3238,6 +3301,11 @@ p-retry@^7.1.1:
   dependencies:
     is-network-error "^1.1.0"
 
+p-throttle@^8.1.1:
+  version "8.1.1"
+  resolved "https://registry.yarnpkg.com/p-throttle/-/p-throttle-8.1.1.tgz#ac3a0072c376006433dc7b1aa034255fd1192273"
+  integrity sha512-xxWFBUyvbrQ10XC3VAr0SoXoOCKXqCX/yvbFIkBE98upphHFwjIKR6AId13ZH3jngFfF6yK43QTOtrngYAmFMA==
+
 p-timeout@^3.2.0:
   version "3.2.0"
   resolved "https://registry.yarnpkg.com/p-timeout/-/p-timeout-3.2.0.tgz#c7e17abc971d2a7962ef83626b35d635acf23dfe"
@@ -3429,6 +3497,13 @@ proto3-json-serializer@^2.0.2:
   dependencies:
     protobufjs "^7.2.5"
 
+proto3-json-serializer@^4.1.0:
+  version "4.2.0"
+  resolved "https://registry.yarnpkg.com/proto3-json-serializer/-/proto3-json-serializer-4.2.0.tgz#65baf9c1cdd191a2e86610e58489a0125a4943e2"
+  integrity sha512-G4strHXxdX9HD/EQ+heyJD/mrm3IUObeWZJ2sltAPcM/ojnoBt6GCsLSiA/TMoJ2BnTSdP4tXcXb1b3ZKOBKrw==
+  dependencies:
+    protobufjs "^7.5.4"
+
 protobuf.js@^1.1.2:
   version "1.1.2"
   resolved "https://registry.yarnpkg.com/protobuf.js/-/protobuf.js-1.1.2.tgz#85870a1734a06a2ef0074d876cd7fe0b2ea0cf26"
@@ -3436,7 +3511,7 @@ protobuf.js@^1.1.2:
   dependencies:
     long "~1.1.2"
 
-protobufjs@^7.2.5, protobufjs@^7.2.6, protobufjs@^7.3.2, protobufjs@^7.5.5:
+protobufjs@^7.2.5, protobufjs@^7.2.6, protobufjs@^7.3.2, protobufjs@^7.5.4, protobufjs@^7.5.5:
   version "7.6.6"
   resolved "https://registry.yarnpkg.com/protobufjs/-/protobufjs-7.6.6.tgz#7a3923e8e32b0ee2ff689f8eed6e455c090ac67e"
   integrity sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==
@@ -3465,6 +3540,14 @@ pure-rand@^6.0.0:
   version "6.1.0"
   resolved "https://registry.yarnpkg.com/pure-rand/-/pure-rand-6.1.0.tgz#d173cf23258231976ccbdb05247c9787957604f2"
   integrity sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==
+
+qs@^6.16.1:
+  version "6.17.2"
+  resolved "https://registry.yarnpkg.com/qs/-/qs-6.17.2.tgz#f244a87940535edcae6881abb023aa196d1faa2f"
+  integrity sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==
+  dependencies:
+    es-define-property "^1.0.1"
+    side-channel "^1.1.1"
 
 qs@~6.16.0:
   version "6.16.1"
@@ -3543,6 +3626,13 @@ retry-request@^7.0.0:
     "@types/request" "^2.48.8"
     extend "^3.0.2"
     teeny-request "^9.0.0"
+
+retry-request@^9.1.0:
+  version "9.2.0"
+  resolved "https://registry.yarnpkg.com/retry-request/-/retry-request-9.2.0.tgz#a5f404952dd1e55c371d938a1b737cb2147663ea"
+  integrity sha512-gphbNorT8tyQEXrnXCBSr2dvTc32J4gzor0xF1Wvm1apV4sMdi4UlXLBqUpIJrdqY6oQdddO29rXevPcS5OQJA==
+  dependencies:
+    extend "^3.0.2"
 
 retry@0.13.1:
   version "0.13.1"
@@ -3930,6 +4020,11 @@ update-browserslist-db@^1.3.4:
   dependencies:
     escalade "^3.2.0"
     picocolors "^1.1.1"
+
+url-template@^2.0.8:
+  version "2.0.8"
+  resolved "https://registry.yarnpkg.com/url-template/-/url-template-2.0.8.tgz#fc565a3cccbff7730c775f5641f9555791439f21"
+  integrity sha512-XdVKMF4SJ0nP/O7XIPB0JwAEuT9lDIYnNsK8yGVe43y0AWoKeJNdv3ZNWh7ksJ6KqQFjOO6ox/VEitLnaVNufw==
 
 util-deprecate@^1.0.1:
   version "1.0.2"

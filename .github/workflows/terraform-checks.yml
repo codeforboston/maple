@@ -50,6 +50,20 @@ jobs:
           terraform -chdir=infra/gcp/dns init -backend=false -input=false
           terraform -chdir=infra/gcp/dns validate
 
+  fmt_and_validate_ask_maple:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-terraform
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - name: Check formatting
+        run: terraform -chdir=infra/gcp/ask-maple fmt -check -recursive
+      - name: Validate
+        run: |
+          terraform -chdir=infra/gcp/ask-maple init -backend=false -input=false
+          terraform -chdir=infra/gcp/ask-maple validate
+
   # Whether the plan below can even attempt to run, computed once so plan_dev
   # itself needs a single job-level `if` instead of repeating this on every
   # step. A job's own `if` cannot see its own `env:` context (that's set up
