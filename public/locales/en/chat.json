@@ -53,7 +53,14 @@
     "empty": "Your conversations will appear here.",
     "failed": "Couldn't load your conversations.",
     "retry": "Retry",
-    "today": "Today"
+    "today": "Today",
+    "actions": "Options for “{{title}}”",
+    "delete": "Delete",
+    "deleteTitle": "Delete this conversation?",
+    "deleteBody": "“{{title}}” and what Ask MAPLE remembers from it will be deleted. This can't be undone.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteFailed": "Couldn't delete the conversation. Try again."
   },
   "title": "Ask MAPLE",
   "bar": {

@@ -36,3 +36,15 @@ export const ArrowIcon = ({ size = 14 }: { size?: number }) => (
     <path d="M3 8h10M9 4l4 4-4 4" />
   </svg>
 )
+
+export const EllipsisIcon = ({ size = 16 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 16 16"
+    strokeWidth={2.4}
+    {...base}
+  >
+    <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" />
+  </svg>
+)

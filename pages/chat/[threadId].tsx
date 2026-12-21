@@ -54,6 +54,15 @@ function ThreadPage() {
     await router.replace(`/chat/${id}`)
   }
 
+  // Deleting the open conversation leaves for a new one.
+  const deleteThread = async (id: string) => {
+    const res = await chatFetch(`/api/chat/threads/${id}`, { method: "DELETE" })
+    if (!res.ok && res.status !== 404)
+      throw new Error(`thread delete failed: ${res.status}`)
+    setThreads(rows => rows.filter(r => r.id !== id))
+    if (id === threadId) await router.replace("/chat/new")
+  }
+
   return (
     <AskMapleProvider>
       <ChatShell
@@ -61,6 +70,7 @@ function ThreadPage() {
         activeId={threadId}
         railStatus={railStatus}
         onRailRetry={loadRail}
+        onDelete={deleteThread}
       >
         <ChatThread
           key={threadId}

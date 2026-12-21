@@ -54,12 +54,14 @@ export function ChatShell({
   activeId,
   railStatus,
   onRailRetry,
+  onDelete,
   children
 }: {
   threads: RailThread[]
   activeId?: string
   railStatus: "loading" | "error" | "ready"
   onRailRetry: () => void
+  onDelete?: (id: string) => Promise<void>
   children: ReactNode
 }) {
   const { t } = useTranslation("chat")
@@ -112,6 +114,7 @@ export function ChatShell({
           activeId={activeId}
           status={railStatus}
           onRetry={onRailRetry}
+          onDelete={onDelete}
           drawerOpen={drawer}
           onCloseDrawer={closeDrawer}
         />
