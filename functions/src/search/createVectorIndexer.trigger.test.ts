@@ -95,6 +95,16 @@ describe("vector-index trigger", () => {
     expect(update).toHaveBeenCalledTimes(1)
   })
 
+  it("doesn't embed in the emulator", async () => {
+    process.env.FUNCTIONS_EMULATOR = "true"
+    try {
+      expect(await write(null, bill("An Act", "Text"))).not.toHaveBeenCalled()
+      expect(mockPredict).not.toHaveBeenCalled()
+    } finally {
+      delete process.env.FUNCTIONS_EMULATOR
+    }
+  })
+
   it("skips documents with no text, and deletes", async () => {
     expect(await write(null, { content: {} })).not.toHaveBeenCalled()
     expect(await write(bill("An Act", "Text"), null)).not.toHaveBeenCalled()

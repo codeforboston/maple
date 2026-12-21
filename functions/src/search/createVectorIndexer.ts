@@ -105,6 +105,11 @@ export function createVectorIndexer(config: VectorIndexerConfig) {
       memory: "512MiB"
     },
     async event => {
+      // The emulator's demo project can't reach Vertex AI: the call would
+      // throw, the emulator would kill the worker, and the backlog would
+      // starve the other triggers.
+      if (process.env.FUNCTIONS_EMULATOR === "true") return
+
       const change = event.data
       if (!change) return
 
