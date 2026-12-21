@@ -1,9 +1,13 @@
+import type { BaseCheckpointSaver } from "@langchain/langgraph"
 import type { Queryable } from "./db"
 
 export type ThreadSummary = { id: string; title: string; updatedAt: string }
 
 /** A claim older than this is treated as a crashed run and can be taken over. */
 export const STALE_CLAIM_MINUTES = 5
+
+/** SQL: no run holds the thread, or its claim is stale. Every claim (run, delete, expiry) takes only such a thread. */
+export const UNCLAIMED = `(running_run_id is null or run_started_at < now() - make_interval(mins => ${STALE_CLAIM_MINUTES}))`
 
 const summary = (r: {
   id: string
@@ -60,10 +64,9 @@ export async function claimRun(
   const { rows } = await db.query(
     `update chat_threads
         set running_run_id = $2, run_started_at = now(), cancel_requested = false, updated_at = now()
-      where id = $1::uuid
-        and (running_run_id is null or run_started_at < now() - make_interval(mins => $3))
+      where id = $1::uuid and ${UNCLAIMED}
       returning id`,
-    [threadId, runId, STALE_CLAIM_MINUTES]
+    [threadId, runId]
   )
   return rows.length === 1
 }
@@ -98,6 +101,15 @@ export async function waitUntilIdle(
   }
 }
 
+/**
+ * Asks a running run to stop and waits for it to let go, for at most `ms`. Cloud Run never tells
+ * the service a client went away, so the run stops on its cancel poll. True once the thread is free.
+ */
+export async function stopRun(db: Queryable, threadId: string, ms: number) {
+  await requestCancel(db, threadId)
+  return waitUntilIdle(db, threadId, ms)
+}
+
 export async function requestCancel(db: Queryable, threadId: string) {
   await db.query(
     `update chat_threads set cancel_requested = true where id = $1::uuid and running_run_id is not null`,
@@ -115,4 +127,39 @@ export async function isCancelRequested(
     [threadId, runId]
   )
   return rows[0]?.cancel_requested === true
+}
+
+/** Where a thread's message history lives: the graph's checkpointer (PostgresSaver, or MemorySaver in tests). */
+export type Checkpoints = Pick<BaseCheckpointSaver, "deleteThread">
+
+/** Takes the thread as a run would, so no run starts while it is deleted; updated_at is left alone. */
+export async function claimForDelete(
+  db: Queryable,
+  threadId: string,
+  claimId: string
+): Promise<boolean> {
+  const { rows } = await db.query(
+    `update chat_threads set running_run_id = $2, run_started_at = now()
+      where id = $1::uuid and ${UNCLAIMED}
+      returning id`,
+    [threadId, claimId]
+  )
+  return rows.length === 1
+}
+
+/**
+ * A claimed thread's history, then its memories and row. History goes first: if the rest fails,
+ * the thread is still listed, so it can be deleted again, and nothing is left that nobody can see.
+ */
+export async function deleteThread(
+  db: Queryable,
+  checkpoints: Checkpoints,
+  threadId: string
+) {
+  await checkpoints.deleteThread(threadId)
+  await db.query(
+    `with memories as (delete from chat_memories where thread_id = $1)
+     delete from chat_threads where id = $1::uuid`,
+    [threadId]
+  )
 }

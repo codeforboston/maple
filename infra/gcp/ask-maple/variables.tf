@@ -56,6 +56,12 @@ variable "token_budgets" {
   }
 }
 
+variable "retention_days" {
+  description = "Days the chat keeps a conversation after its last message, and a memory or a month's token count after it was written (RETENTION_DAYS, expire.tf)."
+  type        = number
+  default     = 90
+}
+
 variable "adopt" {
   description = "Resources made by hand before this root existed, to import rather than create (imports.tf), by key. scripts/bootstrap.sh says which."
   type        = set(string)

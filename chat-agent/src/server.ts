@@ -53,6 +53,14 @@ function turnUsage(messages: BaseMessage[]) {
   )
 }
 
+/** The saver the graph keeps its threads' history in. */
+function checkpointer(graph: Graph): threads.Checkpoints {
+  const saver = graph.checkpointer
+  if (!saver || typeof saver === "boolean")
+    throw new Error("the graph has no checkpointer")
+  return saver
+}
+
 const Uuid = z.string().uuid()
 const MAX_QUESTION = 4000
 const CANCEL_POLL_MS = Number(process.env.CANCEL_POLL_MS ?? 1000)
@@ -170,10 +178,25 @@ export function createApp({
     "/threads/:id/stop",
     route(async (req, res) => {
       if (!(await owned(req.params.id, res))) return
-      await threads.requestCancel(db, req.params.id)
-      // Cloud Run never tells the service a client went away, so the run stops on the cancel poll.
-      // Wait for it to let go of the thread: asking again right after Stop must not get 409.
-      await threads.waitUntilIdle(db, req.params.id, STOP_WAIT_MS)
+      // Returns once the run has let go: asking again right after Stop must not get 409.
+      await threads.stopRun(db, req.params.id, STOP_WAIT_MS)
+      res.status(204).end()
+    })
+  )
+
+  // A running answer is stopped first, as Stop does; one that will not stop leaves the thread (409).
+  app.delete(
+    "/threads/:id",
+    route(async (req, res) => {
+      const id = req.params.id
+      if (!(await owned(id, res))) return
+      const claim = `delete:${randomUUID()}`
+      const claimed =
+        (await threads.claimForDelete(db, id, claim)) ||
+        ((await threads.stopRun(db, id, STOP_WAIT_MS)) &&
+          (await threads.claimForDelete(db, id, claim)))
+      if (!claimed) return res.status(409).end()
+      await threads.deleteThread(db, checkpointer(graph), id)
       res.status(204).end()
     })
   )

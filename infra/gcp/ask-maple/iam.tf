@@ -82,3 +82,11 @@ resource "google_secret_manager_secret_iam_member" "migrate_postgres_url" {
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.migrate.member
 }
+
+# The retention schedule may run its job and nothing else (expire.tf).
+resource "google_cloud_run_v2_job_iam_member" "expire_scheduler" {
+  name     = google_cloud_run_v2_job.expire.name
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = google_service_account.expire_scheduler.member
+}
