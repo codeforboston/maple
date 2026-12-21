@@ -57,6 +57,7 @@ resource "google_sql_database_instance" "chat" {
     }
 
     maintenance_window {
+      day          = 7
       hour         = 0
       update_track = var.sql_maintenance_track
     }
