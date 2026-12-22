@@ -15,7 +15,6 @@ alert_channels = {
   matthew_king   = { type = "email", labels = { email_address = "matthew.king9080@gmail.com" } }
 }
 
-# The caps stop the chat at about $46 a month; the billing budget, just over
-# that, only alerts (variables.tf says who can apply it).
-token_budgets      = { per_user = 1000000, global = 20000000, briefs = 2000000 }
-billing_budget_usd = 50
+# The caps stop the chat at about $46 a month, just under Google's $50 spend
+# cap, set by hand (DESIGN.md, Spending).
+token_budgets = { per_user = 1000000, global = 20000000, briefs = 2000000 }

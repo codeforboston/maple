@@ -75,8 +75,8 @@ nothing. Secrets are always imported, since their values are always made outside
 
 ## Spending
 
-Anyone can make an account, so the chat's model spend needs a ceiling. Four layers, and only the
-token caps and the spend cap stop anything:
+Anyone can make an account, so the chat's model spend needs a ceiling. Three layers: the token caps
+and the spend cap stop it, and the alerts only tell someone.
 
 - **Token caps** in the chat (`token_budgets`): per person, briefs together, and everyone together,
   per calendar month. A question or brief is refused once a cap is reached. They count tokens, not
@@ -86,10 +86,11 @@ token caps and the spend cap stop anything:
   prod, $12 on dev.
 - **Alerts** (`monitoring.tf`): Gemini tokens burning at a tenth of the month's cap in a day, and
   any global or briefs cap reached, since everyone is then refused until the 1st.
-- **A billing budget** on Vertex AI in the project, which only notifies. It lives on the billing
-  account, so it is applied only where `billing_budget_usd` is set, by someone who holds that.
 - **A spend cap** on Vertex AI in the project, enforced by Google: past it, every Vertex AI call in
   the project is refused until the 1st or until someone lifts it. It catches what the token caps
   don't count, and it belongs above them, so that people see the chat's own limit notice first. It
-  is set by hand: the Terraform provider's `spend_cap` was merged in December 2026, after 8.12.0,
-  and this root is on 7.x.
+  emails billing admins and project owners at 50, 80 and 100%, and Google allows no other
+  recipients, so `alert_channels` does not hear of it. There is no billing budget as well: Google
+  counts the spend cap as one, and refuses a second on the same project and service. It is set by
+  hand: the Terraform provider's `spend_cap` was merged in December 2026, after 8.12.0, and this
+  root is on 7.x.

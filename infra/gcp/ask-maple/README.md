@@ -9,8 +9,6 @@ What is in here and why: [DESIGN.md](DESIGN.md).
 ## Permissions
 
 `roles/editor` on the environment's project for everything, and `roles/owner` for `iam.tf`'s grants.
-Where `billing_budget_usd` is set (dev and prod), every plan and apply also reads its budget on the billing
-account: Billing Account Costs Manager there, or plan and apply stop at the budget.
 
 ## Deploy
 
@@ -28,7 +26,8 @@ terraform -chdir=infra/gcp/ask-maple apply -var-file=envs/dev.tfvars
    resources made by hand. It names any the environment's `adopt` must list, so the apply imports
    them.
 2. Apply (Deploy, above). The services serve Google's sample page until step 4.
-3. Raise the Vertex AI spend cap from $5 to `billing_budget_usd` (console, Budgets & alerts).
+3. Raise the Vertex AI spend cap from $5 to the figure beside `token_budgets` in `envs/<env>.tfvars`
+   (console, Budgets & alerts).
 4. Run both Ask MAPLE deploy workflows on the environment's branch, from the Actions tab; the chat's
    runs the first migration (The database, below).
 5. In Vercel, `CHAT_AGENT_URL` is the `agent_url` output, and `AGENT_SERVICE_TOKEN` is

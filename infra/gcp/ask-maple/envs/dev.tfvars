@@ -19,11 +19,9 @@ adopt = [
 # adopts it.
 postgres_url_secret = true
 
-# Dev's chat is testers and evals: the caps stop it at about $11.50 a month;
-# the billing budget, just over that, only alerts (variables.tf says who can
-# apply it).
-token_budgets      = { per_user = 1000000, global = 5000000, briefs = 1000000 }
-billing_budget_usd = 12
+# Dev's chat is testers and evals: the caps stop it at about $11.50 a month,
+# just under Google's $12 spend cap, set by hand (DESIGN.md, Spending).
+token_budgets = { per_user = 1000000, global = 5000000, briefs = 1000000 }
 
 alert_channels = {
   violet         = { type = "email", labels = { email_address = "violet@hypha.coop" } }
