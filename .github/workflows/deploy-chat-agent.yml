@@ -1,10 +1,10 @@
 name: Deploy the Ask MAPLE chat service
 on:
   push:
-    # main deploys to dev. prod joins once Terraform has made prod's services,
-    # and the expressions below already pick prod's environment for it.
+    # main deploys to dev, prod to prod
     branches:
       - main
+      - prod
     paths:
       - chat-agent/**
       - mcp-server/queries.ts
