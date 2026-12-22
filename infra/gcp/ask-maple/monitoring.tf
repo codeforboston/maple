@@ -1,6 +1,6 @@
-# Where Ask MAPLE's alerts go, and what we watch on its spending. The token
-# caps (token_budgets, agent.tf) are the only hard stop; everything here only
-# tells someone. DESIGN.md, Spending, says why.
+# Where Ask MAPLE's alerts go, and what we watch on its spending. Everything
+# here only tells someone: the hard stops are the token caps (token_budgets,
+# agent.tf) and Google's spend cap, set by hand. DESIGN.md, Spending, says why.
 #
 # One channel per entry in alert_channels (envs/<env>.tfvars), as in
 # infra/gcp/monitoring.tf.
@@ -98,7 +98,7 @@ resource "google_monitoring_alert_policy" "cap_reached" {
 # project, and at a 100% forecast; it never stops anything. It lives on the
 # billing account, so only someone with Billing Account Costs Manager there can
 # apply it, and once it is in state every plan reads it there too (README,
-# Permissions). Null (the default, and dev's) leaves it out.
+# Permissions). Null (the default) leaves it out.
 
 resource "google_billing_budget" "vertex" {
   count    = var.billing_budget_usd == null ? 0 : 1

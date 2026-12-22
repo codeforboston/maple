@@ -15,6 +15,7 @@ alert_channels = {
   matthew_king   = { type = "email", labels = { email_address = "matthew.king9080@gmail.com" } }
 }
 
-# token_budgets: the defaults (variables.tf), a $50 month; the budget alerts
-# on the same $50 (variables.tf says who can apply it).
+# The caps stop the chat at about $46 a month; the billing budget, just over
+# that, only alerts (variables.tf says who can apply it).
+token_budgets      = { per_user = 1000000, global = 20000000, briefs = 2000000 }
 billing_budget_usd = 50
