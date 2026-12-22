@@ -36,6 +36,16 @@ function isDistrictHeading(element: Element, branch: Branch) {
   )
 }
 
+/**
+ * The part of the page that holds the district list. The site's footer has
+ * headings of its own (the Secretary's name, "Connect with Us"), which sit
+ * after the title and would otherwise be read as districts. The list is
+ * inside the same `<main>` as the title.
+ */
+function districtListRoot(document: Document, title?: Element) {
+  return title?.closest("main") ?? title?.parentElement ?? document
+}
+
 function followingDistrictItems(heading: Element, branch: Branch) {
   const items: HTMLLIElement[] = []
   let element = heading.nextElementSibling
@@ -78,7 +88,9 @@ export function parseSecDistricts(
   const title = Array.from(document.querySelectorAll("h1")).find(heading =>
     /massachusetts .* districts/i.test(heading.textContent ?? "")
   )
-  const headings = Array.from(document.querySelectorAll("h2, h3")).filter(
+  const headings = Array.from(
+    districtListRoot(document, title).querySelectorAll("h2, h3")
+  ).filter(
     heading =>
       (!title ||
         Boolean(
@@ -88,7 +100,7 @@ export function parseSecDistricts(
       isDistrictHeading(heading, options.branch)
   )
 
-  return headings.map(heading => {
+  const districts = headings.map(heading => {
     const sourceDistrict = cleanText(heading.textContent ?? "")
     const district =
       options.branch === "House"
@@ -106,4 +118,8 @@ export function parseSecDistricts(
         .filter(municipality => municipality.name.length > 0)
     }
   })
+
+  // Every district has at least one municipality. A heading with none is
+  // some other part of the page.
+  return districts.filter(district => district.municipalities.length > 0)
 }
