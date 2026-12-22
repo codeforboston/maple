@@ -22,6 +22,7 @@ jobs:
       REGION: us-central1
       SERVICE: ask-maple-agent
       MIGRATE_JOB: ask-maple-migrate
+      EXPIRE_JOB: ask-maple-expire
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -63,3 +64,8 @@ jobs:
           gcloud run services update "$SERVICE" --image="$IMAGE" \
             --region="$REGION" --project="$PROJECT_ID"
           echo "Deployed \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+      # Cloud Scheduler runs it daily (infra/gcp/ask-maple/expire.tf).
+      - name: Point the retention job at the new image
+        run: |
+          gcloud run jobs update "$EXPIRE_JOB" --image="$IMAGE" \
+            --region="$REGION" --project="$PROJECT_ID"

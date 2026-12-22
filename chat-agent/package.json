@@ -8,6 +8,7 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "evals": "node --env-file=.env -r ts-node/register/transpile-only evals/run-evals.ts",
     "setup-db": "node --env-file=.env -r ts-node/register/transpile-only scripts/setup-db.ts",
+    "expire": "node --env-file=.env -r ts-node/register/transpile-only scripts/expire.ts",
     "start": "node --env-file=.env -r ts-node/register/transpile-only src/server.ts"
   },
   "dependencies": {

@@ -31,6 +31,7 @@ jest.mock(
 
 import threads from "../../pages/api/chat/threads"
 import messages from "../../pages/api/chat/threads/[id]/messages"
+import thread from "../../pages/api/chat/threads/[id]"
 import copilotkit from "../../pages/api/copilotkit/[...slug]"
 
 const server = jest.requireMock("components/chat/server")
@@ -63,11 +64,14 @@ function call(
 
 beforeEach(() => jest.clearAllMocks())
 
-test("not signed in: threads, messages and the runtime return 401", async () => {
+test("not signed in: threads, messages, delete and the runtime return 401", async () => {
   server.signedInUid.mockResolvedValue(null)
   expect((await call(threads, { method: "GET" })).statusCode).toBe(401)
   expect(
     (await call(messages, { method: "GET", query: { id: THREAD } })).statusCode
+  ).toBe(401)
+  expect(
+    (await call(thread, { method: "DELETE", query: { id: THREAD } })).statusCode
   ).toBe(401)
   expect((await call(copilotkit as any, { method: "POST" })).statusCode).toBe(
     401
@@ -75,11 +79,14 @@ test("not signed in: threads, messages and the runtime return 401", async () => 
   server.signedInUid.mockResolvedValue("u-1")
 })
 
-test("flag off: threads, messages and the runtime are 404 before any sign-in check", async () => {
+test("flag off: threads, messages, delete and the runtime are 404 before any sign-in check", async () => {
   mockFlags.askMaple = false
   expect((await call(threads, { method: "GET" })).statusCode).toBe(404)
   expect(
     (await call(messages, { method: "GET", query: { id: THREAD } })).statusCode
+  ).toBe(404)
+  expect(
+    (await call(thread, { method: "DELETE", query: { id: THREAD } })).statusCode
   ).toBe(404)
   expect(
     (
@@ -147,4 +154,27 @@ test("Stop on a thread the service says isn't ours is 404 before the runtime's o
     url: `/api/copilotkit/agent/ask_maple/stop/${THREAD}`
   })
   expect(res.statusCode).toBe(404)
+})
+
+test("delete forwards to the service as the signed-in user, and passes on 404 and 409", async () => {
+  const del = () => call(thread, { method: "DELETE", query: { id: THREAD } })
+  expect((await del()).statusCode).toBe(204)
+  expect(server.agent).toHaveBeenCalledWith(`/threads/${THREAD}`, "u-1", {
+    method: "DELETE"
+  })
+  for (const [upstream, mine] of [
+    [404, 404],
+    [409, 409],
+    [500, 502]
+  ]) {
+    server.agent.mockResolvedValueOnce({ ok: false, status: upstream })
+    expect((await del()).statusCode).toBe(mine)
+  }
+  expect(
+    (await call(thread, { method: "GET", query: { id: THREAD } })).statusCode
+  ).toBe(405)
+  expect(
+    (await call(thread, { method: "DELETE", query: { id: "not-a-uuid" } }))
+      .statusCode
+  ).toBe(404)
 })

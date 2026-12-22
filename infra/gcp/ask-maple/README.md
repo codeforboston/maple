@@ -43,7 +43,8 @@ keeps its image. The role `ask_maple_owner` owns every table; the chat may only 
 What the job's login may not do (dev's first run, which takes over tables `postgres` made) it does
 as `postgres`, from `ask-maple-database-url`, made by hand, while `postgres_url_secret` is `true`;
 without it, it fails and says so. Once that run has passed, set it back to `false` and apply: that
-deletes the secret.
+deletes the secret. Every day at 08:00 UTC, Cloud Scheduler runs `ask-maple-expire` (`expire.tf`),
+which deletes chats older than `retention_days`; CI points it at each new image, so apply first.
 
 ## Rollback
 
@@ -67,5 +68,5 @@ Excluded because they scale with use: Cloud Run (both services scale to zero; `m
 keeps the MCP server warm at a cost), Vertex AI (capped by `token_budgets`), backups
 ($0.08/GiB-month), storage growth ($0.17/GiB-month, autoresize), images ($0.10/GiB-month). A public
 IPv4 bills ($0.01/h) only while the instance is stopped. Too small to table: Secret Manager,
-service accounts, IAM. List prices, us-central1, read 2026-12-14 from the Cloud Billing Catalog API.
-Prod is a projection: unapplied.
+Cloud Scheduler, service accounts, IAM. List prices, us-central1, read 2026-12-14 from the Cloud
+Billing Catalog API. Prod is a projection: unapplied.

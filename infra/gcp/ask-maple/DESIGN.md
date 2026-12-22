@@ -56,6 +56,11 @@ the owner by `setup-db` as `postgres`, from `ask-maple-database-url`, which exis
 without it depends on Cloud SQL, not this root; if it cannot, the job stops before changing
 anything and says so.
 
+**Retention.** Chats are deleted `retention_days` after their last message, by the daily job
+`ask-maple-expire`, from the chat's own image, under the chat's own login: deleting rows needs no
+more. Backups and recovery logs keep deleted chats for up to 7 days more, and a restore brings back
+what was deleted since; the next run expires the old ones again, but not those people deleted.
+
 **Keeping it.** Deletion protection and `prevent_destroy` on the instance and the database;
 backups and point-in-time recovery, kept after the instance is deleted. Migrations only move
 forward; a bad one is undone by a restore, not a rollback.

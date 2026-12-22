@@ -21,7 +21,7 @@ fi
 echo "== APIs in $project"
 gcloud services enable sqladmin.googleapis.com run.googleapis.com \
   artifactregistry.googleapis.com secretmanager.googleapis.com \
-  aiplatform.googleapis.com --project="$project"
+  aiplatform.googleapis.com cloudscheduler.googleapis.com --project="$project"
 
 # The chat service reads it when the apply makes the service, so it needs a
 # value first; the apply adopts the secret (imports.tf). The value stays out of

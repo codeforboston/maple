@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import messages from "../../public/locales/en/chat.json"
 import {
   ALLOWED_ELEMENTS,
@@ -10,6 +11,7 @@ import {
 import { chamberOf, formatBillNumber } from "./ChamberChip"
 import { billSearchUrl } from "./links"
 import { TestimonySplit } from "./TestimonySplit"
+import { ConversationRail } from "./ConversationRail"
 
 // Real chat.json strings with {{var}} interpolation, so tests read what users see.
 jest.mock("next-i18next", () => {
@@ -157,4 +159,62 @@ test("the screen-reader announcement drops markdown syntax", () => {
       "[H.742](/bills/194/H742) is in the **Joint Committee**.\n- one\n- two"
     )
   ).toBe("H.742 is in the Joint Committee.\none\ntwo")
+})
+
+describe("ConversationRail delete", () => {
+  const threads = [
+    { id: "t-1", title: "Rent control", updatedLabel: "Today" },
+    { id: "t-2", title: "School funding", updatedLabel: "Dec 1" }
+  ]
+
+  async function openDelete(onDelete: (id: string) => Promise<void>) {
+    render(
+      <ConversationRail threads={threads} status="ready" onDelete={onDelete} />
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Options for “School funding”" })
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }))
+    // getByText throws if the dialog doesn't name the conversation.
+    screen.getByText(
+      "“School funding” and what Ask MAPLE remembers from it will be deleted. This can't be undone."
+    )
+  }
+
+  const confirmDelete = () =>
+    userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" })
+    )
+
+  test("asks first, then deletes the chosen conversation", async () => {
+    const onDelete = jest.fn(async () => {})
+    await openDelete(onDelete)
+    expect(onDelete).not.toHaveBeenCalled()
+    await confirmDelete()
+    expect(onDelete).toHaveBeenCalledWith("t-2")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  test("Cancel deletes nothing", async () => {
+    const onDelete = jest.fn(async () => {})
+    await openDelete(onDelete)
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(onDelete).not.toHaveBeenCalled()
+  })
+
+  test("a failed delete says so and keeps the dialog open", async () => {
+    await openDelete(async () => {
+      throw new Error("502")
+    })
+    await confirmDelete()
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Couldn't delete the conversation. Try again."
+    )
+    expect(screen.queryByRole("dialog")).not.toBeNull()
+  })
+
+  test("without onDelete, rows have no options", () => {
+    render(<ConversationRail threads={threads} status="ready" />)
+    expect(screen.queryByRole("button", { name: /Options/ })).toBeNull()
+  })
 })

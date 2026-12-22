@@ -1,9 +1,11 @@
 import { useTranslation } from "next-i18next"
 import Link from "next/link"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "react-bootstrap"
 import styled from "styled-components"
-import { PlusIcon } from "./Icons"
+import { Dropdown, Modal } from "components/bootstrap"
+import { Anchor, Menu, Toggle } from "components/conference/input/menu"
+import { EllipsisIcon, PlusIcon } from "./Icons"
 
 export type RailThread = { id: string; title: string; updatedLabel: string }
 
@@ -88,9 +90,57 @@ const Threads = styled.ul`
   scrollbar-color: var(--maple-chat-tint-strong) transparent;
 `
 
+// The options button sits over the row's right edge, shown on hover, on focus, on the open
+// conversation, and always where there is no hover (touch screens).
+const Row = styled.li`
+  position: relative;
+
+  .rail-options {
+    position: absolute;
+    top: 8px;
+    right: 6px;
+    opacity: 0;
+  }
+  &:hover .rail-options,
+  &:focus-within .rail-options,
+  .rail-options.show,
+  a[aria-current="page"] + .rail-options {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .rail-options {
+      opacity: 1;
+    }
+  }
+`
+
+const Options = styled(Toggle)`
+  && {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--maple-radius-md);
+    background: none;
+    color: var(--maple-text-muted);
+  }
+  &&:hover,
+  &&[aria-expanded="true"] {
+    background: var(--maple-chat-tint-strong);
+    color: var(--maple-text-strong);
+  }
+  &&:focus-visible {
+    outline: 3px solid var(--maple-chat-focus);
+    outline-offset: -3px;
+  }
+`
+
 const ThreadLink = styled(Link)`
   display: block;
-  padding: 10px 12px;
+  padding: 10px 40px 10px 12px;
   border-radius: var(--maple-radius-lg);
   color: var(--maple-text-strong);
   text-decoration: none;
@@ -146,11 +196,73 @@ const Quiet = styled.p`
   color: var(--maple-text-muted);
 `
 
+/** Asks before deleting: the conversation and its memories go for good. Closes once deleted. */
+function ConfirmDelete({
+  thread,
+  onCancel,
+  onDelete
+}: {
+  thread: RailThread | null
+  onCancel: () => void
+  onDelete: (id: string) => Promise<void>
+}) {
+  const { t } = useTranslation("chat")
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const confirm = async () => {
+    if (!thread) return
+    setBusy(true)
+    setFailed(false)
+    try {
+      await onDelete(thread.id)
+      onCancel()
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      show={thread !== null}
+      onHide={busy ? undefined : onCancel}
+      onExited={() => setFailed(false)}
+      aria-labelledby="chat-delete-title"
+      centered
+    >
+      <Modal.Header closeButton={!busy}>
+        <Modal.Title id="chat-delete-title">
+          {t("rail.deleteTitle")}
+        </Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <p>{t("rail.deleteBody", { title: thread?.title ?? "" })}</p>
+        {failed && (
+          <p role="alert" className="text-danger mb-0">
+            {t("rail.deleteFailed")}
+          </p>
+        )}
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="outline-secondary" onClick={onCancel} disabled={busy}>
+          {t("rail.cancel")}
+        </Button>
+        <Button variant="danger" onClick={confirm} disabled={busy}>
+          {busy ? t("rail.deleting") : t("rail.delete")}
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  )
+}
+
 export function ConversationRail({
   threads,
   activeId,
   status,
   onRetry,
+  onDelete,
   drawerOpen = false,
   onCloseDrawer
 }: {
@@ -158,12 +270,15 @@ export function ConversationRail({
   activeId?: string
   status: "loading" | "error" | "ready"
   onRetry?: () => void
+  /** Deletes a conversation; rejects if it could not. Without it, rows have no options menu. */
+  onDelete?: (id: string) => Promise<void>
   /** Phone width only (≤820px): the page's menu button opens it and gets focus back on close. */
   drawerOpen?: boolean
   onCloseDrawer?: () => void
 }) {
   const { t } = useTranslation("chat")
   const navRef = useRef<HTMLElement>(null)
+  const [deleting, setDeleting] = useState<RailThread | null>(null)
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -215,7 +330,7 @@ export function ConversationRail({
         {status === "ready" && threads.length > 0 && (
           <Threads>
             {threads.map(th => (
-              <li key={th.id}>
+              <Row key={th.id}>
                 <ThreadLink
                   href={`/chat/${th.id}`}
                   title={th.title}
@@ -224,11 +339,36 @@ export function ConversationRail({
                   <Clamp>{th.title}</Clamp>
                   <small>{th.updatedLabel}</small>
                 </ThreadLink>
-              </li>
+                {onDelete && (
+                  <Anchor className="rail-options" align="end">
+                    <Options
+                      type="button"
+                      aria-label={t("rail.actions", { title: th.title })}
+                    >
+                      <EllipsisIcon />
+                    </Options>
+                    <Menu>
+                      <Dropdown.Item
+                        as="button"
+                        onClick={() => setDeleting(th)}
+                      >
+                        {t("rail.delete")}
+                      </Dropdown.Item>
+                    </Menu>
+                  </Anchor>
+                )}
+              </Row>
             ))}
           </Threads>
         )}
       </Nav>
+      {onDelete && (
+        <ConfirmDelete
+          thread={deleting}
+          onCancel={() => setDeleting(null)}
+          onDelete={onDelete}
+        />
+      )}
       {drawerOpen && <Scrim aria-hidden="true" onClick={onCloseDrawer} />}
     </>
   )

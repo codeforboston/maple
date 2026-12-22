@@ -11,7 +11,12 @@ import type { McpCall } from "../src/mcp"
 import { fakeMcp } from "./fakeMcp"
 import { buildGraph } from "../src/graph"
 import { createApp } from "../src/server"
-import { claimRun, createThread, requestCancel } from "../src/threads"
+import {
+  claimRun,
+  createThread,
+  getThread,
+  requestCancel
+} from "../src/threads"
 
 const TOKEN = "t".repeat(40)
 const A = "uidA5555555555555555555551"
@@ -32,7 +37,8 @@ afterAll(() => pg.close())
 
 function graphWith(
   model: ReturnType<typeof fakeModel>,
-  mcp: McpCall = fakeMcp()
+  mcp: McpCall = fakeMcp(),
+  checkpointer = new MemorySaver()
 ) {
   return buildGraph({
     model,
@@ -41,7 +47,7 @@ function graphWith(
     mcp,
     monthlyBudget: 1e9,
     globalMonthlyBudget: 1e12,
-    checkpointer: new MemorySaver()
+    checkpointer
   })
 }
 
@@ -330,3 +336,75 @@ test("run: POST /threads/:id/stop aborts a run whose stream stays open", async (
   expect(model.calls).toHaveLength(1)
   await close()
 })
+
+const memoryCount = async (threadId: string) =>
+  (
+    await pg.query<{ n: number }>(
+      `select count(*)::int as n from chat_memories where thread_id = $1`,
+      [threadId]
+    )
+  ).rows[0].n
+
+test("DELETE /threads/:id: removes the thread, its history and its memories; others' are 404", async () => {
+  const saver = new MemorySaver()
+  const model = fakeModel().respond(new AIMessage("An answer."))
+  const { call, close } = await serve(graphWith(model, fakeMcp(), saver))
+  const t = await createThread(pg, A, "to delete")
+  await events(
+    await call("/runs", {
+      method: "POST",
+      body: run(t, [{ role: "user", content: "rent?" }], "run-delete")
+    })
+  )
+  const config = { configurable: { thread_id: t } }
+  expect(await saver.getTuple(config)).toBeDefined()
+  expect(await memoryCount(t)).toBe(1)
+
+  expect(
+    (await call(`/threads/${t}`, { method: "DELETE", user: B })).status
+  ).toBe(404)
+  expect((await call(`/threads/${t}`)).status).toBe(200)
+
+  expect((await call(`/threads/${t}`, { method: "DELETE" })).status).toBe(204)
+  expect((await call(`/threads/${t}`)).status).toBe(404)
+  expect(await saver.getTuple(config)).toBeUndefined()
+  expect(await memoryCount(t)).toBe(0)
+  expect((await call(`/threads/${t}`, { method: "DELETE" })).status).toBe(404)
+  await close()
+})
+
+test("DELETE /threads/:id: stops a running turn first, which writes nothing after", async () => {
+  const saver = new MemorySaver()
+  const model = fakeModel()
+    .respondWithTools([
+      { name: "search_bills", args: { query: "rent", limit: 1 } }
+    ])
+    .respond(new AIMessage("should not be reached"))
+  const { call, close } = await serve(graphWith(model, fakeMcp(2500), saver))
+  const t = await createThread(pg, A, "delete while running")
+  const streaming = call("/runs", {
+    method: "POST",
+    body: run(t, [{ role: "user", content: "rent?" }], "run-delete-busy")
+  }).then(events)
+  await sleep(300)
+
+  expect((await call(`/threads/${t}`, { method: "DELETE" })).status).toBe(204)
+  await streaming
+  await sleep(100)
+  expect(await getThread(pg, t)).toBeNull()
+  expect(
+    await saver.getTuple({ configurable: { thread_id: t } })
+  ).toBeUndefined()
+  expect(await memoryCount(t)).toBe(0)
+  await close()
+})
+
+test("DELETE /threads/:id: a run that will not let go leaves the thread, with 409", async () => {
+  const { call, close } = await serve(graphWith(fakeModel()))
+  const t = await createThread(pg, A, "stuck")
+  await claimRun(pg, t, "a-run-on-another-instance-that-never-polls")
+
+  expect((await call(`/threads/${t}`, { method: "DELETE" })).status).toBe(409)
+  expect(await getThread(pg, t)).not.toBeNull()
+  await close()
+}, 15_000)
