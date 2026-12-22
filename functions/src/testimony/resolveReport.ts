@@ -59,8 +59,9 @@ export const resolveReportV2 = onCall(
       .then(d => d.data()?.fullName)
 
     // 4. Remove the testimony the way any testimony is deleted
-    if (resolution === "remove-testimony")
+    if (resolution === "remove-testimony") {
       await performDeleteTestimony(authorUid, testimonyId)
+    }
 
     // 5. Update the report
     const resolutionObj: any = {
