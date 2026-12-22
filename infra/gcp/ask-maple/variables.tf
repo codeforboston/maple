@@ -81,12 +81,6 @@ variable "alert_channels" {
   }
 }
 
-variable "billing_budget_usd" {
-  description = "Monthly Vertex AI billing budget for this project, in USD; it alerts, never stops. Applying it needs Billing Account Costs Manager on the project's billing account. Null leaves it out."
-  type        = number
-  default     = null
-}
-
 variable "adopt" {
   description = "Resources made by hand before this root existed, to import rather than create (imports.tf), by key. scripts/bootstrap.sh says which."
   type        = set(string)

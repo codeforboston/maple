@@ -86,56 +86,9 @@ resource "google_monitoring_alert_policy" "cap_reached" {
     mime_type = "text/markdown"
     subject   = "[${var.project_id}] Ask MAPLE reached a monthly token cap"
     content   = <<-EOT
-      `token budget reached: global` means everyone is refused until the 1st; `briefs` means no new research briefs (cached ones still show). To reopen it, raise `token_budgets` in the environment's tfvars and apply: the service picks it up on the new revision.
+      `token budget reached: global` means everyone is refused until the 1st; `briefs` means no new research briefs (cached ones still show). To reopen it, raise `token_budgets` in the environment's tfvars and apply: the service picks it up on the new revision. If the new caps would cost more than Google's Vertex AI spend cap, raise that first (console, Budgets & alerts).
 
       ${local.alert_runbook}
     EOT
-  }
-}
-
-# --- Billing budget -----------------------------------------------------------
-# Notifies at 50/90/100% of billing_budget_usd of Vertex AI spend in this
-# project, and at a 100% forecast; it never stops anything. It lives on the
-# billing account, so only someone with Billing Account Costs Manager there can
-# apply it, and once it is in state every plan reads it there too (README,
-# Permissions). Null (the default) leaves it out.
-
-resource "google_billing_budget" "vertex" {
-  count    = var.billing_budget_usd == null ? 0 : 1
-  provider = google.billing
-
-  billing_account = data.google_project.this.billing_account
-  display_name    = "Ask MAPLE Vertex AI ${var.project_id}"
-
-  budget_filter {
-    projects        = ["projects/${data.google_project.this.number}"]
-    services        = ["services/C7E2-9256-1C43"] # Vertex AI
-    calendar_period = "MONTH"
-  }
-
-  amount {
-    specified_amount {
-      currency_code = "USD"
-      units         = tostring(var.billing_budget_usd)
-    }
-  }
-
-  threshold_rules {
-    threshold_percent = 0.5
-  }
-  threshold_rules {
-    threshold_percent = 0.9
-  }
-  threshold_rules {
-    threshold_percent = 1.0
-  }
-  threshold_rules {
-    threshold_percent = 1.0
-    spend_basis       = "FORECASTED_SPEND"
-  }
-
-  # Billing admins get it too (default recipients stay on).
-  all_updates_rule {
-    monitoring_notification_channels = local.alert_channel_ids
   }
 }
