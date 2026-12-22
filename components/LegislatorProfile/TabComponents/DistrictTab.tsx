@@ -3,7 +3,8 @@ import { faLocationDot } from "@fortawesome/free-solid-svg-icons"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { TabBlock } from "../LegislatorComponents"
-import type { District } from "components/db"
+import { DistrictProfilePanel } from "./DistrictProfilePanel"
+import type { District, DistrictProfile } from "components/db"
 
 const MapPreview = styled.div`
   background: #dfe8fb;
@@ -51,10 +52,13 @@ function subdivisionChips(district: District) {
 
 export function DistrictTab({
   district,
-  loading
+  loading,
+  profile
 }: {
   district?: District
   loading?: boolean
+  /** The district data panel is shown when this is present. */
+  profile?: DistrictProfile
 }) {
   const { t } = useTranslation("legislators")
 
@@ -95,6 +99,7 @@ export function DistrictTab({
       <p className="text-end text-body-secondary mt-3 mb-0">
         Source: MA Secretary of the Commonwealth district data
       </p>
+      {profile && <DistrictProfilePanel profile={profile} />}
     </>
   )
 }

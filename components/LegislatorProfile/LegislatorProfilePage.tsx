@@ -21,7 +21,7 @@ import { LegislatorTabs } from "./LegislatorTabs"
 
 import { useAuth } from "components/auth"
 import { Col, Container, Row, Spinner } from "components/bootstrap"
-import { useDistrict, useMember } from "components/db"
+import { useDistrict, useDistrictProfile, useMember } from "components/db"
 import { useMembersFinance } from "components/db/membersFinance"
 import { FollowUserButton } from "components/shared/FollowButton"
 import { OutlineButton } from "components/buttons"
@@ -106,6 +106,11 @@ export function LegislatorProfilePage({
   const { user } = useAuth()
   const { member, loading: memberLoading } = useMember(court, memberCode)
   const { district, loading: districtLoading } = useDistrict(
+    court,
+    member?.Branch,
+    member?.District
+  )
+  const { districtProfile } = useDistrictProfile(
     court,
     member?.Branch,
     member?.District
@@ -361,6 +366,7 @@ export function LegislatorProfilePage({
             court={court}
             district={district}
             districtLoading={districtLoading}
+            districtProfile={districtProfile}
             legislatorData={legislatorData}
             legislatorId={legislatorId}
             member={member}
