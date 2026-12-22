@@ -62,6 +62,7 @@ const mockProfile: { current: Record<string, unknown> } = { current: {} }
 jest.mock("components/db", () => ({
   useProfile: () => ({ profile: mockProfile.current }),
   useMember: () => ({ member: undefined }),
+  usePublicProfile: () => ({ result: undefined }),
   // As components/db compares a draft with what was posted.
   hasDraftChanged: (
     draft?: Record<string, unknown>,

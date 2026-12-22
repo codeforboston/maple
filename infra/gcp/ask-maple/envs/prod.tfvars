@@ -1,0 +1,19 @@
+project_id = "digital-testimony-prod"
+
+sql_instance_name     = "ask-maple"
+sql_zone              = "us-central1-f"
+sql_maintenance_track = "stable"
+adopt = [
+  "mcp_repo", "mcp_service",
+]
+
+# Where prod's alerts go: one channel per person.
+alert_channels = {
+  violet         = { type = "email", labels = { email_address = "violet@hypha.coop" } }
+  matthew_victor = { type = "email", labels = { email_address = "matthewsteinvictor@gmail.com" } }
+  matthew_king   = { type = "email", labels = { email_address = "matthew.king9080@gmail.com" } }
+}
+
+# The caps stop the chat at about $46 a month, just under Google's $50 spend
+# cap, set by hand (DESIGN.md, Spending).
+token_budgets = { per_user = 1000000, global = 20000000, briefs = 2000000 }

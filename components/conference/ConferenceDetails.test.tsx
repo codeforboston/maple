@@ -97,6 +97,7 @@ jest.mock("../db", () => ({
   useProfile: () => ({ profile }),
   useConferenceTestimony: () => ({ items: mockItems, loading: false }),
   hasDraftChanged: () => false,
+  usePublicProfile: () => ({ result: undefined }),
   useEditConferenceTestimony: () => {
     const noop = { execute: async () => {}, error: undefined, loading: false }
     return {

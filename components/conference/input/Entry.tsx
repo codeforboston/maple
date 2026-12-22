@@ -1,7 +1,12 @@
 import { ReactNode, useRef } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { ConferencePosition, ConferenceTestimony } from "components/db"
+import {
+  ConferencePosition,
+  ConferenceTestimony,
+  usePublicProfile
+} from "components/db"
+import { Internal } from "components/links"
 import { AccountTypeIcon } from "./Pickers"
 import { Body, ClampedText } from "./ClampedText"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
@@ -516,6 +521,11 @@ export function Entry({
   const type = accountTypeOf(testimony.authorRole)
   const date = filedOn(testimony, i18n.language)
   const name = nameOf(testimony)
+  // Linked as on a bill's testimony (TestimonyCard/Author.tsx), where the
+  // reader can see the profile; a preview of what is not filed yet links
+  // nowhere.
+  const profile = usePublicProfile(undated ? undefined : testimony.authorUid)
+  const linkToProfile = !!profile.result
 
   return (
     <Card ref={ref} $bare={bare || inContext} $small={small} $flush={inContext}>
@@ -529,7 +539,15 @@ export function Entry({
           <NameRow>
             <Names>
               <Person>
-                <Name title={name}>{name}</Name>
+                <Name title={name}>
+                  {linkToProfile ? (
+                    <Internal href={`/profile?id=${testimony.authorUid}`}>
+                      {name}
+                    </Internal>
+                  ) : (
+                    name
+                  )}
+                </Name>
                 <AccountTypeIcon type={type} />
               </Person>
               {/* In context, under the input it cosigns, a cosign says it

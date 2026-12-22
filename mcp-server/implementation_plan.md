@@ -60,13 +60,13 @@ sequenceDiagram
 
 - **Vector indexes**: All required composite indexes in `firestore.indexes.json` — deployed to dev and prod.
 - **Embedding model**: `text-embedding-005` (768 dimensions) via Vertex AI Predict API.
-- **Backfill**: `scripts/firebase-admin/backfill-embeddings-parallel.ts` — parallel (concurrency=8) with exponential backoff. Run against both dev and prod.
+- **Backfill**: `scripts/firebase-admin/backfill-embeddings-parallel.ts` — pages through each collection and embeds only documents missing an embedding (concurrency=8, exponential backoff on quota errors). Writes the same hash as the triggers.
 - **Migration**: `scripts/firebase-admin/migrate-embeddings-to-vector.ts` — one-time migration of plain-array embeddings to Firestore `VectorValue` format (required for `findNearest`).
-- **Continuous sync**: `functions/src/search/createVectorIndexer.ts` triggers on document write to keep embeddings current.
+- **Continuous sync**: `functions/src/search/createVectorIndexer.ts` triggers on document write to keep embeddings current. The Vertex AI client is loaded lazily: every function shares one bundle, and importing it at load time pushes them all past their default 256 MiB memory limit.
 
 ### MCP server (`mcp-server/`)
 
-7 tools implemented in `tools.ts`:
+13 tools implemented in `tools.ts`:
 
 | Tool                      | Description                                                                                                            |
 | :------------------------ | :--------------------------------------------------------------------------------------------------------------------- |
@@ -77,6 +77,12 @@ sequenceDiagram
 | `list_topics`             | Returns all valid AI-assigned topic tags by category                                                                   |
 | `list_committees`         | Returns active committee names for use as filters                                                                      |
 | `list_sponsors`           | Returns primary sponsor names for use as filters                                                                       |
+| `get_bill`                | Where a bill stands; follows new drafts and reprints to the bill that carries on, and finds its conference committee   |
+| `get_bill_hearings`       | A bill's committee hearings, with video and transcript availability                                                    |
+| `get_bill_lobbying`       | Lobbying disclosures naming a bill, positions as filed, no dollar amounts                                              |
+| `get_bill_votes`          | Roll calls on a bill: tally, and how a named legislator voted                                                          |
+| `get_sponsored_bills`     | The bills a legislator filed as primary sponsor                                                                        |
+| `find_legislators`        | Legislators by name, or who represents a city or town                                                                  |
 
 Auth (`auth.ts`): checks `X-Maple-Authorization` → `X-Maple-Token` → `Authorization` in that order. Accepts Firebase ID Token or agent key.
 
@@ -86,7 +92,7 @@ Transports: HTTP (`index-http.ts`) for Cloud Run; stdio (`index.ts`) for local u
 
 ### Deployment
 
-- **Cloud Run**: `mcp-server/Dockerfile` (two-stage build). Deployed to `digital-testimony-dev` with `max-instances=2`, `--no-allow-unauthenticated`.
+- **Cloud Run**: `mcp-server/Dockerfile` (two-stage build). The service, `max-instances=2` and IAM-checked callers, is in Terraform (`infra/gcp/ask-maple`); each merge that changes `mcp-server/` deploys its image, `main` to `digital-testimony-dev` and `prod` to `digital-testimony-prod` (`.github/workflows/deploy-mcp-server.yml`).
 - **Firebase Function proxy**: `functions/src/mcp/proxy.ts` (`mcpProxy`). Deployed to dev. Exposes `/api/mcp` via `firebase.json` hosting rewrite once hosting is deployed.
 - **Billing budget**: $60/month alert on dev.
 
@@ -97,7 +103,7 @@ New page at `/learn/ai-tools` (Learn nav menu) explaining setup for non-technica
 ## Remaining work (before prod deploy)
 
 - [ ] Deploy Cloud Run + `mcpProxy` to prod
-- [ ] CI/CD pipeline for Cloud Run image build and deploy on merge
+- [x] CI/CD pipeline for Cloud Run image build and deploy on merge
 - [ ] Hosting deploy needed to activate `/api/mcp` rewrite — nav link should not be publicly promoted until complete
 
 ## Cost estimates

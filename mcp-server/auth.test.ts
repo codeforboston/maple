@@ -20,6 +20,11 @@ jest.mock("firebase-admin", () => ({
 import { hybridAuthMiddleware } from "./auth"
 import { Request, Response, NextFunction } from "express"
 
+// 401s also say where to get a token.
+const SETUP_HELP = expect.stringContaining(
+  "https://mapletestimony.org/learn/ai-tools"
+)
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -63,7 +68,10 @@ describe("hybridAuthMiddleware", () => {
     await hybridAuthMiddleware(req as Request, res as Response, next)
 
     expect(status).toHaveBeenCalledWith(401)
-    expect(json).toHaveBeenCalledWith({ error: "Unauthorized: Missing token" })
+    expect(json).toHaveBeenCalledWith({
+      error: "Unauthorized: Missing token",
+      help: SETUP_HELP
+    })
     expect(next).not.toHaveBeenCalled()
   })
 
@@ -74,7 +82,10 @@ describe("hybridAuthMiddleware", () => {
     await hybridAuthMiddleware(req as Request, res as Response, next)
 
     expect(status).toHaveBeenCalledWith(401)
-    expect(json).toHaveBeenCalledWith({ error: "Unauthorized: Missing token" })
+    expect(json).toHaveBeenCalledWith({
+      error: "Unauthorized: Missing token",
+      help: SETUP_HELP
+    })
     expect(next).not.toHaveBeenCalled()
   })
 
@@ -146,7 +157,10 @@ describe("hybridAuthMiddleware", () => {
     await hybridAuthMiddleware(req as Request, res as Response, next)
 
     expect(status).toHaveBeenCalledWith(401)
-    expect(json).toHaveBeenCalledWith({ error: "Unauthorized: Invalid token" })
+    expect(json).toHaveBeenCalledWith({
+      error: "Unauthorized: Invalid token",
+      help: SETUP_HELP
+    })
     expect(next).not.toHaveBeenCalled()
   })
 
@@ -166,7 +180,10 @@ describe("hybridAuthMiddleware", () => {
 
     // Should be rejected — no Bearer header present
     expect(status).toHaveBeenCalledWith(401)
-    expect(json).toHaveBeenCalledWith({ error: "Unauthorized: Missing token" })
+    expect(json).toHaveBeenCalledWith({
+      error: "Unauthorized: Missing token",
+      help: SETUP_HELP
+    })
     expect(next).not.toHaveBeenCalled()
   })
 })

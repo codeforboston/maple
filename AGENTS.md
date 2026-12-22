@@ -180,6 +180,8 @@ your branch ──PR──▶ main ──(automatic)──▶ dev site + dev bac
 | Website tests                              | `yarn test:website`                                                                                                                         |
 | Integration tests                          | `yarn test:integration-ci <files>` (needs Java for the emulators, and Typesense: `docker compose -f infra/docker-compose.yml up -d search`) |
 | Python in `llm/`                           | `ruff check llm/`, `ruff format --check llm/`, `pytest llm/` (after `pip install -r llm/requirements.txt`)                                  |
+| Ask MAPLE chat service (Node 24)           | `yarn --cwd chat-agent check-types`, `yarn --cwd chat-agent test` (after `yarn --cwd chat-agent install`)                                   |
+| MCP server (Node 24)                       | `yarn tsc --noEmit`, `yarn test` in `mcp-server/` (after `yarn install` there)                                                              |
 
 CI runs only the website tests named in the `test:website` script and the integration test files listed in [repo-checks.yml](.github/workflows/repo-checks.yml). Add a new test to one of those lists, or it can fail on `main` unnoticed.
 
@@ -266,7 +268,7 @@ A contributor who isn't a developer can take this to production like this:
 
 ## Known gotchas
 
-- **Use Node 22.** `yarn install` and `yarn fix` refuse to run on older Node because of `package.json` → `engines`.
+- **Use Node 22.** `yarn install` and `yarn fix` refuse to run on older Node because of `package.json` → `engines`. `chat-agent/` and `mcp-server/` are separate packages that need Node 24.
 - **Prettier formats Markdown too.** CI runs `prettier --check .`, so run `yarn fix` (or `npx prettier --write <file>`) after editing docs, this file included.
 - **`gh pr create --body` and `gh pr edit` can silently drop the PR description** on this repo (a GitHub Projects (classic) deprecation error). Use the REST API instead:
 
