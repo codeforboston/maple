@@ -7,10 +7,6 @@ adopt = [
   "mcp_repo", "mcp_service",
 ]
 
-# scripts/bootstrap.sh prod says what goes here. mcpProxyV2 has called a
-# maple-mcp-server in prod since July 2026, so expect at least mcp_service.
-adopt = []
-
 # Where prod's alerts go: one channel per person.
 alert_channels = {
   violet         = { type = "email", labels = { email_address = "violet@hypha.coop" } }
