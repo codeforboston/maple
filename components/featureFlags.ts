@@ -25,7 +25,7 @@ export const FeatureFlags = z.object({
   /** Conferences no longer taking input (report filed, enacted, dissolved):
    * off, they appear nowhere and their pages are not found */
   closedConferences: z.boolean().default(false),
-  /** Ask MAPLE chat: its pages, API routes and nav link. Needs the chat agent deployed */
+  /** Ask MAPLE chat: its pages and API routes (no nav link). Needs the chat agent deployed */
   askMaple: z.boolean().default(false),
   /** Research briefs on bills for legislative staff (beta): the brief page, its API route and
    * the link on bill pages. Needs the chat agent deployed */
@@ -69,7 +69,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislators: false,
     conferences: true,
     closedConferences: true,
-    askMaple: false,
+    askMaple: true,
     legislatorBrief: false
   },
   test: {
