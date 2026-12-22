@@ -25,14 +25,15 @@ gcloud services enable sqladmin.googleapis.com run.googleapis.com \
 
 # The chat service reads it when the apply makes the service, so it needs a
 # value first; the apply adopts the secret (imports.tf). The value stays out of
-# Terraform's state.
+# Terraform's state. No trailing newline: HTTP strips it from the header the
+# site sends, and the chat would refuse every request.
 secret=ask-maple-agent-token
 echo "== $secret in $project"
 if ! gcloud secrets describe "$secret" --project="$project" >/dev/null 2>&1; then
   gcloud secrets create "$secret" --replication-policy=automatic --project="$project"
 fi
 if [ -z "$(gcloud secrets versions list "$secret" --filter=state=enabled --limit=1 --format='value(name)' --project="$project")" ]; then
-  openssl rand -hex 32 | gcloud secrets versions add "$secret" --data-file=- --project="$project"
+  openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add "$secret" --data-file=- --project="$project"
 fi
 # What exists already, made by hand before this root, the apply must adopt
 # rather than create, or it stops on "already exists". Each one found must be in
