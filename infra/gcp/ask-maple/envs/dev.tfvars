@@ -18,3 +18,15 @@ adopt = [
 # run, set false and apply, which deletes the secret. Made by hand; the apply
 # adopts it.
 postgres_url_secret = true
+
+# Dev's chat is testers and evals: the caps stop it at about $11.50 a month;
+# the billing budget, just over that, only alerts (variables.tf says who can
+# apply it).
+token_budgets      = { per_user = 1000000, global = 5000000, briefs = 1000000 }
+billing_budget_usd = 12
+
+alert_channels = {
+  violet         = { type = "email", labels = { email_address = "violet@hypha.coop" } }
+  matthew_victor = { type = "email", labels = { email_address = "matthewsteinvictor@gmail.com" } }
+  matthew_king   = { type = "email", labels = { email_address = "matthew.king9080@gmail.com" } }
+}

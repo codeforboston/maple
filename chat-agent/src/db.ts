@@ -220,6 +220,11 @@ export async function monthTokens(
   return Number(rows[0]?.tokens ?? 0)
 }
 
+/** A cap that refuses everyone until the 1st. infra/gcp/ask-maple/monitoring.tf alerts on this line. */
+export function logCapReached(cap: "global" | "briefs") {
+  console.warn(`token budget reached: ${cap}`)
+}
+
 export async function addUsage(db: Queryable, userId: string, tokens: number) {
   await db.query(
     `insert into usage (user_id, month, tokens) values ($1, date_trunc('month', now())::date, $2)

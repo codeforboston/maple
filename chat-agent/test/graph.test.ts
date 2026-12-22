@@ -167,6 +167,7 @@ test("over budget: polite notice, no model call, no memory", async () => {
     [USER, BUDGET]
   )
   const model = fakeModel().respond(new AIMessage("should not run"))
+  const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
 
   const out = await graphWith(model).invoke(
     { messages: [new HumanMessage("hi")] },
@@ -176,6 +177,8 @@ test("over budget: polite notice, no model call, no memory", async () => {
   expect(out.messages.at(-1)?.content).toBe(BUDGET_MESSAGE)
   expect(model.calls).toHaveLength(0)
   expect((await pg.query(`select * from chat_memories`)).rows).toHaveLength(0)
+  expect(warn).not.toHaveBeenCalled() // one person's cap is expected, not an alert
+  warn.mockRestore()
 })
 
 test("after Stop, a dangling tool call is cancelled before the new question", async () => {
@@ -308,6 +311,7 @@ test("global cap: many users together cannot pass the monthly ceiling", async ()
     )
   }
   const model = fakeModel().respond(new AIMessage("should not run"))
+  const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
 
   const out = await graphWith(model).invoke(
     { messages: [new HumanMessage("hi")] },
@@ -316,6 +320,8 @@ test("global cap: many users together cannot pass the monthly ceiling", async ()
 
   expect(out.messages.at(-1)?.content).toBe(GLOBAL_BUDGET_MESSAGE)
   expect(model.calls).toHaveLength(0)
+  expect(warn).toHaveBeenCalledWith("token budget reached: global")
+  warn.mockRestore()
 })
 
 // --- Gemini thought signatures through the Vertex client ---------------------------------

@@ -13,8 +13,8 @@ import { closePool, getPool } from "../src/db"
 import { billKeys } from "../src/graph"
 
 const TRIALS = Number(process.env.EVAL_TRIALS ?? 3)
-// Gemini 3.8 Flash paid tier through 2026-12-31, USD per 1M tokens (doubles 2027-01-01).
-const PRICE = { input: 0.75, output: 3.75 }
+// Gemini 3.8 Flash on Vertex AI, global, standard, USD per 1M tokens (list price from 2027-01-01).
+const PRICE = { input: 1.5, output: 7.5 }
 
 const SERVICE = process.env.CHAT_AGENT_URL ?? "http://127.0.0.1:2024"
 const call = (path: string, user: string, init: RequestInit = {}) =>

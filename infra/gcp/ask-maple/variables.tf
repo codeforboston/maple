@@ -42,17 +42,18 @@ variable "chat_model" {
   default     = "gemini-3.8-flash"
 }
 
+# The defaults are prod's, for a $50 month (DESIGN.md, Spending).
 variable "token_budgets" {
-  description = "Monthly token caps: per user, all users together (the spend ceiling), and research briefs together."
+  description = "Monthly token caps: per user, all users together (the spend ceiling), and research briefs together (which also count toward the global cap)."
   type = object({
     per_user = number
     global   = number
     briefs   = number
   })
   default = {
-    per_user = 200000
-    global   = 2000000
-    briefs   = 1000000
+    per_user = 1000000  # ~100 questions
+    global   = 20000000 # ~$46, ~2,000 questions
+    briefs   = 2000000  # ~100 new briefs
   }
 }
 
@@ -60,6 +61,30 @@ variable "retention_days" {
   description = "Days the chat keeps a conversation after its last message, and a memory or a month's token count after it was written (RETENTION_DAYS, expire.tf)."
   type        = number
   default     = 90
+}
+
+variable "alert_channels" {
+  description = "Where every alert policy in this root notifies, keyed by a short name: the Cloud Monitoring channel type and its labels (email: email_address; pubsub: topic; sms: number). Per environment on purpose: dev must never page whoever is on call for prod. A pager goes in as its email-integration address."
+  type = map(object({
+    type   = string
+    labels = map(string)
+  }))
+
+  validation {
+    condition     = length(var.alert_channels) > 0
+    error_message = "at least one alert channel: a policy that notifies nobody looks monitored and is not."
+  }
+
+  validation {
+    condition     = alltrue([for c in values(var.alert_channels) : contains(["email", "pubsub", "sms"], c.type)])
+    error_message = "alert_channels types are email, pubsub or sms: the ones whose labels hold no secret, as in infra/gcp."
+  }
+}
+
+variable "billing_budget_usd" {
+  description = "Monthly Vertex AI billing budget for this project, in USD; it alerts, never stops. Applying it needs Billing Account Costs Manager on the project's billing account. Null leaves it out."
+  type        = number
+  default     = null
 }
 
 variable "adopt" {

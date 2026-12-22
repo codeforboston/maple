@@ -237,13 +237,15 @@ export function buildGraph(deps: GraphDeps) {
         await started
         const userId = userIdFrom(runtime) // fails fast without a valid user_id
 
-        if ((await db.monthTokens(deps.db, null)) >= deps.globalMonthlyBudget)
+        if ((await db.monthTokens(deps.db, null)) >= deps.globalMonthlyBudget) {
+          db.logCapReached("global")
           return {
             messages: [
               new AIMessage({ content: GLOBAL_BUDGET_MESSAGE, name: NOTICE })
             ],
             jumpTo: "end"
           }
+        }
         if ((await db.monthTokens(deps.db, userId)) >= deps.monthlyBudget)
           return {
             messages: [

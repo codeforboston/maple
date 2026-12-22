@@ -571,11 +571,16 @@ export async function getBrief(
   })) as Brief | null
   if (hit) return { ...hit, cached: true }
 
-  if (
-    (await db.monthTokens(deps.db, BRIEF_USAGE_ID)) >= deps.monthlyBudget ||
-    (await db.monthTokens(deps.db, null)) >= deps.globalMonthlyBudget
-  )
+  const cap =
+    (await db.monthTokens(deps.db, BRIEF_USAGE_ID)) >= deps.monthlyBudget
+      ? "briefs"
+      : (await db.monthTokens(deps.db, null)) >= deps.globalMonthlyBudget
+      ? "global"
+      : null
+  if (cap) {
+    db.logCapReached(cap)
     throw new BriefBudgetError()
+  }
 
   const brief = await buildBrief(deps, data, hash)
   if (brief.complete)
