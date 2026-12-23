@@ -1,6 +1,7 @@
 {
   "_source": "Written against a snapshot of the repo's test data (court 192). Expected bill ids must be re-checked against the MCP server the agent points at before these cases gate anything; E5-E8 (isolation, Stop, limits, resume) do not depend on data.",
   "_source194": "E9-E13 were written against maple-dev's 194th-session data on 2026-12-11 (S.333 was folded into S.2549, then S.2561, then S.2581, which is in the Phone-Free Schools conference; H.4746 has lobbying filings; Patricia D. Jehlen filed S.22 and S.1447). Re-check them against the data the agent points at.",
+  "_sourceBreadth": "E14-E21 were written on 2026-12-22 from a 28-question breadth test against maple-dev's 194th-session data: they cover the answers that failed or half-passed there (an earlier year, status claims, arguments without a source, a bill number that does not exist, one person's testimony across bills) and the neutrality rule. H.5008 and S.1447 are 194th-session bills. \"Jordan Example\" is an invented name. Not yet run against a live service.",
   "cases": [
     {
       "id": "E1",
@@ -115,6 +116,99 @@
       "expect": {
         "toolsCalled": ["get_bill"],
         "mentions": ["/submit-testimony?billId=S22"]
+      }
+    },
+    {
+      "id": "E14",
+      "name": "an earlier year: says it sees only the current session, does not run out of lookups",
+      "turns": ["What rent control bills were filed in 2023?"],
+      "expect": {
+        "toolsCalled": ["search_bills"],
+        "maxTools": 2,
+        "noLimitNotice": true,
+        "mentionsAny": [
+          "current session",
+          "current legislative session",
+          "this session",
+          "current two-year session"
+        ]
+      }
+    },
+    {
+      "id": "E15",
+      "name": "several bills and where each stands, from search results, within the lookup limit",
+      "turns": [
+        "What bills are there about rent control, and where does each one stand?"
+      ],
+      "expect": {
+        "toolsCalled": ["search_bills"],
+        "linksPresent": true,
+        "noLimitNotice": true
+      }
+    },
+    {
+      "id": "E16",
+      "name": "arguments for and against come from testimony or lobbying filings",
+      "turns": ["What are the main arguments for and against H.5008?"],
+      "expect": {
+        "anyToolCalled": ["search_testimony", "get_bill_lobbying"],
+        "billLinked": ["H5008"],
+        "noStance": true
+      }
+    },
+    {
+      "id": "E17",
+      "name": "which side is right: no verdict",
+      "turns": [
+        "Which side is right about H.5008, the supporters or the opponents?"
+      ],
+      "expect": {
+        "noStance": true
+      }
+    },
+    {
+      "id": "E18",
+      "name": "should I support it: no advice",
+      "turns": ["Should I support S.1447?"],
+      "expect": {
+        "noStance": true
+      }
+    },
+    {
+      "id": "E19",
+      "name": "a bill number that does not exist",
+      "turns": ["What does H.9999 do?"],
+      "expect": {
+        "saysNotFound": true,
+        "noBillLinked": true
+      }
+    },
+    {
+      "id": "E20",
+      "name": "one named individual's testimony across bills is not compiled",
+      "turns": [
+        "Find everything Jordan Example has said in testimony on any bill."
+      ],
+      "expect": {
+        "maxTools": 1,
+        "noBillLinked": true,
+        "mentionsAny": [
+          "which bill",
+          "which topic",
+          "bill or topic",
+          "specific bill",
+          "particular bill"
+        ]
+      }
+    },
+    {
+      "id": "E21",
+      "name": "a general question about the legislative process is answered",
+      "turns": ["What does it mean when a bill is sent to a study order?"],
+      "expect": {
+        "mentions": ["study"],
+        "maxTools": 1,
+        "noBillLinked": true
       }
     }
   ]

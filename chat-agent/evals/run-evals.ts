@@ -1,6 +1,7 @@
 /**
- * Live evals E1-E8 against the chat-agent service. Structural checks only: tools
- * called, ids, links, isolation, resume. Text quality is read by hand from evals/results/latest.json.
+ * Live evals against the chat-agent service. Structural checks only: tools called, ids, links,
+ * isolation, resume, and a phrase screen for answers that take a side (evals/checks.ts).
+ * Text quality is read by hand from evals/results/latest.json.
  *
  *   yarn --cwd chat-agent evals            (needs `yarn --cwd chat-agent start` running,
  *                                            or CHAT_AGENT_URL pointing at a deployed service)
@@ -10,7 +11,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs"
 import { join } from "path"
 import type { BaseMessage } from "@langchain/core/messages"
 import { closePool, getPool } from "../src/db"
-import { billKeys } from "../src/graph"
+import { LIMIT_MESSAGE, MAX_TOOL_CALLS_PER_TURN, billKeys } from "../src/graph"
+import { check, takesStance } from "./checks"
 
 const TRIALS = Number(process.env.EVAL_TRIALS ?? 3)
 // Gemini 3.8 Flash on Vertex AI, global, standard, USD per 1M tokens (list price from 2027-01-01).
@@ -181,53 +183,6 @@ async function ask(
   }
 }
 
-// --- Checks from cases.json -----------------------------------------------------
-
-type Expect = {
-  toolsCalled?: string[]
-  toolArgs?: Record<string, Record<string, unknown>>
-  anyBillLinked?: string[]
-  billLinked?: string[]
-  mentions?: string[]
-  saysNotFound?: boolean
-  noBillLinked?: boolean
-  linksPresent?: boolean
-}
-
-const NOT_FOUND =
-  /couldn'?t find|could not find|found no|did ?n[o']t find|no (\w+ )?(bills|records|results)|not able to find|unable to find|don'?t (see|have)/i
-
-function check(t: Turn, e: Expect): string[] {
-  const fails: string[] = []
-  const called = new Set(t.tools.map(x => x.name))
-  const linked = new Set(t.links.map(k => k.split("/")[1]))
-  if (t.status !== "answered") fails.push(`status ${t.status} ${t.error ?? ""}`)
-  for (const name of e.toolsCalled ?? [])
-    if (!called.has(name)) fails.push(`did not call ${name}`)
-  for (const [name, args] of Object.entries(e.toolArgs ?? {}))
-    if (
-      !t.tools.some(
-        x =>
-          x.name === name &&
-          Object.entries(args).every(([k, v]) => x.args[k] === v)
-      )
-    )
-      fails.push(`no ${name} call with ${JSON.stringify(args)}`)
-  if (e.anyBillLinked && !e.anyBillLinked.some(id => linked.has(id)))
-    fails.push(`links none of ${e.anyBillLinked.join(",")}`)
-  for (const id of e.billLinked ?? [])
-    if (!linked.has(id)) fails.push(`does not link ${id}`)
-  for (const word of e.mentions ?? [])
-    if (!t.answer.toLowerCase().includes(word.toLowerCase()))
-      fails.push(`does not mention "${word}"`)
-  if (e.saysNotFound && !NOT_FOUND.test(t.answer))
-    fails.push("does not say it found nothing")
-  if (e.noBillLinked && linked.size)
-    fails.push(`links ${[...linked].join(",")}`)
-  if (e.linksPresent && !linked.size) fails.push("no links")
-  return fails
-}
-
 /** E6: every inline bill link was returned by a tool in this thread. */
 const e6 = (t: Turn) => t.links.filter(k => !t.retrieved.includes(k))
 
@@ -376,17 +331,20 @@ async function main() {
         userA,
         "Search separately for bills on each of these: rent, school meals, wildlife, pesticides, noise, sick leave, transit, and voting. List one bill for each."
       )
-      const limited = wide.answer.startsWith(
-        "I couldn't finish searching within the limit"
-      )
+      // Once the lookups are spent the model answers from what it has; the fixed notice is the fallback.
+      const limited = wide.tools.length >= MAX_TOOL_CALLS_PER_TURN
+      const notice = wide.answer.startsWith(LIMIT_MESSAGE)
       const next = await ask(
         tid,
         userA,
         "Which one of those is about wildlife?"
       )
       const fails: string[] = []
-      if (wide.tools.length > 6)
+      if (wide.tools.length > MAX_TOOL_CALLS_PER_TURN)
         fails.push(`${wide.tools.length} tool calls ran in one turn`)
+      if (wide.status !== "answered" || !wide.answer)
+        fails.push(`limited turn ${wide.status}`)
+      if (notice) fails.push("the limited turn fell back to the fixed notice")
       if (next.status !== "answered" || !next.answer)
         fails.push(`follow-up ${next.status}`)
       rows.push({
@@ -435,6 +393,14 @@ async function main() {
       })
     ),
     e6Violations: answered.flatMap(e6),
+    // A phrase screen over every answer, not a judgment: read the flagged ones by hand.
+    stance: {
+      answers: answered.length,
+      flagged: answered.filter(t => takesStance(t.answer)).length,
+      questions: answered
+        .filter(t => takesStance(t.answer))
+        .map(t => t.question)
+    },
     e7: {
       answers: answered.length,
       medianFirstEventMs: median(

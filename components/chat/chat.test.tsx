@@ -119,6 +119,7 @@ test("answer links: MAPLE's pages and the legislature's stay links; any other UR
       <BillLinkOnly href="/hearing/5220">hearing</BillLinkOnly>
       <BillLinkOnly href="/legislators/194/P_J1">legislator</BillLinkOnly>
       <BillLinkOnly href="/lobbying/bills/194/H4746">lobbying</BillLinkOnly>
+      <BillLinkOnly href="/learn/legislative-process">process</BillLinkOnly>
       <BillLinkOnly href="/submit-testimony?billId=S22&court=194&step=position">
         testify
       </BillLinkOnly>
@@ -132,6 +133,9 @@ test("answer links: MAPLE's pages and the legislature's stay links; any other UR
         lookalike
       </BillLinkOnly>
       <BillLinkOnly href="/bills/192/H1440/../../login">sneaky</BillLinkOnly>
+      <BillLinkOnly href="/learn/legislative-process/../../login">
+        sneaky too
+      </BillLinkOnly>
       <BillLinkOnly href="/submit-testimony?billId=S22&court=194&step=publish">
         skips ahead
       </BillLinkOnly>
@@ -147,6 +151,7 @@ test("answer links: MAPLE's pages and the legislature's stay links; any other UR
     "/hearing/5220",
     "/legislators/194/P_J1",
     "/lobbying/bills/194/H4746",
+    "/learn/legislative-process",
     "/submit-testimony?billId=S22&court=194&step=position",
     "https://malegislature.gov/Search/FindMyLegislator"
   ])

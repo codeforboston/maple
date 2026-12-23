@@ -56,7 +56,7 @@ export const plainText = (md: string) =>
 export const isBillPath = (href?: string) =>
   !!href && /^\/bills\/\d+\/[A-Z0-9]+$/.test(href)
 
-/** The MAPLE pages the chat's tools return links to. */
+/** The MAPLE pages the chat's tools return links to, and the two its instructions name. */
 const MAPLE_PATHS = [
   /^\/bills\/\d+\/[A-Z0-9]+$/,
   /^\/conferences\/\d+\/[a-z0-9-]+$/,
@@ -64,7 +64,8 @@ const MAPLE_PATHS = [
   /^\/legislators\/\d+\/[A-Za-z0-9_]+$/,
   /^\/lobbying\/bills\/\d+\/[A-Z0-9]+$/,
   /^\/submit-testimony\?billId=[A-Z0-9]+&court=\d+&step=position$/,
-  /^\/writing-effective-testimony$/
+  /^\/writing-effective-testimony$/,
+  /^\/learn\/legislative-process$/
 ]
 
 export const isMaplePath = (href?: string) =>
