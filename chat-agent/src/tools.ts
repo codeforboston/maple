@@ -376,6 +376,197 @@ export function buildTools(deps: ToolDeps) {
     }
   )
 
+  // --- Hearings and transcripts: the MCP server's tools, trimmed for the chat ---
+
+  const hearingId = z
+    .string()
+    .trim()
+    .regex(/^(?:\/?hearing[-/])?\d{1,7}$/i)
+    .describe("A hearing's id from a hearing tool, e.g. hearing-5128")
+  const day = (what: string) =>
+    z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional()
+      .describe(`${what}, as YYYY-MM-DD`)
+  const committee = () =>
+    z
+      .string()
+      .trim()
+      .min(2)
+      .max(100)
+      .optional()
+      .describe("Part of the committee's name, e.g. Housing")
+  const billFilter = () =>
+    billIdArg.optional().describe("Only hearings on this bill, e.g. H4746")
+
+  const searchHearings = tool(
+    async (
+      { billId, committee, from, to, location, hasVideo, hasTranscript, limit },
+      runtime: ToolRuntime
+    ) => {
+      const id = billId ? billNumber(billId) : undefined
+      if (id === null) return notABill(billId!)
+      runtime.writer?.(id ? `Finding hearings on ${id}` : "Finding hearings")
+      const r = (await deps.mcp("search_hearings", {
+        ...(id && { billId: id }),
+        ...(committee && { committee }),
+        ...(from && { from }),
+        ...(to && { to }),
+        ...(location && { location }),
+        ...(hasVideo !== undefined && { hasVideo }),
+        ...(hasTranscript !== undefined && { hasTranscript }),
+        limit
+      })) as any
+      return json({
+        total: r.total,
+        shown: r.hearings.length,
+        truncated: r.truncated,
+        hearings: r.hearings.map((h: any) => ({
+          id: h.id,
+          startsAt: h.startsAt,
+          upcoming: h.upcoming,
+          title: h.title,
+          status: h.status,
+          location: h.location,
+          billCount: h.billCount,
+          billIds: h.billIds.slice(0, 5),
+          hasVideo: h.hasVideo,
+          hasTranscript: h.hasTranscript,
+          mapleUrl: h.mapleUrl
+        }))
+      })
+    },
+    {
+      name: "search_hearings",
+      description:
+        "Committee hearings, newest first, by bill, committee, dates, location, or whether MAPLE has video or a transcript. Without a bill or dates, covers the last 90 days and the next 60. Each lists the first bills on its agenda (billCount has them all) and its MAPLE page. For one bill's hearings with their agenda topic, get_bill_hearings is enough.",
+      schema: z.object({
+        billId: billFilter(),
+        committee: committee(),
+        from: day("Earliest date"),
+        to: day("Latest date"),
+        location: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .optional()
+          .describe("Part of the room's name or city, e.g. Gardner Auditorium"),
+        hasVideo: z.boolean().optional().describe("Only hearings with video"),
+        hasTranscript: z
+          .boolean()
+          .optional()
+          .describe("Only hearings with a transcript"),
+        limit
+      })
+    }
+  )
+
+  const getHearing = tool(
+    async ({ hearingId }, runtime: ToolRuntime) => {
+      runtime.writer?.("Reading the hearing")
+      const h = (await deps.mcp("get_hearing", { hearingId })) as any
+      if (!h) return `MAPLE has no hearing ${hearingId}.`
+      return json({
+        ...h,
+        agenda: h.agenda.map((a: any) => ({
+          ...a,
+          bills: a.bills.slice(0, 15)
+        }))
+      })
+    },
+    {
+      name: "get_hearing",
+      description:
+        "One hearing: date, status, location, its agenda topics and the bills on each (with their MAPLE pages), its videos and whether each transcript is finished.",
+      schema: z.object({ hearingId })
+    }
+  )
+
+  const searchHearingTranscripts = tool(
+    async (
+      { query, hearingId, billId, committee, from, to, limit },
+      runtime: ToolRuntime
+    ) => {
+      const id = billId ? billNumber(billId) : undefined
+      if (id === null) return notABill(billId!)
+      runtime.writer?.(`Searching hearing transcripts for "${query}"`)
+      return json(
+        await deps.mcp("search_hearing_transcripts", {
+          query,
+          ...(hearingId && { hearingId }),
+          ...(id && { billId: id }),
+          ...(committee && { committee }),
+          ...(from && { from }),
+          ...(to && { to }),
+          limit
+        })
+      )
+    },
+    {
+      name: "search_hearing_transcripts",
+      description:
+        "Find what was said at hearings: transcript passages that use the query's words, each with its time in the video and mapleUrl, a link to that moment. Reads at most six hearings (searchedHearings): the one named, those for a bill, committee or dates, or else hearings on bills matching the query. Passages have no speaker: never say who said them. Quote briefly and link the moment.",
+      schema: z.object({
+        query,
+        hearingId: hearingId.optional(),
+        billId: billFilter(),
+        committee: committee(),
+        from: day("Earliest date"),
+        to: day("Latest date"),
+        limit
+      })
+    }
+  )
+
+  const getHearingTranscript = tool(
+    async (
+      { hearingId, video, fromSeconds, toSeconds },
+      runtime: ToolRuntime
+    ) => {
+      runtime.writer?.("Reading the hearing transcript")
+      const t = (await deps.mcp("get_hearing_transcript", {
+        hearingId,
+        ...(video && { video }),
+        ...(fromSeconds !== undefined && { fromSeconds }),
+        ...(toSeconds !== undefined && { toSeconds }),
+        maxChars: 8000
+      })) as any
+      if (!t) return `MAPLE has no hearing ${hearingId}.`
+      if (!t.transcriptAvailable)
+        return `MAPLE has no finished transcript for video ${t.video} of this hearing.`
+      return json(t)
+    },
+    {
+      name: "get_hearing_transcript",
+      description:
+        "Read part of a hearing video's transcript, in order, with times and speaker labels (Speaker A, B…). A label only tells voices apart; never name who spoke. Start from a passage's startSeconds to read around it; when truncated, continue from nextFromSeconds.",
+      schema: z.object({
+        hearingId,
+        video: z
+          .number()
+          .int()
+          .min(1)
+          .max(20)
+          .optional()
+          .describe("Which video, 1 for the first"),
+        fromSeconds: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("Seconds into the video to start"),
+        toSeconds: z
+          .number()
+          .int()
+          .min(1)
+          .optional()
+          .describe("Seconds into the video to stop")
+      })
+    }
+  )
+
   const searchMyPastChats = tool(
     async ({ query, since, until }, runtime: ToolRuntime) => {
       const userId = userIdFrom(runtime)
@@ -412,6 +603,10 @@ export function buildTools(deps: ToolDeps) {
     getBillLobbying,
     getBillVotes,
     getSponsoredBills,
-    findLegislators
+    findLegislators,
+    searchHearings,
+    getHearing,
+    searchHearingTranscripts,
+    getHearingTranscript
   ] as const
 }

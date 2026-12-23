@@ -1,7 +1,13 @@
-import { mcpBill, mcpTestimony, type McpCall } from "../src/mcp"
+import { DIRECT_TOOLS, mcpBill, mcpTestimony, type McpCall } from "../src/mcp"
 import { billNumber, buildTools, lobbyingSummary } from "../src/tools"
 import { districtId } from "../../functions/src/districts/normalize"
-import { districtKey } from "../../mcp-server/queries"
+import {
+  HearingRefSchema,
+  HearingSearchSchema,
+  TranscriptRangeSchema,
+  TranscriptSearchSchema,
+  districtKey
+} from "../../mcp-server/queries"
 
 // Trimmed from real maple-dev results (2026-11-01); author names replaced.
 const BILL = {
@@ -265,5 +271,120 @@ describe("status, lobbying, sponsors and legislators", () => {
       ["House", "Thirty-First Middlesex"]
     ] as const)
       expect(districtKey(branch, d)).toBe(districtId(branch, d))
+  })
+})
+
+describe("hearings and transcripts", () => {
+  const unused = {} as any
+  const tools = (results: Record<string, unknown>) => {
+    const mcp = jest.fn(async (name: string) => results[name]) as jest.Mock &
+      McpCall
+    const byName = Object.fromEntries(
+      buildTools({ db: unused, embed: unused, mcp }).map(t => [t.name, t])
+    ) as unknown as Record<string, { invoke: (input: object) => Promise<any> }>
+    return { mcp, byName }
+  }
+  const HEARING = {
+    id: "hearing-5001",
+    startsAt: "2026-03-10T14:00:00.000Z",
+    upcoming: false,
+    title: "Joint Committee on Housing",
+    committeeCode: "J24",
+    court: 194,
+    status: "Completed",
+    location: { name: "Gardner Auditorium", city: "Boston" },
+    billCount: 7,
+    billIds: ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
+    videos: [{ title: null, url: "https://video/1", transcriptionId: "tr1" }],
+    hasVideo: true,
+    hasTranscript: true,
+    mapleUrl: "/hearing/5001",
+    url: "https://malegislature.gov/Events/Hearings/Detail/5001"
+  }
+
+  test("search_hearings: bill numbers however they're typed, five bills a hearing", async () => {
+    const { mcp, byName } = tools({
+      search_hearings: { total: 12, truncated: false, hearings: [HEARING] }
+    })
+    const r = JSON.parse(
+      await byName.search_hearings.invoke({ billId: "h.4746", limit: 3 })
+    )
+    expect(mcp).toHaveBeenCalledWith("search_hearings", {
+      billId: "H4746",
+      limit: 3
+    })
+    expect(r).toMatchObject({ total: 12, shown: 1, truncated: false })
+    expect(r.hearings[0].billIds).toEqual(["H1", "H2", "H3", "H4", "H5"])
+    expect(r.hearings[0]).not.toHaveProperty("videos")
+    expect(await byName.search_hearings.invoke({ billId: "rent" })).toContain(
+      "isn't a bill number"
+    )
+  })
+
+  test("get_hearing and get_hearing_transcript: plain answers when MAPLE has nothing", async () => {
+    const { mcp, byName } = tools({
+      get_hearing: null,
+      get_hearing_transcript: { video: 1, transcriptAvailable: false }
+    })
+    expect(
+      await byName.get_hearing.invoke({ hearingId: "hearing-9" })
+    ).toContain("MAPLE has no hearing hearing-9")
+    expect(
+      await byName.get_hearing_transcript.invoke({
+        hearingId: "5001",
+        fromSeconds: 60
+      })
+    ).toContain("no finished transcript for video 1")
+    expect(mcp).toHaveBeenLastCalledWith("get_hearing_transcript", {
+      hearingId: "5001",
+      fromSeconds: 60,
+      maxChars: 8000
+    })
+    await expect(
+      byName.get_hearing.invoke({ hearingId: "a hearing" })
+    ).rejects.toThrow()
+  })
+
+  test("search_hearing_transcripts passes the filters through", async () => {
+    const result = {
+      terms: ["rent"],
+      searchedHearings: [],
+      total: 0,
+      passages: []
+    }
+    const { mcp, byName } = tools({ search_hearing_transcripts: result })
+    expect(
+      JSON.parse(
+        await byName.search_hearing_transcripts.invoke({
+          query: "rent",
+          billId: "S.2581",
+          committee: "Housing",
+          limit: 2
+        })
+      )
+    ).toEqual(result)
+    expect(mcp).toHaveBeenCalledWith("search_hearing_transcripts", {
+      query: "rent",
+      billId: "S2581",
+      committee: "Housing",
+      limit: 2
+    })
+  })
+
+  test("each chat tool runs an MCP tool's query, and the hearing tools take its arguments", () => {
+    const chat = buildTools({ db: unused, embed: unused, mcp: jest.fn() })
+    for (const t of chat)
+      if (t.name !== "search_my_past_chats")
+        expect(DIRECT_TOOLS).toContain(t.name)
+    // The schemas the MCP server registers these tools with.
+    const mcpArgs: Record<string, object> = {
+      search_hearings: HearingSearchSchema,
+      get_hearing: HearingRefSchema,
+      search_hearing_transcripts: TranscriptSearchSchema,
+      get_hearing_transcript: TranscriptRangeSchema
+    }
+    for (const t of chat.filter(t => t.name in mcpArgs))
+      for (const arg of Object.keys((t.schema as any).shape))
+        expect(Object.keys(mcpArgs[t.name])).toContain(arg)
   })
 })

@@ -10,16 +10,23 @@ jest.mock("@google-cloud/aiplatform", () => ({
 
 import {
   billIdsIn,
+  clockTime,
   districtKey,
+  excerptAround,
   findLegislators,
   getBillStatus,
   getBillVotes,
+  getHearing,
+  getHearingTranscript,
   getSponsoredBills,
   latestRollCalls,
   listSponsors,
   nameMatches,
   replacementIn,
-  searchBills
+  searchBills,
+  searchHearingTranscripts,
+  searchHearings,
+  searchTerms
 } from "./queries"
 
 const bills = (...names: (string | undefined)[]) => {
@@ -108,12 +115,30 @@ const snap = (path: string): any => {
     ref: { path, collection: (c: string) => coll(`${path}/${c}`) }
   }
 }
+// Timestamps and Dates compare by time, as Firestore compares them.
+const ms = (v: any) =>
+  v?.toDate ? v.toDate().getTime() : v instanceof Date ? v.getTime() : v
+const matches = (value: any, op: string, v: any) => {
+  const [a, b] = [ms(value), ms(v)]
+  if (op === "in") return v.includes(value)
+  if (op === ">=") return a >= b
+  if (op === "<=") return a <= b
+  if (op === "<") return a < b
+  return value === v
+}
 const coll = (path: string): any => {
-  const query = (filters: [string, string, any][], max?: number): any => ({
+  const query = (
+    filters: [string, string, any][],
+    max?: number,
+    order?: string
+  ): any => ({
     where: (f: string, op: string, v: any) =>
-      query([...filters, [f, op, v]], max),
-    limit: (n: number) => query(filters, n),
-    select: () => query(filters, max),
+      query([...filters, [f, op, v]], max, order),
+    orderBy: (f: string) => query(filters, max, f),
+    // Search by meaning: every document, nearest first.
+    findNearest: () => query(filters, max, order),
+    limit: (n: number) => query(filters, n, order),
+    select: () => query(filters, max, order),
     get: async () => {
       const docs = [...store.keys()]
         .filter(
@@ -121,11 +146,8 @@ const coll = (path: string): any => {
             k.startsWith(`${path}/`) && !k.slice(path.length + 1).includes("/")
         )
         .map(snap)
-        .filter(d =>
-          filters.every(([f, op, v]) =>
-            op === "in" ? v.includes(d.get(f)) : d.get(f) === v
-          )
-        )
+        .filter(d => filters.every(([f, op, v]) => matches(d.get(f), op, v)))
+        .sort((a, b) => (order ? ms(a.get(order)) - ms(b.get(order)) : 0))
         .slice(0, max ?? Infinity)
       return { empty: !docs.length, size: docs.length, docs }
     }
@@ -436,4 +458,354 @@ test("latestRollCalls: newest first, taking from each chamber in turn", () => {
     rc("House", 4)
   ])
   expect(latestRollCalls(all, 20)).toHaveLength(8)
+})
+
+// --- Hearings and transcripts --------------------------------------------------
+// Invented hearings in court 401: two Housing hearings (one with a finished
+// transcript, one still pending), a Transportation one without video, and one
+// whose second video has a transcript without speaker labels.
+
+const at = (time: string) => ({ toDate: () => new Date(time) })
+const hearing = (
+  eventId: number,
+  startsAt: string,
+  name: string,
+  code: string,
+  extra: Record<string, any> = {}
+) => ({
+  type: "hearing",
+  startsAt: at(startsAt),
+  content: {
+    EventId: eventId,
+    Name: name,
+    Description: `${name} hearing`,
+    Status: "Completed",
+    HearingHost: { CommitteeCode: code, GeneralCourtNumber: 401 },
+    Location: {
+      LocationName: "Gardner Auditorium",
+      City: "Boston",
+      AddressLine1: "24 Beacon St"
+    },
+    HearingAgendas: [
+      {
+        Topic: "Rents",
+        StartTime: "10:00",
+        EndTime: "13:00",
+        DocumentsInAgenda: [
+          {
+            BillNumber: "H100",
+            GeneralCourtNumber: 401,
+            Title: "An Act relative to rents\r\n"
+          },
+          { BillNumber: "H200", GeneralCourtNumber: 401, Title: "An Act" }
+        ]
+      }
+    ]
+  },
+  ...extra
+})
+const LONG = "word ".repeat(120).trim()
+const hearingStore = () =>
+  useStore({
+    "generalCourts/401/bills/H100": bill("H100", [], {
+      hearingIds: ["hearing-5001", "hearing-5003"]
+    }),
+    "events/hearing-5001": hearing(
+      5001,
+      "2026-03-10T14:00:00Z",
+      "Joint Committee on Housing",
+      "J24",
+      {
+        videos: [
+          { title: "Part 1", url: "https://video/1", transcriptionId: "tr1" }
+        ]
+      }
+    ),
+    "events/hearing-5002": hearing(
+      5002,
+      "2026-04-01T14:00:00Z",
+      "Joint Committee on Transportation",
+      "J30",
+      {
+        content: {
+          ...hearing(0, "", "", "").content,
+          EventId: 5002,
+          Name: "Joint Committee on Transportation",
+          HearingHost: { CommitteeCode: "J30", GeneralCourtNumber: 401 },
+          Location: { LocationName: "Room A-2", City: "Boston" },
+          HearingAgendas: []
+        }
+      }
+    ),
+    "events/hearing-5003": hearing(
+      5003,
+      "2026-05-01T14:00:00Z",
+      "Joint Committee on Housing",
+      "J24",
+      { videoURL: "https://video/3", videoTranscriptionId: "tr-pending" }
+    ),
+    "events/hearing-5004": hearing(
+      5004,
+      "2025-01-15T14:00:00Z",
+      "Joint Committee on Housing",
+      "J24",
+      {
+        videos: [
+          { title: "Part 1", url: "https://video/4a", transcriptionId: null },
+          { title: "Part 2", url: "https://video/4b", transcriptionId: "tr2" }
+        ]
+      }
+    ),
+    "events/session-1": {
+      type: "session",
+      startsAt: at("2026-03-12T14:00:00Z"),
+      content: { EventId: 1 }
+    },
+    "transcriptions/tr1": { id: "tr1" },
+    "transcriptions/tr1/paragraphs/p1": {
+      start: 0,
+      end: 5000,
+      text: "Good morning, this hearing will come to order."
+    },
+    "transcriptions/tr1/paragraphs/p2": {
+      start: 65000,
+      end: 89500,
+      text: "Tenants in my building saw rent increases of thirty percent. Rent stabilization would help tenants stay."
+    },
+    "transcriptions/tr1/paragraphs/p3": {
+      start: 3725000,
+      end: 3730000,
+      text: "I support H 100 because rent matters."
+    },
+    "transcriptions/tr1/utterances/u1": {
+      speaker: "A",
+      start: 0,
+      end: 5000,
+      text: "Good morning, this hearing will come to order."
+    },
+    "transcriptions/tr1/utterances/u2": {
+      speaker: "B",
+      start: 65000,
+      end: 89500,
+      text: "Tenants in my building saw rent increases of thirty percent."
+    },
+    "transcriptions/tr1/utterances/u3": {
+      speaker: "A",
+      start: 3725000,
+      end: 3730000,
+      text: "I support H 100 because rent matters."
+    },
+    "transcriptions/tr1/utterances/u4": {
+      speaker: "C",
+      start: 4000000,
+      end: 4100000,
+      text: LONG
+    },
+    "transcriptions/tr2": { id: "tr2" },
+    "transcriptions/tr2/paragraphs/p1": {
+      start: 1000,
+      end: 4000,
+      text: "Public comment on housing begins."
+    }
+  })
+
+test("search_hearings: committee, dates, location and video, newest first", async () => {
+  hearingStore()
+  const ids = async (args: object) =>
+    ((await searchHearings(args)) as any).hearings.map((h: any) => h.id)
+  const spring = { from: "2026-03-01", to: "2026-06-30" }
+  expect(await ids({ ...spring, committee: "housing" })).toEqual([
+    "hearing-5003",
+    "hearing-5001"
+  ])
+  expect(await ids({ ...spring, committee: "J30" })).toEqual(["hearing-5002"])
+  expect(await ids({ ...spring, location: "a-2" })).toEqual(["hearing-5002"])
+  expect(await ids({ ...spring, hasVideo: false })).toEqual(["hearing-5002"])
+  expect(await ids({ ...spring, limit: 1 })).toEqual(["hearing-5003"])
+
+  const r = (await searchHearings({ ...spring, committee: "housing" })) as any
+  expect(r.total).toBe(2)
+  expect(r.hearings[1]).toMatchObject({
+    startsAt: "2026-03-10T14:00:00.000Z",
+    upcoming: false,
+    committeeCode: "J24",
+    location: { name: "Gardner Auditorium", city: "Boston" },
+    billIds: ["H100", "H200"],
+    hasVideo: true,
+    hasTranscript: true,
+    mapleUrl: "/hearing/5001",
+    url: "https://malegislature.gov/Events/Hearings/Detail/5001"
+  })
+})
+
+test("search_hearings: a bill's hearings, whatever their dates", async () => {
+  hearingStore()
+  const r = (await searchHearings({ billId: "H100", court: 401 })) as any
+  expect(r.hearings.map((h: any) => h.id)).toEqual([
+    "hearing-5003",
+    "hearing-5001"
+  ])
+  expect(
+    ((await searchHearings({ billId: "H999", court: 401 })) as any).hearings
+  ).toEqual([])
+})
+
+test("get_hearing: agenda bills, videos, and whether each transcript is finished", async () => {
+  hearingStore()
+  const h = (await getHearing({ hearingId: "5001" })) as any
+  expect(h.agenda).toEqual([
+    {
+      topic: "Rents",
+      startTime: "10:00",
+      endTime: "13:00",
+      billCount: 2,
+      bills: [
+        {
+          billId: "H100",
+          court: 401,
+          title: "An Act relative to rents",
+          mapleUrl: "/bills/401/H100"
+        },
+        {
+          billId: "H200",
+          court: 401,
+          title: "An Act",
+          mapleUrl: "/bills/401/H200"
+        }
+      ]
+    }
+  ])
+  expect(h.location.address).toBe("24 Beacon St")
+  expect(h.videos).toEqual([
+    {
+      video: 1,
+      title: "Part 1",
+      url: "https://video/1",
+      transcriptAvailable: true,
+      mapleUrl: "/hearing/5001?v=1"
+    }
+  ])
+  expect(h.hasTranscript).toBe(true)
+  // Requested from AssemblyAI but not finished.
+  const pending = (await getHearing({ hearingId: "hearing-5003" })) as any
+  expect(pending.videos[0].transcriptAvailable).toBe(false)
+  expect(pending.hasTranscript).toBe(false)
+  expect(await getHearing({ hearingId: "9999" })).toBeNull()
+  await expect(getHearing({ hearingId: "hearing-abc" })).rejects.toThrow()
+})
+
+test("search_hearing_transcripts: best passage first, timed and linked, no speaker", async () => {
+  hearingStore()
+  const r = (await searchHearingTranscripts({
+    query: "rent stabilization",
+    hearingId: "hearing-5001"
+  })) as any
+  expect(r.searchedHearings.map((h: any) => h.id)).toEqual(["hearing-5001"])
+  expect(r.total).toBe(2)
+  expect(r.passages[0]).toEqual({
+    hearingId: "hearing-5001",
+    hearingTitle: "Joint Committee on Housing",
+    startsAt: "2026-03-10T14:00:00.000Z",
+    video: 1,
+    at: "01:05",
+    startSeconds: 65,
+    endSeconds: 90,
+    excerpt:
+      "Tenants in my building saw rent increases of thirty percent. Rent stabilization would help tenants stay.",
+    mapleUrl: "/hearing/5001?v=1&t=65"
+  })
+  expect(r.passages[1].at).toBe("01:02:05")
+  expect(JSON.stringify(r)).not.toMatch(/speaker/i)
+
+  // A bill's hearings: the pending transcript is skipped, not an error.
+  process.env.CURRENT_COURT = "401"
+  const byBill = (await searchHearingTranscripts({
+    query: "H.100",
+    billId: "H100"
+  })) as any
+  delete process.env.CURRENT_COURT
+  expect(byBill.searchedHearings.map((h: any) => h.id)).toEqual([
+    "hearing-5003",
+    "hearing-5001"
+  ])
+  expect(byBill.passages.map((p: any) => p.startSeconds)).toEqual([3725])
+
+  // A topic alone: the hearings of the bills a search by meaning finds.
+  process.env.CURRENT_COURT = "401"
+  const byTopic = (await searchHearingTranscripts({ query: "rent" })) as any
+  delete process.env.CURRENT_COURT
+  expect(byTopic.searchedHearings.map((h: any) => h.id)).toEqual([
+    "hearing-5003",
+    "hearing-5001"
+  ])
+  expect(byTopic.total).toBe(2)
+})
+
+test("get_hearing_transcript: a time range, speaker letters only, continued past maxChars", async () => {
+  hearingStore()
+  const t = (await getHearingTranscript({
+    hearingId: "hearing-5001",
+    fromSeconds: 60,
+    maxChars: 500
+  })) as any
+  expect(t.segments).toEqual([
+    {
+      at: "01:05",
+      startSeconds: 65,
+      endSeconds: 90,
+      speaker: "Speaker B",
+      text: "Tenants in my building saw rent increases of thirty percent."
+    },
+    {
+      at: "01:02:05",
+      startSeconds: 3725,
+      endSeconds: 3730,
+      speaker: "Speaker A",
+      text: "I support H 100 because rent matters."
+    }
+  ])
+  expect(t.truncated).toBe(true)
+  expect(t.nextFromSeconds).toBe(4000)
+  expect(t.mapleUrl).toBe("/hearing/5001?v=1&t=60")
+  expect(t.speakerNote).toMatch(/not an identified person/)
+
+  const range = (await getHearingTranscript({
+    hearingId: "5001",
+    toSeconds: 60
+  })) as any
+  expect(range.segments.map((s: any) => s.startSeconds)).toEqual([0])
+  expect(range.truncated).toBe(false)
+
+  // The first video has no transcript; the second has paragraphs, no speakers.
+  const second = (await getHearingTranscript({ hearingId: "5004" })) as any
+  expect(second.video).toBe(2)
+  expect(second.segments).toEqual([
+    {
+      at: "00:01",
+      startSeconds: 1,
+      endSeconds: 4,
+      speaker: null,
+      text: "Public comment on housing begins."
+    }
+  ])
+  expect(second.speakerNote).toBeNull()
+
+  const pending = (await getHearingTranscript({ hearingId: "5003" })) as any
+  expect(pending.transcriptAvailable).toBe(false)
+  expect(await getHearingTranscript({ hearingId: "9999" })).toBeNull()
+})
+
+test("transcript search terms, times and excerpts", () => {
+  expect(searchTerms("What did tenants say about H.4746?")).toEqual([
+    "4746",
+    "tenant",
+    "say"
+  ])
+  expect(clockTime(65000)).toBe("01:05")
+  expect(clockTime(3725000)).toBe("01:02:05")
+  const text = "a ".repeat(300) + "stabilization " + "b ".repeat(300)
+  const excerpt = excerptAround(text, ["stabilization"], 100)
+  expect(excerpt).toContain("stabilization")
+  expect(excerpt.startsWith("…") && excerpt.endsWith("…")).toBe(true)
+  expect(excerptAround("short", ["x"])).toBe("short")
 })

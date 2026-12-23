@@ -416,7 +416,11 @@ it("registers the direct-read tools under the names Ask MAPLE uses", () => {
       "get_bill_lobbying",
       "get_bill_votes",
       "get_sponsored_bills",
-      "find_legislators"
+      "find_legislators",
+      "search_hearings",
+      "get_hearing",
+      "search_hearing_transcripts",
+      "get_hearing_transcript"
     ])
   )
 })
