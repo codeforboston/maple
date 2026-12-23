@@ -1,11 +1,10 @@
 import { chatFetch } from "./chatFetch"
 import { useAgent, useCopilotKit } from "@copilotkit/react-core/v2/headless"
-import { TFunction, useTranslation } from "next-i18next"
+import { useTranslation } from "next-i18next"
 import { useCallback, useEffect, useRef, useState } from "react"
 import styled from "styled-components"
 import { AnswerMarkdown, plainText } from "./AnswerMarkdown"
 import { BillRecords } from "./BillRecord"
-import { formatBillNumber } from "./ChamberChip"
 import {
   AnswerFailed,
   BudgetReached,
@@ -14,13 +13,8 @@ import {
 } from "./ChatStates"
 import { Composer } from "./Composer"
 import { ToolDisclosure } from "./ToolDisclosure"
-import {
-  BILL_TOOLS,
-  toTurns,
-  type AgUiMessage,
-  type Step,
-  type Turn
-} from "./turns"
+import { stepLabel, summaryOf } from "./trace"
+import { BILL_TOOLS, toTurns, type AgUiMessage } from "./turns"
 import { WorkingSpinner } from "./WorkingSpinner"
 
 const SLOW_MS = 30_000
@@ -80,83 +74,6 @@ const Sr = styled.div`
   clip: rect(0 0 0 0);
   white-space: nowrap;
 `
-
-function stepLabel(t: TFunction, s: Step): string {
-  const count = s.total ?? s.rows?.length ?? 0
-  const query = String(s.args.query ?? "")
-  const bill = s.args.billId ? formatBillNumber(String(s.args.billId)) : ""
-  const name = String(s.args.name ?? "")
-  const town = String(s.args.town ?? "")
-  switch (s.name) {
-    case "get_bill":
-      return s.done
-        ? t("steps.billStatusDone", { bill })
-        : t("steps.billStatus", { bill })
-    case "get_bill_hearings":
-      return s.done
-        ? t("steps.hearingsDone", { bill, count })
-        : t("steps.hearings", { bill })
-    case "get_bill_lobbying":
-      return s.done
-        ? t("steps.lobbyingDone", { bill })
-        : t("steps.lobbying", { bill })
-    case "get_bill_votes":
-      return s.done
-        ? t("steps.votesDone", { bill, count })
-        : t("steps.votes", { bill })
-    case "get_sponsored_bills":
-      return s.done
-        ? t("steps.sponsoredDone", { name, count })
-        : t("steps.sponsored", { name })
-    case "find_legislators":
-      if (town)
-        return s.done
-          ? t("steps.legislatorsForDone", { town })
-          : t("steps.legislatorsFor", { town })
-      return s.done ? t("steps.legislatorsDone") : t("steps.legislators")
-    case "search_bills":
-      return s.done
-        ? t("steps.searchedBills", { query, count })
-        : t("steps.searchingBills", { query })
-    case "search_testimony":
-      if (s.done)
-        return bill
-          ? t("steps.readTestimonyOn", { bill, count })
-          : t("steps.readTestimony", { count })
-      return bill
-        ? t("steps.readingTestimonyOn", { bill })
-        : t("steps.readingTestimony")
-    case "list_sponsors":
-      return s.done ? t("steps.sponsorsDone") : t("steps.sponsors")
-    case "search_my_past_chats":
-      return s.done ? t("steps.pastChatsDone") : t("steps.pastChats")
-    default:
-      return s.done ? t("steps.lookedUp") : t("steps.lookingUp")
-  }
-}
-
-function summaryOf(t: TFunction, turn: Turn): string {
-  const bills = new Set(
-    turn.steps
-      .filter(s => BILL_TOOLS.has(s.name))
-      .flatMap(s => (s.rows ?? []).map(r => r.id))
-  )
-  const testified = new Set(
-    turn.steps
-      .filter(s => s.name === "search_testimony")
-      .flatMap(s => (s.rows ?? []).map(r => r.billId))
-  )
-  const parts = []
-  if (bills.size) parts.push(t("summary.bills", { count: bills.size }))
-  if (testified.size)
-    parts.push(t("summary.testimony", { count: testified.size }))
-  const used = (name: string) => turn.steps.some(s => s.name === name && s.done)
-  if (used("get_bill_hearings")) parts.push(t("summary.hearings"))
-  if (used("get_bill_lobbying")) parts.push(t("summary.lobbying"))
-  if (used("get_bill_votes")) parts.push(t("summary.votes"))
-  if (used("find_legislators")) parts.push(t("summary.legislators"))
-  return parts.join(", ")
-}
 
 const isBusyError = (err: unknown) =>
   /409|busy|inflight|already running|ALREADY_RUNNING/i.test(
@@ -352,7 +269,7 @@ export function ChatThread({
                     <ToolDisclosure
                       summary={summaryOf(t, turn)}
                       steps={turn.steps.map(s => ({
-                        label: stepLabel(t, s),
+                        label: stepLabel(t, s, turn.noResults),
                         items: BILL_TOOLS.has(s.name)
                           ? (s.rows ?? [])
                               .filter(r => typeof r?.id === "string")
@@ -375,7 +292,19 @@ export function ChatThread({
                     />
                   )
                 )}
-                {!(current && running) && <BillRecords bills={turn.bills} />}
+                {!(current && running) && (
+                  <BillRecords
+                    bills={turn.bills}
+                    // A card can come from an earlier turn's results; then "N of M" would not add up.
+                    lookedAt={
+                      turn.bills.every(b =>
+                        turn.seen.includes(`${b.court}/${b.id}`)
+                      )
+                        ? turn.seen.length
+                        : undefined
+                    }
+                  />
+                )}
                 {!(current && running) && turn.noResults && (
                   <NoResultsNote query={turn.question} />
                 )}

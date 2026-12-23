@@ -12,5 +12,8 @@ export const billSearchUrl = (query?: string) =>
       )}=${encodeURIComponent(query)}`
     : `${MAPLE_SITE}/bills`
 
+/** The site's "How MAPLE Uses AI" policy page. */
+export const aiPolicyUrl = () => `${MAPLE_SITE}/about/how-maple-uses-ai`
+
 /** Bill links open in a new tab so the chat stays where it was. */
 export const external = { target: "_blank", rel: "noopener noreferrer" }
