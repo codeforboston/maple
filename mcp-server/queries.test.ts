@@ -1,6 +1,9 @@
 const collection = jest.fn()
+const collectionGroup = jest.fn()
 const doc = jest.fn()
-jest.mock("firebase-admin", () => ({ firestore: () => ({ collection, doc }) }))
+jest.mock("firebase-admin", () => ({
+  firestore: () => ({ collection, collectionGroup, doc })
+}))
 jest.mock("@google-cloud/aiplatform", () => ({
   PredictionServiceClient: class {
     predict = async () => [{ predictions: [{ embeddings: { values: [1] } }] }]
@@ -126,7 +129,15 @@ const matches = (value: any, op: string, v: any) => {
   if (op === "<") return a < b
   return value === v
 }
-const coll = (path: string): any => {
+const coll = (path: string): any =>
+  group(
+    k => k.startsWith(`${path}/`) && !k.slice(path.length + 1).includes("/"),
+    path
+  )
+/** Every document in a collection of this name, wherever it is. */
+const groupOf = (name: string): any =>
+  group(k => k.split("/").slice(-2, -1)[0] === name)
+const group = (inGroup: (key: string) => boolean, path?: string): any => {
   const query = (
     filters: [string, string, any][],
     max?: number,
@@ -135,16 +146,14 @@ const coll = (path: string): any => {
     where: (f: string, op: string, v: any) =>
       query([...filters, [f, op, v]], max, order),
     orderBy: (f: string) => query(filters, max, f),
-    // Search by meaning: every document, nearest first.
-    findNearest: () => query(filters, max, order),
+    // Search by meaning: nearest first, by a distance the test stores.
+    findNearest: ({ limit }: { limit: number }) =>
+      query(filters, limit, "distance"),
     limit: (n: number) => query(filters, n, order),
     select: () => query(filters, max, order),
     get: async () => {
       const docs = [...store.keys()]
-        .filter(
-          k =>
-            k.startsWith(`${path}/`) && !k.slice(path.length + 1).includes("/")
-        )
+        .filter(inGroup)
         .map(snap)
         .filter(d => filters.every(([f, op, v]) => matches(d.get(f), op, v)))
         .sort((a, b) => (order ? ms(a.get(order)) - ms(b.get(order)) : 0))
@@ -161,6 +170,7 @@ const useStore = (docs: Record<string, any>) => {
   store.clear()
   for (const [k, v] of Object.entries(docs)) store.set(k, v)
   collection.mockImplementation(coll)
+  collectionGroup.mockImplementation(groupOf)
   doc.mockImplementation((p: string) => ({ get: async () => snap(p) }))
 }
 const bill = (id: string, history: [string, string][], extra = {}) => ({
@@ -808,4 +818,114 @@ test("transcript search terms, times and excerpts", () => {
   expect(excerpt).toContain("stabilization")
   expect(excerpt.startsWith("…") && excerpt.endsWith("…")).toBe(true)
   expect(excerptAround("short", ["x"])).toBe("short")
+})
+
+test("search_hearing_transcripts by meaning: the court's segments, or a hearing's, nearest first", async () => {
+  hearingStore()
+  const segment = (
+    tid: string,
+    id: string,
+    s: Record<string, any>
+  ): [string, any] => [
+    `transcriptions/${tid}/transcriptSegments/${id}`,
+    {
+      transcriptionId: tid,
+      hearingId: "hearing-5001",
+      eventId: 5001,
+      court: 401,
+      hearingTitle: "Joint Committee on Housing",
+      startsAt: at("2026-03-10T14:00:00Z"),
+      video: 1,
+      ...s
+    }
+  ]
+  for (const [k, v] of [
+    segment("tr1", "00000", {
+      start: 0,
+      end: 55000,
+      text: "Good morning.",
+      distance: 0.6
+    }),
+    segment("tr1", "00001", {
+      start: 60000,
+      end: 120000,
+      text: "Landlords raised what we pay by a third this year.",
+      distance: 0.2
+    }),
+    segment("trX", "00000", {
+      hearingId: "hearing-5003",
+      eventId: 5003,
+      video: 2,
+      start: 5000,
+      end: 9000,
+      text: "Families are being priced out.",
+      distance: 0.3
+    }),
+    segment("trOld", "00000", {
+      court: 400,
+      hearingId: "hearing-1",
+      start: 0,
+      end: 1000,
+      text: "Last session.",
+      distance: 0.1
+    })
+  ])
+    store.set(k, v)
+
+  process.env.CURRENT_COURT = "401"
+  const all = (await searchHearingTranscripts({
+    query: "rent going up",
+    limit: 2
+  })) as any
+  expect(all).toMatchObject({
+    method: "meaning",
+    court: 401,
+    searchedHearings: null
+  })
+  expect(all.passages).toEqual([
+    {
+      relevanceScore: 0.8,
+      hearingId: "hearing-5001",
+      hearingTitle: "Joint Committee on Housing",
+      startsAt: "2026-03-10T14:00:00.000Z",
+      video: 1,
+      at: "01:00",
+      startSeconds: 60,
+      endSeconds: 120,
+      excerpt: "Landlords raised what we pay by a third this year.",
+      mapleUrl: "/hearing/5001?v=1&t=60"
+    },
+    expect.objectContaining({
+      hearingId: "hearing-5003",
+      mapleUrl: "/hearing/5003?v=2&t=5"
+    })
+  ])
+
+  const one = (await searchHearingTranscripts({
+    query: "rent going up",
+    hearingId: "5001"
+  })) as any
+  expect(one.searchedHearings.map((h: any) => h.id)).toEqual(["hearing-5001"])
+  expect(one.passages.map((p: any) => p.startSeconds)).toEqual([60, 0])
+
+  // A bill number is matched by its words: meaning can blur it.
+  const byNumber = (await searchHearingTranscripts({
+    query: "H.100",
+    hearingId: "5001"
+  })) as any
+  expect(byNumber.method).toBe("words")
+  expect(byNumber.passages.map((p: any) => p.startSeconds)).toEqual([3725])
+  delete process.env.CURRENT_COURT
+})
+
+test("search_hearing_transcripts falls back to words when no segment matches", async () => {
+  hearingStore()
+  process.env.CURRENT_COURT = "401"
+  const r = (await searchHearingTranscripts({
+    query: "rent stabilization",
+    hearingId: "5001"
+  })) as any
+  delete process.env.CURRENT_COURT
+  expect(r.method).toBe("words")
+  expect(r.passages[0].startSeconds).toBe(65)
 })

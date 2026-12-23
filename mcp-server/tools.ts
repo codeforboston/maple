@@ -355,7 +355,7 @@ export function registerTools(server: McpServer) {
   )
   direct(
     "search_hearing_transcripts",
-    "Passages of hearing transcripts that use the query's words, best match first, each with its time in the video and a link to that moment on MAPLE's hearing page. A word search over at most six hearings: the one named, those matching a bill, committee or dates, or else the hearings of bills a search by meaning finds for the query. searchedHearings lists which were read; a passage is what was said, not who said it.",
+    "What was said at hearings: transcript passages, best match first, each with its time in the video and a link to that moment on MAPLE's hearing page. Searches by meaning (method: meaning) across the current session's transcribed hearings, or the hearings a hearing, bill, committee or dates filter names (searchedHearings). A query naming a bill number, or one that meaning finds nothing for, falls back to matching its words in at most six hearings (method: words). A passage is what was said, not who said it.",
     TranscriptSearchSchema,
     searchHearingTranscripts
   )

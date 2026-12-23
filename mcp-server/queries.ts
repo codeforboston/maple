@@ -1106,7 +1106,8 @@ const MAX_TRANSCRIPTS_SEARCHED = 6
  * meaning finds for the query. Only hearings with a transcript, newest first.
  */
 async function transcriptCandidates(
-  args: z.infer<z.ZodObject<typeof TranscriptSearchSchema>>
+  args: z.infer<z.ZodObject<typeof TranscriptSearchSchema>>,
+  max = MAX_TRANSCRIPTS_SEARCHED
 ): Promise<HearingSummary[]> {
   const { query, hearingId, billId, committee, from, to } = args
   if (hearingId) {
@@ -1124,7 +1125,7 @@ async function transcriptCandidates(
         from,
         to,
         hasTranscript: true,
-        limit: MAX_TRANSCRIPTS_SEARCHED
+        limit: max
       })
     ).hearings
   const bills = (await searchBills({ query, limit: 8 })) as { id: string }[]
@@ -1141,22 +1142,118 @@ async function transcriptCandidates(
     .map(hearingSummary)
     .filter(h => h.hasTranscript)
     .sort((a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? ""))
-    .slice(0, MAX_TRANSCRIPTS_SEARCHED)
+    .slice(0, max)
 }
 
+type TranscriptSearch = z.infer<z.ZodObject<typeof TranscriptSearchSchema>>
+
 /**
- * Passages of hearing transcripts that use the query's words, best match first,
- * each with where it falls in the video and a link to that moment on the
- * hearing page. A word search over a few hearings' transcripts (see
- * transcriptCandidates), not a search by meaning over every hearing:
- * `searchedHearings` lists the ones read.
+ * Passages of hearing transcripts, best match first, each with where it falls
+ * in the video and a link to that moment on the hearing page.
+ *
+ * By meaning, over the transcript segments the functions write and embed
+ * (functions/src/hearings/transcriptSegments.ts): every transcribed hearing in
+ * the current court, or the hearings a filter names. By words instead when the
+ * query names a bill, which meaning can blur, and when no segment matches,
+ * as for transcripts not yet segmented. `method` says which.
  */
 export async function searchHearingTranscripts(args: unknown) {
   const parsed = z.object(TranscriptSearchSchema).parse(args)
+  if (!billIdsIn(parsed.query).length) {
+    const found = await searchTranscriptMeaning(parsed)
+    if (found.passages.length) return found
+  }
+  return searchTranscriptWords(parsed)
+}
+
+/** Hearings a filtered search by meaning reads: one vector query each. */
+const MAX_HEARINGS_BY_MEANING = 20
+
+async function searchTranscriptMeaning(parsed: TranscriptSearch) {
+  const { query, hearingId, billId, committee, from, to, limit } = parsed
+  const embedding = await getEmbedding(query, true)
+  const segments: any = getDb().collectionGroup("transcriptSegments")
+  const nearest = async (q: any, n: number): Promise<any[]> =>
+    (
+      await q
+        .findNearest({
+          vectorField: "vector_embedding",
+          queryVector: embedding,
+          distanceMeasure: "COSINE",
+          distanceResultField: "distance",
+          limit: n
+        })
+        .get()
+    ).docs
+
+  const filtered = !!(hearingId || billId || committee || from || to)
+  const court = filtered ? null : await currentCourt()
+  const hearings = filtered
+    ? await transcriptCandidates(parsed, MAX_HEARINGS_BY_MEANING)
+    : null
+  const docs = hearings
+    ? (
+        await Promise.all(
+          hearings.map(h =>
+            nearest(segments.where("hearingId", "==", h.id), limit)
+          )
+        )
+      ).flat()
+    : await nearest(segments.where("court", "==", court), limit)
+
+  const terms = searchTerms(query)
+  const passages = docs
+    .map(d => {
+      const s = d.data()
+      const text: string = s.text ?? ""
+      return {
+        relevanceScore:
+          d.get("distance") != null
+            ? Math.round((1 - d.get("distance")) * 1000) / 1000
+            : null,
+        hearingId: s.hearingId as string,
+        hearingTitle: (s.hearingTitle ?? null) as string | null,
+        startsAt: iso(s.startsAt),
+        video: (s.video ?? 1) as number,
+        at: clockTime(s.start),
+        startSeconds: Math.floor(s.start / 1000),
+        endSeconds: Math.ceil(s.end / 1000),
+        excerpt: excerptAround(text, terms, 600),
+        mapleUrl: hearingPageUrl(s.eventId, s.video ?? 1, s.start / 1000)
+      }
+    })
+    .sort((a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0))
+    .slice(0, limit)
+  return {
+    method: "meaning" as const,
+    /** Null when every transcribed hearing in the court was searched. */
+    searchedHearings:
+      hearings?.map(h => ({
+        id: h.id,
+        title: h.title,
+        startsAt: h.startsAt
+      })) ?? null,
+    court,
+    total: passages.length,
+    passages
+  }
+}
+
+/**
+ * Passages that use the query's words, over a few hearings' transcripts (see
+ * transcriptCandidates): `searchedHearings` lists the ones read.
+ */
+async function searchTranscriptWords(parsed: TranscriptSearch) {
   const terms = searchTerms(parsed.query)
   const phrase = parsed.query.toLowerCase()
   if (!terms.length)
-    return { terms, searchedHearings: [], total: 0, passages: [] }
+    return {
+      method: "words" as const,
+      terms,
+      searchedHearings: [],
+      total: 0,
+      passages: []
+    }
   const hearings = await transcriptCandidates(parsed)
   const passages = (
     await Promise.all(
@@ -1195,6 +1292,7 @@ export async function searchHearingTranscripts(args: unknown) {
     .filter(p => p.score > 0)
     .sort((a, b) => b.score - a.score || a.startSeconds - b.startSeconds)
   return {
+    method: "words" as const,
     terms,
     searchedHearings: hearings.map(h => ({
       id: h.id,

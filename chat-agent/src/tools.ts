@@ -507,7 +507,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "search_hearing_transcripts",
       description:
-        "Find what was said at hearings: transcript passages that use the query's words, each with its time in the video and mapleUrl, a link to that moment. Reads at most six hearings (searchedHearings): the one named, those for a bill, committee or dates, or else hearings on bills matching the query. Passages have no speaker: never say who said them. Quote briefly and link the moment.",
+        "Find what was said at hearings: transcript passages, each with its time in the video and mapleUrl, a link to that moment. Searches by meaning across this session's transcribed hearings, or within the hearings a hearing, bill, committee or dates filter names; a query naming a bill number matches words instead. Passages have no speaker: never say who said them. Quote briefly and link the moment.",
       schema: z.object({
         query,
         hearingId: hearingId.optional(),

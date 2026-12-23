@@ -23,3 +23,11 @@ export const ballotQuestionVectorConfig: VectorIndexerConfig = {
   vectorField: "vector_embedding",
   titleField: "title"
 }
+
+// Written by writeTranscriptSegments (functions/src/hearings/transcriptSegments.ts).
+export const transcriptSegmentVectorConfig: VectorIndexerConfig = {
+  documentTrigger: "transcriptions/{transcriptionId}/transcriptSegments/{id}",
+  textFields: ["text"],
+  vectorField: "vector_embedding",
+  titleField: "hearingTitle"
+}
