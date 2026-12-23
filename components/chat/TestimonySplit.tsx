@@ -56,7 +56,7 @@ const None = styled.span`
  * Below this many submissions the bar is left out: a bar drawn from a handful of
  * comments reads as a result (one supporter fills it). The counts always show.
  */
-export const MIN_TESTIMONY_FOR_BAR = 10
+export const MIN_TESTIMONY_FOR_BAR = 5
 
 /** Signature element: how residents testified on MAPLE. The visible counts mean colour is never the only signal. */
 export function TestimonySplit({ counts }: { counts: TestimonyCounts }) {
