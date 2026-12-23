@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react"
 import styled from "styled-components"
+import { useMediaQuery } from "usehooks-ts"
 
 const Wrap = styled.div`
   flex: none;
@@ -129,6 +130,8 @@ export function Composer({
   const { t } = useTranslation("chat")
   const [value, setValue] = useState("")
   const ref = useRef<HTMLTextAreaElement>(null)
+  // The full placeholder is cut off in a phone-width field; the label above still reads it all.
+  const narrow = useMediaQuery("(max-width: 820px)")
 
   useEffect(() => {
     const el = ref.current
@@ -160,7 +163,10 @@ export function Composer({
             ref={ref}
             rows={1}
             value={value}
-            placeholder={disabledReason ?? t("composer.placeholder")}
+            placeholder={
+              disabledReason ??
+              t(narrow ? "composer.placeholderShort" : "composer.placeholder")
+            }
             disabled={!!disabledReason}
             onChange={e => setValue(e.target.value)}
             onKeyDown={onKeyDown}

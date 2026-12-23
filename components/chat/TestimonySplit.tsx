@@ -42,25 +42,41 @@ const Dot = styled.i<{ $position: string }>`
   background: var(--maple-testimony-${p => p.$position});
 `
 
+const Source = styled.span`
+  flex-basis: 100%;
+  color: var(--maple-text-muted);
+`
+
 const None = styled.span`
   font-size: 0.82rem;
   color: var(--maple-text-muted);
 `
 
-/** Signature element: how residents testified. The visible counts mean colour is never the only signal. */
+/**
+ * Below this many submissions the bar is left out: a bar drawn from a handful of
+ * comments reads as a result (one supporter fills it). The counts always show.
+ */
+export const MIN_TESTIMONY_FOR_BAR = 10
+
+/** Signature element: how residents testified on MAPLE. The visible counts mean colour is never the only signal. */
 export function TestimonySplit({ counts }: { counts: TestimonyCounts }) {
   const { t } = useTranslation("chat")
   const total = counts.support + counts.oppose + counts.neutral
   if (total === 0) return <None>{t("split.none")}</None>
+  const bar = total >= MIN_TESTIMONY_FOR_BAR
 
   return (
     <>
-      <Bar role="img" aria-label={t("split.label", counts)}>
-        {POSITIONS.map(p => (
-          <Segment key={p} $position={p} $share={(counts[p] / total) * 100} />
-        ))}
-      </Bar>
-      <Legend aria-hidden="true">
+      {bar && (
+        <Bar role="img" aria-label={t("split.label", counts)}>
+          {POSITIONS.map(p => (
+            <Segment key={p} $position={p} $share={(counts[p] / total) * 100} />
+          ))}
+        </Bar>
+      )}
+      {/* With a bar, its label already reads the counts out; without one, this line is the only source. */}
+      <Legend aria-hidden={bar ? "true" : undefined}>
+        <Source>{t("split.heading")}</Source>
         {POSITIONS.map(p => (
           <span key={p}>
             <Dot $position={p} />

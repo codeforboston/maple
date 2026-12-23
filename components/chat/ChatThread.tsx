@@ -136,18 +136,14 @@ function stepLabel(t: TFunction, s: Step): string {
 }
 
 function summaryOf(t: TFunction, turn: Turn): string {
-  const bills = new Set(
-    turn.steps
-      .filter(s => BILL_TOOLS.has(s.name))
-      .flatMap(s => (s.rows ?? []).map(r => r.id))
-  )
   const testified = new Set(
     turn.steps
       .filter(s => s.name === "search_testimony")
       .flatMap(s => (s.rows ?? []).map(r => r.billId))
   )
   const parts = []
-  if (bills.size) parts.push(t("summary.bills", { count: bills.size }))
+  if (turn.seen.length)
+    parts.push(t("summary.bills", { count: turn.seen.length }))
   if (testified.size)
     parts.push(t("summary.testimony", { count: testified.size }))
   const used = (name: string) => turn.steps.some(s => s.name === name && s.done)
@@ -375,7 +371,19 @@ export function ChatThread({
                     />
                   )
                 )}
-                {!(current && running) && <BillRecords bills={turn.bills} />}
+                {!(current && running) && (
+                  <BillRecords
+                    bills={turn.bills}
+                    // A card can come from an earlier turn's results; then "N of M" would not add up.
+                    lookedAt={
+                      turn.bills.every(b =>
+                        turn.seen.includes(`${b.court}/${b.id}`)
+                      )
+                        ? turn.seen.length
+                        : undefined
+                    }
+                  />
+                )}
                 {!(current && running) && turn.noResults && (
                   <NoResultsNote query={turn.question} />
                 )}

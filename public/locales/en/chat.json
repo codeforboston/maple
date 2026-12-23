@@ -5,7 +5,8 @@
     "senate": "Senate"
   },
   "split": {
-    "label": "Testimony: {{support}} support, {{oppose}} oppose, {{neutral}} neutral",
+    "heading": "Testimony on MAPLE",
+    "label": "Testimony on MAPLE: {{support}} support, {{oppose}} oppose, {{neutral}} neutral",
     "support": "{{count}} support",
     "oppose": "{{count}} oppose",
     "neutral": "{{count}} neutral",
@@ -13,8 +14,12 @@
   },
   "record": {
     "sponsor": "Sponsor: {{name}}",
+    "committee": "Committee: {{name}}",
+    "latestAction": "Latest action: {{action}}",
+    "latestActionOn": "Latest action, {{date}}: {{action}}",
     "open": "Read {{bill}} and its testimony on MAPLE",
-    "sourcesHeading": "Bills in this answer"
+    "sourcesHeading": "Bills in this answer",
+    "sourcesHeadingOf": "Bills in this answer · {{shown}} of {{total}} looked at"
   },
   "disclosure": {
     "searchedPrefix": "Checked MAPLE's records · "
@@ -37,7 +42,12 @@
   },
   "empty": {
     "heading": "What do you want to know about Massachusetts bills?",
-    "scope": "Answers come from bills and testimony on MAPLE.",
+    "scope": "Answers come from MAPLE's records: bills, testimony, hearings, roll-call votes, lobbying filings and legislators.",
+    "limitsLabel": "What to know before you ask",
+    "limitAi": "Answers are written by an AI model and can be wrong.",
+    "limitPosition": "Ask MAPLE takes no position on bills.",
+    "limitLag": "Bill, hearing, vote and lobbying records come from public sources and can lag behind them.",
+    "aiLink": "How MAPLE uses AI",
     "startersLabel": "Try a question",
     "resume": "Pick up where you left off",
     "starters": [
@@ -69,10 +79,11 @@
   "composer": {
     "label": "Ask about a bill, an issue, or what people are saying",
     "placeholder": "Ask about a bill, an issue, or what people are saying…",
+    "placeholderShort": "Ask about a bill or issue…",
     "send": "Send",
     "stop": "Stop",
     "stopLabel": "Stop answering",
-    "hint": "Answers use only MAPLE's bills and testimony. Open the linked pages before you rely on them.",
+    "hint": "Answers use only MAPLE's records: bills, testimony, hearings, votes and lobbying. Open the linked pages before you rely on them.",
     "busy": "This chat is already answering in another tab.",
     "stopped": "Stopped. You can ask again or continue."
   },
@@ -106,8 +117,8 @@
     "lookedUp": "Looked it up"
   },
   "summary": {
-    "bills_one": "{{count}} bill found",
-    "bills_other": "{{count}} bills found",
+    "bills_one": "{{count}} bill looked at",
+    "bills_other": "{{count}} bills looked at",
     "testimony": "testimony on {{count}}",
     "hearings": "hearings",
     "lobbying": "lobbying",

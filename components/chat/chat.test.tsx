@@ -8,9 +8,11 @@ import {
   CappedList,
   plainText
 } from "./AnswerMarkdown"
+import { BillRecord, BillRecords, formatActionDate } from "./BillRecord"
 import { chamberOf, formatBillNumber } from "./ChamberChip"
+import { EmptyChat } from "./ChatStates"
 import { billSearchUrl } from "./links"
-import { TestimonySplit } from "./TestimonySplit"
+import { MIN_TESTIMONY_FOR_BAR, TestimonySplit } from "./TestimonySplit"
 import { ConversationRail } from "./ConversationRail"
 
 // Real chat.json strings with {{var}} interpolation, so tests read what users see.
@@ -86,9 +88,32 @@ describe("TestimonySplit", () => {
     )
     expect(
       screen.getByRole("img", {
-        name: "Testimony: 287 support, 98 oppose, 27 neutral"
+        name: "Testimony on MAPLE: 287 support, 98 oppose, 27 neutral"
       })
     ).toBeTruthy()
+  })
+
+  test("a handful of comments gets counts but no bar, so one supporter never reads as unanimous", () => {
+    render(<TestimonySplit counts={{ support: 1, oppose: 0, neutral: 0 }} />)
+    expect(screen.queryByRole("img")).toBeNull()
+    expect(screen.getByText(messages.split.heading)).toBeTruthy()
+    expect(screen.getByText("1 support")).toBeTruthy()
+    expect(screen.getByText("0 oppose")).toBeTruthy()
+  })
+
+  test("the bar starts at the threshold", () => {
+    const { rerender } = render(
+      <TestimonySplit
+        counts={{ support: MIN_TESTIMONY_FOR_BAR - 1, oppose: 0, neutral: 0 }}
+      />
+    )
+    expect(screen.queryByRole("img")).toBeNull()
+    rerender(
+      <TestimonySplit
+        counts={{ support: MIN_TESTIMONY_FOR_BAR - 1, oppose: 1, neutral: 0 }}
+      />
+    )
+    expect(screen.getByRole("img")).toBeTruthy()
   })
 
   test("no bar when nobody has testified", () => {
@@ -96,6 +121,81 @@ describe("TestimonySplit", () => {
     expect(screen.queryByRole("img")).toBeNull()
     expect(screen.getByText(messages.split.none)).toBeTruthy()
   })
+})
+
+describe("BillRecord", () => {
+  const bill = {
+    id: "S22",
+    court: 194,
+    title: "An Act about rent",
+    primarySponsor: "Ada Example",
+    committee: "Joint Committee on Housing",
+    testimonyCounts: { support: 0, oppose: 0, neutral: 0 },
+    latestAction: { date: "2026-02-19T00:00:00", action: "Placed on file" }
+  }
+
+  test("labels the committee and shows where the bill stands, with the date", () => {
+    render(<BillRecord bill={bill} />)
+    expect(screen.getByText("Sponsor: Ada Example")).toBeTruthy()
+    expect(
+      screen.getByText("Committee: Joint Committee on Housing")
+    ).toBeTruthy()
+    const action = screen.getByText(/Placed on file/)
+    expect(action.textContent).toContain("Latest action")
+    expect(action.textContent).toContain(
+      formatActionDate(bill.latestAction.date)
+    )
+    expect(action.textContent).toContain("2026")
+  })
+
+  test("a bill with no history shows no action line, and an undated action shows without a date", () => {
+    const { rerender } = render(
+      <BillRecord bill={{ ...bill, latestAction: null }} />
+    )
+    expect(screen.queryByText(/Latest action/)).toBeNull()
+    rerender(
+      <BillRecord
+        bill={{ ...bill, latestAction: { date: null, action: "Referred" } }}
+      />
+    )
+    expect(screen.getByText("Latest action: Referred")).toBeTruthy()
+  })
+
+  test("the action's day comes from the text, not the time zone", () => {
+    expect(formatActionDate("2026-02-19T00:00:00")).toBe(
+      new Date(2026, 1, 19).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      })
+    )
+    expect(formatActionDate("soon")).toBeNull()
+    expect(formatActionDate(null)).toBeNull()
+  })
+
+  test("the heading says when the cards are some of the bills looked at", () => {
+    const { rerender } = render(<BillRecords bills={[bill]} lookedAt={6} />)
+    expect(
+      screen.getByText("Bills in this answer · 1 of 6 looked at")
+    ).toBeTruthy()
+    rerender(<BillRecords bills={[bill]} lookedAt={1} />)
+    expect(screen.getByText(messages.record.sourcesHeading)).toBeTruthy()
+    rerender(<BillRecords bills={[bill]} />)
+    expect(screen.getByText(messages.record.sourcesHeading)).toBeTruthy()
+  })
+})
+
+test("the start screen says what the assistant reads and what it won't do", () => {
+  render(<EmptyChat starters={["Rent?"]} onStarter={() => {}} />)
+  expect(screen.getByText(messages.empty.scope)).toBeTruthy()
+  expect(screen.getByText(messages.empty.limitAi)).toBeTruthy()
+  expect(screen.getByText(messages.empty.limitPosition)).toBeTruthy()
+  expect(screen.getByText(messages.empty.limitLag)).toBeTruthy()
+  expect(
+    screen
+      .getByRole("link", { name: messages.empty.aiLink })
+      .getAttribute("href")
+  ).toBe("/about/how-maple-uses-ai")
 })
 
 test("bill ids format the way MAPLE shows them", () => {
