@@ -345,6 +345,27 @@ export const NavbarLinkPolicies: React.FC<
   )
 }
 
+/** Testimony in the 21st Century, in the About menu. */
+export const NavbarLinkTestimony21stCentury: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+  }>
+> = ({ handleClick, other }) => {
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation("common")
+  return (
+    <NavbarDropdownLink
+      className={isMobile ? "navLink-primary" : ""}
+      href="/about/testimony-21st-century"
+      handleClick={handleClick}
+      other={other}
+    >
+      {t("navigation.testimonyInThe21stCentury")}
+    </NavbarDropdownLink>
+  )
+}
+
 export const NavbarLinkFAQ: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

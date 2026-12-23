@@ -156,7 +156,8 @@
     "inTheNews": "In The News",
     "lobbying": "Lobbying",
     "login": "Login",
-    "askMaple": "Ask MAPLE"
+    "askMaple": "Ask MAPLE",
+    "testimonyInThe21stCentury": "Testimony in the 21st Century"
   },
   "beta_feature": "BETA",
   "new_feature": "*NEW*",
@@ -233,6 +234,7 @@
     "newsletter": "Newsletter",
     "our_team": "Our Team",
     "policies": "Policies",
+    "testimony_in_the_21st_century": "Testimony in the 21st Century",
     "submit_testimony": "Submit Testimony",
     "support_maple": "How to Support MAPLE",
     "testimony": "Testimony",
