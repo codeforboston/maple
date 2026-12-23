@@ -64,3 +64,20 @@ export function removeCommonWords(strings: string[]) {
     words.slice(prefixLen, words.length - suffixLen).join(" ")
   )
 }
+
+/**
+ * Conference committee hearings come from the API with an empty agenda. The
+ * bills they reconcile are named only in the description, in several formats:
+ * "... to Resolve Differences Between S.3141 and H.5630", "H.4206/S.2749
+ * CONFERENCE COMMITTEE OPENING MEETING", "Energy Committee of Conference
+ * Meeting -- H5175 and S3166". Returns the bill ids ("S3141") named in a
+ * conference hearing's description, or none for any other hearing.
+ */
+export function conferenceBillIds(description: string): string[] {
+  if (!/\bconference\b/i.test(description)) return []
+  const ids = Array.from(
+    description.matchAll(/\b([HS])\.?\s?(\d+)(?!\d)/g),
+    ([, chamber, number]) => `${chamber}${number}`
+  )
+  return [...new Set(ids)]
+}

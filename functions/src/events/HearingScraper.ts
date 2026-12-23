@@ -6,7 +6,11 @@ import { db, Timestamp } from "../firebase"
 import { DateTime } from "luxon"
 import * as api from "../malegislature"
 import { Hearing, HearingContent, HearingListItem, Video } from "./types"
-import { isValidVideoUrl, removeCommonWords } from "./helpers"
+import {
+  conferenceBillIds,
+  isValidVideoUrl,
+  removeCommonWords
+} from "./helpers"
 import { Committee } from "../committees/types"
 import { EventScraper } from "./EventScraper"
 import { assemblyAI } from "./AssemblyAIHandler"
@@ -42,6 +46,58 @@ const loadCommitteeChairNames = async (
   }
 }
 
+/**
+ * Conference committee hearings list no bills in their agenda, so bills and
+ * hearings wouldn't link to each other. Fill the agenda in from the bills named
+ * in the description, using the bills we already have.
+ */
+const addConferenceAgenda = async (
+  content: HearingContent
+): Promise<HearingContent> => {
+  const court = content.HearingHost?.GeneralCourtNumber
+  const hasAgenda = content.HearingAgendas.some(
+    agenda => agenda.DocumentsInAgenda.length > 0
+  )
+  const billIds = conferenceBillIds(content.Description)
+  if (hasAgenda || !court || !billIds.length) return content
+
+  try {
+    const bills = await Promise.all(
+      billIds.map(id => db.doc(`generalCourts/${court}/bills/${id}`).get())
+    )
+    const documents = bills
+      .filter(bill => bill.exists)
+      .map(bill => {
+        const { Title, PrimarySponsor } = bill.data()!.content
+        return {
+          BillNumber: bill.id,
+          GeneralCourtNumber: court,
+          PrimarySponsor: PrimarySponsor?.Id ? { Id: PrimarySponsor.Id } : null,
+          Title
+        }
+      })
+    if (!documents.length) return content
+
+    return {
+      ...content,
+      HearingAgendas: [
+        {
+          DocumentsInAgenda: documents,
+          StartTime: content.StartTime,
+          EndTime: content.StartTime,
+          Topic: content.Name ?? content.Description
+        }
+      ]
+    }
+  } catch (error) {
+    console.warn(
+      `Failed to load conference bills for hearing ${content.EventId}:`,
+      error
+    )
+    return content
+  }
+}
+
 export class HearingScraper extends EventScraper<HearingListItem, Hearing> {
   constructor() {
     super("every 60 minutes", 120)
@@ -54,7 +110,7 @@ export class HearingScraper extends EventScraper<HearingListItem, Hearing> {
 
   async getEvent({ EventId }: HearingListItem /* e.g. 4962 */) {
     const data = await api.getHearing(EventId)
-    const content = HearingContent.check(data)
+    const content = await addConferenceAgenda(HearingContent.check(data))
 
     const host = content.HearingHost
     const committeeChairs =
