@@ -809,8 +809,7 @@ function Details({
                     differences={differences}
                     similarities={similarities}
                     conferees={conferees}
-                    onShare={taking ? share : undefined}
-                    posted={Boolean(mine)}
+                    onShare={taking && !mine ? share : undefined}
                     resolved={resolved}
                     filter={filter}
                     onFilter={setFilter}

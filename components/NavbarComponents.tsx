@@ -219,26 +219,59 @@ export const NavbarLinkBallotQuestions: React.FC<
   )
 }
 
-/** Over the star, while the pointer is on it: which of the reader's
- * legislators is on the committee, in the dark note the cards' account icons
- * have (Entry's TypeTip). */
+/** Beside the menu, an arrow pointing back at the star, while the pointer is
+ * on its row: which of the reader's legislators is on the committee, in blue
+ * as the site's tooltips are (styles/bootstrap.scss), with less padding, and
+ * in Lexend. */
 const StarTip = styled.span`
   position: absolute;
-  bottom: calc(100% + 6px);
-  /* Its right edge by the star's, so it opens leftward, over the menu. */
-  right: -6px;
+  top: 50%;
+  /* Past the row's 1rem of padding, the menu's edge and the arrow. */
+  left: calc(100% + 1rem + 9px);
+  transform: translateY(-50%);
   z-index: 1;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.92);
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--maple-brand-primary);
   color: #fff;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-family: var(--maple-font-heading);
+  font-size: 0.875rem;
+  font-weight: 400;
   line-height: 1.3;
-  white-space: nowrap;
+  /* On two lines, broken where its words are (common.json). */
+  white-space: pre;
+  text-align: center;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.15s linear;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-left-width: 0;
+    border-right-color: var(--maple-brand-primary);
+  }
+
+  .dropdown-item:hover & {
+    opacity: 1;
+  }
+
+  /* In the hamburger menu there is no room to the right: over the star,
+     without the arrow. */
+  @media (max-width: 768px) {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: auto;
+    right: -6px;
+    transform: none;
+    &::before {
+      display: none;
+    }
+  }
 `
 
 /** A conference's name, and at the row's far right its star (YoursStar),
@@ -257,10 +290,6 @@ const YoursStar = styled.span`
   margin-left: auto;
   font-size: 0.75em;
   color: #ecb72e;
-
-  &:hover ${StarTip} {
-    opacity: 1;
-  }
 `
 
 /** Which of the reader's legislators (their codes, `mine`) sit on `c`, as

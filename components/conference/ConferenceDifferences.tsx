@@ -1,7 +1,6 @@
 import {
   Fragment,
   KeyboardEvent,
-  ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -22,8 +21,6 @@ import {
   keptTint,
   lawInk,
   line,
-  positive,
-  red,
   shadow,
   wash,
   yea
@@ -342,10 +339,6 @@ const Chevron = styled.span`
   }
 `
 
-/** From 576px, how many of the open questions are open to start; the rest
- * are folded to their headings (Difference's defaultOpen). */
-const OPEN_FIRST = 5
-
 /** From 576px, an open question's number, after its chevron, its words 44px
  * in, where the boxes under them start (Answers). Its slot wide enough
  * (31px, with the 5px its chevron gives up at the card's edge, Toggle) for
@@ -372,8 +365,7 @@ const QuestionNumber = styled.span`
 `
 
 /** One open question: its heading, and both texts under it. From 576px its
- * heading folds them away and opens them again (Difference's listed), and
- * each text is cut after CLAMP_LINES until Show more (CutAnswer). */
+ * heading opens them and folds them away again (Difference's listed). */
 const QuestionItem = styled.li`
   /* Out into the gap beside its column, two thirds as far as the grid lets
      a heading (Grid's --question-reach, 48px): 32px, so its texts keep
@@ -490,16 +482,8 @@ const ANSWER_TINT = {
  * before (#94938d), the Senate in its cool opposite, as light. */
 const ABSENT_INK = { senate: "#919298", house: "#94938d" }
 
-const Answer = styled.div<{
-  $ink: string
-  $silent?: boolean
-  $tint?: string
-}>`
+const Answer = styled.div<{ $ink: string; $silent?: boolean; $tint?: string }>`
   flex: 1 1 0;
-  /* Its label, its text and, shown whole, Show less at its foot (LessToggle),
-     so the two boxes' line up. */
-  display: flex;
-  flex-direction: column;
   min-width: 0;
   padding: 16px;
   background: ${({ $tint }) => $tint ?? "var(--maple-surface-base)"};
@@ -536,6 +520,8 @@ const Answer = styled.div<{
   /* In the carousel, its label held at the top and its text the rest of its
      height, scrolling there (AnswerText). */
   ${Strip} & {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
   }
 `
@@ -543,10 +529,6 @@ const Answer = styled.div<{
 const Chamber = styled(Label)<{ $ink: string }>`
   color: ${({ $ink }) => $ink};
 `
-
-/** From 576px, how many lines of a chamber's text show under an open
- * question before Show more (CutAnswer). */
-const CLAMP_LINES = 5
 
 /** Below 576px, what scrolls within its own box: a chamber's text in the
  * carousel (AnswerText). Only one that runs past its box (data-more,
@@ -627,49 +609,6 @@ const AnswerText = styled.p<{ $absent: boolean; $absentInk?: string }>`
     min-height: 0;
     ${scrollFades}
   }
-`
-
-/** From 576px, Show more on the last line of a text cut short, and Show
- * less on the last line of one shown whole (CutAnswer): at the line's far
- * right, at the words' size, weight 600, in MAPLE blue, as the Public Input
- * cards' Show more is (ClampedText). Floated, so it takes the line's end
- * where there is room on it, and the next line's end where there is not. */
-const MoreToggle = styled.button`
-  float: right;
-  margin-left: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: ${brand.fill};
-  &:hover {
-    color: ${red.hover};
-  }
-
-  /* While the cut is measured, run on after the words, so its width, its
-     8px and the "…" before it are read as one (cutAt). */
-  [data-tail] > & {
-    float: none;
-  }
-`
-
-/** A chamber's text under an open question from 576px (CutAnswer), holding
- * its Show more however that falls, so it never hangs out of the box. */
-const CutText = styled(AnswerText)`
-  display: flow-root;
-`
-
-/** Under a text shown whole, at its box's foot and right: the two boxes the
- * same height, the two Show less on one line, under the longer text's last
- * line. */
-const LessToggle = styled(MoreToggle)`
-  align-self: flex-end;
-  margin-top: auto;
-  padding-top: 4px;
-  /* At the words' size, as Show more is inside them: under them, it would
-     take the box's larger one. */
-  font-size: 0.8125rem;
 `
 
 /** Below 576px, the points where the bills agree in their own card. Folded,
@@ -869,11 +808,6 @@ const ShareLink = styled.button`
   }
 `
 
-const OnRecord = styled.span`
-  font-weight: 600;
-  color: ${positive};
-`
-
 const RowToggle = styled.button`
   display: flex;
   align-items: flex-start;
@@ -1037,7 +971,6 @@ export function ConferenceDifferences({
   similarities,
   conferees,
   onShare,
-  posted,
   resolved,
   filter,
   onFilter
@@ -1048,10 +981,9 @@ export function ConferenceDifferences({
   differences: DifferenceView[]
   similarities: SimilarityView[]
   conferees: ConfereeView[]
-  /** Offered beside the reader's own legislator while input is taken. */
+  /** Offered beside the reader's own legislator while input is taken, until
+   * they have given theirs. */
   onShare?: () => void
-  /** The reader is already on the record. */
-  posted: boolean
   /** Once the report is filed: the questions say how the law resolved them,
    * and which to show is shared with the resolution's bar. */
   resolved: boolean
@@ -1062,9 +994,7 @@ export function ConferenceDifferences({
   const body = useRef<HTMLDivElement>(null)
   // The mockup's container query: below 720px the matches are left out.
   const wide = useWide(body, 720)
-  const yours = (
-    <YourLegislators conferees={conferees} onShare={onShare} posted={posted} />
-  )
+  const yours = <YourLegislators conferees={conferees} onShare={onShare} />
   // Below 576px the open questions come one at a time (QuestionCarousel),
   // each as the list's are wider.
   const phone = useMatches(SHEET)
@@ -1110,17 +1040,10 @@ export function ConferenceDifferences({
               <Count>{differences.length}</Count>
             </SubHead>
             {/* 34px apart, so each question, heading and texts, reads as
-                one. All of them, the first OPEN_FIRST open to start and the
-                rest folded to their headings. */}
+                one. All folded to their headings to start. */}
             <HeadedList $gap={34} aria-labelledby="open-questions">
               {differences.map((d, i) => (
-                <Difference
-                  key={d.heading}
-                  d={d}
-                  listed
-                  defaultOpen={i < OPEN_FIRST}
-                  n={i + 1}
-                />
+                <Difference key={d.heading} d={d} listed n={i + 1} />
               ))}
             </HeadedList>
           </>
@@ -1453,25 +1376,20 @@ function Difference({
   d,
   away = false,
   listed = false,
-  defaultOpen = true,
   n
 }: {
   d: DifferenceView
   /** In the carousel, out of view: out of reach of the keyboard and screen
    * readers too. */
   away?: boolean
-  /** From 576px, in the list: its heading, after a chevron, folds its texts
-   * away and opens them again, as dev's does; its texts cut after
-   * CLAMP_LINES, with Show more (CutAnswer). In the carousel, always open
-   * and whole. */
+  /** From 576px, in the list: its heading, after a chevron, opens its texts
+   * and folds them away again. In the carousel, always open. */
   listed?: boolean
-  /** Open to start, as the list's first OPEN_FIRST are. */
-  defaultOpen?: boolean
   /** From 576px, its number in the list, after its chevron (QuestionNumber). */
   n?: number
 }) {
   const { t } = useTranslation("conferences")
-  const [open, setOpen] = useState(defaultOpen)
+  const [open, setOpen] = useState(false)
   return (
     <QuestionItem inert={away}>
       {listed ? (
@@ -1491,7 +1409,7 @@ function Difference({
           <span>{d.heading}</span>
         </Toggle>
       )}
-      {(!listed || open) && <ChamberAnswers d={d} clamp={listed} />}
+      {(!listed || open) && <ChamberAnswers d={d} />}
     </QuestionItem>
   )
 }
@@ -1547,13 +1465,10 @@ const Sentence = styled.span`
  * paragraph (Sentence). */
 function Split({
   text,
-  notes,
-  tail
+  notes
 }: {
   text: string
   notes: Record<string, string[]>
-  /** Run on at the end of the last line (CutAnswer's Show more). */
-  tail?: ReactNode
 }) {
   const parts = lines(text)
   return (
@@ -1571,7 +1486,6 @@ function Split({
                 <Marked text={a} notes={notes} />
               </Fragment>
             ))}
-            {i === parts.length - 1 && tail}
           </Sentence>
         </Fragment>
       ))}
@@ -1581,19 +1495,9 @@ function Split({
 
 /** Each chamber's text in its own card. A chamber whose bill was silent is
  * drawn as an absence, even where its text says what it lacked. */
-function ChamberAnswers({
-  d,
-  clamp = false
-}: {
-  d: DifferenceView
-  /** From 576px, under an open question: each text cut after CLAMP_LINES,
-   * with Show more run on where it runs past (CutAnswer). */
-  clamp?: boolean
-}) {
+function ChamberAnswers({ d }: { d: DifferenceView }) {
   const { t } = useTranslation("conferences")
   const { addressedBy } = d
-  // From 576px, both texts shown whole or both cut, as one (CutAnswer).
-  const [shown, setShown] = useState(false)
   // In the carousel, whether each text runs past its box (scrollFades'
   // data-more), its own room under the last line not counted, so one that
   // fits keeps still, with no fade; again as the box changes size. Written
@@ -1628,28 +1532,6 @@ function ChamberAnswers({
         // Before a report nothing says which bills took a question up.
         const absent =
           !!addressedBy && addressedBy !== "both" && addressedBy !== key
-        const answerText = (
-          <AnswerText
-            $absent={!text}
-            $absentInk={ABSENT_INK[key]}
-            data-answer=""
-            // In the carousel, where a long text scrolls in its box, whether
-            // it has been, for its top's fade; set straight on it as it
-            // scrolls rather than through a render.
-            onScroll={e =>
-              e.currentTarget.toggleAttribute(
-                "data-scrolled",
-                e.currentTarget.scrollTop > 0
-              )
-            }
-          >
-            {text ? (
-              <Split text={text} notes={d.notes} />
-            ) : (
-              t("decided.not_in_bill")
-            )}
-          </AnswerText>
-        )
         return (
           <Answer
             key={chamber}
@@ -1660,194 +1542,30 @@ function ChamberAnswers({
             <Chamber $ink={absent ? ink.mid : chamberInk[chamber]}>
               {t(key)}
             </Chamber>
-            {clamp && text ? (
-              <CutAnswer
-                text={text}
-                notes={d.notes}
-                shown={shown}
-                setShown={setShown}
-              />
-            ) : (
-              answerText
-            )}
+            <AnswerText
+              $absent={!text}
+              $absentInk={ABSENT_INK[key]}
+              data-answer=""
+              // In the carousel, where a long text scrolls in its box, whether
+              // it has been, for its top's fade; set straight on it as it
+              // scrolls rather than through a render.
+              onScroll={e =>
+                e.currentTarget.toggleAttribute(
+                  "data-scrolled",
+                  e.currentTarget.scrollTop > 0
+                )
+              }
+            >
+              {text ? (
+                <Split text={text} notes={d.notes} />
+              ) : (
+                t("decided.not_in_bill")
+              )}
+            </AnswerText>
           </Answer>
         )
       })}
     </Answers>
-  )
-}
-
-/**
- * Where to cut `text`, as `el` shows it whole with its tail ([data-tail],
- * "…" and Show more) run on at its end, so that it ends within `max` lines
- * with the tail beside it on the last, running up to it as text overflowing
- * its line would: the index in `text` after the last character that fits,
- * or null where all of it fits within `max` lines. Read from where each
- * character is drawn, so it holds for the text's own breaks between
- * sentences and its terms.
- */
-function cutAt(el: HTMLElement, text: string, max: number): number | null {
-  const tail = el.querySelector("[data-tail]")
-  // The tail's width as its parts', the "…", Show more and the room
-  // between, however the tail itself falls across lines as measured.
-  const dots = tail?.querySelector("[data-dots]")
-  const more = tail?.querySelector("button")
-  const room =
-    (dots?.getBoundingClientRect().width ?? 0) +
-    (more
-      ? more.getBoundingClientRect().width +
-        parseFloat(getComputedStyle(more).marginLeft)
-      : 0)
-  const range = document.createRange()
-  const chars: { letter: string; r: DOMRect }[] = []
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    if (tail?.contains(node)) continue
-    const t = node as Text
-    for (let i = 0; i < t.length; i++) {
-      range.setStart(t, i)
-      range.setEnd(t, i + 1)
-      chars.push({ letter: t.data[i], r: range.getBoundingClientRect() })
-    }
-  }
-  // The lines, by where their characters stand.
-  const tops: number[] = []
-  for (const { r } of chars)
-    if (r.width && (!tops.length || r.top > tops[tops.length - 1] + 2))
-      tops.push(r.top)
-  if (tops.length <= max) return null
-  const last = tops[max - 1]
-  const right =
-    el.getBoundingClientRect().right -
-    parseFloat(getComputedStyle(el).paddingRight) -
-    room
-  // How many characters are drawn before the last line ends, or on it short
-  // of the tail.
-  let end = 0
-  for (let j = 0; j < chars.length; j++) {
-    const { r } = chars[j]
-    if (!r.width) continue
-    if (r.top > last + 2 || (r.top > last - 2 && r.right > right)) break
-    end = j + 1
-  }
-  // As many of the text's letters, spaces aside: the page draws no space
-  // between one sentence's line and the next.
-  let letters = 0
-  for (let j = 0; j < end; j++) if (/\S/.test(chars[j].letter)) letters++
-  let k = 0
-  for (; k < text.length && letters > 0; k++) if (/\S/.test(text[k])) letters--
-  return k
-}
-
-/**
- * From 576px, a chamber's text under an open question. Past CLAMP_LINES it
- * stops on that line's last, running up to Show more at the line's far
- * right as text overflowing its line would, "…" where it is cut (none if
- * the cut ends a sentence), 8px before Show more. Shown whole, Show less
- * at the far right of its last line. Measured as laid out, before it is
- * drawn, again as its width changes and once the page's fonts have come.
- */
-function CutAnswer({
-  text,
-  notes,
-  shown,
-  setShown
-}: {
-  text: string
-  notes: Record<string, string[]>
-  /** Shown whole: the question's two texts together (ChamberAnswers), so
-   * Show more or Show less on either opens or cuts both. */
-  shown: boolean
-  setShown: (shown: boolean) => void
-}) {
-  const { t } = useTranslation("conferences")
-  const ref = useRef<HTMLParagraphElement>(null)
-  // Undefined while to be measured, the text whole; null where it all fits;
-  // else where to cut it.
-  const [cut, setCut] = useState<number | null>()
-  useLayoutEffect(() => {
-    if (cut !== undefined || shown) return
-    const el = ref.current
-    if (el) setCut(cutAt(el, text, CLAMP_LINES))
-  }, [cut, shown, text])
-  // Measured again at a new width, which rewraps the text, and once the
-  // page's fonts have come, as a first measure in a stand-in font cuts in
-  // the wrong place.
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let live = true
-    document.fonts?.ready.then(() => live && setCut(undefined))
-    if (typeof ResizeObserver !== "function")
-      return () => {
-        live = false
-      }
-    let width = el.clientWidth
-    const resized = new ResizeObserver(() => {
-      if (el.clientWidth === width) return
-      width = el.clientWidth
-      setCut(undefined)
-    })
-    resized.observe(el)
-    return () => {
-      live = false
-      resized.disconnect()
-    }
-  }, [])
-  const cutShort = typeof cut === "number" && !shown
-  // Cut where a sentence ends, as the text's own sentences end (SENTENCE),
-  // with nothing after; anywhere else, "…", with no stop or comma left
-  // hanging before it, so "(G.L." cut after its "G." reads "(G…".
-  const endsSentence =
-    cutShort &&
-    /[a-z0-9)\]"”’][.!?]["”’)]?\s*$/.test(text.slice(0, cut)) &&
-    /^\s+[A-Z(“"‘§]/.test(text.slice(cut))
-  const head = !cutShort
-    ? text
-    : endsSentence
-    ? text.slice(0, cut).trimEnd()
-    : text
-        .slice(0, cut)
-        .trimEnd()
-        .replace(/[.,;:]+$/, "")
-  const tail =
-    cut === null || shown
-      ? undefined
-      : (() => {
-          const more = (
-            <MoreToggle
-              type="button"
-              aria-expanded={false}
-              onClick={() => setShown(true)}
-            >
-              {t("input.show_more")}
-            </MoreToggle>
-          )
-          // While measured, the whole text and the tail run on together, its
-          // width read; cut, the "…" after the words and Show more far right.
-          return cut === undefined ? (
-            <span data-tail="">
-              <span data-dots="">{"…"}</span>
-              {more}
-            </span>
-          ) : (
-            <>
-              {endsSentence ? null : "…"}
-              {more}
-            </>
-          )
-        })()
-  return (
-    <>
-      <CutText ref={ref} $absent={false}>
-        <Split text={head} notes={notes} tail={tail} />
-      </CutText>
-      {shown && cut !== null && (
-        <LessToggle type="button" aria-expanded onClick={() => setShown(false)}>
-          {t("input.show_less")}
-        </LessToggle>
-      )}
-    </>
   )
 }
 
@@ -2066,18 +1784,15 @@ function Term({ label, note }: { label: string; note: string[] }) {
 }
 
 /** The one line about the reader rather than the bills: one of the people
- * deciding is theirs. Here with the way to share input, or that theirs is on
- * the record; on the committee's card (ConferenceCommittee.tsx), without
- * either. */
+ * deciding is theirs. Here with the way to share input, until they have; on
+ * the committee's card (ConferenceCommittee.tsx), without it. */
 export function YourLegislators({
   conferees,
   onShare,
-  posted = false,
   className
 }: {
   conferees: ConfereeView[]
   onShare?: () => void
-  posted?: boolean
   className?: string
 }) {
   const { t } = useTranslation("conferences")
@@ -2110,15 +1825,11 @@ export function YourLegislators({
           />
         )}
       </span>{" "}
-      {posted ? (
-        <OnRecord>{t("input.yours_on_record")}</OnRecord>
-      ) : (
-        onShare && (
-          <ShareLink onClick={onShare}>
-            {t("input.share")}
-            <ArrowRight size={14} />
-          </ShareLink>
-        )
+      {onShare && (
+        <ShareLink onClick={onShare}>
+          {t("input.share")}
+          <ArrowRight size={14} />
+        </ShareLink>
       )}
     </Yours>
   )

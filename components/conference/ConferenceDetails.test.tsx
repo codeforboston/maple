@@ -91,12 +91,6 @@ class Observer {
 }
 Object.assign(global, { ResizeObserver: Observer })
 
-// jsdom lays nothing out and gives a range no box; the answers measure their
-// lines letter by letter (ConferenceDifferences' cutAt). Empty, nothing is
-// cut.
-Range.prototype.getBoundingClientRect = () =>
-  ({ top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 } as DOMRect)
-
 const profile = { representative: { id: "AHP1" } }
 let mockItems: object[] = []
 // A draft left on the reader's slot from before.
@@ -838,20 +832,21 @@ describe("ConferenceDetails", () => {
   describe("what needs to be resolved", () => {
     afterEach(() => jest.restoreAllMocks())
 
-    it("opens the first few differences, each chamber's text in its own card", () => {
+    it("folds the differences to start, each chamber's text in its own card", () => {
       render(<ConferenceDetails {...props} />)
       const [first, second] = screen
-        .getAllByRole("button", { expanded: true })
+        .getAllByRole("button", { expanded: false })
         .filter(b => /Social media ban|Use or possession/.test(b.textContent!))
       expect(first).toHaveTextContent("Social media ban")
       expect(second).toHaveTextContent("Use or possession")
+      expect(screen.queryByText(/Regulates social media/)).toBeNull()
+      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
+      fireEvent.click(first)
       // The Senate bill has nothing on it, so its card says so.
       expect(screen.getByText("decided.not_in_bill")).toBeInTheDocument()
       expect(screen.getByText(/Regulates social media/)).toBeInTheDocument()
-      expect(screen.getByText("Bans use.")).toBeInTheDocument()
       fireEvent.click(second)
-      expect(second).toHaveAttribute("aria-expanded", "false")
-      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
+      expect(screen.getByText("Bans use.")).toBeInTheDocument()
     })
 
     it("links a markdown link in the gist, out to a new tab", () => {
@@ -869,6 +864,7 @@ describe("ConferenceDetails", () => {
 
     it("opens a term's note on hover", () => {
       render(<ConferenceDetails {...props} />)
+      fireEvent.click(screen.getByRole("button", { name: /Social media ban/ }))
       fireEvent.pointerEnter(screen.getByText("Chapter 93M"))
       expect(screen.getByRole("tooltip")).toHaveTextContent(
         "Platforms must bar users under 14."
@@ -910,12 +906,10 @@ describe("ConferenceDetails", () => {
       lines.forEach(line =>
         expect(line).toHaveTextContent("your_representative A. Peisch")
       )
-      // On the committee's card, without the way to share or the record.
+      // On the committee's card, without the way to share.
       const committee = lines.find(l => l.closest("#committee"))!
       expect(committee).toBeDefined()
-      expect(committee.parentElement).not.toHaveTextContent(
-        /input\.share|input\.yours_on_record/
-      )
+      expect(committee.parentElement).not.toHaveTextContent(/input\.share/)
     })
 
     it("says nothing of how it was resolved before a report", () => {
