@@ -25,6 +25,7 @@ export const getStaticPaths: GetStaticPaths = async ctx => {
     paths: [
       { params: { docName: ["about-you"] } },
       { params: { docName: ["testimonies"] } },
+      { params: { docName: ["conference-input"] } },
       { params: { docName: ["following"] } },
       { params: { docName: ["followers"] } },
       { params: { docName: [] } }
@@ -36,6 +37,7 @@ export const getStaticPaths: GetStaticPaths = async ctx => {
 export const getStaticProps = createGetStaticTranslationProps([
   "auth",
   "common",
+  "conferences",
   "editProfile",
   "profile",
   "footer",

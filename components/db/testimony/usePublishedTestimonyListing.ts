@@ -96,7 +96,8 @@ export function usePublishedTestimonyListing({
   }, [pagination, items, refine])
 }
 
-function getWhere({
+/** What a listing reads, as filters; a count of it filters the same way. */
+export function getWhere({
   uid,
   billId,
   authorRole,
@@ -116,10 +117,12 @@ function getWhere({
   if (uid) constraints.push(["authorUid", "==", uid])
   if (billId) constraints.push(["billId", "==", billId])
   // A bill's listing is one scope: the bill alone, a ballot question or a
-  // conference.
+  // conference. Any other listing outside a ballot question leaves out input
+  // on a conference, here rather than after the page is read, so paging counts
+  // only what it shows.
   if (billId || ballotQuestionId)
     constraints.push(["ballotQuestionId", "==", ballotQuestionId ?? null])
-  if (billId || conferenceId)
+  if (!ballotQuestionId)
     constraints.push(["conferenceId", "==", conferenceId ?? null])
   if (representativeId)
     constraints.push(["representativeId", "==", representativeId])
@@ -149,11 +152,5 @@ async function listTestimony(
       startAfterKey !== null && startAfter(startAfterKey)
     )
   )
-  const testimony = result.docs.map(d => d.data() as Testimony)
-  return refinement.billId ||
-    refinement.ballotQuestionId ||
-    refinement.conferenceId
-    ? testimony
-    : // Unscoped listings would need an index per filter for this.
-      testimony.filter(t => !t.conferenceId)
+  return result.docs.map(d => d.data() as Testimony)
 }

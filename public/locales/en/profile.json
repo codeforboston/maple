@@ -11,6 +11,13 @@
     "unfollow": "Unfollow",
     "yourTestimonies": "Your Testimonies"
   },
+  "conferenceInput": {
+    "empty": "No input on conference committees yet.",
+    "header": "Conference Committees",
+    "orgHeader": "Conference Committees",
+    "summary_one": "{{count}} input",
+    "summary_other": "{{count}} inputs"
+  },
   "content": {
     "noLegislatorInfo": "No legislator information given",
     "privateProfile": "Your profile is currently private. You can change this in \"settings\"",

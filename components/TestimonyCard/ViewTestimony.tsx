@@ -11,7 +11,7 @@ import { SortTestimonyDropDown } from "./SortTestimonyDropDown"
 import { Tab, Tabs } from "./Tabs"
 import { TestimonyItem } from "./TestimonyItem"
 
-const Head = styled(BootstrapCard.Header)`
+export const Head = styled(BootstrapCard.Header)`
   background-color: var(--bs-blue);
   color: white;
   font-size: 22px;
