@@ -36,6 +36,9 @@ const Tip = styled.span`
   line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;
+  /* Left out of a selection, so copying the text around the email doesn't
+     copy the tip too. */
+  user-select: none;
   opacity: 0;
   /* As the site's other tooltips (InfoTooltip, Bootstrap's .fade): shown at
      once, fading in and out over 0.15s. */
@@ -112,14 +115,14 @@ const Wrap = styled.span<{ $flash: boolean; $follow: boolean }>`
 `
 
 /** The email, a button that copies it, set as a link in the line: no button
- * padding, background or border, the line's own colour and type, bold and
+ * padding, background or border, the line's own colour and type, at 500 and
  * underlined. */
 const Button = styled.button`
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   color: inherit;
   vertical-align: baseline;
   text-decoration: underline;
@@ -262,7 +265,11 @@ function Copier({
       <Tip ref={tip} aria-hidden data-copied={copied ? "" : undefined}>
         {t(copied ? "copied" : "copy")}
       </Tip>
-      <span className="visually-hidden" aria-live="polite">
+      <span
+        className="visually-hidden"
+        aria-live="polite"
+        style={{ userSelect: "none" }}
+      >
         {copied ? t("copied") : ""}
       </span>
     </Wrap>

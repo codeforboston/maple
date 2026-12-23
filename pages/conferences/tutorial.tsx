@@ -18,7 +18,7 @@ export default createPage({
   },
   Page: () => (
     <>
-      <ConferenceBetaBanner />
+      <ConferenceBetaBanner stacked />
       <ConferenceTutorial />
     </>
   )
