@@ -91,6 +91,7 @@
     "thinking": "Thinking…",
     "searchingBills": "Searching bills for “{{query}}”…",
     "searchedBills": "Searched bills for “{{query}}” · {{count}} found",
+    "searchedBillsNoMatch": "Searched bills for “{{query}}” · none matched; closest results listed",
     "readingTestimony": "Reading testimony…",
     "readingTestimonyOn": "Reading testimony on {{bill}}…",
     "readTestimony": "Read testimony · {{count}} found",
@@ -119,6 +120,8 @@
   "summary": {
     "bills_one": "{{count}} bill looked at",
     "bills_other": "{{count}} bills looked at",
+    "noBills": "no matching bills",
+    "pastChats": "your past chats",
     "testimony": "testimony on {{count}}",
     "hearings": "hearings",
     "lobbying": "lobbying",
