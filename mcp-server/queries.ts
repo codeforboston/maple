@@ -665,30 +665,776 @@ export async function getBillHearings(args: unknown) {
   return docs
     .filter(d => d.exists)
     .map(d => {
-      const data = d.data() ?? {}
-      const content = data.content ?? {}
-      const agenda = ((content.HearingAgendas ?? []) as any[]).find(a =>
+      const h = hearingSummary(d)
+      const agenda = agendasOf(d.data()).find(a =>
         ((a.DocumentsInAgenda ?? []) as any[]).some(
           doc => doc.BillNumber === bill.id
         )
       )
-      const eventId = content.EventId ?? d.id.replace(/^hearing-/, "")
       return {
-        id: d.id,
-        startsAt: iso(data.startsAt),
-        title: content.Name ?? content.Description ?? null,
-        committeeCode: content.HearingHost?.CommitteeCode ?? null,
-        status: content.Status ?? null,
+        id: h.id,
+        startsAt: h.startsAt,
+        title: h.title,
+        committeeCode: h.committeeCode,
+        status: h.status,
         agendaTopic: agenda?.Topic ?? null,
-        videoUrl: data.videoURL ?? data.videos?.[0]?.url ?? null,
-        hasTranscript: !!(
-          data.videoTranscriptionId || data.transcriptionIds?.length
-        ),
-        mapleUrl: `/hearing/${eventId}`,
-        url: `https://malegislature.gov/Events/Hearings/Detail/${eventId}`
+        videoUrl: h.videos[0]?.url ?? null,
+        hasTranscript: h.hasTranscript,
+        mapleUrl: h.mapleUrl,
+        url: h.url
       }
     })
     .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))
+}
+
+// --- Hearings and transcripts -------------------------------------------------
+// Hearings are events/hearing-{EventId}, written by the hearing scraper. A
+// transcript is transcriptions/{id}, with its paragraphs and its utterances
+// (speaker-labelled turns) in subcollections, written once AssemblyAI finishes
+// (functions/src/webhooks/transcription.ts).
+
+const agendasOf = (data: any): any[] => data?.content?.HearingAgendas ?? []
+
+/**
+ * A hearing's videos, as the hearing page lists them: newer hearings keep a
+ * list, older ones one video on videoURL. transcriptionId is set when the
+ * transcript is requested, before AssemblyAI finishes it.
+ */
+function hearingVideos(
+  data: any
+): { title: string | null; url: string; transcriptionId: string | null }[] {
+  if (data?.videos?.length)
+    return (data.videos as any[]).map(v => ({
+      title: v.title ?? null,
+      url: v.url,
+      transcriptionId: v.transcriptionId ?? null
+    }))
+  return data?.videoURL
+    ? [
+        {
+          title: null,
+          url: data.videoURL,
+          transcriptionId: data.videoTranscriptionId ?? null
+        }
+      ]
+    : []
+}
+
+/** The hearing page, optionally at a video (1-based, as the page counts) and a second in it. */
+export const hearingPageUrl = (
+  eventId: string | number,
+  video?: number,
+  seconds?: number
+) =>
+  `/hearing/${eventId}` +
+  (video ? `?v=${video}` : "") +
+  (video && seconds !== undefined ? `&t=${Math.floor(seconds)}` : "")
+
+/** A hearing as the hearing tools list it. */
+export function hearingSummary(doc: any) {
+  const data = doc.data() ?? {}
+  const content = data.content ?? {}
+  const eventId = content.EventId ?? String(doc.id).replace(/^hearing-/, "")
+  const startsAt = iso(data.startsAt)
+  const videos = hearingVideos(data)
+  const billIds = [
+    ...new Set(
+      agendasOf(data).flatMap(a =>
+        ((a.DocumentsInAgenda ?? []) as any[])
+          .map(d => d.BillNumber as string | undefined)
+          .filter((id): id is string => !!id)
+      )
+    )
+  ]
+  return {
+    id: doc.id as string,
+    startsAt,
+    upcoming: !!startsAt && startsAt > new Date().toISOString(),
+    title: (content.Name ?? content.Description ?? null) as string | null,
+    committeeCode: (content.HearingHost?.CommitteeCode ?? null) as
+      | string
+      | null,
+    court: (content.HearingHost?.GeneralCourtNumber ?? null) as number | null,
+    status: (content.Status ?? null) as string | null,
+    location: {
+      name: (content.Location?.LocationName ?? null) as string | null,
+      city: (content.Location?.City ?? null) as string | null
+    },
+    billCount: billIds.length,
+    billIds: billIds.slice(0, 20),
+    videos,
+    hasVideo: videos.length > 0,
+    /** A transcript was requested; get_hearing says whether it is finished. */
+    hasTranscript: !!(
+      data.videoTranscriptionId ||
+      data.transcriptionIds?.length ||
+      videos.some(v => v.transcriptionId)
+    ),
+    mapleUrl: hearingPageUrl(eventId),
+    url: `https://malegislature.gov/Events/Hearings/Detail/${eventId}`
+  }
+}
+
+export type HearingSummary = ReturnType<typeof hearingSummary>
+
+export const HearingRefSchema = {
+  hearingId: z
+    .string()
+    .trim()
+    .regex(/^(?:\/?hearing[-/])?\d{1,7}$/i)
+    .describe(
+      "A hearing's id as the hearing tools return it (hearing-5128), or its number (5128)"
+    )
+}
+
+const hearingDocId = (raw: string) => `hearing-${raw.match(/\d+$/)![0]}`
+
+// A plain date, as the chat sends it.
+const dayArg = (what: string) =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe(`${what}, as YYYY-MM-DD (Massachusetts time)`)
+
+export const HearingSearchSchema = {
+  billId: BillRefSchema.billId
+    .optional()
+    .describe("Only hearings with this bill on the agenda, e.g. H1234"),
+  committee: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe(
+      "Part of the hosting committee's name (Housing, Ways and Means) or its code (J24)"
+    ),
+  from: dayArg("Earliest hearing date"),
+  to: dayArg("Latest hearing date"),
+  location: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe("Part of the location's name or city, e.g. Gardner Auditorium"),
+  hasVideo: z
+    .boolean()
+    .optional()
+    .describe("Only hearings MAPLE has video for"),
+  hasTranscript: z
+    .boolean()
+    .optional()
+    .describe("Only hearings with a transcript"),
+  court: BillRefSchema.court,
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(25)
+    .optional()
+    .default(10)
+    .describe("Maximum hearings to return (1-25)")
+}
+
+/** Hearings read per search without a bill, before the filters below. */
+const MAX_HEARINGS_SCANNED = 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// Eastern Standard Time. Hearings sit in the daytime, so the hour summer time
+// shifts this by never moves a hearing across a day.
+const startOfDay = (day: string) => new Date(`${day}T00:00:00-05:00`)
+const endOfDay = (day: string) => new Date(`${day}T23:59:59.999-05:00`)
+
+/**
+ * Committee hearings, newest first. With a bill, its hearings (the ids the
+ * scraper stores on it), any date. Without one, the hearings between from and
+ * to, by default the last 90 days and the next 60: `truncated` means more
+ * than MAX_HEARINGS_SCANNED fell in the range, so narrow the dates.
+ */
+export async function searchHearings(args: unknown) {
+  const {
+    billId,
+    committee,
+    from,
+    to,
+    location,
+    hasVideo,
+    hasTranscript,
+    court,
+    limit
+  } = z.object(HearingSearchSchema).parse(args)
+  const after = from ? startOfDay(from) : undefined
+  const before = to ? endOfDay(to) : undefined
+
+  let docs: any[]
+  let truncated = false
+  if (billId) {
+    const bill = await getBillRecord({ billId, court })
+    if (!bill) return { total: 0, truncated, hearings: [] as HearingSummary[] }
+    docs = (
+      await Promise.all(
+        bill.hearingIds
+          .slice(0, 50)
+          .map(id => getDb().collection("events").doc(id).get())
+      )
+    ).filter(d => d.exists)
+  } else {
+    const now = Date.now()
+    const start = after ?? new Date(now - 90 * DAY_MS)
+    const end = before ?? new Date(Math.max(now, start.getTime()) + 60 * DAY_MS)
+    const snapshot = await getDb()
+      .collection("events")
+      .where("type", "==", "hearing")
+      // The Admin SDK compares a Date with a stored Timestamp.
+      .where("startsAt", ">=", start)
+      .where("startsAt", "<=", end)
+      .orderBy("startsAt")
+      .limit(MAX_HEARINGS_SCANNED + 1)
+      .get()
+    docs = snapshot.docs.slice(0, MAX_HEARINGS_SCANNED)
+    truncated = snapshot.docs.length > MAX_HEARINGS_SCANNED
+  }
+
+  const place = location?.toLowerCase()
+  const hearings = docs
+    .map(hearingSummary)
+    .filter(h => {
+      const at = h.startsAt ? new Date(h.startsAt) : null
+      if (after && (!at || at < after)) return false
+      if (before && (!at || at > before)) return false
+      if (
+        committee &&
+        h.committeeCode?.toLowerCase() !== committee.toLowerCase() &&
+        !nameMatches(committee, h.title ?? "")
+      )
+        return false
+      if (
+        place &&
+        ![h.location.name, h.location.city].some(p =>
+          p?.toLowerCase().includes(place)
+        )
+      )
+        return false
+      if (hasVideo !== undefined && h.hasVideo !== hasVideo) return false
+      if (hasTranscript !== undefined && h.hasTranscript !== hasTranscript)
+        return false
+      return true
+    })
+    .sort((a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? ""))
+  return {
+    total: hearings.length,
+    truncated,
+    hearings: hearings.slice(0, limit)
+  }
+}
+
+/** Bills listed per hearing; a budget hearing can have hundreds. */
+const MAX_AGENDA_BILLS = 60
+
+/**
+ * One hearing: where and when, its agenda and the bills on it, its videos, and
+ * for each whether its transcript is finished. Null when MAPLE has no such
+ * hearing.
+ */
+export async function getHearing(args: unknown) {
+  const { hearingId } = z.object(HearingRefSchema).parse(args)
+  const doc = await getDb()
+    .collection("events")
+    .doc(hearingDocId(hearingId))
+    .get()
+  if (!doc.exists) return null
+  const data = doc.data() ?? {}
+  const content = data.content ?? {}
+  const { billIds, videos, ...summary } = hearingSummary(doc)
+  const eventId = summary.mapleUrl.replace("/hearing/", "")
+  const finished = await Promise.all(
+    videos.map(v =>
+      v.transcriptionId
+        ? getDb()
+            .collection("transcriptions")
+            .doc(v.transcriptionId)
+            .get()
+            .then(t => t.exists)
+        : false
+    )
+  )
+  let listed = 0
+  return {
+    ...summary,
+    description: (content.Description ?? null) as string | null,
+    location: {
+      ...summary.location,
+      address:
+        [content.Location?.AddressLine1, content.Location?.AddressLine2]
+          .filter(Boolean)
+          .join(", ") || null
+    },
+    rescheduledTo: content.RescheduledHearing?.StartTime ?? null,
+    agenda: agendasOf(data).map(a => {
+      const bills = ((a.DocumentsInAgenda ?? []) as any[]).filter(
+        d => d.BillNumber
+      )
+      const shown = bills.slice(0, Math.max(0, MAX_AGENDA_BILLS - listed))
+      listed += shown.length
+      return {
+        topic: (a.Topic ?? null) as string | null,
+        startTime: (a.StartTime ?? null) as string | null,
+        endTime: (a.EndTime ?? null) as string | null,
+        billCount: bills.length,
+        bills: shown.map(d => {
+          const court = d.GeneralCourtNumber ?? summary.court
+          return {
+            billId: d.BillNumber as string,
+            court,
+            title: (d.Title as string | undefined)?.trim() || null,
+            mapleUrl: court ? `/bills/${court}/${d.BillNumber}` : null
+          }
+        })
+      }
+    }),
+    videos: videos.map((v, i) => ({
+      video: i + 1,
+      title: v.title,
+      url: v.url,
+      transcriptAvailable: finished[i],
+      mapleUrl: hearingPageUrl(eventId, i + 1)
+    })),
+    hasTranscript: finished.some(Boolean)
+  }
+}
+
+/** "01:02:03", or "02:03" under an hour, as the hearing page shows times. */
+export function clockTime(ms: number): string {
+  const s = Math.floor(ms / 1000)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  const hms = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+  return (hms[0] ? hms : hms.slice(1)).map(pad).join(":")
+}
+
+const STOP_WORDS = new Set(
+  "a an and are as at be but by for from has have in into is it its of on or that the their this to was were what when where which who will with about any did does do how".split(
+    " "
+  )
+)
+
+/**
+ * The words a transcript search looks for: lower case, stop words dropped, a
+ * plural's ending trimmed so "tenants" finds "tenant". Bill numbers keep only
+ * their digits, since speakers say "House 4746" or "H four seven".
+ */
+export function searchTerms(query: string): string[] {
+  const terms = new Set<string>()
+  for (const id of billIdsIn(query)) terms.add(id.replace(/^\D+/, ""))
+  for (const word of nameWords(
+    query.replace(/\b(?:HD|SD|H|S)\.?\s?\d+\b/gi, " ")
+  )) {
+    if (word.length < 3 || STOP_WORDS.has(word)) continue
+    terms.add(word.length > 4 ? word.replace(/(?:es|s)$/, "") : word)
+  }
+  return [...terms]
+}
+
+/**
+ * How well a passage matches the terms: two for each term it contains, one more
+ * for each repeat up to three, and three when it holds the whole query as
+ * typed. Zero when it contains none.
+ */
+export function passageScore(
+  text: string,
+  terms: string[],
+  phrase: string
+): number {
+  const words = nameWords(text)
+  let score = 0
+  for (const term of terms) {
+    const hits = words.filter(w => w.startsWith(term)).length
+    if (hits) score += 2 + Math.min(hits - 1, 3)
+  }
+  if (score && phrase.length > 3 && text.toLowerCase().includes(phrase))
+    score += 3
+  return score
+}
+
+/** Up to `size` characters around the first term the text contains. */
+export function excerptAround(text: string, terms: string[], size = 400) {
+  if (text.length <= size) return text
+  const lower = text.toLowerCase()
+  const at = Math.min(
+    ...terms.map(t => lower.indexOf(t)).filter(i => i >= 0),
+    text.length
+  )
+  const start = Math.max(
+    0,
+    Math.min(at === text.length ? 0 : at - size / 3, text.length - size)
+  )
+  const cut = text.slice(start, start + size).trim()
+  return (start > 0 ? "…" : "") + cut + (start + size < text.length ? "…" : "")
+}
+
+export const TranscriptSearchSchema = {
+  query: z
+    .string()
+    .trim()
+    .min(2)
+    .max(500)
+    .describe("Words to find in what was said, e.g. rent stabilization"),
+  hearingId: HearingRefSchema.hearingId
+    .optional()
+    .describe("Only this hearing's transcript"),
+  billId: HearingSearchSchema.billId,
+  committee: HearingSearchSchema.committee,
+  from: HearingSearchSchema.from,
+  to: HearingSearchSchema.to,
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .default(5)
+    .describe("Maximum passages to return (1-10)")
+}
+
+/** Hearings whose transcripts one search reads in full. */
+const MAX_TRANSCRIPTS_SEARCHED = 6
+
+/**
+ * The hearings a transcript search reads: the one named; else those matching
+ * the bill, committee or dates; else the hearings of the bills a search by
+ * meaning finds for the query. Only hearings with a transcript, newest first.
+ */
+async function transcriptCandidates(
+  args: z.infer<z.ZodObject<typeof TranscriptSearchSchema>>,
+  max = MAX_TRANSCRIPTS_SEARCHED
+): Promise<HearingSummary[]> {
+  const { query, hearingId, billId, committee, from, to } = args
+  if (hearingId) {
+    const doc = await getDb()
+      .collection("events")
+      .doc(hearingDocId(hearingId))
+      .get()
+    return doc.exists ? [hearingSummary(doc)] : []
+  }
+  if (billId || committee || from || to)
+    return (
+      await searchHearings({
+        billId,
+        committee,
+        from,
+        to,
+        hasTranscript: true,
+        limit: max
+      })
+    ).hearings
+  const bills = (await searchBills({ query, limit: 8 })) as { id: string }[]
+  const court = await currentCourt()
+  const records = await Promise.all(
+    bills.map(b => getBillRecord({ billId: b.id, court }))
+  )
+  const ids = [...new Set(records.flatMap(r => r?.hearingIds ?? []))]
+  const docs = await Promise.all(
+    ids.slice(0, 40).map(id => getDb().collection("events").doc(id).get())
+  )
+  return docs
+    .filter(d => d.exists)
+    .map(hearingSummary)
+    .filter(h => h.hasTranscript)
+    .sort((a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? ""))
+    .slice(0, max)
+}
+
+type TranscriptSearch = z.infer<z.ZodObject<typeof TranscriptSearchSchema>>
+
+/**
+ * Passages of hearing transcripts, best match first, each with where it falls
+ * in the video and a link to that moment on the hearing page.
+ *
+ * By meaning, over the transcript segments the functions write and embed
+ * (functions/src/hearings/transcriptSegments.ts): every transcribed hearing in
+ * the current court, or the hearings a filter names. By words instead when the
+ * query names a bill, which meaning can blur, and when no segment matches,
+ * as for transcripts not yet segmented. `method` says which.
+ */
+export async function searchHearingTranscripts(args: unknown) {
+  const parsed = z.object(TranscriptSearchSchema).parse(args)
+  if (!billIdsIn(parsed.query).length) {
+    const found = await searchTranscriptMeaning(parsed)
+    if (found.passages.length) return found
+  }
+  return searchTranscriptWords(parsed)
+}
+
+/** Hearings a filtered search by meaning reads: one vector query each. */
+const MAX_HEARINGS_BY_MEANING = 20
+
+async function searchTranscriptMeaning(parsed: TranscriptSearch) {
+  const { query, hearingId, billId, committee, from, to, limit } = parsed
+  const embedding = await getEmbedding(query, true)
+  const segments: any = getDb().collectionGroup("transcriptSegments")
+  const nearest = async (q: any, n: number): Promise<any[]> =>
+    (
+      await q
+        .findNearest({
+          vectorField: "vector_embedding",
+          queryVector: embedding,
+          distanceMeasure: "COSINE",
+          distanceResultField: "distance",
+          limit: n
+        })
+        .get()
+    ).docs
+
+  const filtered = !!(hearingId || billId || committee || from || to)
+  const court = filtered ? null : await currentCourt()
+  const hearings = filtered
+    ? await transcriptCandidates(parsed, MAX_HEARINGS_BY_MEANING)
+    : null
+  const docs = hearings
+    ? (
+        await Promise.all(
+          hearings.map(h =>
+            nearest(segments.where("hearingId", "==", h.id), limit)
+          )
+        )
+      ).flat()
+    : await nearest(segments.where("court", "==", court), limit)
+
+  const terms = searchTerms(query)
+  const passages = docs
+    .map(d => {
+      const s = d.data()
+      const text: string = s.text ?? ""
+      return {
+        relevanceScore:
+          d.get("distance") != null
+            ? Math.round((1 - d.get("distance")) * 1000) / 1000
+            : null,
+        hearingId: s.hearingId as string,
+        hearingTitle: (s.hearingTitle ?? null) as string | null,
+        startsAt: iso(s.startsAt),
+        video: (s.video ?? 1) as number,
+        at: clockTime(s.start),
+        startSeconds: Math.floor(s.start / 1000),
+        endSeconds: Math.ceil(s.end / 1000),
+        excerpt: excerptAround(text, terms, 600),
+        mapleUrl: hearingPageUrl(s.eventId, s.video ?? 1, s.start / 1000)
+      }
+    })
+    .sort((a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0))
+    .slice(0, limit)
+  return {
+    method: "meaning" as const,
+    /** Null when every transcribed hearing in the court was searched. */
+    searchedHearings:
+      hearings?.map(h => ({
+        id: h.id,
+        title: h.title,
+        startsAt: h.startsAt
+      })) ?? null,
+    court,
+    total: passages.length,
+    passages
+  }
+}
+
+/**
+ * Passages that use the query's words, over a few hearings' transcripts (see
+ * transcriptCandidates): `searchedHearings` lists the ones read.
+ */
+async function searchTranscriptWords(parsed: TranscriptSearch) {
+  const terms = searchTerms(parsed.query)
+  const phrase = parsed.query.toLowerCase()
+  if (!terms.length)
+    return {
+      method: "words" as const,
+      terms,
+      searchedHearings: [],
+      total: 0,
+      passages: []
+    }
+  const hearings = await transcriptCandidates(parsed)
+  const passages = (
+    await Promise.all(
+      hearings.flatMap(h =>
+        h.videos.map(async (v, i) => {
+          if (!v.transcriptionId) return []
+          const paragraphs = await getDb()
+            .collection(`transcriptions/${v.transcriptionId}/paragraphs`)
+            .orderBy("start")
+            .get()
+          const eventId = h.mapleUrl.replace("/hearing/", "")
+          return paragraphs.docs.map(p => {
+            const { start, end, text } = p.data() as {
+              start: number
+              end: number
+              text: string
+            }
+            return {
+              score: passageScore(text ?? "", terms, phrase),
+              hearingId: h.id,
+              hearingTitle: h.title,
+              startsAt: h.startsAt,
+              video: i + 1,
+              at: clockTime(start),
+              startSeconds: Math.floor(start / 1000),
+              endSeconds: Math.ceil(end / 1000),
+              excerpt: excerptAround(text ?? "", terms),
+              mapleUrl: hearingPageUrl(eventId, i + 1, start / 1000)
+            }
+          })
+        })
+      )
+    )
+  )
+    .flat()
+    .filter(p => p.score > 0)
+    .sort((a, b) => b.score - a.score || a.startSeconds - b.startSeconds)
+  return {
+    method: "words" as const,
+    terms,
+    searchedHearings: hearings.map(h => ({
+      id: h.id,
+      title: h.title,
+      startsAt: h.startsAt
+    })),
+    total: passages.length,
+    passages: passages.slice(0, parsed.limit).map(({ score, ...p }) => p)
+  }
+}
+
+export const TranscriptRangeSchema = {
+  ...HearingRefSchema,
+  video: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe(
+      "Which of the hearing's videos (1 is the first). Defaults to the first with a transcript."
+    ),
+  fromSeconds: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .default(0)
+    .describe("Start this many seconds into the video"),
+  toSeconds: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe("Stop this many seconds into the video. Defaults to the end."),
+  maxChars: z
+    .number()
+    .int()
+    .min(500)
+    .max(30000)
+    .optional()
+    .default(12000)
+    .describe("Most characters of transcript text to return")
+}
+
+/** Segments read per call; a three-hour hearing has a few thousand. */
+const MAX_SEGMENTS = 500
+
+/**
+ * A stretch of one video's transcript, in order, with each segment's time and
+ * its automatic speaker label. Labels say which voice spoke within this
+ * transcript, never who: MAPLE has no link from a label to a person. When the
+ * text runs past maxChars, `nextFromSeconds` continues it. Null when MAPLE has
+ * no such hearing.
+ */
+export async function getHearingTranscript(args: unknown) {
+  const { hearingId, video, fromSeconds, toSeconds, maxChars } = z
+    .object(TranscriptRangeSchema)
+    .parse(args)
+  const doc = await getDb()
+    .collection("events")
+    .doc(hearingDocId(hearingId))
+    .get()
+  if (!doc.exists) return null
+  const hearing = hearingSummary(doc)
+  const eventId = hearing.mapleUrl.replace("/hearing/", "")
+  const index = video
+    ? video - 1
+    : Math.max(
+        0,
+        hearing.videos.findIndex(v => v.transcriptionId)
+      )
+  const transcriptionId = hearing.videos[index]?.transcriptionId
+  const base = {
+    hearingId: hearing.id,
+    hearingTitle: hearing.title,
+    startsAt: hearing.startsAt,
+    video: index + 1,
+    videoCount: hearing.videos.length
+  }
+  const transcript = transcriptionId
+    ? await getDb().collection("transcriptions").doc(transcriptionId).get()
+    : null
+  if (!transcript?.exists)
+    return {
+      ...base,
+      transcriptAvailable: false,
+      segments: [],
+      truncated: false,
+      nextFromSeconds: null
+    }
+
+  const read = (sub: "utterances" | "paragraphs") => {
+    let q = transcript.ref
+      .collection(sub)
+      .where("start", ">=", fromSeconds * 1000)
+    if (toSeconds !== undefined) q = q.where("start", "<", toSeconds * 1000)
+    return q.orderBy("start").limit(MAX_SEGMENTS).get()
+  }
+  // Utterances carry speaker labels; paragraphs, the fallback, don't.
+  let snapshot = await read("utterances")
+  const labelled = !snapshot.empty
+  if (!labelled) snapshot = await read("paragraphs")
+
+  const segments = []
+  let chars = 0
+  let nextFromSeconds: number | null = null
+  for (const s of snapshot.docs) {
+    const { start, end, text, speaker } = s.data() as {
+      start: number
+      end: number
+      text: string
+      speaker?: string
+    }
+    if (segments.length && chars + (text ?? "").length > maxChars) {
+      nextFromSeconds = Math.floor(start / 1000)
+      break
+    }
+    chars += (text ?? "").length
+    segments.push({
+      at: clockTime(start),
+      startSeconds: Math.floor(start / 1000),
+      endSeconds: Math.ceil(end / 1000),
+      speaker: labelled && speaker ? `Speaker ${speaker}` : null,
+      text: text ?? ""
+    })
+  }
+  if (nextFromSeconds === null && snapshot.size === MAX_SEGMENTS) {
+    const last = snapshot.docs[snapshot.size - 1].get("start") as number
+    nextFromSeconds = Math.floor(last / 1000) + 1
+  }
+  return {
+    ...base,
+    transcriptAvailable: true,
+    speakerNote: labelled
+      ? "Speaker letters come from automatic speaker separation: one letter is one voice in this transcript, not an identified person."
+      : null,
+    segments,
+    truncated: nextFromSeconds !== null,
+    nextFromSeconds,
+    mapleUrl: hearingPageUrl(eventId, index + 1, fromSeconds)
+  }
 }
 
 export type BillHearing = Awaited<ReturnType<typeof getBillHearings>>[number]

@@ -8,7 +8,8 @@ import {
 import {
   ballotQuestionVectorConfig,
   billVectorConfig,
-  testimonyVectorConfig
+  testimonyVectorConfig,
+  transcriptSegmentVectorConfig
 } from "functions/src/search/vectorConfigs"
 
 const PAGE_SIZE = 300
@@ -16,7 +17,7 @@ const CONCURRENCY = 8
 const MAX_RETRIES = 6
 const BACKOFF_BASE_MS = 1000
 
-async function getEmbeddingWithRetry(
+export async function getEmbeddingWithRetry(
   project: string,
   text: string,
   title: string
@@ -62,7 +63,12 @@ export const script: Script = async ({ db }) => {
       config: ballotQuestionVectorConfig
     },
     { name: "publishedTestimony", group: true, config: testimonyVectorConfig },
-    { name: "bills", group: true, config: billVectorConfig }
+    { name: "bills", group: true, config: billVectorConfig },
+    {
+      name: "transcriptSegments",
+      group: true,
+      config: transcriptSegmentVectorConfig
+    }
   ]
 
   for (const { name, group, config } of collections) {

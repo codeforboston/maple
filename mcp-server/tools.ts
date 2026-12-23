@@ -2,12 +2,16 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
 import {
   BillRefSchema,
+  HearingRefSchema,
+  HearingSearchSchema,
   LegislatorSchema,
   ListSchema,
   SearchSchema,
   SponsorSchema,
   VotesSchema,
   TestimonySearchSchema,
+  TranscriptRangeSchema,
+  TranscriptSearchSchema,
   applyBillPostFilters,
   currentCourt,
   distinctBillValues,
@@ -18,9 +22,13 @@ import {
   getBillStatus,
   getBillVotes,
   getEmbedding,
+  getHearing,
+  getHearingTranscript,
   getSponsoredBills,
   listSponsors,
   searchBills,
+  searchHearingTranscripts,
+  searchHearings,
   searchTestimony,
   shapeBallotQuestion,
   shapeBill
@@ -287,8 +295,8 @@ export function registerTools(server: McpServer) {
   )
 
   // -------------------------------------------------------------------------
-  // One bill, a legislator, roll calls: direct reads, the same queries and
-  // names as Ask MAPLE's tools (chat-agent/src/tools.ts).
+  // One bill, a legislator, roll calls, hearings: direct reads, the same
+  // queries and names as Ask MAPLE's tools (chat-agent/src/tools.ts).
   // -------------------------------------------------------------------------
   const direct = (
     name: string,
@@ -332,6 +340,30 @@ export function registerTools(server: McpServer) {
     "Recorded roll calls on a bill: how many there are and, for the 20 most recent, the chamber, motion, tally and how a named legislator voted. Most bills pass on voice votes and have none.",
     VotesSchema,
     getBillVotes
+  )
+  direct(
+    "search_hearings",
+    "Committee hearings, newest first, filtered by bill, committee, dates, location, and whether MAPLE has video or a transcript. Without a bill or dates, covers the last 90 days and the next 60; truncated means more hearings fell in the range than were read, so narrow the dates. Each hearing lists the bills on its agenda and its MAPLE page.",
+    HearingSearchSchema,
+    searchHearings
+  )
+  direct(
+    "get_hearing",
+    "One hearing: date, status, location, the agenda topics with the bills on each, its videos and whether each one's transcript is finished. Null when MAPLE has no such hearing.",
+    HearingRefSchema,
+    getHearing
+  )
+  direct(
+    "search_hearing_transcripts",
+    "What was said at hearings: transcript passages, best match first, each with its time in the video and a link to that moment on MAPLE's hearing page. Searches by meaning (method: meaning) across the current session's transcribed hearings, or the hearings a hearing, bill, committee or dates filter names (searchedHearings). A query naming a bill number, or one that meaning finds nothing for, falls back to matching its words in at most six hearings (method: words). A passage is what was said, not who said it.",
+    TranscriptSearchSchema,
+    searchHearingTranscripts
+  )
+  direct(
+    "get_hearing_transcript",
+    "A stretch of one hearing video's transcript, in order, with times and automatic speaker labels (Speaker A, B…). A label is one voice within this transcript, never an identified person. When truncated, call again from nextFromSeconds.",
+    TranscriptRangeSchema,
+    getHearingTranscript
   )
   direct(
     "get_sponsored_bills",

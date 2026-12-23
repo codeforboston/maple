@@ -82,6 +82,7 @@ export {
 } from "./ocpf/scrapeOcpfFinance"
 
 export { syncBallotQuestionToVectorIndex } from "./ballotQuestions/vector"
+export { syncTranscriptSegmentToVectorIndex } from "./hearings/vector"
 
 export * from "./triggerPubsubFunction"
 
