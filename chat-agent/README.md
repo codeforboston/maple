@@ -11,7 +11,7 @@ browser ──Firebase ID token──▶ /api/copilotkit, /api/chat/*  (Next.js)
                                   └─▶ Postgres: threads, checkpoints, memory, token usage
 ```
 
-- **Agent:** LangChain v1 `createAgent` (a LangGraph ReAct loop) with Gemini on Vertex AI. Middleware enforces a monthly token budget per user and a global cap, at most 6 tool calls per turn, history trimming, Stop, usage recording, and a memory of each finished turn.
+- **Agent:** LangChain v1 `createAgent` (a LangGraph ReAct loop) with Gemini on Vertex AI. Middleware enforces a monthly token budget per user and a global cap, at most 6 tool calls per turn (after the sixth the model is told to answer from what it has, with no further lookups), history trimming, Stop, usage recording, and a memory of each finished turn.
 - **Tools:** `search_bills`, `search_testimony` and `list_sponsors` run the MCP server's own queries (`mcp-server/queries.ts`) in-process, so there is no HTTP hop, agent key or MCP rate limit. `src/mcp.ts` maps their results to what the model and the chat cards read. Direct reads answer what search by meaning can't: `get_bill` (where a bill stands, following new drafts to the bill that carries on, and its conference committee), `get_bill_hearings`, `get_bill_lobbying`, `get_bill_votes` (roll calls), `get_sponsored_bills` and `find_legislators` (by name, or who represents a town); the MCP server registers the same queries under the same names. `search_my_past_chats` searches the user's own earlier chats with pgvector.
 - **Google Cloud access:** the service runs in the project that holds MAPLE's Firestore. Its service account reads Firestore and calls Vertex AI (Gemini for answers, `gemini-embedding-001` for memory, `text-embedding-005` for search) with Application Default Credentials; there is no API key. It can read the whole database, so every read goes through the shared queries, which mask private authors; `src/mcp.ts` also drops each testimony's `path`.
 - **Users:** the site verifies the Firebase ID token and sends the uid in `x-ask-maple-user`, together with the shared `AGENT_SERVICE_TOKEN`. The service scopes every thread, memory and budget to that uid, and answers 404 for anyone else's thread. `DELETE /threads/:id` removes a conversation with its history and the memories it made.
@@ -47,6 +47,8 @@ yarn --cwd chat-agent test        # fake model, PGlite; no network
 yarn --cwd chat-agent check-types
 yarn --cwd chat-agent evals       # live: needs the service running, a real model and Firestore access
 ```
+
+The eval cases are in `evals/cases.json` and the checks they can ask for in `evals/checks.ts`, which `test/evalChecks.test.ts` covers. The checks are structural, plus a phrase screen for answers that take a side on a bill; the run's summary reports how many answers it flagged. Read flagged answers by hand: the screen is not a judgment.
 
 The site's chat tests are in `components/chat/*.test.ts(x)` and run with the root `yarn test`.
 

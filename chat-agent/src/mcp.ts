@@ -31,9 +31,20 @@ export type TestimonyHit = {
   court: number
   position: string
   authorDisplayName: string | null
+  authorKind: AuthorKind
   publishedAt: string | null
   contentPreview: string
 }
+
+export type AuthorKind = "organization" | "legislator" | "individual"
+
+/**
+ * Who testified, from the author's MAPLE role. Anyone not marked an organization or a legislator,
+ * including a private profile (no role comes through), counts as an individual: the chat only
+ * gathers testimony by name across bills for the first two.
+ */
+export const authorKind = (role: string | null | undefined): AuthorKind =>
+  role === "organization" || role === "legislator" ? role : "individual"
 
 /** Runs one of MAPLE's MCP tool queries and returns its result. */
 export type McpCall = (
@@ -97,6 +108,7 @@ export function mcpTestimony(t: any): TestimonyHit {
     court: t.court,
     position: t.position === "endorse" ? "support" : t.position,
     authorDisplayName: t.authorDisplayName ?? null,
+    authorKind: authorKind(t.authorRole),
     publishedAt: isoFrom(t.publishedAt),
     contentPreview: t.contentPreview ?? ""
   }
