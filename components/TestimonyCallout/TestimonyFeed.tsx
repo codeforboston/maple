@@ -176,6 +176,8 @@ const Item = styled.div`
     font-family: var(--maple-font-heading);
     font-size: 1rem;
     line-height: 1.5;
+    /* A web address breaks where the line ends rather than running out. */
+    overflow-wrap: anywhere;
   }
 
   /* As in the bubbles: in Nunito, the bill number in Lexend (.bill). */

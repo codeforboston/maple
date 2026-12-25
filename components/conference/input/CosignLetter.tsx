@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { ConferenceTestimony } from "components/db"
+import { Linked } from "components/shared/Linked"
 import { AccountTypeIcon } from "./Pickers"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { Disc, filedOn, PositionChip } from "./Entry"
@@ -116,6 +117,9 @@ const Words = styled.p`
   line-height: 1.55;
   color: ${ink.strong};
   white-space: pre-line;
+  /* As in an entry's card (ClampedText.tsx's Body): a web address breaks
+     where the line ends. */
+  overflow-wrap: anywhere;
 
   @media ${NARROW_BESIDE} {
     padding: 0 0.5rem;
@@ -143,7 +147,9 @@ export function CosignLetter({ parent }: { parent: ConferenceTestimony }) {
           </div>
           <When>{filedOn(parent, i18n.language)}</When>
         </Head>
-        <Words>{parent.content}</Words>
+        <Words>
+          <Linked text={parent.content} />
+        </Words>
       </Sheet>
     </Tray>
   )

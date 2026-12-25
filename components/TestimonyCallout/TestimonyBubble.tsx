@@ -115,6 +115,8 @@ const Card = styled(links.Internal)`
     line-height: 1.5;
     margin: 0;
     overflow: hidden;
+    /* A web address breaks where the line ends rather than being cut off. */
+    overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }

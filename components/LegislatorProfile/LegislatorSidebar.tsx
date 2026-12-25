@@ -43,6 +43,9 @@ export const SidebarBlock = styled.div`
   border-width: 1px;
   font-size: 11px;
   padding: 16px;
+  /* A web address in a biography or a testimony breaks where the line ends,
+     rather than running out of the block and widening the page. */
+  overflow-wrap: anywhere;
 `
 
 export const SidebarLink = styled(links.Internal)`

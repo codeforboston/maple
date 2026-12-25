@@ -9,6 +9,7 @@ import { SubmitButton } from "../LegislatorComponents"
 import { SidebarBlock, SidebarTitle } from "../LegislatorSidebar"
 
 import { useAuth } from "components/auth"
+import { Linked } from "components/shared/Linked"
 
 type UpdateProfileBiography = {
   aboutYou: string
@@ -137,7 +138,11 @@ function ReadonlyBiography({ legislatorData }: { legislatorData: any[] }) {
     <SidebarBlock>
       <SidebarTitle className={`my-1`}>{t("biography")}</SidebarTitle>
       <div style={{ whiteSpace: "pre-wrap" }}>
-        {legislatorData[0]?.about ? legislatorData[0].about : t("notClaimed")}
+        {legislatorData[0]?.about ? (
+          <Linked text={legislatorData[0].about} />
+        ) : (
+          t("notClaimed")
+        )}
       </div>
     </SidebarBlock>
   )
