@@ -8,6 +8,7 @@ import {
 } from "components/db"
 import { Internal } from "components/links"
 import { AccountTypeIcon } from "./Pickers"
+import { Linked } from "components/shared/Linked"
 import { Body, ClampedText } from "./ClampedText"
 import { accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { useInputContext } from "./context"
@@ -591,7 +592,9 @@ export function Entry({
               <NoWords $small={!wide}>{t("input.cosign_no_words")}</NoWords>
             )
           ) : fullBody ? (
-            <Body $small={!wide}>{testimony.content}</Body>
+            <Body $small={!wide}>
+              <Linked text={testimony.content} />
+            </Body>
           ) : (
             <ClampedText text={testimony.content} small={!wide} />
           )}

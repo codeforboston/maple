@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
+import { Linked } from "components/shared/Linked"
 import { sc } from "./scale"
 import { brand, ink, red } from "./tokens"
 
@@ -17,6 +18,9 @@ export const Body = styled.p<{ $small: boolean }>`
   /* A step under the names' near-black. */
   color: ${ink.midheavy};
   white-space: pre-line;
+  /* A web address or any other run without a space breaks where the line
+     ends, rather than running out of the card and widening the page. */
+  overflow-wrap: anywhere;
 `
 
 const Measure = styled(Body)`
@@ -95,7 +99,19 @@ export function ClampedText({
     <Wrap ref={wrapRef}>
       <Measure ref={measureRef} aria-hidden $small={small} />
       <Body $small={small}>
-        {collapsed ? `${text.slice(0, cutoff!).trimEnd()}… ` : `${text} `}
+        {collapsed ? (
+          <>
+            <Linked
+              text={text}
+              upTo={text.slice(0, cutoff!).trimEnd().length}
+            />
+            {"… "}
+          </>
+        ) : (
+          <>
+            <Linked text={text} />{" "}
+          </>
+        )}
         {cutoff !== null && (
           <More type="button" onClick={() => setExpanded(x => !x)}>
             {expanded ? t("input.show_less") : t("input.show_more")}

@@ -92,6 +92,13 @@ const yourCosign = filing({
   publishedAt: on(18)
 })
 
+const inputWithAddresses = filing({
+  id: "addresses",
+  name: "Dana Whitfield",
+  content:
+    "The new law (https://example.org/Laws/SessionLaws/Acts/2026/Chapter284), like those of most states (https://www.example.org/center-for-legislative-strengthening/public-records-law-and-state-legislatures), starts from access.\n\nSee also www.example.com/phone-free-schools."
+})
+
 /** A stand-in for the card's menu (Kebab), which needs the app's store. */
 const Menu = () => (
   <span style={{ display: "flex", padding: 6, color: ink.mid }} aria-hidden>
@@ -113,6 +120,10 @@ const card = (testimony: ConferenceTestimony, more: { own?: boolean } = {}) =>
   } satisfies Story)
 
 export const Input: Story = card(input)
+
+/** Web addresses in the words are links, and break where the line ends
+ * rather than widening the card. */
+export const InputWithWebAddresses: Story = card(inputWithAddresses)
 
 /** The source of truth for a cosign with all its context. */
 export const Cosign: Story = card(cosign)
