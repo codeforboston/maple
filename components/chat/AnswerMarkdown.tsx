@@ -2,6 +2,8 @@ import { useTranslation } from "next-i18next"
 import { Children, type ReactNode } from "react"
 import ReactMarkdown from "react-markdown"
 import styled from "styled-components"
+import { flags } from "components/featureFlags"
+import { legislatureMemberUrl } from "components/links"
 import { external, MAPLE_SITE } from "./links"
 
 /** Paragraphs, bold, links and short bullet lists only. Anything else is unwrapped to plain text. */
@@ -70,6 +72,10 @@ const MAPLE_PATHS = [
 export const isMaplePath = (href?: string) =>
   !!href && MAPLE_PATHS.some(p => p.test(href))
 
+/** The member code in a link to a MAPLE legislator page. */
+const legislatorCode = (href?: string) =>
+  href?.match(/^\/legislators\/\d+\/([A-Za-z0-9_]+)$/)?.[1]
+
 /** The legislature's own pages (a bill, a hearing, a legislator's profile, its address lookup). */
 export const isLegislaturePage = (href?: string) =>
   !!href && /^https:\/\/malegislature\.gov\/[A-Za-z0-9/_-]+$/.test(href)
@@ -82,6 +88,17 @@ export function BillLinkOnly({
   href?: string
   children?: ReactNode
 }) {
+  // The chat's tools link a legislator to their MAPLE page, which is behind
+  // the `legislators` flag (pages/legislators/[court]/[memberCode].tsx sends
+  // readers to the 404 page while it is off). Until those pages are public,
+  // the link goes to the legislature's page for the member.
+  const member = legislatorCode(href)
+  if (member && !flags().legislators)
+    return (
+      <a href={legislatureMemberUrl(member)} {...external}>
+        {children}
+      </a>
+    )
   if (isMaplePath(href))
     return (
       <a href={MAPLE_SITE + href} {...external}>

@@ -28,6 +28,12 @@ jest.mock("next-i18next", () => {
   }
 })
 
+// Whether MAPLE's own legislator pages are public.
+let mockLegislators = false
+jest.mock("components/featureFlags", () => ({
+  flags: () => ({ legislators: mockLegislators })
+}))
+
 const markdownProps = jest.fn()
 jest.mock("react-markdown", () => ({
   __esModule: true,
@@ -112,6 +118,7 @@ test("search-all link carries the question into MAPLE's bill search", () => {
 })
 
 test("answer links: MAPLE's pages and the legislature's stay links; any other URL becomes plain text", () => {
+  mockLegislators = true
   const { container } = render(
     <>
       <BillLinkOnly href="/bills/192/H1440">H.1440</BillLinkOnly>
@@ -151,6 +158,23 @@ test("answer links: MAPLE's pages and the legislature's stay links; any other UR
     "https://malegislature.gov/Search/FindMyLegislator"
   ])
   expect(container.textContent).toContain("fake")
+  mockLegislators = false
+})
+
+test("answer links: a legislator goes to the legislature's page until MAPLE's legislator pages are public", () => {
+  const { container } = render(
+    <>
+      <BillLinkOnly href="/legislators/194/P_J1">legislator</BillLinkOnly>
+      <BillLinkOnly href="/bills/192/H1440">H.1440</BillLinkOnly>
+    </>
+  )
+  const links = [...container.querySelectorAll("a")].map(a =>
+    a.getAttribute("href")
+  )
+  expect(links).toEqual([
+    "https://malegislature.gov/Legislators/Profile/P_J1",
+    "/bills/192/H1440"
+  ])
 })
 
 test("the screen-reader announcement drops markdown syntax", () => {
