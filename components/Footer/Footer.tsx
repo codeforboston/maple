@@ -252,6 +252,9 @@ const AboutLinks = () => {
       <StyledInternalLink href="/about/faq-page">
         {t("links.faq")}
       </StyledInternalLink>
+      <StyledInternalLink href="/about/testimony-21st-century">
+        {t("navigation.testimonyInThe21stCentury", { ns: "common" })}
+      </StyledInternalLink>
     </>
   )
 }
