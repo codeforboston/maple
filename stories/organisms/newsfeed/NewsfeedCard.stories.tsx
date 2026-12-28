@@ -46,6 +46,14 @@ export const TestimonyUpdate: Story = {
   }
 }
 
+export const TestimonyAgainst: Story = {
+  args: { ...TestimonyUpdate.args, position: "oppose" }
+}
+
+export const TestimonyNeutral: Story = {
+  args: { ...TestimonyUpdate.args, position: "neutral" }
+}
+
 export const BallotQuestionUpdate: Story = {
   args: {
     type: "ballotQuestion",
