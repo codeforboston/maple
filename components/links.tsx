@@ -150,8 +150,12 @@ export function committeeLink(
   return <External href={committeeURL(id)}>{name}</External>
 }
 
+/** A member's page on the legislature's site, from their member code. */
+export const legislatureMemberUrl = (memberCode: string) =>
+  `https://malegislature.gov/Legislators/Profile/${memberCode}`
+
 export function memberURL(member: MemberContent) {
-  return `https://malegislature.gov/Legislators/Profile/${member.MemberCode}`
+  return legislatureMemberUrl(member.MemberCode)
 }
 
 export function memberLink(member: MemberContent) {
