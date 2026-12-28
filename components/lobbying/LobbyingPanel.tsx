@@ -83,11 +83,13 @@ export function LobbyingPanel({
           }
         >
           {filtersAt ? (
-            <div style={{ flex: `0 0 ${filtersAt}`, minWidth: 0 }}>{head}</div>
+            <div style={{ ...headAtStyle, flexBasis: filtersAt }}>{head}</div>
           ) : (
             head
           )}
-          <div style={filtersSlotStyle}>{filters}</div>
+          <div style={filtersAt ? filtersAtSlotStyle : filtersSlotStyle}>
+            {filters}
+          </div>
         </div>
       ) : (
         head
@@ -271,6 +273,26 @@ const headWithFiltersStyle: React.CSSProperties = {
  * (FloatingSearch's grow) fills it; under the head, the panel's width. */
 const filtersSlotStyle: React.CSSProperties = {
   flex: "1 1 20rem",
+  minWidth: 0
+}
+
+/** The head as wide as filtersAt, so the filters start there. On a narrow
+ * panel that length is too little for the title, or under zero (the column
+ * it lines up with is hidden on phones), so the head keeps a width it can be
+ * read at; where the filters no longer fit beside that, they wrap under it
+ * and it takes the row. */
+const headAtStyle: React.CSSProperties = {
+  flexGrow: 1,
+  flexShrink: 0,
+  minWidth: "min(100%, 13rem)"
+}
+
+/** The filters beside a head sized by filtersAt: they take the row's spare
+ * room (the head's share of it is under a thousandth of a pixel), so they
+ * still start at filtersAt, and wrap under the head before the select and
+ * the search box would wrap apart. */
+const filtersAtSlotStyle: React.CSSProperties = {
+  flex: "1000000 1 26rem",
   minWidth: 0
 }
 
