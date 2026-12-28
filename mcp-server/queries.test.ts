@@ -16,6 +16,7 @@ import {
   getBillVotes,
   getSponsoredBills,
   latestRollCalls,
+  listBillsByTestimony,
   listSponsors,
   nameMatches,
   replacementIn,
@@ -112,6 +113,8 @@ const coll = (path: string): any => {
   const query = (filters: [string, string, any][], max?: number): any => ({
     where: (f: string, op: string, v: any) =>
       query([...filters, [f, op, v]], max),
+    // Unsorted: callers' own order is what the tests check.
+    orderBy: () => query(filters, max),
     limit: (n: number) => query(filters, n),
     select: () => query(filters, max),
     get: async () => {
@@ -123,7 +126,11 @@ const coll = (path: string): any => {
         .map(snap)
         .filter(d =>
           filters.every(([f, op, v]) =>
-            op === "in" ? v.includes(d.get(f)) : d.get(f) === v
+            op === "in"
+              ? v.includes(d.get(f))
+              : op === ">"
+              ? d.get(f) > v
+              : d.get(f) === v
           )
         )
         .slice(0, max ?? Infinity)
@@ -283,6 +290,62 @@ test("get_sponsored_bills: one sponsor's bills, newest action first; several mat
   const both = await getSponsoredBills({ name: "Jehlen", court: 303 })
   expect(both.sponsor).toBeNull()
   expect(both.candidates).toEqual(["Patricia D. Jehlen", "Paul Jehlen"])
+})
+
+test("list_bills_by_testimony: most testimony first, bills without any left out, filters and total exact", async () => {
+  const housing = { id: "J24", name: "Joint Committee on Housing" }
+  const counts = (testimonyCount: number, extra = {}) => ({
+    testimonyCount,
+    endorseCount: testimonyCount,
+    ...extra
+  })
+  useStore({
+    "generalCourts/304/bills/H10": bill("H10", [], counts(2)),
+    "generalCourts/304/bills/H9": bill("H9", [], counts(2)),
+    "generalCourts/304/bills/S1": bill(
+      "S1",
+      [],
+      counts(1, { currentCommittee: housing })
+    ),
+    "generalCourts/304/bills/S2": bill("S2", [], counts(0)),
+    "generalCourts/304/bills/H700": bill(
+      "H700",
+      [["2026-01-15", "Hearing scheduled"]],
+      {
+        testimonyCount: 12,
+        endorseCount: 7,
+        opposeCount: 4,
+        neutralCount: 1,
+        currentCommittee: housing
+      }
+    )
+  })
+  const all = await listBillsByTestimony({ court: 304 })
+  expect(all.bills.map(b => [b.id, b.testimonyCount])).toEqual([
+    ["H700", 12],
+    ["H9", 2],
+    ["H10", 2],
+    ["S1", 1]
+  ])
+  expect(all.bills[0]).toMatchObject({
+    court: 304,
+    testimonyCounts: { support: 7, oppose: 4, neutral: 1 },
+    latestAction: { action: "Hearing scheduled" }
+  })
+
+  const top = await listBillsByTestimony({ court: 304, limit: 1 })
+  expect([top.total, top.bills.map(b => b.id)]).toEqual([4, ["H700"]])
+
+  const inHousing = await listBillsByTestimony({
+    court: 304,
+    committee: housing.name
+  })
+  expect(inHousing.total).toBe(2)
+  expect(inHousing.bills.map(b => b.id)).toEqual(["H700", "S1"])
+
+  await expect(
+    listBillsByTestimony({ court: 304, limit: 51 })
+  ).rejects.toThrow()
 })
 
 test("district keys match however the ordinal is written", () => {

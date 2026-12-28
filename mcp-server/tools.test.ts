@@ -416,6 +416,7 @@ it("registers the direct-read tools under the names Ask MAPLE uses", () => {
       "get_bill_lobbying",
       "get_bill_votes",
       "get_sponsored_bills",
+      "list_bills_by_testimony",
       "find_legislators"
     ])
   )

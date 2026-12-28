@@ -23,7 +23,8 @@ export type Step = {
 export const BILL_TOOLS = new Set([
   "search_bills",
   "get_bill",
-  "get_sponsored_bills"
+  "get_sponsored_bills",
+  "list_bills_by_testimony"
 ])
 
 /** A tool result's rows: the array itself, or the `bills` or `rollCalls` an object lists. */

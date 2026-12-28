@@ -123,3 +123,35 @@ test("cards also come from get_bill and get_sponsored_bills, whose rows sit unde
   ])
   expect(turn.noResults).toBe(false)
 })
+
+test("bills sorted by testimony count become cards", () => {
+  const [turn] = toTurns([
+    { id: "u1", role: "user", content: "which bills have the most testimony?" },
+    {
+      id: "a1",
+      role: "assistant",
+      toolCalls: [
+        {
+          id: "c1",
+          function: { name: "list_bills_by_testimony", arguments: "{}" }
+        }
+      ]
+    },
+    {
+      id: "t1",
+      role: "tool",
+      toolCallId: "c1",
+      content: JSON.stringify({
+        total: 40,
+        shown: 2,
+        bills: [bill("H4746"), bill("S22")]
+      })
+    },
+    {
+      id: "a2",
+      role: "assistant",
+      content: "[H.4746](/bills/192/H4746) leads."
+    }
+  ])
+  expect(turn.bills.map(b => b.id)).toEqual(["H4746"])
+})

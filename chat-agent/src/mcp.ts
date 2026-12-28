@@ -7,6 +7,7 @@ import {
   getBillStatus,
   getBillVotes,
   getSponsoredBills,
+  listBillsByTestimony,
   listSponsors,
   searchBills,
   searchTestimony
@@ -51,6 +52,7 @@ const direct: Record<string, (args: unknown) => Promise<unknown>> = {
   get_bill_lobbying: getBillLobbying,
   get_bill_votes: getBillVotes,
   get_sponsored_bills: getSponsoredBills,
+  list_bills_by_testimony: listBillsByTestimony,
   find_legislators: findLegislators
 }
 

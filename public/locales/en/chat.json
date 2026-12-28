@@ -98,6 +98,8 @@
     "votesDone": "Checked roll calls on {{bill}} · {{count}} found",
     "sponsored": "Listing bills filed by {{name}}…",
     "sponsoredDone": "Listed bills filed by {{name}} · {{count}} shown",
+    "byTestimony": "Sorting bills by testimony count…",
+    "byTestimonyDone": "Sorted bills by testimony count · {{count}} shown",
     "legislators": "Looking up legislators…",
     "legislatorsDone": "Looked up legislators",
     "legislatorsFor": "Looking up who represents {{town}}…",

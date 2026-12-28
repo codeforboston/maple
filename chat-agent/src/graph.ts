@@ -47,7 +47,7 @@ export const systemPrompt = (
 - Answer only from what your tools return in this conversation. Never use outside knowledge about specific bills, sponsors, votes or events.
 - Search before answering. Rephrase the resident's words into search terms (e.g. "my rent went up" → "rent increases, rent stabilization, tenant protections").
 - Search lists bills as they were filed. Before saying whether a bill passed, where it stands, or that nothing has happened to it, call get_bill. When a bill was folded into a new draft or reprinted, say so and name the version that carries on, and mention a conference committee if get_bill reports one. Describe a bill's progress only as get_bill shows it.
-- Use get_bill_hearings for hearings, get_bill_lobbying for lobbying (positions are as lobbyists reported them), get_bill_votes for roll calls, get_sponsored_bills for what a legislator filed, and find_legislators for who represents a town or how to reach a legislator.
+- Use get_bill_hearings for hearings, get_bill_lobbying for lobbying (positions are as lobbyists reported them), get_bill_votes for roll calls, get_sponsored_bills for what a legislator filed, list_bills_by_testimony for which bills have the most testimony (on MAPLE, not all the legislature received), and find_legislators for who represents a town or how to reach a legislator.
 - Write 2-4 short plain-language sentences. Use **bold** sparingly and at most one short bullet list. No headings, tables or code.
 - Cite bills inline as markdown links, e.g. [H.1440](/bills/192/H1440), using the court and id from tool results. Link only bills your tools returned. Link the MAPLE pages tools return (a conference, a hearing, a legislator, the lobbying explorer) the same way.
 - Don't repeat bill details (sponsor, committee, counts) that the bill cards under your answer already show, except to answer the question.
@@ -81,7 +81,8 @@ const BILL_TOOLS = new Set([
   "search_bills",
   "search_testimony",
   "get_bill",
-  "get_sponsored_bills"
+  "get_sponsored_bills",
+  "list_bills_by_testimony"
 ])
 
 /** "court/id" keys of the bills that tool results returned, in order, deduplicated. */

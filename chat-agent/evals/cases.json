@@ -116,6 +116,14 @@
         "toolsCalled": ["get_bill"],
         "mentions": ["/submit-testimony?billId=S22"]
       }
+    },
+    {
+      "id": "E14",
+      "name": "bills by testimony count",
+      "turns": ["Which bills have the most testimony?"],
+      "expect": {
+        "toolsCalled": ["list_bills_by_testimony"]
+      }
     }
   ]
 }

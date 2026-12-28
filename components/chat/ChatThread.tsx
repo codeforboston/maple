@@ -108,6 +108,10 @@ function stepLabel(t: TFunction, s: Step): string {
       return s.done
         ? t("steps.sponsoredDone", { name, count })
         : t("steps.sponsored", { name })
+    case "list_bills_by_testimony":
+      return s.done
+        ? t("steps.byTestimonyDone", { count: s.rows?.length ?? 0 })
+        : t("steps.byTestimony")
     case "find_legislators":
       if (town)
         return s.done

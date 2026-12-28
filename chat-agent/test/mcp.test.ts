@@ -246,6 +246,38 @@ describe("status, lobbying, sponsors and legislators", () => {
     expect(Object.keys(r.bills[0])).not.toContain("recentHistory")
   })
 
+  test("list_bills_by_testimony: order, counts and total kept; a session with none says so", async () => {
+    const row = (id: string, testimonyCount: number) => ({
+      ...status(id, "Referred to Ways and Means"),
+      testimonyCount,
+      recentHistory: []
+    })
+    const { mcp, byName } = tools({
+      list_bills_by_testimony: {
+        court: 194,
+        total: 40,
+        bills: [row("H4746", 12), row("S22", 3)]
+      }
+    })
+    const r = JSON.parse(
+      await byName.list_bills_by_testimony.invoke({ limit: 2 })
+    )
+    expect(mcp).toHaveBeenCalledWith("list_bills_by_testimony", { limit: 2 })
+    expect(r).toMatchObject({ total: 40, shown: 2 })
+    expect(r.bills.map((b: any) => [b.id, b.testimonyCount])).toEqual([
+      ["H4746", 12],
+      ["S22", 3]
+    ])
+    expect(Object.keys(r.bills[0])).not.toContain("recentHistory")
+
+    const none = tools({
+      list_bills_by_testimony: { court: 195, total: 0, bills: [] }
+    })
+    expect(await none.byName.list_bills_by_testimony.invoke({})).toContain(
+      "General Court 195"
+    )
+  })
+
   test("find_legislators: nothing matched points to the legislature's address lookup", async () => {
     const { byName } = tools({ find_legislators: [] })
     expect(await byName.find_legislators.invoke({})).toContain("name or a town")
