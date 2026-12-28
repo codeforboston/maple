@@ -337,6 +337,44 @@ export function buildTools(deps: ToolDeps) {
     }
   )
 
+  const listBillsByTestimony = tool(
+    async ({ limit }, runtime: ToolRuntime) => {
+      runtime.writer?.("Sorting bills by testimony count")
+      const r = (await deps.mcp("list_bills_by_testimony", { limit })) as any
+      if (!r.total)
+        return `No bill in the current session (General Court ${r.court}) has written testimony on MAPLE yet. ${r.note}`
+      return json({
+        total: r.total,
+        shown: r.bills.length,
+        note: r.note,
+        bills: r.bills.map((b: any) => ({
+          id: b.id,
+          court: b.court,
+          title: b.title,
+          primarySponsor: b.primarySponsor,
+          committee: b.committee,
+          testimonyCount: b.testimonyCount,
+          testimonyCounts: b.testimonyCounts,
+          latestAction: b.latestAction
+        }))
+      })
+    },
+    {
+      name: "list_bills_by_testimony",
+      description:
+        "The current session's bills sorted by testimony count, most first: which bills have the most written testimony on MAPLE. total is how many bills have any; note says what the counts leave out, which the answer must say too. Across all subjects: for testimony on one subject, use search_bills.",
+      schema: z.object({
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(20)
+          .default(10)
+          .describe("How many bills to list (1-20)")
+      })
+    }
+  )
+
   const findLegislators = tool(
     async ({ name, town }, runtime: ToolRuntime) => {
       if (!name && !town) return "Give a legislator's name or a town."
@@ -412,6 +450,7 @@ export function buildTools(deps: ToolDeps) {
     getBillLobbying,
     getBillVotes,
     getSponsoredBills,
-    findLegislators
+    findLegislators,
+    listBillsByTestimony
   ] as const
 }

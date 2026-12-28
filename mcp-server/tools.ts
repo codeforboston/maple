@@ -7,6 +7,7 @@ import {
   SearchSchema,
   SponsorSchema,
   VotesSchema,
+  TestimonyRankingSchema,
   TestimonySearchSchema,
   applyBillPostFilters,
   currentCourt,
@@ -19,6 +20,7 @@ import {
   getBillVotes,
   getEmbedding,
   getSponsoredBills,
+  listBillsByTestimony,
   listSponsors,
   searchBills,
   searchTestimony,
@@ -338,6 +340,12 @@ export function registerTools(server: McpServer) {
     "The bills a legislator filed as primary sponsor in a session, most recently acted on first. A name matching several sponsors returns them as candidates, with no bills.",
     SponsorSchema,
     getSponsoredBills
+  )
+  direct(
+    "list_bills_by_testimony",
+    "A session's bills sorted by how many pieces of written testimony were published on them on MAPLE, most first, with the support, oppose and neutral counts. total is how many bills have any. Counts leave out spoken testimony at hearings and testimony sent to the legislature another way, and don't measure public opinion: say so when you report them. Narrow with the legislationType, topic, committee or primarySponsor filters.",
+    TestimonyRankingSchema,
+    listBillsByTestimony
   )
   direct(
     "find_legislators",

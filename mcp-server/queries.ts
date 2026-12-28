@@ -1051,6 +1051,78 @@ export async function getSponsoredBills(args: unknown) {
   }
 }
 
+export const TestimonyRankingSchema = {
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .optional()
+    .default(10)
+    .describe("Maximum number of bills to return (1-50)"),
+  court: BillRefSchema.court,
+  legislationType: SearchSchema.legislationType,
+  topic: SearchSchema.topic,
+  committee: SearchSchema.committee,
+  primarySponsor: SearchSchema.primarySponsor
+}
+
+/** What billStatus and the filters read: leaves out each bill's text and embedding. */
+const RANKED_BILL_FIELDS = [
+  "content.Title",
+  "content.PrimarySponsor",
+  "content.LegislationTypeName",
+  "summary",
+  "topics",
+  "currentCommittee",
+  "history",
+  "nextHearingAt",
+  "testimonyCount",
+  "endorseCount",
+  "opposeCount",
+  "neutralCount"
+]
+
+/** Travels with the counts, so whoever reads them out can say what they leave out. */
+export const TESTIMONY_COUNT_NOTE =
+  "Counts are written testimony published on MAPLE only. They leave out spoken testimony at hearings and testimony sent to the legislature another way."
+
+/**
+ * A session's bills with testimony published on MAPLE, most testimony first
+ * (ties by bill id). Reads every bill that has any, so the filters and total
+ * are exact, unlike the filters on a search by meaning.
+ */
+export async function listBillsByTestimony(args: unknown) {
+  const {
+    limit,
+    court: asked,
+    ...filters
+  } = z.object(TestimonyRankingSchema).parse(args)
+  const court = asked ?? (await currentCourt())
+  const snapshot = await getDb()
+    .collection(`generalCourts/${court}/bills`)
+    .where("testimonyCount", ">", 0)
+    .orderBy("testimonyCount", "desc")
+    .select(...RANKED_BILL_FIELDS)
+    .get()
+  const bills = applyBillPostFilters(snapshot.docs, filters)
+    .map(d => ({
+      ...billStatus(d, court),
+      testimonyCount: d.get("testimonyCount") as number
+    }))
+    .sort(
+      (a, b) =>
+        b.testimonyCount - a.testimonyCount ||
+        a.id.localeCompare(b.id, "en", { numeric: true })
+    )
+  return {
+    court,
+    total: bills.length,
+    note: TESTIMONY_COUNT_NOTE,
+    bills: bills.slice(0, limit)
+  }
+}
+
 // Mirrors normalizeDistrictName and districtId in functions/src/districts/normalize.ts
 // (the agent's image copies only this file); a test in chat-agent holds them equal.
 const ORDINALS: Record<string, number> = Object.fromEntries(
