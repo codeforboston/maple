@@ -114,6 +114,22 @@ function stepLabel(t: TFunction, s: Step): string {
           ? t("steps.legislatorsForDone", { town })
           : t("steps.legislatorsFor", { town })
       return s.done ? t("steps.legislatorsDone") : t("steps.legislators")
+    case "search_hearings":
+      if (bill)
+        return s.done
+          ? t("steps.hearingsDone", { bill, count })
+          : t("steps.hearings", { bill })
+      return s.done
+        ? t("steps.searchedHearings", { count })
+        : t("steps.searchingHearings")
+    case "get_hearing":
+      return s.done ? t("steps.hearingDone") : t("steps.hearing")
+    case "search_hearing_transcripts":
+      return s.done
+        ? t("steps.searchedTranscripts", { query, count })
+        : t("steps.searchingTranscripts", { query })
+    case "get_hearing_transcript":
+      return s.done ? t("steps.transcriptDone") : t("steps.transcript")
     case "search_bills":
       return s.done
         ? t("steps.searchedBills", { query, count })
@@ -151,7 +167,10 @@ function summaryOf(t: TFunction, turn: Turn): string {
   if (testified.size)
     parts.push(t("summary.testimony", { count: testified.size }))
   const used = (name: string) => turn.steps.some(s => s.name === name && s.done)
-  if (used("get_bill_hearings")) parts.push(t("summary.hearings"))
+  if (["get_bill_hearings", "search_hearings", "get_hearing"].some(used))
+    parts.push(t("summary.hearings"))
+  if (["search_hearing_transcripts", "get_hearing_transcript"].some(used))
+    parts.push(t("summary.transcripts"))
   if (used("get_bill_lobbying")) parts.push(t("summary.lobbying"))
   if (used("get_bill_votes")) parts.push(t("summary.votes"))
   if (used("find_legislators")) parts.push(t("summary.legislators"))

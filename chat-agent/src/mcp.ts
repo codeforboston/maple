@@ -6,9 +6,13 @@ import {
   getBillLobbying,
   getBillStatus,
   getBillVotes,
+  getHearing,
+  getHearingTranscript,
   getSponsoredBills,
   listSponsors,
   searchBills,
+  searchHearingTranscripts,
+  searchHearings,
   searchTestimony
 } from "../../mcp-server/queries"
 
@@ -51,8 +55,15 @@ const direct: Record<string, (args: unknown) => Promise<unknown>> = {
   get_bill_lobbying: getBillLobbying,
   get_bill_votes: getBillVotes,
   get_sponsored_bills: getSponsoredBills,
-  find_legislators: findLegislators
+  find_legislators: findLegislators,
+  search_hearings: searchHearings,
+  get_hearing: getHearing,
+  search_hearing_transcripts: searchHearingTranscripts,
+  get_hearing_transcript: getHearingTranscript
 }
+
+/** The MCP tools the chat can call in-process; the MCP server registers each under the same name. */
+export const DIRECT_TOOLS = Object.keys(direct)
 
 /** Runs the MCP server's queries in-process, against the Firestore of this service's project. */
 export function directCaller(): McpCall {
