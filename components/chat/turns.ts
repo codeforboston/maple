@@ -47,6 +47,8 @@ export type Turn = {
   answer: string
   /** Bills the answer links to, from this or an earlier turn's bill results (BILL_TOOLS): cards come from tool results, never model text. */
   bills: ChatBill[]
+  /** Every bill this turn's steps returned, as "court/id": the one count the summary line and the cards' heading share. */
+  seen: string[]
   /** Searched for bills but the answer cites none. */
   noResults: boolean
 }
@@ -81,6 +83,7 @@ export function toTurns(messages: AgUiMessage[]): Turn[] {
         steps: [],
         answer: "",
         bills: [],
+        seen: [],
         noResults: false
       })
       continue
@@ -106,10 +109,15 @@ export function toTurns(messages: AgUiMessage[]): Turn[] {
   // A follow-up may cite bills found in an earlier turn, so cards draw on every result so far.
   const known = new Map<string, ChatBill>()
   for (const turn of turns) {
+    const seen = new Set<string>()
     for (const b of turn.steps
       .filter(s => BILL_TOOLS.has(s.name))
-      .flatMap(s => (s.rows ?? []) as ChatBill[]))
+      .flatMap(s => (s.rows ?? []) as ChatBill[])) {
+      if (typeof b?.id !== "string") continue
       known.set(`${b.court}/${b.id}`, b)
+      seen.add(`${b.court}/${b.id}`)
+    }
+    turn.seen = [...seen]
     // Match through the markdown link's ")" so 192/H1 doesn't match inside 192/H1440; order as cited.
     const at = (key: string) => turn.answer.indexOf(`/bills/${key})`)
     turn.bills = [...known.entries()]

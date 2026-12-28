@@ -13,6 +13,19 @@ export type ChatBill = {
   primarySponsor: string | null
   committee: string | null
   testimonyCounts: TestimonyCounts
+  /** The last entry in the bill's history, as the Legislature worded it. */
+  latestAction?: { date: string | null; action: string } | null
+}
+
+/** "2026-02-19T00:00:00" → a short local date; the day is read from the text so a time zone can't move it. */
+export function formatActionDate(date: string | null | undefined) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date ?? "")
+  if (!m) return null
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  })
 }
 
 const Card = styled.a`
@@ -22,6 +35,8 @@ const Card = styled.a`
   padding: 14px 16px;
   border-radius: var(--maple-radius-xl);
   background: var(--maple-surface-base);
+  /* The site's resting shadow is "none", so the border is what marks a card off from the answer. */
+  border: 1px solid var(--maple-surface-border);
   box-shadow: var(--maple-shadow-sm);
   color: inherit;
   text-decoration: none;
@@ -66,8 +81,15 @@ const Title = styled.span`
 `
 
 const Meta = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: 0.84rem;
   color: var(--maple-text-muted);
+`
+
+const Action = styled.span`
+  color: var(--maple-text-body);
 `
 
 const Open = styled.span`
@@ -83,12 +105,8 @@ const Open = styled.span`
 export function BillRecord({ bill }: { bill: ChatBill }) {
   const { t } = useTranslation("chat")
   const number = formatBillNumber(bill.id)
-  const meta = [
-    bill.primarySponsor && t("record.sponsor", { name: bill.primarySponsor }),
-    bill.committee
-  ]
-    .filter(Boolean)
-    .join(" · ")
+  const action = bill.latestAction?.action?.trim()
+  const actionDate = formatActionDate(bill.latestAction?.date)
 
   return (
     <Card href={billUrl(bill)} {...external}>
@@ -97,7 +115,23 @@ export function BillRecord({ bill }: { bill: ChatBill }) {
         <Number>{number}</Number>
       </Top>
       {bill.title && <Title>{bill.title.trim()}</Title>}
-      {meta && <Meta>{meta}</Meta>}
+      {(bill.primarySponsor || bill.committee || action) && (
+        <Meta>
+          {bill.primarySponsor && (
+            <span>{t("record.sponsor", { name: bill.primarySponsor })}</span>
+          )}
+          {bill.committee && (
+            <span>{t("record.committee", { name: bill.committee })}</span>
+          )}
+          {action && (
+            <Action>
+              {actionDate
+                ? t("record.latestActionOn", { date: actionDate, action })
+                : t("record.latestAction", { action })}
+            </Action>
+          )}
+        </Meta>
+      )}
       <TestimonySplit counts={bill.testimonyCounts} />
       <Open>
         {t("record.open", { bill: number })}
@@ -124,12 +158,26 @@ const Grid = styled.div`
   }
 `
 
-export function BillRecords({ bills }: { bills: ChatBill[] }) {
+export function BillRecords({
+  bills,
+  lookedAt
+}: {
+  bills: ChatBill[]
+  /** How many bills this turn's steps returned, when the cards are some of them. */
+  lookedAt?: number
+}) {
   const { t } = useTranslation("chat")
   if (bills.length === 0) return null
   return (
     <section>
-      <Heading>{t("record.sourcesHeading")}</Heading>
+      <Heading>
+        {lookedAt && lookedAt > bills.length
+          ? t("record.sourcesHeadingOf", {
+              shown: bills.length,
+              total: lookedAt
+            })
+          : t("record.sourcesHeading")}
+      </Heading>
       <Grid>
         {bills.map(b => (
           <BillRecord key={`${b.court}/${b.id}`} bill={b} />

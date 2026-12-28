@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import Link from "next/link"
 import { Button } from "react-bootstrap"
 import styled from "styled-components"
-import { billSearchUrl, external } from "./links"
+import { aiPolicyUrl, billSearchUrl, external } from "./links"
 import { ArrowIcon } from "./Icons"
 
 const Empty = styled.section`
@@ -21,8 +21,22 @@ const Empty = styled.section`
   }
 
   p {
-    margin: 0 0 24px;
+    margin: 0 0 12px;
     color: var(--maple-text-body);
+  }
+`
+
+const Limits = styled.ul`
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: var(--maple-text-muted);
+
+  a {
+    color: var(--maple-brand-primary);
   }
 `
 
@@ -70,6 +84,16 @@ export function EmptyChat({
     <Empty>
       <h1>{t("empty.heading")}</h1>
       <p>{t("empty.scope")}</p>
+      <Limits aria-label={t("empty.limitsLabel")}>
+        <li>{t("empty.limitAi")}</li>
+        <li>{t("empty.limitPosition")}</li>
+        <li>{t("empty.limitLag")}</li>
+        <li>
+          <a href={aiPolicyUrl()} {...external}>
+            {t("empty.aiLink")}
+          </a>
+        </li>
+      </Limits>
       <Starters aria-label={t("empty.startersLabel")}>
         {starters.map(q => (
           <li key={q}>
