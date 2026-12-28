@@ -1,18 +1,15 @@
 import { ReactNode, useRef } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import {
-  ConferencePosition,
-  ConferenceTestimony,
-  usePublicProfile
-} from "components/db"
-import { Internal } from "components/links"
-import { AccountTypeIcon } from "./Pickers"
+import { ConferencePosition, ConferenceTestimony } from "components/db"
+import { TypeIcon } from "./Pickers"
 import { Body, ClampedText } from "./ClampedText"
-import { accountTypeOf, initialsOf, nameOf } from "./accounts"
+import { AccountType, accountTypeOf, initialsOf, nameOf } from "./accounts"
 import { useInputContext } from "./context"
 import { positionColours } from "./positions"
+import { useTooltip } from "./Tooltip"
 import { sc, SMALL_SCALE } from "./scale"
+import { MOBILE_LAYOUT } from "../styles"
 import { brand, ink, line, shadow } from "./tokens"
 import { useWide } from "./useWide"
 
@@ -21,7 +18,7 @@ import { useWide } from "./useWide"
  * card at SMALL_SCALE. Flush (`$flush`, a cosign in context, Entry's
  * `inContext`), it has no padding of its own, the list it hangs in placing
  * it (Cosigns.tsx). */
-const Card = styled.article<{
+export const Card = styled.article<{
   $bare: boolean
   $small: boolean
   $flush: boolean
@@ -53,13 +50,30 @@ const Card = styled.article<{
 
 /** The portrait and who it is, the two centred on each other at every
  * width; the corner keeps to the top (Corner). */
-const Head = styled.div<{ $wide: boolean }>`
-  display: flex;
+const Head = styled.div<{ $wide: boolean; $chip?: boolean }>`
+  --avatar: ${sc(40)};
+  --face: ${sc(40)};
+  /* The height of the name's first line: the position chip's, where there is
+     one, or the name's own. */
+  --first-line: ${({ $chip }) => ($chip ? sc(20.5) : sc(15))};
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: ${({ $wide }) => ($wide ? sc(18) : sc(14))};
+  column-gap: ${({ $wide }) => ($wide ? sc(18) : sc(14))};
 
+  @media (max-width: 767px) {
+    --avatar: ${sc(34)};
+    --face: ${sc(34)};
+  }
   @media (max-width: 450px) {
-    gap: ${({ $wide }) => ($wide ? sc(18) : sc(9))};
+    --avatar: ${sc(26)};
+    --face: ${sc(26)};
+    --first-line: ${({ $chip }) => ($chip ? sc(20.5) : sc(14))};
+    column-gap: ${({ $wide }) => ($wide ? sc(18) : sc(9))};
+  }
+
+  &[data-ringed] {
+    margin: calc(var(--face) * -0.1) 0 calc(var(--face) * 0.1);
   }
 `
 
@@ -91,8 +105,8 @@ export const Disc = styled.div<{ $own?: boolean }>`
   box-shadow: ${({ $own }) =>
     $own
       ? `inset 0 0 0 1px ${brand.edge},
-    0 0 0 calc(var(--disc) * 0.05) var(--maple-surface-base),
-    0 0 0 calc(var(--disc) * 0.1) var(--maple-brand-primary)`
+    0 0 0 calc(var(--face, var(--disc)) * 0.05) var(--maple-surface-base),
+    0 0 0 calc(var(--face, var(--disc)) * 0.1) var(--maple-brand-primary)`
       : "none"};
   /* The initials in the card's Nunito, semibold. (In Lexend at 500 for a
      while: font-family var(--maple-font-heading).) */
@@ -115,7 +129,7 @@ export const Disc = styled.div<{ $own?: boolean }>`
  * disc does not move for it. The word is drawn from `data-label` rather
  * than written in the page, so the page says it once, in the name line,
  * where a screen reader hears it (YouMark). */
-const YouBand = styled.span`
+export const YouBand = styled.span`
   position: absolute;
   left: 50%;
   /* Its middle 2px under the disc's foot at 40px, the pill 12px tall: 1px
@@ -123,18 +137,19 @@ const YouBand = styled.span`
      with it (disc * -0.225). (Tried since, then dropped: its middle on the
      disc's foot, disc * -0.15; under the avatar; clipped to the avatar's
      circle, with a light pill.) */
-  bottom: calc(var(--disc) * -0.2);
+  bottom: calc(var(--face, var(--disc)) * -0.2);
   transform: translateX(-50%);
-  height: calc(var(--disc) * 0.3);
+  height: calc(var(--face, var(--disc)) * 0.3);
   display: flex;
   align-items: center;
-  padding: 0 calc(var(--disc) * 0.15);
+  padding: 0 calc(var(--face, var(--disc)) * 0.15);
   border-radius: 9999px;
   background: var(--maple-brand-primary);
-  box-shadow: 0 0 0 calc(var(--disc) * 0.0375) var(--maple-surface-base);
+  box-shadow: 0 0 0 calc(var(--face, var(--disc)) * 0.0375)
+    var(--maple-surface-base);
   color: #fff;
   /* "YOU" in the initials' face, bold capitals a little apart. */
-  font-size: calc(var(--disc) * 0.175);
+  font-size: calc(var(--face, var(--disc)) * 0.175);
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
@@ -144,36 +159,106 @@ const YouBand = styled.span`
   &::after {
     content: attr(data-label);
   }
+
+  @supports (width: round(1px, 0.5px)) {
+    bottom: round(var(--face, var(--disc)) * -0.2, 0.5px);
+    height: round(var(--face, var(--disc)) * 0.3, 0.5px);
+    padding: 0 round(var(--face, var(--disc)) * 0.15, 0.5px);
+    box-shadow: 0 0 0 round(var(--face, var(--disc)) * 0.0375, 0.5px)
+      var(--maple-surface-base);
+    font-size: round(var(--face, var(--disc)) * 0.175, 0.5px);
+  }
+`
+
+/** The portrait's place in the card's grid, at its size (Head's --avatar). */
+const AvatarSlot = styled.div`
+  position: relative;
+  flex-shrink: 0;
+  width: var(--avatar);
+  height: var(--avatar);
+
+  /* Top-aligns the avatar when there's no byline so the words sit right
+     under the name. */
+  [data-beside]:not([data-bylined]) > & {
+    grid-row: span 2;
+    align-self: start;
+  }
+  /* Keeps the avatar level with the name when a cosign's name wraps on
+     narrow cards, and on mobile a cosign picked in the popup (Entry's
+     plainParent), whose lines would leave it floating mid-card. */
+  [data-top] > & {
+    align-self: start;
+  }
+  @media ${MOBILE_LAYOUT} {
+    [data-picked] > & {
+      align-self: start;
+    }
+  }
 `
 
 /** The card's own portrait, which the mockup brings down with the type: 40,
- * 34 at the site's narrow width, 26 on a phone, each scaled with the card
- * (sc). Doubled (&&) so each holds over Disc's own size whatever order the
- * styles load in. */
+ * 34 at the site's narrow width, 26 on a phone (Head's --avatar), each
+ * scaled with the card (sc). Doubled (&&) so it holds over Disc's own size
+ * whatever order the styles load in. */
 const Portrait = styled(Disc)`
   && {
-    --disc: ${sc(40)};
+    --disc: var(--avatar);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
-  @media (max-width: 767px) {
+
+  @supports (width: round(1px, 0.5px)) {
     && {
-      --disc: ${sc(34)};
+      font-size: round(var(--disc) * 0.325, 0.5px);
+      letter-spacing: round(var(--disc) * 0.025, 0.5px);
+      padding-left: round(var(--disc) * 0.025, 0.5px);
     }
+    ${({ $own }) =>
+      $own
+        ? `&& {
+      box-shadow: inset 0 0 0 1px ${brand.edge},
+        0 0 0 round(var(--face) * 0.05, 0.5px) var(--maple-surface-base),
+        0 0 0 round(var(--face) * 0.1, 0.5px) var(--maple-brand-primary);
+    }`
+        : ""}
   }
-  @media (max-width: 450px) {
-    && {
-      --disc: ${sc(26)};
-    }
+`
+
+const Initials = styled.span`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: baseline;
+  padding-left: calc(var(--disc) * 0.025);
+  line-height: 0;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    height: calc(8.5em / 12);
+  }
+
+  @supports (width: round(1px, 0.5px)) {
+    padding-left: round(var(--disc) * 0.025, 0.5px);
   }
 `
 
 export const Who = styled.div`
   flex: 1;
   min-width: 0;
+
+  [data-top] > & {
+    align-self: start;
+  }
 `
 
 const NameRow = styled.p`
-  /* Names in the card's Nunito, 500, 15px at every width; the names with
-     their icons (Names) and the chip on one centre line. */
+  /* Names in the card's Nunito, 500, 15px (14px on phones to fit more); the
+     names with their icons (Names) and the chip on one centre line. */
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -204,6 +289,7 @@ const NameRow = styled.p`
   }
   @media (max-width: 450px) {
     gap: ${sc(4)};
+    font-size: ${sc(14)};
     svg {
       width: ${sc(12)};
       height: ${sc(12)};
@@ -233,6 +319,26 @@ const iconDrop = `
   }
 `
 
+const TypeMark = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 1;
+`
+
+/** An account's icon, its type's name shown in a tip on hover (useTooltip);
+ * its label says the same to a screen reader. */
+export function AccountMark({ type }: { type: AccountType }) {
+  const { t } = useTranslation("conferences")
+  const label = t(`input.type_${type}`)
+  const tip = useTooltip(label, { describe: false })
+  return (
+    <TypeMark role="img" aria-label={label} {...tip.props}>
+      <TypeIcon type={type} />
+      {tip.node}
+    </TypeMark>
+  )
+}
+
 /** One person in the name line: the author's name and account icon, the
  * icon on the name's baseline, dropped a little below it (iconDrop), as the
  * cosigned author's is (ParentName). */
@@ -245,17 +351,29 @@ const Person = styled.span`
 `
 
 /** The author's name, its letters a little apart (2%), as the cosigned
- * author's are (ParentName). */
-const Name = styled.span`
+ * author's are (ParentName). In Lexend where asked (`$lexend`, the popup's
+ * card), a step down on a phone. */
+const Name = styled.span<{ $lexend?: boolean }>`
   min-width: 0;
   letter-spacing: 0.02em;
+
+  ${({ $lexend }) =>
+    $lexend
+      ? `font-family: var(--maple-font-heading);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+
+  @media (max-width: 450px) {
+    font-size: 0.9375rem;
+  }`
+      : ""}
 `
 
 export const Cosigned = styled.span`
   font-weight: 400;
   color: ${ink.mid};
 `
-
 /** The cosigned entry's name and account icon, one target that opens it
  * where the caller can. The dotted line runs under both, so it is drawn as
  * the button's bottom edge: an underline would stop at the icon. Inside,
@@ -282,6 +400,20 @@ const ParentName = styled.button`
   }
   &:hover:not(:disabled) {
     border-bottom-color: ${ink.mid};
+  }
+`
+
+/** The cosigned entry's name and icon as plain words, without the dotted
+ * line or a target, where they open nothing (Entry's `plainParent`). */
+const PlainParentName = styled(ParentName)`
+  padding: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+  cursor: text;
+
+  /* Not on mobile, where the popup's header already says whose it is. */
+  @media ${MOBILE_LAYOUT} {
+    display: none;
   }
 `
 
@@ -341,31 +473,42 @@ export function YouMark() {
 /** The kind of account, under the name and close to it: one line, cut
  * rather than wrapped, so no taller than its letters need. */
 export const Descriptor = styled.p`
-  margin: ${sc(4)} 0 0;
+  margin: ${sc(3)} 0 ${sc(1)};
   font-size: ${sc(13)};
   line-height: 1.2;
   color: ${ink.faint};
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  /* Not on mobile on a cosign picked in the popup, whose account icon says
+     it, to keep the card short. */
+  @media ${MOBILE_LAYOUT} {
+    [data-picked] & {
+      display: none;
+    }
+  }
 `
 
 /** The date a card was filed, at its corner: 13px and in the date's grey on
- * every card, a cosigned one too. Quiet, on a cosign under its card, a step
- * lighter. */
-export const When = styled.span<{ $quiet?: boolean }>`
+ * every card, a cosigned one too. */
+export const When = styled.span`
   margin-right: ${sc(2)};
   font-size: ${sc(13)};
   white-space: nowrap;
-  color: ${({ $quiet }) => ($quiet ? ink.faint : ink.mid)};
+  color: ${ink.muted};
 `
 
 export const Corner = styled.div`
   display: flex;
   align-items: center;
-  align-self: flex-start;
+  align-self: start;
   gap: ${sc(2)};
-  margin: ${sc(-5)} ${sc(-6)} 0 0;
+  /* Centres the kebab's 30px box, and the date beside it, on the name's first
+     line, at every width. The bottom margin matches, so the corner never
+     makes that line taller. */
+  margin: calc((var(--first-line) - 30px) / 2) ${sc(-6)}
+    calc((var(--first-line) - 30px) / 2) 0;
   flex-shrink: 0;
 `
 
@@ -374,16 +517,22 @@ const Words = styled.div`
   gap: ${sc(18)};
 `
 
-/** As wide as the portrait (Portrait's 40px), so the words start under the
- * name. */
+/** 34px, the portrait's width up to 767px, so there the words start under
+ * the name; from 768px, where the portrait is 40px (Head's --avatar), they
+ * start 6px left of it. */
 const Indent = styled.div`
-  width: ${sc(40)};
+  width: ${sc(34)};
   flex-shrink: 0;
 `
 
 /** The words. Flush (a cosign row, Cosigns.tsx), with no room under them,
  * so the line between cosigns has as much over it as under it. */
-const Text = styled.div<{ $wide: boolean; $banded: boolean; $flush: boolean }>`
+const Text = styled.div<{
+  $wide: boolean
+  $banded: boolean
+  $flush: boolean
+  $empty?: boolean
+}>`
   flex: 1;
   min-width: 0;
   padding: ${({ $wide, $banded }) =>
@@ -395,17 +544,72 @@ const Text = styled.div<{ $wide: boolean; $banded: boolean; $flush: boolean }>`
       ? `${sc(8)} ${sc(12)} ${sc(8)} 0`
       : `${sc(12)} 0 ${sc(4)}`};
   ${({ $flush }) => ($flush ? "padding-bottom: 0;" : "")}
+  ${({ $empty }) => ($empty ? "padding-top: 0;" : "")}
+
+  [data-beside] > & {
+    grid-column: 2 / -1;
+  }
+  [data-beside]:not([data-bylined]) > & {
+    padding-top: ${sc(4)};
+  }
+`
+
+const FloorCell = styled.div`
+  grid-column: 2 / -1;
+`
+
+/** The floor, and on a narrow card the date at its right where there is
+ * room for both; where there isn't, the floor goes under it (wrap-reverse)
+ * rather than the date. */
+const FloorRow = styled.div`
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+
+  > ${When} {
+    margin-left: auto;
+  }
+
+  /* As wide as what is in it, so it is what wraps; any room left its own. */
+  > :first-child {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
 `
 
 /** The date at the foot of a narrow card, at the size and grey it has at a
  * wide card's corner (When). */
-const FootDate = styled.div<{ $quiet?: boolean }>`
+const FootDate = styled.div`
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: ${sc(6)};
   margin-top: ${sc(12)};
+  &:first-child {
+    margin-top: 0;
+  }
   font-size: ${sc(13)};
-  color: ${({ $quiet }) => ($quiet ? ink.faint : ink.mid)};
+  color: ${ink.muted};
+`
+
+/** Shows a post's Cosign button in the header, except on phones, where
+ * AtFoot shows it at the bottom. */
+const AtTop = styled.span`
+  display: contents;
+  @media (max-width: 450px) {
+    display: none;
+  }
+`
+
+const AtFoot = styled.span`
+  display: none;
+  @media (max-width: 450px) {
+    display: flex;
+    margin-right: auto;
+  }
 `
 
 /** A day written out. */
@@ -422,36 +626,47 @@ export const filedOn = (
   language: string
 ) => longDate(testimony.publishedAt, language)
 
-/** A date with its month cut to three letters, as the mockup sets dates on a
- * phone, where "October" and "September" push a line into two. */
-export const shortMonth = (d: string) =>
+const threeLetterMonth = (d: string) =>
   d.replace(
     /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/,
-    m => (m.length > 4 ? `${m.slice(0, 3)}.` : m)
+    m => m.slice(0, 3)
   )
 
-/** The full date on wide screens and the short one on a phone. */
-export function Dated({ date }: { date: string }) {
-  return (
-    <>
-      <Long>{date}</Long>
-      <Short>{shortMonth(date)}</Short>
-    </>
-  )
-}
-
-const Long = styled.span`
-  @media (max-width: 450px) {
+const WideDate = styled.span`
+  @media (max-width: 399.98px) {
     display: none;
   }
 `
 
-const Short = styled.span`
+const NarrowDate = styled.span`
   display: none;
-  @media (max-width: 450px) {
+  @media (max-width: 399.98px) {
     display: inline;
   }
 `
+
+export function FiledOn({
+  testimony
+}: {
+  testimony: Pick<ConferenceTestimony, "publishedAt">
+}) {
+  const { i18n } = useTranslation("conferences")
+  const date = filedOn(testimony, i18n.language)
+  const numeric = testimony.publishedAt
+    .toDate()
+    .toLocaleDateString(i18n.language, {
+      year: "2-digit",
+      month: "2-digit",
+      day: "2-digit"
+    })
+  return (
+    <>
+      <WideDate aria-hidden>{threeLetterMonth(date)}</WideDate>
+      <NarrowDate aria-hidden>{numeric}</NarrowDate>
+      <span className="visually-hidden">{date}</span>
+    </>
+  )
+}
 
 /** One filing: who wrote it, what they asked for, and their words. A cosign
  * names what it cosigns, and its position is that entry's. */
@@ -469,6 +684,11 @@ export function Entry({
   fullBody = false,
   band,
   floor,
+  unnamed = false,
+  hung = false,
+  bylined,
+  lexend = false,
+  plainParent = false,
   children
 }: {
   testimony: ConferenceTestimony
@@ -506,103 +726,161 @@ export function Entry({
   /** The tally under the words of a cosigned card, given whether the card is
    * wide. */
   floor?: (wide: boolean) => ReactNode
+  /** Hides that it cosigned ("cosigned [name]", or in context "cosigned this
+   * position."), where the popup already says it. */
+  unnamed?: boolean
+  /** A cosign hung under a wide card's words (CosignList): laid out wide,
+   * its words under its name rather than its initials. */
+  hung?: boolean
+  /** Says under the name what kind of account it is ("Individual
+   * account"); by default everywhere but under its input (inContext). */
+  bylined?: boolean
+  /** The name in Lexend: the popup's card. */
+  lexend?: boolean
+  /** The name of what a cosign cosigns as plain words, not a link: where the
+   * popup is already that entry's (EntryModal's PickedCosign). */
+  plainParent?: boolean
   /** What hangs under the card's words, given whether the card is wide: its
    * cosigns. */
   children?: (wide: boolean) => ReactNode
 }) {
-  const { t, i18n } = useTranslation("conferences")
+  const { t } = useTranslation("conferences")
   const { byId } = useInputContext()
   const parent = testimony.cosignOfId
     ? byId.get(testimony.cosignOfId)
     : undefined
   const ref = useRef<HTMLElement>(null)
-  // Wide from 600px, or the same share of that for a smaller card.
-  const wide = useWide(ref, small ? 600 * SMALL_SCALE : 600)
+  // Wide from 600px, or the same share of that for a smaller card; or hung
+  // under a wide card, however much narrower its indent leaves it.
+  const wide = useWide(ref, small ? 600 * SMALL_SCALE : 600) || hung
   const type = accountTypeOf(testimony.authorRole)
-  const date = filedOn(testimony, i18n.language)
   const name = nameOf(testimony)
-  // Linked as on a bill's testimony (TestimonyCard/Author.tsx), where the
-  // reader can see the profile; a preview of what is not filed yet links
-  // nowhere.
-  const profile = usePublicProfile(undated ? undefined : testimony.authorUid)
-  const linkToProfile = !!profile.result
+  const content = testimony.content
+  const words =
+    testimony.cosignOfId && !content ? (
+      // Under its input, a cosign without words says nothing, unless
+      // asked to (showNoWords).
+      (!inContext || showNoWords) && (
+        <NoWords $small={!wide}>
+          {t(
+            type === "organization"
+              ? "input.cosign_no_words_organization"
+              : "input.cosign_no_words"
+          )}
+        </NoWords>
+      )
+    ) : fullBody ? (
+      <Body $small={!wide}>{content}</Body>
+    ) : (
+      <ClampedText text={content} small={!wide} />
+    )
+  const beside = wide && !!words
+  const byline = bylined ?? !inContext
+  const below = floor?.(wide)
+  const floorRow = below && (
+    <FloorRow>
+      {below}
+      {!wide && !undated && (
+        <When>
+          <FiledOn testimony={testimony} />
+        </When>
+      )}
+    </FloorRow>
+  )
 
   return (
     <Card ref={ref} $bare={bare || inContext} $small={small} $flush={inContext}>
       {band}
-      <Head $wide={wide}>
-        <Portrait $own={own}>
-          {initialsOf(name)}
-          {own && <YouBand aria-hidden data-label={t("input.you")} />}
-        </Portrait>
+      <Head
+        $wide={wide}
+        $chip={!inContext}
+        data-beside={beside ? "" : undefined}
+        data-bylined={wide && byline ? "" : undefined}
+        data-top={!wide && inContext ? "" : undefined}
+        data-ringed={own && !words ? "" : undefined}
+        data-picked={plainParent ? "" : undefined}
+      >
+        <AvatarSlot>
+          <Portrait $own={own}>
+            <Initials>{initialsOf(name)}</Initials>
+            {own && <YouBand aria-hidden data-label={t("input.you")} />}
+          </Portrait>
+        </AvatarSlot>
         <Who>
           <NameRow>
             <Names>
               <Person>
-                <Name title={name}>
-                  {linkToProfile ? (
-                    <Internal href={`/profile?id=${testimony.authorUid}`}>
-                      {name}
-                    </Internal>
-                  ) : (
-                    name
-                  )}
-                </Name>
-                <AccountTypeIcon type={type} />
+                <Name $lexend={lexend}>{name}</Name>
+                <AccountMark type={type} />
               </Person>
               {/* In context, under the input it cosigns, a cosign says it
                   cosigned "this position" rather than naming it, and does not
                   repeat its position: both are the card's above it. */}
-              {parent && inContext && (
+              {parent && inContext && !unnamed && (
                 <Cosigned>{t("input.cosigned_this")}</Cosigned>
               )}
-              {parent && !inContext && (
+              {parent && !inContext && !unnamed && (
                 <>
                   <Cosigned>{t("input.cosigned")}</Cosigned>
-                  <ParentName
-                    type="button"
-                    disabled={!onOpen}
-                    onClick={() => onOpen?.(parent)}
-                  >
-                    {nameOf(parent)}
-                    <AccountTypeIcon type={accountTypeOf(parent.authorRole)} />
-                  </ParentName>
+                  {plainParent ? (
+                    <PlainParentName as="span">
+                      {nameOf(parent)}
+                      <AccountMark type={accountTypeOf(parent.authorRole)} />
+                    </PlainParentName>
+                  ) : (
+                    <ParentName
+                      type="button"
+                      disabled={!onOpen}
+                      onClick={() => onOpen?.(parent)}
+                    >
+                      {nameOf(parent)}
+                      <AccountMark type={accountTypeOf(parent.authorRole)} />
+                    </ParentName>
+                  )}
                 </>
               )}
             </Names>
             {!inContext && <PositionChip position={testimony.position} />}
             {own && <YouMark />}
           </NameRow>
-          <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>
+          {byline && <Descriptor>{t(`input.descriptor_${type}`)}</Descriptor>}
         </Who>
         <Corner>
-          {lead}
-          {wide && !undated && <When $quiet={inContext}>{date}</When>}
+          {lead && <AtTop>{lead}</AtTop>}
+          {wide && !undated && (
+            <When>
+              <FiledOn testimony={testimony} />
+            </When>
+          )}
           {actions}
         </Corner>
+        {beside && (
+          <Text $wide={wide} $banded={!!band} $flush={inContext}>
+            {words}
+          </Text>
+        )}
+        {beside && floorRow && <FloorCell>{floorRow}</FloorCell>}
       </Head>
-      <Words>
-        {wide && <Indent aria-hidden />}
-        <Text $wide={wide} $banded={!!band} $flush={inContext}>
-          {testimony.cosignOfId && !testimony.content ? (
-            // Under its input, a cosign without words says nothing, unless
-            // asked to (showNoWords).
-            (!inContext || showNoWords) && (
-              <NoWords $small={!wide}>{t("input.cosign_no_words")}</NoWords>
-            )
-          ) : fullBody ? (
-            <Body $small={!wide}>{testimony.content}</Body>
-          ) : (
-            <ClampedText text={testimony.content} small={!wide} />
-          )}
-          {!wide && !undated && (
-            <FootDate $quiet={inContext}>
-              <Dated date={date} />
-            </FootDate>
-          )}
-          {floor?.(wide)}
-        </Text>
-      </Words>
+      {!beside && (
+        <Words>
+          {wide && <Indent aria-hidden />}
+          <Text
+            $wide={wide}
+            $banded={!!band}
+            $flush={inContext}
+            $empty={!words}
+          >
+            {words}
+            {!wide && !undated && !below && (
+              <FootDate>
+                {lead && <AtFoot>{lead}</AtFoot>}
+                <FiledOn testimony={testimony} />
+              </FootDate>
+            )}
+            {floorRow}
+          </Text>
+        </Words>
+      )}
       {children?.(wide)}
     </Card>
   )

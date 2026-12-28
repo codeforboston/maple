@@ -7,6 +7,7 @@ import styled from "styled-components"
 import { formatBillId } from "../formatting"
 import { FEEDBACK_EMAIL } from "../shared/CopyEmail"
 import { brand, ink, line, wash } from "./input/tokens"
+import { SHEET } from "./styles"
 import { ConferenceSummary } from "./types"
 
 /** The panel's parts, in order, each a lead-in and a paragraph under
@@ -35,6 +36,29 @@ const Box = styled.div`
   line-height: 1.6;
   color: var(--maple-text-body);
 
+  /* Below 576px, no box: a note in muted text under the title, set off by a
+     line at its left rather than the info mark (Mark), in its shorter
+     wording, so the section's own words come sooner. */
+  @media ${SHEET} {
+    padding: 0 0 0 12px;
+    border: 0;
+    border-left: 2px solid var(--maple-color-purple-subtle-text);
+    border-radius: 0;
+    background: none;
+    color: var(--maple-text-muted);
+  }
+  .short {
+    display: none;
+  }
+  @media ${SHEET} {
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
+
   p {
     margin: 0;
   }
@@ -48,6 +72,11 @@ const Line = styled.div`
 
 const Mark = styled(FontAwesomeIcon)`
   flex-shrink: 0;
+
+  /* The line at the note's left marks it instead below 576px (Box). */
+  @media ${SHEET} {
+    display: none;
+  }
 `
 
 const Link = styled.a`
@@ -84,6 +113,11 @@ const Panel = styled.div`
   margin-left: calc(1em + 10px);
   padding-top: 10px;
   border-top: 1px solid ${line.default};
+
+  /* With no mark to indent past below 576px. */
+  @media ${SHEET} {
+    margin-left: 0;
+  }
 
   /* Its display would otherwise outrank the hidden attribute. */
   &[hidden] {
@@ -126,28 +160,32 @@ export function AnalysisDisclosure({
   const [open, setOpen] = useState(false)
   const panel = useId()
   const date = formatDate(conference.analysisUpdatedAt)
+  const line = (key: string) => (
+    <Trans
+      t={t}
+      i18nKey={key}
+      values={{
+        senate: formatBillId(conference.senateBillId),
+        house: formatBillId(conference.houseBillId)
+      }}
+      components={[
+        <Toggle
+          key="about"
+          type="button"
+          aria-expanded={open}
+          aria-controls={panel}
+          onClick={() => setOpen(o => !o)}
+        />
+      ]}
+    />
+  )
   return (
     <Box>
       <Line>
         <Mark icon={faCircleInfo} aria-hidden />
         <p>
-          <Trans
-            t={t}
-            i18nKey="analysis.line"
-            values={{
-              senate: formatBillId(conference.senateBillId),
-              house: formatBillId(conference.houseBillId)
-            }}
-            components={[
-              <Toggle
-                key="about"
-                type="button"
-                aria-expanded={open}
-                aria-controls={panel}
-                onClick={() => setOpen(o => !o)}
-              />
-            ]}
-          />
+          <span className="long">{line("analysis.line")}</span>
+          <span className="short">{line("analysis.line_short")}</span>
         </p>
       </Line>
       <Panel id={panel} hidden={!open}>

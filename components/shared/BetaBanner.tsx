@@ -28,6 +28,7 @@ const Note = styled(SlimBanner)<{ $tagOnly: boolean }>`
     margin-right: 0.5rem;
   }
   .words {
+    width: fit-content;
     min-width: 0;
     text-align: left;
   }
@@ -59,10 +60,12 @@ const Note = styled(SlimBanner)<{ $tagOnly: boolean }>`
  */
 export function BetaBanner({
   children,
+  after,
   className,
   tagOnlyOnMobile = false
 }: {
   children: React.ReactNode
+  after?: React.ReactNode
   className?: string
   /** On a phone, the BETA tag alone, without the words or the email. */
   tagOnlyOnMobile?: boolean
@@ -75,6 +78,7 @@ export function BetaBanner({
       </BetaTag>
       <span className="words">
         {children} <CopyEmail />
+        {after}
       </span>
     </Note>
   )

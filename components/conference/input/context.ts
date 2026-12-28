@@ -8,6 +8,9 @@ type InputContextValue = {
   uid?: string
   /** What the conference is called, for the headings an opened entry carries. */
   subject: string
+  /** Its two bills, "S.2581 · H.5366", after its name under an opened
+   * entry's title. */
+  bills?: string
   /** The authors the viewer follows. */
   followed: Set<string>
   /** Reopen the panel on the viewer's own entry; absent once the conference
@@ -15,6 +18,8 @@ type InputContextValue = {
   onEdit?: () => void
   /** Whether an entry can be followed or reported by this viewer. */
   signedIn: boolean
+  /** Whether the conference takes input now. */
+  taking?: boolean
   /** Open the panel to cosign an entry; absent while the viewer cannot cosign
    * anything here. A signed-out viewer can, which takes them to sign in. */
   onCosign?: (testimony: ConferenceTestimony) => void

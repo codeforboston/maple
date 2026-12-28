@@ -92,12 +92,16 @@ export function ClampedText({
 
   const collapsed = !expanded && cutoff !== null
   return (
-    <Wrap ref={wrapRef}>
+    <Wrap ref={wrapRef} data-expanded={expanded || undefined}>
       <Measure ref={measureRef} aria-hidden $small={small} />
       <Body $small={small}>
         {collapsed ? `${text.slice(0, cutoff!).trimEnd()}… ` : `${text} `}
         {cutoff !== null && (
-          <More type="button" onClick={() => setExpanded(x => !x)}>
+          <More
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(x => !x)}
+          >
             {expanded ? t("input.show_less") : t("input.show_more")}
           </More>
         )}

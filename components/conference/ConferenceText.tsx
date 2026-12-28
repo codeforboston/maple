@@ -6,7 +6,7 @@ import { Form, Spinner } from "../bootstrap"
 import { useBill } from "../db/bills"
 import { billPdfUrl, External } from "../links"
 import { ink, sunken } from "./input/tokens"
-import { CardTitle } from "./styles"
+import { CardTitle, phoneBleed } from "./styles"
 import { ConferenceSummary } from "./types"
 
 const SIDES = ["senate", "house", "both"] as const
@@ -50,6 +50,20 @@ export const Well = styled.div`
      scrolling over them moves the page. */
   &[data-held] > article {
     overflow-y: hidden;
+  }
+`
+
+/** The bill text's tray, run out to the screen's edges below 576px as the
+ * cards are, so the sheet starts in line with the section's title, and
+ * with no edge at all there: its grey sets it off from the page. Here
+ * rather than on Well, which the cosign letter's tray (CosignLetter.tsx)
+ * builds on. */
+const BillWell = styled(Well)`
+  ${phoneBleed}
+  @media (max-width: 575.98px) {
+    && {
+      border: 0;
+    }
   }
 `
 
@@ -247,13 +261,13 @@ export const ConferenceText = memo(function ConferenceText({
           ))}
         </Form.Select>
       </Picker>
-      <Well ref={well}>
+      <BillWell ref={well}>
         {sheets
           .filter(s => side === "both" || side === s.chamber)
           .map(s => (
             <Sheet key={s.chamber} court={court} {...s} />
           ))}
-      </Well>
+      </BillWell>
     </section>
   )
 })

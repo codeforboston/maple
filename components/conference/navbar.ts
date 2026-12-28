@@ -51,19 +51,9 @@ export function jumpTo(el: HTMLElement) {
   })
 }
 
-/** Jumps to the section with this id and puts it in the address, as a link
- * to it would. */
+/** Jumps to the section with this id, leaving the address as it is, as the
+ * tabs do: a hash there would travel into the popup's address. */
 export function jumpToSection(id: string) {
   const el = document.getElementById(id)
   if (el) jumpTo(el)
-  putHash(id)
-}
-
-/** Puts a section's id in the address, keeping Next's state: on Back to a
- * null-state entry Next only rewrites the URL, leaving the page it came from
- * on screen. Its as path takes the hash, since Back restores that path. */
-export function putHash(id: string) {
-  const state = history.state
-  const as = state?.as && `${state.as.split("#")[0]}#${id}`
-  history.replaceState(as ? { ...state, as } : state, "", `#${id}`)
 }

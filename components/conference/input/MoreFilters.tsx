@@ -4,6 +4,8 @@ import { Check, ListFilter } from "./icons"
 import { ink, line, shadow, wash } from "./tokens"
 import { Anchor, Menu, Toggle } from "./menu"
 import { Dropdown } from "components/bootstrap"
+import { useMatches } from "../hooks"
+import { MOBILE_LAYOUT } from "../styles"
 
 type Followable = { id: string; name: string }
 
@@ -54,6 +56,12 @@ const FollowMenu = styled(Menu)`
     --bs-dropdown-padding-x: 16px;
     --bs-dropdown-padding-y: 16px;
     width: 248px;
+  }
+  @media ${MOBILE_LAYOUT} {
+    && {
+      --bs-dropdown-min-width: 0;
+      width: 10.5rem;
+    }
   }
 `
 
@@ -126,6 +134,7 @@ const Row = styled(Plain)`
     align-items: center;
     gap: 8px;
     font-weight: 500;
+    white-space: normal;
   }
   &&[aria-checked="true"] {
     --bs-dropdown-link-color: ${ink.strong};
@@ -173,30 +182,23 @@ const Name = styled.span`
 
 /** The filters that do not earn a pill of their own, behind one mark that
  * carries a count once something inside is set: the accounts the reader
- * follows (none picked means everyone), and whether cosigns without words of
- * their own are listed. */
+ * follows (none picked means everyone). */
 export function MoreFilters({
   followable,
   picked,
-  onPick,
-  cosigns,
-  wordless,
-  onWordless
+  onPick
 }: {
   followable: Followable[]
   picked: string[]
   onPick: (ids: string[]) => void
-  /** The feed holds cosigns, so the setting for them applies. */
-  cosigns: boolean
-  wordless: boolean
-  onWordless: (on: boolean) => void
 }) {
   const { t } = useTranslation("conferences")
   const all = picked.length === followable.length
-  const set = (picked.length > 0 ? 1 : 0) + (wordless ? 1 : 0)
+  const set = picked.length > 0 ? 1 : 0
+  const mobile = useMatches(MOBILE_LAYOUT)
 
   return (
-    <Anchor align="start" autoClose="outside">
+    <Anchor align={mobile ? "end" : "start"} autoClose="outside">
       <Toggle
         as={Mark}
         type="button"
@@ -240,23 +242,6 @@ export function MoreFilters({
                 </Dropdown.Item>
               )
             })}
-          </Section>
-        )}
-        {cosigns && (
-          <Section>
-            <Head>
-              <Label>{t("input.cosigns")}</Label>
-            </Head>
-            <Dropdown.Item
-              as={Row}
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={wordless}
-              onClick={() => onWordless(!wordless)}
-            >
-              <Box aria-hidden>{wordless && <Check size={11} />}</Box>
-              <span>{t("input.cosign_wordless")}</span>
-            </Dropdown.Item>
           </Section>
         )}
       </FollowMenu>

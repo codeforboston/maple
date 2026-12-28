@@ -1,10 +1,17 @@
-import { Fragment, KeyboardEvent, useRef, useState } from "react"
+import {
+  Fragment,
+  KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react"
 import { Trans, useTranslation } from "next-i18next"
 import ReactMarkdown from "react-markdown"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 import { shortName } from "../formatting"
 import { yoursKey } from "./Conferees"
-import { useMyLegislators } from "./hooks"
+import { useMatches, useMyLegislators } from "./hooks"
 import { ArrowRight, Check, ChevronRight, Star } from "./input/icons"
 import {
   brand,
@@ -14,14 +21,21 @@ import {
   keptTint,
   lawInk,
   line,
-  positive,
   shadow,
   wash,
   yea
 } from "./input/tokens"
 import { useWide } from "./input/useWide"
 import { AnalysisDisclosure } from "./AboutThisAnalysis"
-import { CardTitle, CommitteeCard, Eyebrow, MOBILE_LAYOUT } from "./styles"
+import {
+  CardTitle,
+  CommitteeCard,
+  Eyebrow,
+  MOBILE_LAYOUT,
+  PHONE_GUTTER,
+  phoneBleed,
+  SHEET
+} from "./styles"
 import {
   Chip,
   ChipCount,
@@ -51,6 +65,7 @@ const Frame = styled(CommitteeCard)`
       padding: 20px 16px 24px;
     }
   }
+  ${phoneBleed}
 `
 
 const Body = styled.div`
@@ -61,6 +76,12 @@ const Body = styled.div`
 
   @media (min-width: 640px) {
     gap: 40px;
+  }
+  /* Below 576px, close under the title, and wide apart between the note,
+     the overview and the open questions, so each reads as its own part. */
+  @media ${SHEET} {
+    gap: 48px;
+    padding-top: 16px;
   }
 `
 
@@ -82,6 +103,12 @@ const Gist = styled.div`
   > div p + p {
     margin-top: 8px;
   }
+
+  /* Below 576px, closer to the note above it than the parts are to each
+     other (Body's 48px): 20px. */
+  @media ${SHEET} {
+    margin-top: -28px;
+  }
 `
 
 const DottedLink = styled.a`
@@ -100,8 +127,9 @@ const Grid = styled.div<{ $wide: boolean }>`
   align-items: start;
   /* Two columns. The questions (Toggle) run on past their column: 48px
      wider, less the 16px of the Toggle's own -8px margin and 8px padding,
-     puts their words 32px into the 80px gap, 48px short of the column
-     beside. */
+     puts a resolved question's words 32px into the 80px gap, 48px short of
+     the column beside; an open question's reach 24px further, to 56px
+     (QuestionItem). */
   ${({ $wide }) =>
     $wide &&
     "grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); --question-reach: 48px;"}
@@ -114,6 +142,66 @@ const List = styled.ul<{ $gap: number }>`
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
+`
+
+/** The open questions under their heading from 576px, 24px down. */
+const HeadedList = styled(List)`
+  margin-top: 24px;
+`
+
+/** Below 576px, the window onto the strip of open questions
+ * (QuestionCarousel): out to the screen's edges, as the Senate and House
+ * boxes are. Clipped at its sides only, so a term's note can hang below. Up
+ * and down stay the page's scroll; sideways is the drag. */
+const Viewport = styled.div`
+  margin: 16px calc(-1 * ${PHONE_GUTTER}) 0;
+  /* Clipping alone still lets the questions side by side count toward the
+     card's width; contained, the card keeps the page's. */
+  contain: inline-size;
+  overflow-x: clip;
+  touch-action: pan-y;
+
+  &[data-dragging] {
+    user-select: none;
+    cursor: grabbing;
+  }
+`
+
+/** The questions side by side, one the window's width each, moved by a
+ * transform: with the finger while dragged, eased to the next once let go.
+ * Each the same height whatever its length, a share of the window's height
+ * up to a cap, as the bill text's tray is (Well in ConferenceText.tsx), so
+ * moving between questions doesn't move the page. Its Senate and House boxes fill the rest of it, each text
+ * scrolling within its box where it runs longer (AnswerText). */
+const Strip = styled.ul`
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: transform 250ms ease;
+
+  [data-dragging] > & {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  > li {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    /* 60% of the window's height, at most 370px; half of it on a short
+       screen (an iPhone SE's 667px), where 60% would leave little else in
+       view, and at most 350px there. */
+    height: min(60vh, 370px);
+    @media (max-height: 700px) {
+      height: min(50vh, 350px);
+    }
+    padding: 0 ${PHONE_GUTTER};
+  }
 `
 
 /** The site's eyebrow, as the SENATE and HOUSE labels are (Eyebrow,
@@ -130,6 +218,116 @@ const Count = styled.span`
   color: ${ink.faint};
 `
 
+/** The section's own headings (Overview, Open questions, Where the bills
+ * agree): a smaller version of the section's title (CardTitle), as a card's
+ * heading within it, any count beside it a step down. */
+const SubHead = styled(Label)`
+  && {
+    font-family: var(--maple-font-heading);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    /* A step lighter than the section's title. */
+    color: var(--maple-text-body);
+  }
+  ${Count} {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+`
+
+/** One dot a question, centred under the Senate and House boxes, the one
+ * shown in dark grey; tapping one shows its question. In the room already
+ * under the boxes, and in its middle: the 8px they keep under themselves
+ * (Answers) and the card's 24px padding below 768px (Frame), taken back
+ * above and below, with 3px more each side of that. A sideways drag here
+ * moves between questions, as anywhere on the card (DragArea). */
+const Segments = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 3px 0;
+  margin: -8px 0 -24px;
+  touch-action: pan-y;
+`
+
+const Segment = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: ${line.strong};
+  }
+  &[aria-current]::before {
+    background: ${ink.midheavy};
+  }
+`
+
+/** Below 576px, the whole of the open questions' card, out over its padding
+ * (Frame's 20px above, 24px below and PHONE_GUTTER at the sides), so a
+ * sideways drag anywhere on it moves between the questions; up and down
+ * is the page's. */
+const DragArea = styled.div`
+  margin: -20px calc(-1 * ${PHONE_GUTTER}) -24px;
+  padding: 20px ${PHONE_GUTTER} 24px;
+  touch-action: pan-y;
+`
+
+/** The open questions' heading, and at the far right of its line the way
+ * on (Next). */
+const HeadRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`
+
+/** The way to the next question, round from the last to the first: a 44px
+ * square to tap, reaching past the heading's line without making it
+ * taller, its chevron's point in line with the card's content (the icon
+ * draws it 7.5px inside its 20px box, so 19.5px inside the square). */
+const Next = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -10px -19.5px -10px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: ${ink.mid};
+`
+
+/** Below 576px, the open questions, and under them the points where the
+ * bills agree, each in a card of their own under the section's, as far
+ * from it as the page's sections are from each other. */
+const QuestionsFrame = styled(Frame)`
+  margin-top: 1.5rem;
+`
+
+/** "Overview", left out below 576px, where the note above says what it is. */
+const OverviewHead = styled(SubHead)`
+  @media ${SHEET} {
+    && {
+      display: none;
+    }
+  }
+`
+
 /** Turned a quarter by the toggle it sits in, once that is open. */
 const Chevron = styled.span`
   display: flex;
@@ -141,6 +339,41 @@ const Chevron = styled.span`
   }
 `
 
+/** From 576px, an open question's number, after its chevron, its words 44px
+ * in, where the boxes under them start (Answers). Its slot wide enough
+ * (31px, with the 5px its chevron gives up at the card's edge, Toggle) for
+ * a number of two figures, so every heading's words start at one line. Set
+ * to its right, 6px short of the words, reaching left toward the chevron
+ * for a number of two figures; one of a single figure 3px further from the
+ * words (data-single). The heading's 8px gap after it is taken back. */
+const QuestionNumber = styled.span`
+  flex-shrink: 0;
+  width: 31px;
+  margin: 0 -8px 0 -9px;
+  padding-right: 6px;
+  text-align: right;
+  /* As the heading's own words are, on their baseline: Nunito, regular,
+     16px, in ink.midheavy (Toggle). */
+  font-family: var(--maple-font-body);
+  font-weight: 400;
+  font-size: 1rem;
+  color: ${ink.midheavy};
+
+  &[data-single] {
+    padding-right: 9px;
+  }
+`
+
+/** One open question: its heading, and both texts under it. From 576px its
+ * heading opens them and folds them away again (Difference's listed). */
+const QuestionItem = styled.li`
+  /* Out into the gap beside its column, two thirds as far as the grid lets
+     a heading (Grid's --question-reach, 48px): 32px, so its texts keep
+     clear of the matches beside it. Its heading reaches further still
+     (Toggle). */
+  margin-right: calc(var(--question-reach, 0px) * -2 / 3);
+`
+
 /** A point's heading, pressed to open its two texts. The chevron carries the
  * hover; the words stay as they are. */
 const Toggle = styled.button`
@@ -149,6 +382,13 @@ const Toggle = styled.button`
   gap: 8px;
   /* Its column, and past it where the grid lets it (Grid's --question-reach). */
   width: calc(100% + var(--question-reach, 0px));
+  /* In an open question, which reaches that far itself (QuestionItem), its
+     width and the 8px either side its margins take back; beside the matches,
+     half the grid's reach further (24px), past the boxes under it into the
+     gap, so a heading a word too long keeps to fewer lines. */
+  ${QuestionItem} > & {
+    width: calc(100% + 16px + var(--question-reach, 0px) / 2);
+  }
   margin: -4px -8px;
   padding: 4px 8px;
   background: none;
@@ -170,6 +410,10 @@ const Toggle = styled.button`
   &:hover ${Chevron} {
     color: ${ink.strong};
   }
+  /* Its number, in another face and size, and its words on one baseline. */
+  ${QuestionNumber}, ${QuestionNumber} + span {
+    align-self: baseline;
+  }
 
   /* In the mobile layout, where the texts under it come out to the card's
      edge (Answers), the open chevron's stroke in line with their edge: the
@@ -178,6 +422,20 @@ const Toggle = styled.button`
     ${Chevron} {
       margin-left: -4px;
     }
+  }
+  /* From 576px, an open question's out at the card's content edge, in line
+     with "Open questions" above it (the icon draws it about 5px inside its
+     box), the room it gives up going to its number (QuestionNumber). */
+  ${QuestionItem} > & ${Chevron} {
+    margin-left: -5px;
+  }
+  /* Below 576px, in Lexend, as the page's headings are, and as wide as its
+     margins make it: set at 100%, its -8px at each side would leave its
+     words 16px short of the card's right edge. */
+  @media ${SHEET} {
+    width: auto;
+    font-family: var(--maple-font-heading);
+    font-size: 0.9375rem;
   }
 `
 
@@ -189,13 +447,26 @@ const Answers = styled.div`
   margin-top: 14px;
   margin-bottom: 8px;
 
-  @media (min-width: 390px) {
-    padding-left: 27px;
+  /* From 576px, under an open question, at every width, in line with its
+     heading's words, past its chevron (27px) and number (17px,
+     QuestionNumber). */
+  @media (min-width: 576px) {
+    ${QuestionItem} > & {
+      padding-left: 44px;
+    }
   }
-  /* In the mobile layout, in line with the question's chevron rather than
-     its words, for the width. */
-  @media ${MOBILE_LAYOUT} {
-    padding-left: 0;
+  /* Below 576px the two boxes meet, out to the screen's edges as the card
+     is (phoneBleed), for the width. */
+  @media ${SHEET} {
+    gap: 0;
+    margin-left: calc(-1 * ${PHONE_GUTTER});
+    margin-right: calc(-1 * ${PHONE_GUTTER});
+  }
+  /* In the carousel, the rest of its slide's height (Strip), and no more:
+     each text scrolls within its box instead (AnswerText). */
+  ${Strip} > li > & {
+    flex: 1;
+    min-height: 0;
   }
 `
 
@@ -225,17 +496,91 @@ const Answer = styled.div<{ $ink: string; $silent?: boolean; $tint?: string }>`
   @media ${MOBILE_LAYOUT} {
     padding: 10px;
   }
+  /* Below 576px, each half its tint and the faint rules above and below
+     it, its words as far in as the page's at the screen's edges, and less
+     either side of the middle, for their lines. */
+  @media ${SHEET} {
+    ${Answers} > & {
+      padding: 10px ${PHONE_GUTTER};
+      border: 0;
+      /* Ruled above and below, faintly (4% black), so each box's edge holds
+         on the card's white; fainter still (2%) where the two meet. */
+      border-block: 1px solid rgba(0, 0, 0, 0.04);
+      border-radius: 0;
+    }
+    ${Answers} > &:first-child {
+      padding-right: 8px;
+      border-right: 1px solid rgba(0, 0, 0, 0.02);
+    }
+    ${Answers} > &:last-child {
+      padding-left: 14px;
+      border-left: 1px solid rgba(0, 0, 0, 0.02);
+    }
+  }
+  /* In the carousel, its label held at the top and its text the rest of its
+     height, scrolling there (AnswerText). */
+  ${Strip} & {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
 `
 
 const Chamber = styled(Label)<{ $ink: string }>`
   color: ${({ $ink }) => $ink};
 `
 
+/** Below 576px, what scrolls within its own box: a chamber's text in the
+ * carousel (AnswerText). Only one that runs past its box (data-more,
+ * measured in ChamberAnswers) scrolls at all, so one that fits keeps still
+ * and whole, with no fade. No scrollbar to take its width: its edges say
+ * it goes on. Its foot fades out over 24px, over the 16px of its own room
+ * under the last line, so that can be scrolled clear of the fade; once
+ * scrolled (data-scrolled, set as it scrolls), its top fades too, over
+ * 16px. */
+const scrollFades = css`
+  overflow-y: hidden;
+  touch-action: pan-y;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &[data-more] {
+    overflow-y: auto;
+    padding-bottom: 16px;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 24px),
+      transparent
+    );
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  }
+  &[data-more][data-scrolled] {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 16px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 16px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+  }
+`
+
 /** Faint italic is for the bare fallback alone: an absence, not content. */
 const AnswerText = styled.p<{ $absent: boolean; $absentInk?: string }>`
   margin: 2px 0 0;
   /* In the card's Nunito, as its chamber's label (Label) and the question
-     over it (Toggle) are. 13px from 768px. */
+     over it (Toggle) are: 13px, 12.5px below 576px, 12px below 390px. At
+     the size and weight of the points where the bills agree beside it
+     (RowTitle), its lines a little closer (1.4), as a block of text. */
   font-family: var(--maple-font-body);
   font-weight: 500;
   font-size: 0.8125rem;
@@ -244,12 +589,63 @@ const AnswerText = styled.p<{ $absent: boolean; $absentInk?: string }>`
     $absent ? $absentInk ?? ink.faint : ink.strong};
   font-style: ${({ $absent }) => ($absent ? "italic" : "normal")};
 
-  /* 2px smaller in the mobile layout: 11px, and 12px from 390px. */
-  @media ${MOBILE_LAYOUT} {
-    font-size: 0.6875rem;
+  /* Below 576px, where each text has half the screen, a half step smaller,
+     12.5px, and long words break across lines (in English, from the page's
+     lang) so the lines fill more evenly. */
+  @media ${SHEET} {
+    font-size: 0.78125rem;
+    hyphens: auto;
   }
-  @media (min-width: 390px) and (max-width: 767.98px) {
+  /* Smaller again below 390px: 12px. After the rule above, so it wins. */
+  @media (max-width: 389.98px) {
     font-size: 0.75rem;
+  }
+  /* In the carousel, a text longer than its box scrolls within it, under
+     the label (scrollFades, ChamberAnswers), so what has gone up passes
+     softly under the label. Up and down only: a sideways drag is the
+     carousel's (Viewport). */
+  ${Strip} & {
+    flex: 1;
+    min-height: 0;
+    ${scrollFades}
+  }
+`
+
+/** Below 576px, the points where the bills agree in their own card. Folded,
+ * four of them and half the fifth (its height measured,
+ * ConferenceDifferences), the fifth fading out over its last 40px, to say
+ * there are more; the rest wait for Show all (AgreeToggle). */
+const AgreeList = styled(List)`
+  &[data-folded] {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 40px),
+      transparent
+    );
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  }
+`
+
+/** Under the points where the bills agree, Show all, and once open Show
+ * less: a pill centred under the list, in the flow rather than over a fade,
+ * so it covers none of the points. Its words in Lexend, the card's own
+ * heading face, and its edge much lighter (10%), quieter than the points
+ * above it. */
+const AgreeToggle = styled.button`
+  display: flex;
+  align-items: center;
+  margin: 12px auto 0;
+  padding: 6px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+  background: var(--maple-surface-base);
+  font-family: var(--maple-font-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: ${ink.midheavy};
+  &:hover {
+    background: rgba(0, 0, 0, 0.03);
   }
 `
 
@@ -344,7 +740,8 @@ const Note = styled.span<{ $up: boolean }>`
   left: 0;
   ${({ $up }) =>
     $up ? "bottom: 100%; margin-bottom: 8px;" : "top: 100%; margin-top: 8px;"}
-  z-index: 80;
+  /* Under the sticky title and tabs, as the menus are (input/menu.tsx). */
+  z-index: 12;
   display: block;
   width: 320px;
   max-width: 80vw;
@@ -411,11 +808,6 @@ const ShareLink = styled.button`
   }
 `
 
-const OnRecord = styled.span`
-  font-weight: 600;
-  color: ${positive};
-`
-
 const RowToggle = styled.button`
   display: flex;
   align-items: flex-start;
@@ -452,19 +844,33 @@ const Tick = styled.span`
   color: ${yea};
 `
 
+/** A point's title and explanation below 576px, at the open questions'
+ * texts' size there (AnswerText): 12.5px, 12px below 390px. */
+const phoneRowText = css`
+  @media ${SHEET} {
+    font-size: 0.78125rem;
+  }
+  @media (max-width: 389.98px) {
+    font-size: 0.75rem;
+  }
+`
+
 const RowTitle = styled.span`
   flex: 1 1 auto;
   font-size: 0.8125rem;
   line-height: 1.5;
   color: ${ink.strong};
+  ${phoneRowText}
 `
 
+/** A point's explanation, under its title, past the chevron and the tick. */
 const RowBody = styled.p`
   margin: 0;
   padding: 0 0 12px 49px;
   font-size: 0.8125rem;
   line-height: 1.6;
   color: ${ink.mid};
+  ${phoneRowText}
 `
 
 /** The groups a resolved conference's questions fall in: which chambers'
@@ -565,7 +971,6 @@ export function ConferenceDifferences({
   similarities,
   conferees,
   onShare,
-  posted,
   resolved,
   filter,
   onFilter
@@ -576,10 +981,9 @@ export function ConferenceDifferences({
   differences: DifferenceView[]
   similarities: SimilarityView[]
   conferees: ConfereeView[]
-  /** Offered beside the reader's own legislator while input is taken. */
+  /** Offered beside the reader's own legislator while input is taken, until
+   * they have given theirs. */
   onShare?: () => void
-  /** The reader is already on the record. */
-  posted: boolean
   /** Once the report is filed: the questions say how the law resolved them,
    * and which to show is shared with the resolution's bar. */
   resolved: boolean
@@ -590,103 +994,502 @@ export function ConferenceDifferences({
   const body = useRef<HTMLDivElement>(null)
   // The mockup's container query: below 720px the matches are left out.
   const wide = useWide(body, 720)
-  const yours = (
-    <YourLegislators conferees={conferees} onShare={onShare} posted={posted} />
+  const yours = <YourLegislators conferees={conferees} onShare={onShare} />
+  // Below 576px the open questions come one at a time (QuestionCarousel),
+  // each as the list's are wider.
+  const phone = useMatches(SHEET)
+  // Below 576px, the points where the bills agree, in their own card, folded
+  // past five to four points and half the fifth (AgreeList) until Show all
+  // (AgreeToggle). The fold measured before it is drawn, and again as any
+  // point changes height, opened, folded or rewrapped at a new width, so an
+  // opened point grows the card rather than slipping under the fade.
+  const agreeList = useRef<HTMLUListElement>(null)
+  const [agreeAll, setAgreeAll] = useState(false)
+  const agreeFolds = similarities.length > 5
+  useLayoutEffect(() => {
+    const l = agreeList.current
+    if (!l) return
+    const fit = () => {
+      const fifth = l.children[4] as HTMLElement | undefined
+      l.style.maxHeight =
+        fifth && agreeFolds && !agreeAll
+          ? `${
+              fifth.getBoundingClientRect().top -
+              l.getBoundingClientRect().top +
+              fifth.offsetHeight / 2
+            }px`
+          : ""
+    }
+    fit()
+    // The points, not the list: the list's own height is what fit sets.
+    const ro = new ResizeObserver(fit)
+    Array.from(l.children).forEach(point => ro.observe(point))
+    return () => ro.disconnect()
+  }, [phone, resolved, similarities, agreeFolds, agreeAll])
+  const questions = (
+    <Grid $wide={wide}>
+      <div>
+        {phone ? (
+          // Afresh for each conference, from its first question.
+          <QuestionCarousel key={conference.id} differences={differences} />
+        ) : (
+          <>
+            {/* Named and counted as the matches beside them are. */}
+            <SubHead id="open-questions">
+              {t("decided.open")}
+              <Count>{differences.length}</Count>
+            </SubHead>
+            {/* 34px apart, so each question, heading and texts, reads as
+                one. All folded to their headings to start. */}
+            <HeadedList $gap={34} aria-labelledby="open-questions">
+              {differences.map((d, i) => (
+                <Difference key={d.heading} d={d} listed n={i + 1} />
+              ))}
+            </HeadedList>
+          </>
+        )}
+        {yours}
+      </div>
+      {wide && similarities.length > 0 && (
+        <div>
+          <SubHead>
+            {t("decided.match")}
+            <Count>{similarities.length}</Count>
+          </SubHead>
+          <List $gap={2}>
+            {similarities.map(s => (
+              <Similarity key={s.heading} s={s} />
+            ))}
+          </List>
+        </div>
+      )}
+    </Grid>
   )
 
   return (
-    <Frame aria-labelledby="decided-q">
-      {/* The heading scrolls with the section, as the other sections'
+    <>
+      <Frame aria-labelledby="decided-q">
+        {/* The heading scrolls with the section, as the other sections'
           headings do, rather than holding under the tabs. */}
-      <CardTitle id="decided-q" className="mb-0">
-        {t(resolved ? "resolved.list_title" : "decided.title")}
-      </CardTitle>
-      <Body ref={body}>
-        {/* On the whole section, not one part of it, so above them all. */}
-        {!resolved && <AnalysisDisclosure conference={conference} />}
-        {gist && (
-          <Grid $wide={wide}>
-            <Gist>
-              <Label>{t("decided.overview")}</Label>
-              <div>
-                <ReactMarkdown
-                  components={{
-                    a: ({ node: _node, ...props }) => (
-                      <DottedLink
-                        {...props}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      />
-                    )
-                  }}
-                >
-                  {gist}
-                </ReactMarkdown>
-              </div>
-            </Gist>
-          </Grid>
+        <CardTitle id="decided-q" className="mb-0">
+          {t(resolved ? "resolved.list_title" : "decided.title")}
+        </CardTitle>
+        <Body ref={body}>
+          {/* On the whole section, not one part of it, so above them all. */}
+          {!resolved && <AnalysisDisclosure conference={conference} />}
+          {gist && (
+            <Grid $wide={wide}>
+              <Gist>
+                <OverviewHead>{t("decided.overview")}</OverviewHead>
+                <div>
+                  <ReactMarkdown
+                    components={{
+                      a: ({ node: _node, ...props }) => (
+                        <DottedLink
+                          {...props}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        />
+                      )
+                    }}
+                  >
+                    {gist}
+                  </ReactMarkdown>
+                </div>
+              </Gist>
+            </Grid>
+          )}
+          {resolved ? (
+            <Resolved
+              differences={differences}
+              similarities={similarities}
+              filter={filter}
+              onFilter={onFilter}
+              yours={yours}
+            />
+          ) : (
+            !phone && questions
+          )}
+        </Body>
+      </Frame>
+      {!resolved && phone && (
+        <QuestionsFrame aria-labelledby="open-questions">
+          {questions}
+        </QuestionsFrame>
+      )}
+      {!resolved && phone && similarities.length > 0 && (
+        <QuestionsFrame aria-labelledby="bills-agree">
+          <SubHead id="bills-agree">
+            {t("decided.match")}
+            <Count>{similarities.length}</Count>
+          </SubHead>
+          <AgreeList
+            ref={agreeList}
+            id="bills-agree-list"
+            $gap={2}
+            data-folded={(agreeFolds && !agreeAll) || undefined}
+          >
+            {similarities.map((s, i) => {
+              // Folded, the fifth on are under the fade or past it: out of
+              // reach, and closed afresh each time the list folds, so one
+              // opened while it was all shown folds back closed.
+              const under = agreeFolds && i >= 4
+              return (
+                <Similarity
+                  key={under ? `${s.heading}-${agreeAll}` : s.heading}
+                  s={s}
+                  away={under && !agreeAll}
+                />
+              )
+            })}
+          </AgreeList>
+          {agreeFolds && (
+            <AgreeToggle
+              type="button"
+              aria-expanded={agreeAll}
+              aria-controls="bills-agree-list"
+              onClick={() => setAgreeAll(x => !x)}
+            >
+              {t(agreeAll ? "decided.show_less" : "decided.show_all")}
+            </AgreeToggle>
+          )}
+        </QuestionsFrame>
+      )}
+    </>
+  )
+}
+
+/**
+ * Below 576px, the open questions one at a time, each whole, round and
+ * round: after the last comes the first, as if beside it. A sideways drag
+ * moves between them, following the finger, and a tap on one of the dots
+ * under them picks one; the heading says which is shown, of how many. Let
+ * go past a fifth of the width, or flicked, it moves on; short of that, it
+ * eases back.
+ */
+function QuestionCarousel({ differences }: { differences: DifferenceView[] }) {
+  const { t } = useTranslation("conferences")
+  const n = differences.length
+  const loops = n > 1
+  // The questions with a copy of the last before them and of the first
+  // after, so the strip passes from either end to the other as from one
+  // question to the next. Where it stands: 1 to n on the questions, 0 or
+  // n + 1 on a copy, only on its way round.
+  const slides = loops
+    ? [differences[n - 1], ...differences, differences[0]]
+    : differences
+  const [pos, setPos] = useState(loops ? 1 : 0)
+  const at = pos < slides.length ? pos : loops ? 1 : 0
+  const current = loops ? (at - 1 + n) % n : 0
+  // Without motion there is no easing onto a copy, so a step lands on the
+  // question itself.
+  const still = useMatches("(prefers-reduced-motion: reduce)")
+  // The drag under way: where it began, how far it has come, and how fast
+  // it was last going, for a flick.
+  const drag = useRef<{
+    id: number
+    start: number
+    x: number
+    y: number
+    on: boolean
+    dx: number
+    lastX: number
+    lastT: number
+    v: number
+  }>(undefined)
+  // A drag let go over a button is not a press of it.
+  const dragged = useRef(false)
+  const viewport = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLUListElement>(null)
+  // Set straight on the strip as the finger moves rather than through a
+  // render of every question, so the drag keeps up with it.
+  const place = (i: number, dx = 0) => {
+    if (strip.current)
+      strip.current.style.transform = dx
+        ? `translateX(calc(${-i * 100}% + ${dx}px))`
+        : `translateX(${-i * 100}%)`
+  }
+  // To `to` with no move to see: the ease off, the strip laid out there,
+  // the ease back on.
+  const jump = (to: number) => {
+    const s = strip.current
+    if (s) {
+      s.style.transition = "none"
+      place(to)
+      s.getBoundingClientRect()
+      s.style.transition = ""
+    }
+    setPos(to)
+  }
+  // Where a step from here starts: on a copy, still easing onto it, from
+  // the question it copies, so a quick second step or drag goes on from
+  // there.
+  const from = () => {
+    if (!loops || (at !== 0 && at !== n + 1)) return at
+    const real = at === 0 ? n : 1
+    jump(real)
+    return real
+  }
+  const go = (to: number) => {
+    const p = !loops ? 0 : still ? ((to - 1 + n) % n) + 1 : to
+    place(p)
+    setPos(p)
+  }
+
+  const letGo = () => {
+    const g = drag.current
+    drag.current = undefined
+    if (!g?.on) return
+    dragged.current = true
+    const w = viewport.current?.clientWidth ?? 1
+    // A quick flick moves on however short; 0.4px a millisecond is a flick.
+    const next =
+      g.dx < 0 && (g.dx < -w / 5 || g.v < -0.4)
+        ? g.start + 1
+        : g.dx > 0 && (g.dx > w / 5 || g.v > 0.4)
+        ? g.start - 1
+        : g.start
+    // The ease back on with the move, in the same frame, so it eases.
+    viewport.current?.removeAttribute("data-dragging")
+    go(next)
+  }
+
+  return (
+    <>
+      {/* A sideways drag anywhere on the card moves between the questions;
+          the words in it are left to select. */}
+      <DragArea
+        onPointerDown={e => {
+          if (e.button !== 0) return
+          dragged.current = false
+          drag.current = {
+            id: e.pointerId,
+            start: from(),
+            x: e.clientX,
+            y: e.clientY,
+            on: false,
+            dx: 0,
+            lastX: e.clientX,
+            lastT: e.timeStamp,
+            v: 0
+          }
+        }}
+        onPointerMove={e => {
+          const g = drag.current
+          if (!g || g.id !== e.pointerId) return
+          const mx = e.clientX - g.x
+          if (!g.on) {
+            const my = e.clientY - g.y
+            if (Math.abs(mx) < 8 && Math.abs(my) < 8) return
+            // Up or down is the page's scroll, not a drag.
+            if (Math.abs(my) >= Math.abs(mx)) {
+              drag.current = undefined
+              return
+            }
+            g.on = true
+            viewport.current?.setAttribute("data-dragging", "")
+            e.currentTarget.setPointerCapture(e.pointerId)
+            window.getSelection()?.removeAllRanges()
+          }
+          // A lone question gives a third as far, with nowhere to go.
+          g.dx = loops ? mx : mx / 3
+          g.v = (e.clientX - g.lastX) / Math.max(e.timeStamp - g.lastT, 1)
+          g.lastX = e.clientX
+          g.lastT = e.timeStamp
+          place(g.start, g.dx)
+        }}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        onClickCapture={e => {
+          if (!dragged.current) return
+          dragged.current = false
+          e.preventDefault()
+          e.stopPropagation()
+        }}
+      >
+        <HeadRow>
+          {/* Named as the matches beside them are, and counted from the
+              question shown, "1 of 5". */}
+          <SubHead id="open-questions">
+            {t("decided.open")}
+            <Count>
+              {loops ? t("decided.position", { n: current + 1, count: n }) : n}
+            </Count>
+          </SubHead>
+          {/* The one tap that moves on, round from the last to the first;
+              otherwise a drag does, so the words can be selected. */}
+          {loops && (
+            <Next
+              type="button"
+              aria-label={t("decided.next")}
+              onClick={() => go(from() + 1)}
+            >
+              <ChevronRight size={20} />
+            </Next>
+          )}
+        </HeadRow>
+        <Viewport ref={viewport}>
+          <Strip
+            ref={strip}
+            aria-labelledby="open-questions"
+            style={{ transform: `translateX(${-at * 100}%)` }}
+            // Eased onto a copy, the question it copies takes its place.
+            onTransitionEnd={e => {
+              if (e.target !== e.currentTarget || !loops) return
+              if (at === 0) jump(n)
+              else if (at === n + 1) jump(1)
+            }}
+          >
+            {slides.map((d, i) => (
+              <Difference
+                key={
+                  loops && (i === 0 || i === n + 1) ? `copy-${i}` : d.heading
+                }
+                d={d}
+                away={i !== at}
+              />
+            ))}
+          </Strip>
+        </Viewport>
+        {loops && (
+          <Segments>
+            {differences.map((d, i) => (
+              <Segment
+                key={d.heading}
+                type="button"
+                aria-label={t("decided.question_n", { n: i + 1 })}
+                aria-current={i === current || undefined}
+                onClick={() => {
+                  from()
+                  go(i + 1)
+                }}
+              />
+            ))}
+          </Segments>
         )}
-        {resolved ? (
-          <Resolved
-            differences={differences}
-            similarities={similarities}
-            filter={filter}
-            onFilter={onFilter}
-            yours={yours}
-          />
-        ) : (
-          <Grid $wide={wide}>
-            <div>
-              {/* Named and counted as the matches beside them are. */}
-              <Label id="open-questions">
-                {t("decided.open")}
-                <Count>{differences.length}</Count>
-              </Label>
-              <List $gap={26} aria-labelledby="open-questions">
-                {differences.map((d, i) => (
-                  <Difference key={d.heading} d={d} defaultOpen={i === 0} />
-                ))}
-              </List>
-              {yours}
-            </div>
-            {wide && similarities.length > 0 && (
-              <div>
-                <Label>
-                  {t("decided.match")}
-                  <Count>{similarities.length}</Count>
-                </Label>
-                <List $gap={2}>
-                  {similarities.map(s => (
-                    <Similarity key={s.heading} s={s} />
-                  ))}
-                </List>
-              </div>
-            )}
-          </Grid>
-        )}
-      </Body>
-    </Frame>
+      </DragArea>
+    </>
   )
 }
 
 function Difference({
   d,
-  defaultOpen
+  away = false,
+  listed = false,
+  n
 }: {
   d: DifferenceView
-  defaultOpen: boolean
+  /** In the carousel, out of view: out of reach of the keyboard and screen
+   * readers too. */
+  away?: boolean
+  /** From 576px, in the list: its heading, after a chevron, opens its texts
+   * and folds them away again. In the carousel, always open. */
+  listed?: boolean
+  /** From 576px, its number in the list, after its chevron (QuestionNumber). */
+  n?: number
 }) {
-  const [open, setOpen] = useState(defaultOpen)
+  const { t } = useTranslation("conferences")
+  const [open, setOpen] = useState(false)
   return (
-    <li>
-      <Toggle aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <Chevron>
-          <ChevronRight size={19} />
-        </Chevron>
-        <span>{d.heading}</span>
-      </Toggle>
-      {open && <ChamberAnswers d={d} />}
-    </li>
+    <QuestionItem inert={away}>
+      {listed ? (
+        <Toggle aria-expanded={open} onClick={() => setOpen(o => !o)}>
+          <Chevron>
+            <ChevronRight size={19} />
+          </Chevron>
+          {n !== undefined && (
+            <QuestionNumber data-single={n < 10 || undefined}>
+              {t("decided.question_number", { n })}
+            </QuestionNumber>
+          )}
+          <span>{d.heading}</span>
+        </Toggle>
+      ) : (
+        <Toggle as="div">
+          <span>{d.heading}</span>
+        </Toggle>
+      )}
+      {(!listed || open) && <ChamberAnswers d={d} />}
+    </QuestionItem>
+  )
+}
+
+/** A text's next sentence, from its start: one ends at . ! or ? after a
+ * small letter, a digit, a bracket or a quote, and before a capital, an
+ * opening bracket or quote, or §, so "G.L." and "c. 93A", as the texts cite
+ * the law, run on. */
+const SENTENCE = /^[\s\S]*?[a-z0-9)\]"”’][.!?]["”’)]?(?=\s+[A-Z(“"‘§])/
+
+/** A text in its lines: each a sentence, and after it whatever follows it in
+ * brackets, such as its citation of the bill, which runs on after it. */
+const lines = (text: string) => {
+  const out: { sentence: string; after: string[] }[] = []
+  let rest = text
+  let m: RegExpMatchArray | null
+  const add = (s: string) =>
+    out.length && s.startsWith("(")
+      ? out[out.length - 1].after.push(s)
+      : out.push({ sentence: s, after: [] })
+  while ((m = rest.match(SENTENCE))) {
+    add(m[0])
+    rest = rest.slice(m[0].length).trimStart()
+  }
+  if (rest) add(rest)
+  // A first sentence of one word, such as "Yes." or "Banned.", runs on into
+  // the next rather than standing on a line alone.
+  const [first, next] = out
+  if (next && !first.after.length && !/\s/.test(first.sentence))
+    out.splice(0, 2, {
+      sentence: `${first.sentence} ${next.sentence}`,
+      after: next.after
+    })
+  return out
+}
+
+/** A part of a text (Split). Below 576px on a line of its own, half a line
+ * under the part before; from 576px run on after it, a space between, the
+ * text one paragraph. */
+const Sentence = styled.span`
+  display: block;
+  & + & {
+    margin-top: 0.5em;
+  }
+
+  @media (min-width: 576px) {
+    display: inline;
+  }
+`
+
+/** A chamber's text by its sentences (lines), each with its brackets after
+ * it and its terms marked: below 576px a sentence a line, from 576px one
+ * paragraph (Sentence). */
+function Split({
+  text,
+  notes
+}: {
+  text: string
+  notes: Record<string, string[]>
+}) {
+  const parts = lines(text)
+  return (
+    <>
+      {parts.map(({ sentence, after }, i) => (
+        <Fragment key={i}>
+          {/* Between two run on (from 576px); at the start of a line of
+              its own, below 576px, the page draws it as nothing. */}
+          {i > 0 && " "}
+          <Sentence>
+            <Marked text={sentence} notes={notes} />
+            {after.map((a, j) => (
+              <Fragment key={j}>
+                {" "}
+                <Marked text={a} notes={notes} />
+              </Fragment>
+            ))}
+          </Sentence>
+        </Fragment>
+      ))}
+    </>
   )
 }
 
@@ -695,8 +1498,34 @@ function Difference({
 function ChamberAnswers({ d }: { d: DifferenceView }) {
   const { t } = useTranslation("conferences")
   const { addressedBy } = d
+  // In the carousel, whether each text runs past its box (scrollFades'
+  // data-more), its own room under the last line not counted, so one that
+  // fits keeps still, with no fade; again as the box changes size. Written
+  // straight to the text, not through state.
+  const pair = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const texts = pair.current?.querySelectorAll<HTMLElement>("[data-answer]")
+    if (!texts?.length || typeof ResizeObserver !== "function") return
+    const mark = (p: HTMLElement) => {
+      const room = parseFloat(getComputedStyle(p).paddingBottom) || 0
+      const more = p.scrollHeight - room > p.clientHeight + 1
+      p.toggleAttribute("data-more", more)
+      if (!more) {
+        p.scrollTop = 0
+        p.removeAttribute("data-scrolled")
+      }
+    }
+    const resized = new ResizeObserver(entries =>
+      entries.forEach(e => mark(e.target as HTMLElement))
+    )
+    texts.forEach(p => {
+      mark(p)
+      resized.observe(p)
+    })
+    return () => resized.disconnect()
+  }, [])
   return (
-    <Answers>
+    <Answers ref={pair}>
       {CHAMBERS.map(chamber => {
         const key = chamber === "Senate" ? "senate" : "house"
         const text = d[key]
@@ -713,9 +1542,22 @@ function ChamberAnswers({ d }: { d: DifferenceView }) {
             <Chamber $ink={absent ? ink.mid : chamberInk[chamber]}>
               {t(key)}
             </Chamber>
-            <AnswerText $absent={!text} $absentInk={ABSENT_INK[key]}>
+            <AnswerText
+              $absent={!text}
+              $absentInk={ABSENT_INK[key]}
+              data-answer=""
+              // In the carousel, where a long text scrolls in its box, whether
+              // it has been, for its top's fade; set straight on it as it
+              // scrolls rather than through a render.
+              onScroll={e =>
+                e.currentTarget.toggleAttribute(
+                  "data-scrolled",
+                  e.currentTarget.scrollTop > 0
+                )
+              }
+            >
               {text ? (
-                <Marked text={text} notes={d.notes} />
+                <Split text={text} notes={d.notes} />
               ) : (
                 t("decided.not_in_bill")
               )}
@@ -942,22 +1784,23 @@ function Term({ label, note }: { label: string; note: string[] }) {
 }
 
 /** The one line about the reader rather than the bills: one of the people
- * deciding is theirs. */
-function YourLegislators({
+ * deciding is theirs. Here with the way to share input, until they have; on
+ * the committee's card (ConferenceCommittee.tsx), without it. */
+export function YourLegislators({
   conferees,
   onShare,
-  posted
+  className
 }: {
   conferees: ConfereeView[]
   onShare?: () => void
-  posted: boolean
+  className?: string
 }) {
   const { t } = useTranslation("conferences")
   const mine = useMyLegislators()
   const yours = conferees.filter(c => mine.has(c.memberCode))
   if (!yours.length) return null
   return (
-    <Yours>
+    <Yours className={className}>
       <Star size={14} fill="currentColor" />
       <span>
         {yours.length > 1 ? (
@@ -982,24 +1825,28 @@ function YourLegislators({
           />
         )}
       </span>{" "}
-      {posted ? (
-        <OnRecord>{t("input.yours_on_record")}</OnRecord>
-      ) : (
-        onShare && (
-          <ShareLink onClick={onShare}>
-            {t("input.share")}
-            <ArrowRight size={14} />
-          </ShareLink>
-        )
+      {onShare && (
+        <ShareLink onClick={onShare}>
+          {t("input.share")}
+          <ArrowRight size={14} />
+        </ShareLink>
       )}
     </Yours>
   )
 }
 
-function Similarity({ s }: { s: SimilarityView }) {
+function Similarity({
+  s,
+  away = false
+}: {
+  s: SimilarityView
+  /** Below 576px, fading out under the folded list, or hidden past it:
+   * out of reach of a tap, the keyboard and screen readers. */
+  away?: boolean
+}) {
   const [open, setOpen] = useState(false)
   return (
-    <li>
+    <li inert={away}>
       <RowToggle aria-expanded={open} onClick={() => setOpen(o => !o)}>
         <Marks>
           <Chevron>

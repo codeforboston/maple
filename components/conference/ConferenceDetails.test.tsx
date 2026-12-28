@@ -77,11 +77,13 @@ jest.mock("../featureFlags", () => ({
 }))
 
 // jsdom has none; the page watches its title's height, and the tabs the
-// column their sections sit in. Kept, so a test can say something resized.
+// column their sections sit in. Kept, so a test can say something resized,
+// with no entries: the observers that read them (the answers') find nothing
+// to mark.
 const resized: (() => void)[] = []
 class Observer {
-  constructor(callback: () => void) {
-    resized.push(callback)
+  constructor(callback: (entries: unknown[]) => void) {
+    resized.push(() => callback([]))
   }
   observe() {}
   unobserve() {}
@@ -539,7 +541,7 @@ describe("ConferenceDetails", () => {
     })
   })
 
-  it("greys the title's button once the reader has filed", () => {
+  it("turns the title's button into View your input once the reader has filed", () => {
     mockUser = { uid: "reader", emailVerified: true }
     mockItems = [
       {
@@ -554,9 +556,8 @@ describe("ConferenceDetails", () => {
       }
     ]
     render(<ConferenceDetails {...props} />)
-    const [title] = screen.getAllByRole("button", { name: "input.share" })
-    expect(title).toBeDisabled()
-    expect(title).toHaveAttribute("title", "input.shared")
+    const [title] = screen.getAllByRole("button", { name: "input.view_yours" })
+    expect(title).toBeEnabled()
   })
 
   it("drops Public Input and its tab from a closed conference nobody gave input on", () => {
@@ -674,6 +675,10 @@ describe("ConferenceDetails", () => {
       mockDraft = undefined
       // Landing on Your Input asks whether to move smoothly.
       window.matchMedia = jest.fn(() => ({ matches: true })) as never
+    })
+    // Every query matching would lay out the tests after these for a phone.
+    afterEach(() => {
+      delete (window as Partial<Window>).matchMedia
     })
 
     it("opens the cosign panel for a signed-in reader, and lets go of the link", () => {
@@ -827,19 +832,19 @@ describe("ConferenceDetails", () => {
   describe("what needs to be resolved", () => {
     afterEach(() => jest.restoreAllMocks())
 
-    it("opens the first difference, each chamber's text in its own card", () => {
+    it("folds the differences to start, each chamber's text in its own card", () => {
       render(<ConferenceDetails {...props} />)
       const [first, second] = screen
-        .getAllByRole("button", { expanded: true })
-        .concat(screen.getAllByRole("button", { expanded: false }))
+        .getAllByRole("button", { expanded: false })
         .filter(b => /Social media ban|Use or possession/.test(b.textContent!))
       expect(first).toHaveTextContent("Social media ban")
-      expect(first).toHaveAttribute("aria-expanded", "true")
-      expect(second).toHaveAttribute("aria-expanded", "false")
+      expect(second).toHaveTextContent("Use or possession")
+      expect(screen.queryByText(/Regulates social media/)).toBeNull()
+      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
+      fireEvent.click(first)
       // The Senate bill has nothing on it, so its card says so.
       expect(screen.getByText("decided.not_in_bill")).toBeInTheDocument()
       expect(screen.getByText(/Regulates social media/)).toBeInTheDocument()
-      expect(screen.queryByText("Bans use.")).not.toBeInTheDocument()
       fireEvent.click(second)
       expect(screen.getByText("Bans use.")).toBeInTheDocument()
     })
@@ -859,6 +864,7 @@ describe("ConferenceDetails", () => {
 
     it("opens a term's note on hover", () => {
       render(<ConferenceDetails {...props} />)
+      fireEvent.click(screen.getByRole("button", { name: /Social media ban/ }))
       fireEvent.pointerEnter(screen.getByText("Chapter 93M"))
       expect(screen.getByRole("tooltip")).toHaveTextContent(
         "Platforms must bar users under 14."
@@ -893,11 +899,17 @@ describe("ConferenceDetails", () => {
       ).toHaveTextContent(/^Phones barred during the school day$/)
     })
 
-    it("says the reader's own legislator is deciding", () => {
+    it("says the reader's own legislator is deciding, under the questions and on the committee's card", () => {
       render(<ConferenceDetails {...props} />)
-      expect(screen.getByTestId("decided.yours_one")).toHaveTextContent(
-        "your_representative A. Peisch"
+      const lines = screen.getAllByTestId("decided.yours_one")
+      expect(lines).toHaveLength(2)
+      lines.forEach(line =>
+        expect(line).toHaveTextContent("your_representative A. Peisch")
       )
+      // On the committee's card, without the way to share.
+      const committee = lines.find(l => l.closest("#committee"))!
+      expect(committee).toBeDefined()
+      expect(committee.parentElement).not.toHaveTextContent(/input\.share/)
     })
 
     it("says nothing of how it was resolved before a report", () => {

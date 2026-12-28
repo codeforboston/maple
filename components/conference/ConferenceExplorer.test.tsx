@@ -25,8 +25,15 @@ const mockProfile: { current?: object } = {}
 jest.mock("../db", () => ({
   useProfile: () => ({ profile: mockProfile.current })
 }))
+/** The reader's account role: an individual's, unless a test says
+ * otherwise. */
+const mockRole: { current?: string } = {}
+jest.mock("../auth", () => ({
+  useAuth: () => ({ claims: { role: mockRole.current } })
+}))
 beforeEach(() => {
   mockProfile.current = { representative: { id: "AHP1" } }
+  mockRole.current = "user"
 })
 
 const person = (
@@ -264,5 +271,12 @@ describe("ConferenceExplorer", () => {
     mockProfile.current = undefined
     render(<ConferenceExplorer {...props} />)
     expect(screen.queryByLabelText("my_legislators")).not.toBeInTheDocument()
+  })
+
+  it("offers no switch to an organization, which has no legislators", () => {
+    mockRole.current = "organization"
+    render(<ConferenceExplorer {...props} />)
+    expect(screen.queryByLabelText("my_legislators")).not.toBeInTheDocument()
+    expect(screen.queryByText("mine_add_legislators")).not.toBeInTheDocument()
   })
 })
