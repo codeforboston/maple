@@ -1,5 +1,6 @@
 import { Profile } from "../db"
 import { TitledSectionCard } from "../shared"
+import { Linked } from "../shared/Linked"
 import { SocialMediaIcons } from "./SocialMediaIcons"
 import { useTranslation } from "next-i18next"
 
@@ -53,7 +54,9 @@ export const ProfileAboutSection = ({
         )
       }
     >
-      <div>{profile?.about ?? ""}</div>
+      <div>
+        <Linked text={profile?.about ?? ""} />
+      </div>
     </TitledSectionCard>
   )
 }
