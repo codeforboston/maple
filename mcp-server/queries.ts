@@ -1083,6 +1083,10 @@ const RANKED_BILL_FIELDS = [
   "neutralCount"
 ]
 
+/** Travels with the counts, so whoever reads them out can say what they leave out. */
+export const TESTIMONY_COUNT_NOTE =
+  "Counts are written testimony published on MAPLE only. They leave out spoken testimony at hearings and testimony sent to the legislature another way."
+
 /**
  * A session's bills with testimony published on MAPLE, most testimony first
  * (ties by bill id). Reads every bill that has any, so the filters and total
@@ -1111,7 +1115,12 @@ export async function listBillsByTestimony(args: unknown) {
         b.testimonyCount - a.testimonyCount ||
         a.id.localeCompare(b.id, "en", { numeric: true })
     )
-  return { court, total: bills.length, bills: bills.slice(0, limit) }
+  return {
+    court,
+    total: bills.length,
+    note: TESTIMONY_COUNT_NOTE,
+    bills: bills.slice(0, limit)
+  }
 }
 
 // Mirrors normalizeDistrictName and districtId in functions/src/districts/normalize.ts

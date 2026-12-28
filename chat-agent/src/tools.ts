@@ -342,10 +342,11 @@ export function buildTools(deps: ToolDeps) {
       runtime.writer?.("Sorting bills by testimony count")
       const r = (await deps.mcp("list_bills_by_testimony", { limit })) as any
       if (!r.total)
-        return `No bill in the current session (General Court ${r.court}) has testimony on MAPLE yet.`
+        return `No bill in the current session (General Court ${r.court}) has written testimony on MAPLE yet. ${r.note}`
       return json({
         total: r.total,
         shown: r.bills.length,
+        note: r.note,
         bills: r.bills.map((b: any) => ({
           id: b.id,
           court: b.court,
@@ -361,7 +362,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "list_bills_by_testimony",
       description:
-        "The current session's bills sorted by testimony count, most first: which bills have the most testimony on MAPLE. total is how many bills have any. Counts cover testimony published on MAPLE only, not everything the legislature received. Across all subjects: for testimony on one subject, use search_bills.",
+        "The current session's bills sorted by testimony count, most first: which bills have the most written testimony on MAPLE. total is how many bills have any; note says what the counts leave out, which the answer must say too. Across all subjects: for testimony on one subject, use search_bills.",
       schema: z.object({
         limit: z
           .number()

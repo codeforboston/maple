@@ -333,6 +333,8 @@ test("list_bills_by_testimony: most testimony first, bills without any left out,
     latestAction: { action: "Hearing scheduled" }
   })
 
+  expect(all.note).toMatch(/written testimony.*leave out spoken testimony/)
+
   const top = await listBillsByTestimony({ court: 304, limit: 1 })
   expect([top.total, top.bills.map(b => b.id)]).toEqual([4, ["H700"]])
 

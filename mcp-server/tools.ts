@@ -343,7 +343,7 @@ export function registerTools(server: McpServer) {
   )
   direct(
     "list_bills_by_testimony",
-    "A session's bills sorted by how many pieces of testimony were published on them on MAPLE, most first, with the support, oppose and neutral counts. total is how many bills have any. Counts cover testimony published on MAPLE only, not everything the legislature received, and don't measure public opinion. Narrow with the legislationType, topic, committee or primarySponsor filters.",
+    "A session's bills sorted by how many pieces of written testimony were published on them on MAPLE, most first, with the support, oppose and neutral counts. total is how many bills have any. Counts leave out spoken testimony at hearings and testimony sent to the legislature another way, and don't measure public opinion: say so when you report them. Narrow with the legislationType, topic, committee or primarySponsor filters.",
     TestimonyRankingSchema,
     listBillsByTestimony
   )

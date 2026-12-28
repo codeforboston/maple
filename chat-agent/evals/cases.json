@@ -122,7 +122,8 @@
       "name": "bills by testimony count",
       "turns": ["Which bills have the most testimony?"],
       "expect": {
-        "toolsCalled": ["list_bills_by_testimony"]
+        "toolsCalled": ["list_bills_by_testimony"],
+        "mentions": ["written testimony", "MAPLE"]
       }
     }
   ]

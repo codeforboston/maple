@@ -256,6 +256,7 @@ describe("status, lobbying, sponsors and legislators", () => {
       list_bills_by_testimony: {
         court: 194,
         total: 40,
+        note: "Written testimony on MAPLE only.",
         bills: [row("H4746", 12), row("S22", 3)]
       }
     })
@@ -263,7 +264,11 @@ describe("status, lobbying, sponsors and legislators", () => {
       await byName.list_bills_by_testimony.invoke({ limit: 2 })
     )
     expect(mcp).toHaveBeenCalledWith("list_bills_by_testimony", { limit: 2 })
-    expect(r).toMatchObject({ total: 40, shown: 2 })
+    expect(r).toMatchObject({
+      total: 40,
+      shown: 2,
+      note: "Written testimony on MAPLE only."
+    })
     expect(r.bills.map((b: any) => [b.id, b.testimonyCount])).toEqual([
       ["H4746", 12],
       ["S22", 3]
