@@ -227,6 +227,27 @@ describe("NewsfeedCard", () => {
     ).not.toBeNull()
   })
 
+  // Every card once read "endorsed", so testimony against a bill was reported
+  // as support for it.
+  it.each([
+    ["endorse", "newsfeed.endorsed"],
+    ["oppose", "newsfeed.opposed"],
+    ["neutral", "newsfeed.testified"],
+    [undefined, "newsfeed.testified"]
+  ])("words the headline by the stance: %s", (position, headline) => {
+    render(<NewsfeedCard {...testimony} position={position} />)
+
+    for (const words of [
+      "newsfeed.endorsed",
+      "newsfeed.opposed",
+      "newsfeed.testified"
+    ])
+      expect(screen.queryAllByText(words)).toHaveLength(
+        words === headline ? 1 : 0
+      )
+    expect(screen.getByText(/newsfeed\.testimonyPost/)).toBeInTheDocument()
+  })
+
   describe("the author's name", () => {
     afterEach(() => mockVisible.clear())
 

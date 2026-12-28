@@ -16,6 +16,8 @@ interface NewsfeedCardTitleProps {
   cosigned?: boolean
   court?: string
   header?: string
+  /** The stance of testimony on a bill, which the headline is worded by */
+  position?: string
   subheader?: string
   timestamp?: string
   imgSrc?: string
@@ -42,6 +44,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     isBallotQuestionMatch,
     isConferenceMatch,
     isUserMatch,
+    position,
     subheader,
     type,
     userRole,
@@ -59,6 +62,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           cosigned={cosigned}
           court={court}
           header={header}
+          position={position}
           subheader={subheader}
           type={type}
         />
@@ -113,6 +117,18 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
   }
 }
 
+/** What testimony on a bill did. A neutral stance, or none, takes no side. */
+const testimonyAction = (position?: string) => {
+  switch (position) {
+    case "endorse":
+      return "newsfeed.endorsed"
+    case "oppose":
+      return "newsfeed.opposed"
+    default:
+      return "newsfeed.testified"
+  }
+}
+
 const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
   const {
     authorUid,
@@ -121,6 +137,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     cosigned,
     court,
     header,
+    position,
     subheader,
     type
   } = props
@@ -130,7 +147,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
   const profile = usePublicProfile(authorUid)
   const linkToProfile = !!profile.result
   const action = !conferenceHref
-    ? "newsfeed.endorsed"
+    ? testimonyAction(position)
     : cosigned
     ? "newsfeed.conferenceCosign"
     : "newsfeed.conferenceInput"
