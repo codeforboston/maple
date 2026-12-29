@@ -39,7 +39,7 @@ import { CosignLetter } from "./input/CosignLetter"
 import { InputForm, Step } from "./input/InputForm"
 import { Panel } from "./input/Panel"
 import { PublicInput } from "./input/PublicInput"
-import { brand } from "./input/tokens"
+import { statusInk } from "./input/tokens"
 import { ShareButton, ShareFab, ViewFab } from "./input/ShareButton"
 import { useFollowedAuthors } from "./input/useFollowedAuthors"
 import { Close } from "./input/Close"
@@ -317,20 +317,20 @@ const PageTitle = styled(Title)<{ $muted: boolean }>`
   }
 `
 
-/** The status of a conference that's no longer sitting ("Enacted", "Report
- * filed", "Dissolved"): a round pill in the avatars' colours (brand in
- * input/tokens.ts), to the right of the title. On mobile, where the title
- * fills its row, it sits centred under the title. */
-const StatusChip = styled.span`
+/** The status of a conference that's no longer sitting ("Agreement
+ * reached", "Became law", "Did not become law"): a round pill filled in the
+ * status's colour (statusInk in input/tokens.ts), to the right of the
+ * title, where it holds with the title as the page scrolls. On mobile,
+ * where the title fills its row, it sits centred under the title. */
+const StatusChip = styled.span<{ $status: keyof typeof statusInk }>`
   flex: none;
   align-self: center;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid ${brand.edge};
+  padding: 0.1875rem 0.75rem;
   border-radius: var(--maple-radius-pill);
-  background: ${brand.soft};
-  color: ${brand.ink};
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: ${({ $status }) => statusInk[$status].fill};
+  color: var(--maple-surface-base);
+  font-size: 0.8125rem;
+  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 
@@ -715,7 +715,7 @@ function Details({
                       {subject}
                     </PageTitle>
                     {conference.status !== "appointed" && (
-                      <StatusChip>
+                      <StatusChip $status={conference.status}>
                         {t(`status.${conference.status}`)}
                       </StatusChip>
                     )}
@@ -772,6 +772,7 @@ function Details({
                   key={conference.id}
                   conferees={conferees}
                   hearings={hearings}
+                  closed={closed}
                 />
               </Section>
               {decided && (

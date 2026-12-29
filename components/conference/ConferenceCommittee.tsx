@@ -96,10 +96,13 @@ const Grid = styled.div`
 
 export function ConferenceCommittee({
   conferees,
-  hearings
+  hearings,
+  closed = false
 }: {
   conferees: ConfereeView[]
   hearings: HearingView[]
+  /** The committee no longer sits, so the heading is in the past tense. */
+  closed?: boolean
 }) {
   const { t } = useTranslation("conferences")
   const mine = useMyLegislators()
@@ -112,7 +115,7 @@ export function ConferenceCommittee({
 
   return (
     <Frame>
-      <CardTitle>{t("who")}</CardTitle>
+      <CardTitle>{t(closed ? "who_closed" : "who")}</CardTitle>
       {/* The names and the maps are one area to the pointer: leaving the
           block is what lets a reading go. */}
       <Grid onPointerLeave={() => hover(null)}>

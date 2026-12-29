@@ -1,10 +1,11 @@
 import { faCircleInfo } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { Trans, useTranslation } from "next-i18next"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
 import { formatDate } from "./AboutThisAnalysis"
+import { ink, statusInk } from "./input/tokens"
 import { DottedInternal, Notice } from "./styles"
 import { ConferenceSummary } from "./types"
 
@@ -46,6 +47,54 @@ const BlueNotice = styled(Notice)`
   }
 `
 
+/**
+ * Where a conference that no longer sits stands, the first thing under its
+ * title, so its page can't be taken for one still in conference: a headline
+ * and a sentence or two on the status's own colour (statusInk). A law's is
+ * filled; the others are a tint with a bar down the left.
+ */
+const Status = styled.div<{ $status: keyof typeof statusInk }>`
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-radius: var(--maple-radius-md);
+  font-family: var(--maple-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  ${({ $status }) =>
+    $status === "enacted"
+      ? css`
+          background: ${statusInk.enacted.fill};
+          color: var(--maple-surface-base);
+
+          a,
+          a:hover {
+            color: inherit;
+          }
+        `
+      : css`
+          background: ${statusInk[$status].tint};
+          border-left: 4px solid ${statusInk[$status].fill};
+          color: ${ink.midheavy};
+        `}
+
+  p {
+    margin: 0;
+  }
+`
+
+/** The banner's headline: what happened, with its date where there is one. */
+const Headline = styled.p<{ $status: keyof typeof statusInk }>`
+  && {
+    margin-bottom: 2px;
+  }
+  font-family: var(--maple-font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: ${({ $status }) =>
+    $status === "enacted" ? "inherit" : statusInk[$status].fill};
+`
+
 /** The byline's sentence by status: negotiating while the committee sits,
  * negotiated once it has reported, and only appointed where it produced no
  * law. */
@@ -57,10 +106,10 @@ const BYLINES = {
 } as const
 
 /**
- * Where a conference that no longer sits stands, in a sentence: the report
- * and how far it has got, with the dates and the act where the conference
- * carries them (milestones), or that it produced no law. Null while the
- * committee sits, and where a report status has no report bill to name.
+ * What the banner says of a conference that no longer sits (notice.* in
+ * conferences.json, each a title and a body): the report and how far it has
+ * got, with the dates where the conference carries them (milestones), or
+ * that it produced no law. Null while the committee sits.
  */
 function statusLine({
   status,
@@ -72,12 +121,11 @@ function statusLine({
   if (status === "appointed") return null
   if (status === "dissolved")
     return { key: reportBillId ? "notice.ended_report" : "notice.ended" }
-  if (!reportBillId) return null
   if (status === "enacted")
-    return signed
+    return signed && reportBillId
       ? { key: "notice.signed", date: signed }
       : { key: "notice.law" }
-  return passed
+  return passed && reportBillId
     ? { key: "notice.passed", date: passed }
     : { key: "notice.filed" }
 }
@@ -85,11 +133,9 @@ function statusLine({
 /**
  * Who the committee is and what it is doing: how many members each chamber
  * appointed, the two texts they are reconciling, and the act. While it sits,
- * what happens to its report; once it no longer sits, what it did, the
- * status beside the title saying the rest (StatusChip in
- * ConferenceDetails.tsx). Each number goes to its own bill page. Under it,
- * where the conference stands (statusLine), and a notice where we haven't
- * covered it.
+ * what happens to its report. Once it no longer sits, where it stands comes
+ * first (Status), then what the committee did. Each number goes to its own
+ * bill page. Last, a notice where we haven't covered it.
  */
 export function ConferenceByline({
   conference
@@ -109,8 +155,37 @@ export function ConferenceByline({
   )
   const line = statusLine(conference)
   const { chapter, endedNote } = conference.milestones
+  // The sentence about the report needs one to name; a conference that
+  // produced none has a sentence of its own.
+  const body = conference.reportBillId || line?.key === "notice.ended"
   return (
     <Wrap>
+      {line && conference.status !== "appointed" && (
+        <Status $status={conference.status}>
+          <Headline $status={conference.status}>
+            {t(`${line.key}.title`, line.date ? { date: line.date } : {})}
+          </Headline>
+          <p>
+            {body &&
+              (conference.reportBillId ? (
+                <Trans
+                  t={t}
+                  i18nKey={`${line.key}.body`}
+                  values={{ report: formatBillId(conference.reportBillId) }}
+                  components={{ 1: bill(conference.reportBillId) }}
+                />
+              ) : (
+                t(`${line.key}.body`)
+              ))}
+            {conference.status === "enacted" &&
+              chapter &&
+              ` ${t("notice.chapter", { chapter })}`}
+            {conference.status === "dissolved" && endedNote && ` ${endedNote}`}
+            {body && " "}
+            {t(conference.covered ? "notice.over_input" : "notice.over")}
+          </p>
+        </Status>
+      )}
       <Line>
         <Trans
           t={t}
@@ -133,27 +208,6 @@ export function ConferenceByline({
           }}
         />
       </Line>
-      {line && (
-        <Notice>
-          {conference.reportBillId ? (
-            <Trans
-              t={t}
-              i18nKey={line.key}
-              values={{
-                report: formatBillId(conference.reportBillId),
-                date: line.date
-              }}
-              components={{ 1: bill(conference.reportBillId) }}
-            />
-          ) : (
-            t(line.key)
-          )}
-          {conference.status === "enacted" &&
-            chapter &&
-            ` ${t("notice.chapter", { chapter })}`}
-          {conference.status === "dissolved" && endedNote && ` ${endedNote}`}
-        </Notice>
-      )}
       {!conference.covered && (
         <BlueNotice>
           <FontAwesomeIcon icon={faCircleInfo} aria-hidden />

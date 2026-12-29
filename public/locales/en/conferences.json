@@ -38,16 +38,37 @@
   "rail_selected": "1 selected",
   "rail_not_covered": "We do not cover bond bills, which are long and heavily amended. They’re listed so you can see who’s negotiating, but they don’t take input.",
   "notice": {
-    "filed": "The committee filed its report, <1>{{report}}</1>. Each chamber votes on the report, and if both pass it, it goes to the governor.",
-    "passed": "The House and Senate passed the committee’s report, <1>{{report}}</1>, on {{date}} and sent it to the governor.",
-    "signed": "The governor signed the committee’s report, <1>{{report}}</1>, on {{date}}.",
-    "law": "The committee’s report, <1>{{report}}</1>, became law.",
+    "filed": {
+      "title": "The committee reached an agreement",
+      "body": "It filed its report, <1>{{report}}</1>. Each chamber votes on the report, and if both pass it, it goes to the governor."
+    },
+    "passed": {
+      "title": "The Legislature passed the agreement on {{date}}",
+      "body": "The House and Senate passed the committee’s report, <1>{{report}}</1>, and sent it to the governor."
+    },
+    "signed": {
+      "title": "Signed into law on {{date}}",
+      "body": "The governor signed the committee’s report, <1>{{report}}</1>."
+    },
+    "law": {
+      "title": "This is now law",
+      "body": "The committee’s report, <1>{{report}}</1>, became law."
+    },
+    "ended_report": {
+      "title": "This did not become law",
+      "body": "The committee filed a report, <1>{{report}}</1>, but it did not become law."
+    },
+    "ended": {
+      "title": "This did not become law",
+      "body": "The committee did not produce a final bill."
+    },
     "chapter": "It is {{chapter}}.",
-    "ended_report": "The committee’s report, <1>{{report}}</1>, did not become law.",
-    "ended": "This committee did not produce a law.",
+    "over": "This conference committee is no longer meeting.",
+    "over_input": "This conference committee is no longer meeting, and this page is no longer taking input.",
     "not_covered": "We haven’t written up this conference. It’s a bond bill, which authorizes state borrowing for many projects at once. Bond bills are long, heavily amended, and don’t break down into a few open questions the way the other bills in conference do. Here you can see who’s negotiating and read both versions, but you can’t add input through MAPLE. We’re working on features that will let us cover bond bills in the future."
   },
   "who": "Who’s in the committee?",
+  "who_closed": "Who was on the committee?",
   "view_committees": "View the committees →",
   "senate": "Senate",
   "house": "House",

@@ -600,27 +600,48 @@ describe("ConferenceDetails", () => {
 
     it("says nothing while the committee sits", () => {
       render(<ConferenceDetails {...props} />)
+      expect(screen.queryByText(/^notice\./)).not.toBeInTheDocument()
       expect(screen.queryByTestId(/^notice\./)).toBeNull()
-      expect(screen.queryByText("notice.not_covered")).not.toBeInTheDocument()
+      expect(screen.getByText("who")).toBeInTheDocument()
     })
 
-    it("names the report once it is filed, and says the committee agreed", () => {
+    it("leads with the agreement once the report is filed, and names the report", () => {
       show(on("reportFiled"))
-      expect(screen.getByTestId("notice.filed")).toHaveTextContent("H.5350")
-      expect(screen.getByTestId("byline_agreed")).toBeInTheDocument()
+      const headline = screen.getByText("notice.filed.title")
+      expect(screen.getByTestId("notice.filed.body")).toHaveTextContent(
+        "H.5350"
+      )
+      // Before the sentence on who negotiated it, so it is read first.
+      expect(
+        headline.compareDocumentPosition(screen.getByTestId("byline_agreed")) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
       expect(screen.getByText("status.reportFiled")).toBeInTheDocument()
+    })
+
+    it("says the committee no longer meets, and that the page takes no input where it did", () => {
+      const { unmount } = show(on("enacted"))
+      expect(screen.getByText(/notice\.over_input/)).toBeInTheDocument()
+      expect(screen.getByText("who_closed")).toBeInTheDocument()
+      unmount()
+      show({ ...on("enacted"), covered: false })
+      expect(screen.getByText(/notice\.over$/)).toBeInTheDocument()
     })
 
     it("dates the Legislature's vote once the report has passed", () => {
       show(on("reportFiled", { passedOn: "2026-12-10" }))
-      expect(screen.getByTestId("notice.passed")).toHaveTextContent(
-        "H.5350 December 10, 2026"
+      expect(
+        screen.getByText("notice.passed.title December 10, 2026")
+      ).toBeInTheDocument()
+      expect(screen.getByTestId("notice.passed.body")).toHaveTextContent(
+        "H.5350"
       )
     })
 
     it("dates the signing and names the act where the conference has them", () => {
       const { unmount } = show(on("enacted"))
-      expect(screen.getByTestId("notice.law")).toHaveTextContent("H.5350")
+      expect(screen.getByText("notice.law.title")).toBeInTheDocument()
+      expect(screen.getByTestId("notice.law.body")).toHaveTextContent("H.5350")
       expect(screen.queryByText(/notice\.chapter/)).not.toBeInTheDocument()
       unmount()
       show(
@@ -629,8 +650,11 @@ describe("ConferenceDetails", () => {
           chapter: "Chapter 65 of the Acts of 2026"
         })
       )
-      expect(screen.getByTestId("notice.signed")).toHaveTextContent(
-        "H.5350 April 19, 2026"
+      expect(
+        screen.getByText("notice.signed.title April 19, 2026")
+      ).toBeInTheDocument()
+      expect(screen.getByTestId("notice.signed.body")).toHaveTextContent(
+        "H.5350"
       )
       expect(
         screen.getByText(/notice\.chapter Chapter 65 of the Acts of 2026/)
@@ -639,17 +663,20 @@ describe("ConferenceDetails", () => {
 
     it("says a dissolved conference produced no law, and why where it says", () => {
       const { unmount } = show(on("dissolved", {}, null))
-      expect(screen.getByText("notice.ended")).toBeInTheDocument()
+      expect(screen.getByText("notice.ended.title")).toBeInTheDocument()
+      expect(screen.getByText(/notice\.ended\.body/)).toBeInTheDocument()
       unmount()
       show(on("dissolved", { endedNote: "The governor vetoed it." }))
-      expect(screen.getByTestId("notice.ended_report")).toHaveTextContent(
+      expect(screen.getByText("notice.ended_report.title")).toBeInTheDocument()
+      expect(screen.getByTestId("notice.ended_report.body")).toHaveTextContent(
         "H.5350"
       )
       expect(screen.getByText(/The governor vetoed it\./)).toBeInTheDocument()
     })
 
-    it("says nothing of a report where a report status names none", () => {
-      show(on("enacted", {}, null))
+    it("still leads with the status where a report status names no report", () => {
+      show(on("enacted", { signedOn: "2026-04-19" }, null))
+      expect(screen.getByText("notice.law.title")).toBeInTheDocument()
       expect(screen.queryByTestId(/^notice\./)).toBeNull()
     })
   })
