@@ -22,6 +22,19 @@ This drafts each conference that doesn't have a file yet. Finish each draft by h
 
 Edit the YAML and sync. Deleting a file deletes its document on the next sync.
 
+## When a conference stops sitting
+
+Change `status` the day it happens. Nothing else has to be written first: the page closes input, stops the weekly update, and shows the questions as they were under "What was being negotiated".
+
+| What happened                                              | `status`      | Also set                                                  | The page says      |
+| ---------------------------------------------------------- | ------------- | --------------------------------------------------------- | ------------------ |
+| The committee filed its report                             | `reportFiled` | `reportBillId`                                            | Agreement reached  |
+| Both chambers enacted it and laid it before the governor   | `reportFiled` | `passedOn`                                                | Agreement reached  |
+| The governor signed it, or it became law without signing   | `enacted`     | `signedOn` where it was signed, `chapter` once it has one | Became law         |
+| It was vetoed, or the session ended before it could be law | `dissolved`   | `endedNote`, a sentence saying which                      | Did not become law |
+
+Take the dates and the chapter from the report bill's history on malegislature.gov ("Enacted and laid before the Governor", "Signed by the Governor, Chapter 113 of the Acts of 2026"), not from memory.
+
 ## Syncing
 
 ```sh
@@ -38,7 +51,8 @@ If any file is invalid, the sync writes nothing. Missing bills and members only 
 - `covered`: `false` for a conference we haven't written up. Its page says so and takes no testimony.
 - `analysisUpdatedAt`: the date the `gist`, `differences` and `similarities` were last checked against the bill texts, quoted (`"2026-11-18"`). The page shows it as "Last updated" at the end of the "About this analysis" panel. Change it whenever you edit those fields.
 - `reportBillId`: the conference report's own bill (`Reported by H5350` in the history). Only once the report is filed.
-- `outcome` and `addressedBy` on each difference: required once the report is filed, refused before. `addressedBy` says which bills took the question up (`both`, `house`, `senate`, `neither`), even where a silent chamber's text says what it lacked. `new` goes with `neither` alone, and `edited` only with `senate`, `house` or `combined`. Add `resolution` (one line), `law` and optionally `why`. The page counts the outcomes.
+- `passedOn` and `signedOn`: dates, quoted (`"2026-12-10"`). `passedOn` needs a `reportBillId`; `signedOn` and `chapter` go only on an `enacted` conference, and `endedNote` only on a `dissolved` one. `chapter` is the act as the session laws cite it (`Chapter 113 of the Acts of 2026`).
+- `outcome` and `addressedBy` on each difference: optional once the report is filed, refused before. Set them on every question or on none: until every question has an outcome, the page keeps the questions as they were. `addressedBy` says which bills took the question up (`both`, `house`, `senate`, `neither`), even where a silent chamber's text says what it lacked. `new` goes with `neither` alone, and `edited` only with `senate`, `house` or `combined`. Add `resolution` (one line), `law` and optionally `why`. The page counts the outcomes.
 
 Everything else is in the `Conference` runtype in `functions/src/conferences/types.ts`.
 

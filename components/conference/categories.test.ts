@@ -14,6 +14,12 @@ const conference = (more: Partial<ConferenceSummary>): ConferenceSummary => ({
   reportBillId: null,
   confereeCounts: { senate: 3, house: 3 },
   analysisUpdatedAt: null,
+  milestones: {
+    passedOn: null,
+    signedOn: null,
+    chapter: null,
+    endedNote: null
+  },
   ...more
 })
 
@@ -39,9 +45,9 @@ describe("categoryOf", () => {
     [
       "dissolved, with a report bill",
       { status: "dissolved", reportBillId: "H5" },
-      "failed"
+      "ended"
     ],
-    ["dissolved, with no report bill", { status: "dissolved" }, "dissolved"],
+    ["dissolved, with no report bill", { status: "dissolved" }, "ended"],
     ["report filed, with no report bill", { status: "reportFiled" }, undefined],
     ["enacted, with no report bill", { status: "enacted" }, undefined]
   ] as const)("%s", (_, more, expected) => {

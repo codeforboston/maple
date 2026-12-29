@@ -102,7 +102,7 @@ const Updated = styled.p`
 `
 
 /** "2026-11-18" as "November 18, 2026", or null where it isn't a date. */
-const formatDate = (iso: string | null) => {
+export const formatDate = (iso: string | null) => {
   if (!iso) return null
   const d = DateTime.fromISO(iso)
   return d.isValid ? d.toLocaleString(DateTime.DATE_FULL) : null

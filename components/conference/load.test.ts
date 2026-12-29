@@ -180,6 +180,35 @@ describe("loadConferencePage", () => {
       }
     ])
   })
+
+  it("carries the dates and the act it became, null where it has none", async () => {
+    const signed: Conference = {
+      ...conference("a", []),
+      status: "enacted",
+      reportBillId: "H5",
+      passedOn: "2026-04-09",
+      signedOn: "2026-04-19",
+      chapter: "Chapter 65 of the Acts of 2026"
+    }
+    jest
+      .mocked(listConferences)
+      .mockResolvedValue([signed, conference("b", [])])
+
+    const page = await loadConferencePage(currentGeneralCourt, "a")
+
+    expect(page?.conference.milestones).toEqual({
+      passedOn: "2026-04-09",
+      signedOn: "2026-04-19",
+      chapter: "Chapter 65 of the Acts of 2026",
+      endedNote: null
+    })
+    expect(page?.conferences.find(c => c.id === "b")?.milestones).toEqual({
+      passedOn: null,
+      signedOn: null,
+      chapter: null,
+      endedNote: null
+    })
+  })
 })
 
 describe("coverage", () => {

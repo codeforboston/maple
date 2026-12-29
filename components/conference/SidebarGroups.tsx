@@ -22,10 +22,9 @@ type SidebarGroupSettings = {
 export const SIDEBAR_GROUPS: SidebarGroupSettings[] = [
   { data: "active", display: "inline", shown: true },
   { data: "notCovered", display: "grouped", shown: true },
-  { data: "pending", display: "grouped", shown: false },
-  { data: "enacted", display: "grouped", shown: false },
-  { data: "failed", display: "grouped", shown: false },
-  { data: "dissolved", display: "grouped", shown: false }
+  { data: "pending", display: "grouped", shown: true },
+  { data: "enacted", display: "grouped", shown: true },
+  { data: "ended", display: "grouped", shown: true }
 ]
 
 /** The line between rows. */

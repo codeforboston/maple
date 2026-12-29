@@ -479,6 +479,12 @@ const Sub = styled.p`
   color: ${ink.mid};
 `
 
+/** Over the questions of a committee that no longer sits: that they are as
+ * they were written while it sat. The body's own gap sets it off. */
+const Frozen = styled(Sub)`
+  margin: 0;
+`
+
 const Filters = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -566,6 +572,7 @@ export function ConferenceDifferences({
   conferees,
   onShare,
   posted,
+  closed,
   resolved,
   filter,
   onFilter
@@ -580,8 +587,12 @@ export function ConferenceDifferences({
   onShare?: () => void
   /** The reader is already on the record. */
   posted: boolean
-  /** Once the report is filed: the questions say how the law resolved them,
-   * and which to show is shared with the resolution's bar. */
+  /** The committee no longer sits. Until its questions are resolved
+   * (`resolved`), they stay as they were written while it sat, and say
+   * so. */
+  closed: boolean
+  /** Once the report is filed and written up: the questions say how the law
+   * resolved them, and which to show is shared with the resolution's bar. */
   resolved: boolean
   filter: OutcomeFilter
   onFilter: (f: OutcomeFilter) => void
@@ -593,15 +604,20 @@ export function ConferenceDifferences({
   const yours = (
     <YourLegislators conferees={conferees} onShare={onShare} posted={posted} />
   )
+  // The questions as they stood while the committee sat, under headings in
+  // the past tense.
+  const frozen = closed && !resolved
+  const past = frozen ? "_closed" : ""
 
   return (
     <Frame aria-labelledby="decided-q">
       {/* The heading scrolls with the section, as the other sections'
           headings do, rather than holding under the tabs. */}
       <CardTitle id="decided-q" className="mb-0">
-        {t(resolved ? "resolved.list_title" : "decided.title")}
+        {t(resolved ? "resolved.list_title" : `decided.title${past}`)}
       </CardTitle>
       <Body ref={body}>
+        {frozen && <Frozen>{t("decided.closed_note")}</Frozen>}
         {/* On the whole section, not one part of it, so above them all. */}
         {!resolved && <AnalysisDisclosure conference={conference} />}
         {gist && (
@@ -639,7 +655,7 @@ export function ConferenceDifferences({
             <div>
               {/* Named and counted as the matches beside them are. */}
               <Label id="open-questions">
-                {t("decided.open")}
+                {t(`decided.open${past}`)}
                 <Count>{differences.length}</Count>
               </Label>
               <List $gap={26} aria-labelledby="open-questions">
@@ -652,7 +668,7 @@ export function ConferenceDifferences({
             {wide && similarities.length > 0 && (
               <div>
                 <Label>
-                  {t("decided.match")}
+                  {t(`decided.match${past}`)}
                   <Count>{similarities.length}</Count>
                 </Label>
                 <List $gap={2}>

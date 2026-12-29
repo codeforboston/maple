@@ -20,14 +20,9 @@ export const CATEGORIES = {
     rule: c => c.status === "enacted" && !!c.reportBillId,
     bills: "report"
   },
-  failed: {
-    rule: c => c.status === "dissolved" && !!c.reportBillId,
-    bills: "report"
-  },
-  dissolved: {
-    rule: c => c.status === "dissolved" && !c.reportBillId,
-    bills: "versions"
-  }
+  // With or without a report: a row shows the report bill where there is
+  // one, and the two versions where there isn't.
+  ended: { rule: c => c.status === "dissolved", bills: "report" }
 } satisfies Record<
   string,
   { rule: (c: ConferenceSummary) => boolean; bills: Bills }

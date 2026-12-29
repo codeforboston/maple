@@ -227,20 +227,65 @@ it("takes a report bill once the report is filed, and warns if it is missing", a
   reopen()
 })
 
-it("asks how each question was resolved once the report is filed", async () => {
+it("takes a report with none of its questions resolved yet", async () => {
+  const reopen = enactFixture()
+  const plan = await run({ dryRun: true })
+  expect(plan.set).toEqual([
+    `generalCourts/${COURT}/conferences/test-conference`
+  ])
+  reopen()
+})
+
+it("asks how every question was resolved once one says", async () => {
   const errors = jest.spyOn(console, "error").mockImplementation(() => {})
   const reopen = enactFixture()
+  const unresolve = resolveFixture(["outcome: house", "addressedBy: house"])
   await expect(run({ dryRun: true })).rejects.toThrow(/nothing written/)
   expect(errors.mock.calls.flat()).toEqual([
     expect.stringContaining(
-      "differences[0]: outcome and addressedBy once a report is filed"
-    ),
-    expect.stringContaining(
-      "differences[1]: outcome and addressedBy once a report is filed"
+      "differences[1]: outcome and addressedBy on every question, or on none"
     )
   ])
   errors.mockRestore()
+  unresolve()
   reopen()
+})
+
+it("refuses a resolution on a question with no outcome on any", async () => {
+  const errors = jest.spyOn(console, "error").mockImplementation(() => {})
+  const reopen = enactFixture()
+  const unresolve = resolveFixture(["law: Not in the law."])
+  await expect(run({ dryRun: true })).rejects.toThrow(/nothing written/)
+  expect(errors.mock.calls.flat()).toEqual([
+    expect.stringContaining("differences[0]: law without an outcome on any")
+  ])
+  errors.mockRestore()
+  unresolve()
+  reopen()
+})
+
+it("takes the dates and the act only on a status they can be true of", async () => {
+  const errors = jest.spyOn(console, "error").mockImplementation(() => {})
+  const undo = changeFixture(
+    "status: appointed",
+    [
+      "status: appointed",
+      'passedOn: "Dec. 10"',
+      'signedOn: "2026-12-17"',
+      "chapter: Chapter 1 of the Acts of 2026",
+      "endedNote: The session ended."
+    ].join("\n")
+  )
+  await expect(run({ dryRun: true })).rejects.toThrow(/nothing written/)
+  expect(errors.mock.calls.flat()).toEqual([
+    expect.stringContaining('passedOn must be a date, "YYYY-MM-DD"'),
+    expect.stringContaining("passedOn without a reportBillId"),
+    expect.stringContaining("signedOn on a conference that isn't enacted"),
+    expect.stringContaining("chapter on a conference that isn't enacted"),
+    expect.stringContaining("endedNote on a conference that isn't dissolved")
+  ])
+  errors.mockRestore()
+  undo()
 })
 
 it("refuses an outcome before the report is filed", async () => {

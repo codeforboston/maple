@@ -33,6 +33,19 @@ export type ConferenceSummary = {
   /** When the analysis was last checked against the bill texts
    * ("2026-11-18"), or null where it doesn't say. */
   analysisUpdatedAt: string | null
+  milestones: ConferenceMilestones
+}
+
+/** What the status line under the title says of a conference that no longer
+ * sits, each null where it doesn't say: the day the Legislature finished
+ * with the report and the day the governor signed it ("2026-12-10"), the act
+ * it became ("Chapter 113 of the Acts of 2026"), and why one produced no
+ * law. */
+export type ConferenceMilestones = {
+  passedOn: string | null
+  signedOn: string | null
+  chapter: string | null
+  endedNote: string | null
 }
 
 /** A conferee with the member document resolved and their seat on the map

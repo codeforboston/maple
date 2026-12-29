@@ -1,8 +1,8 @@
 import type { Conference } from "../conferences/types"
 import type { ConferencePosition } from "../testimony/types"
 
-/** Once the report is filed, the committee has decided: each question says
- * how the law resolved it. */
+/** Once the report is filed, the committee has decided: its questions may
+ * say how the law resolved them. */
 export const hasReport = (c: Pick<Conference, "status">) =>
   c.status === "reportFiled" || c.status === "enacted"
 

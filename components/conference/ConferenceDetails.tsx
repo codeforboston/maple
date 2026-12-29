@@ -471,8 +471,13 @@ function Details({
   const taking = takesTestimony(conference)
   const follow = useConferenceFollow(conference)
   const decided = differences.length > 0 || similarities.length > 0
-  // Once the report is filed, each question says how the law resolved it.
-  const resolved = hasReport(conference) && differences.length > 0
+  const closed = conference.status !== "appointed"
+  // Once the report is filed, each question can say how the law resolved it.
+  // Until someone has written that up, the questions stay as they were.
+  const resolved =
+    hasReport(conference) &&
+    differences.length > 0 &&
+    differences.every(d => d.outcome)
   // Shared by the resolution's bar and the questions' filter row.
   const [filter, setFilter] = useState<OutcomeFilter>("all")
   // A segment of the bar takes the reader to the questions it picks.
@@ -779,6 +784,7 @@ function Details({
                     conferees={conferees}
                     onShare={taking ? share : undefined}
                     posted={Boolean(mine)}
+                    closed={closed}
                     resolved={resolved}
                     filter={filter}
                     onFilter={setFilter}
@@ -787,7 +793,12 @@ function Details({
               )}
               {heard && (
                 <Section>
-                  <PublicInput items={items} loading={loading} focus={focus} />
+                  <PublicInput
+                    items={items}
+                    loading={loading}
+                    focus={focus}
+                    closed={closed}
+                  />
                 </Section>
               )}
               <Section id="text">

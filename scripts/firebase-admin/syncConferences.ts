@@ -54,6 +54,7 @@ export const script: Script = async ({ db, args }) => {
       !/^\d{4}-\d{2}-\d{2}$/.test(conf.analysisUpdatedAt)
     )
       errors.push(`${file}: analysisUpdatedAt must be a date, "YYYY-MM-DD"`)
+    errors.push(...milestoneErrors(conf).map(e => `${file}: ${e}`))
     // getConferenceForBill picks the field to query from the bill's prefix.
     if (!conf.senateBillId.startsWith("S") || !conf.houseBillId.startsWith("H"))
       errors.push(
@@ -182,10 +183,30 @@ function unknownKeys(type: Runtype, value: unknown, at = ""): string[] {
   return []
 }
 
-/** Once the report is filed, every question says how the law resolved it;
- * before, none can. */
+/** The dates and the act a conference's status line shows, each only on a
+ * status it can be true of. */
+function milestoneErrors(conf: Conference) {
+  const errors: string[] = []
+  for (const k of ["passedOn", "signedOn"] as const) {
+    const date = conf[k]
+    if (date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(date))
+      errors.push(`${k} must be a date, "YYYY-MM-DD"`)
+  }
+  if (conf.passedOn !== undefined && !conf.reportBillId)
+    errors.push("passedOn without a reportBillId")
+  for (const k of ["signedOn", "chapter"] as const)
+    if (conf[k] !== undefined && conf.status !== "enacted")
+      errors.push(`${k} on a conference that isn't enacted`)
+  if (conf.endedNote !== undefined && conf.status !== "dissolved")
+    errors.push("endedNote on a conference that isn't dissolved")
+  return errors
+}
+
+/** Once the report is filed, the questions may say how the law resolved
+ * them, every one or none; before, none can. */
 function resolutionErrors(conf: Conference) {
   const errors: string[] = []
+  const written = conf.differences.some(d => d.outcome || d.addressedBy)
   conf.differences.forEach((d, i) => {
     const at = `differences[${i}]`
     if (!hasReport(conf)) {
@@ -194,8 +215,18 @@ function resolutionErrors(conf: Conference) {
         errors.push(`${at}: ${set.join(", ")} before a report is filed`)
       return
     }
+    // A conference can change status before anyone has written its
+    // questions up: none of them resolved, or all of them.
+    if (!written) {
+      const set = conferenceResolutionFields.filter(k => d[k] !== undefined)
+      if (set.length)
+        errors.push(`${at}: ${set.join(", ")} without an outcome on any`)
+      return
+    }
     if (!d.outcome || !d.addressedBy) {
-      errors.push(`${at}: outcome and addressedBy once a report is filed`)
+      errors.push(
+        `${at}: outcome and addressedBy on every question, or on none`
+      )
       return
     }
     if (d.edited && !["senate", "house", "combined"].includes(d.outcome))

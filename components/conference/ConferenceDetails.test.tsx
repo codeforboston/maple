@@ -195,7 +195,8 @@ const conference: ConferencePageProps["conference"] = {
   covered: true,
   reportBillId: null,
   confereeCounts: { senate: 3, house: 3 },
-  analysisUpdatedAt: "2026-11-18"
+  analysisUpdatedAt: "2026-11-18",
+  milestones: { passedOn: null, signedOn: null, chapter: null, endedNote: null }
 }
 
 /** A question before any report: nothing on how it was resolved. */
@@ -224,7 +225,13 @@ const props: ConferencePageProps = {
       covered: true,
       reportBillId: null,
       confereeCounts: { senate: 3, house: 3 },
-      analysisUpdatedAt: "2026-11-18"
+      analysisUpdatedAt: "2026-11-18",
+      milestones: {
+        passedOn: null,
+        signedOn: null,
+        chapter: null,
+        endedNote: null
+      }
     }
   ],
   conferees: [
@@ -500,8 +507,9 @@ describe("ConferenceDetails", () => {
     expect(
       screen.queryByRole("button", { name: "input.share" })
     ).not.toBeInTheDocument()
-    // Public Input stays for the input it was given.
+    // Public Input stays for the input it was given, and says it is closed.
     expect(screen.getByText("input.empty_title")).toBeInTheDocument()
+    expect(screen.getByText("input.closed_note")).toBeInTheDocument()
   })
 
   describe("the Follow control", () => {
@@ -575,20 +583,75 @@ describe("ConferenceDetails", () => {
     expectNoPublicInput()
   })
 
-  it("names the report that resolved it, where there is one", () => {
-    const { unmount } = render(<ConferenceDetails {...props} />)
-    expect(screen.queryByTestId("notice.resolved")).toBeNull()
-    expect(screen.queryByText("notice.not_covered")).not.toBeInTheDocument()
-    unmount()
-    const enacted = {
+  describe("where a conference that no longer sits stands", () => {
+    const none = conference.milestones
+    const on = (
+      status: "reportFiled" | "enacted" | "dissolved",
+      milestones: Partial<typeof none> = {},
+      reportBillId: string | null = "H5350"
+    ) => ({
       ...conference,
-      status: "enacted" as const,
-      reportBillId: "H5350",
-      confereeCounts: { senate: 3, house: 3 },
-      analysisUpdatedAt: "2026-11-18"
-    }
-    render(<ConferenceDetails {...props} conference={enacted} />)
-    expect(screen.getByTestId("notice.resolved")).toHaveTextContent("H.5350")
+      status,
+      reportBillId,
+      milestones: { ...none, ...milestones }
+    })
+    const show = (c: ReturnType<typeof on>) =>
+      render(<ConferenceDetails {...props} conference={c} />)
+
+    it("says nothing while the committee sits", () => {
+      render(<ConferenceDetails {...props} />)
+      expect(screen.queryByTestId(/^notice\./)).toBeNull()
+      expect(screen.queryByText("notice.not_covered")).not.toBeInTheDocument()
+    })
+
+    it("names the report once it is filed, and says the committee agreed", () => {
+      show(on("reportFiled"))
+      expect(screen.getByTestId("notice.filed")).toHaveTextContent("H.5350")
+      expect(screen.getByTestId("byline_agreed")).toBeInTheDocument()
+      expect(screen.getByText("status.reportFiled")).toBeInTheDocument()
+    })
+
+    it("dates the Legislature's vote once the report has passed", () => {
+      show(on("reportFiled", { passedOn: "2026-12-10" }))
+      expect(screen.getByTestId("notice.passed")).toHaveTextContent(
+        "H.5350 December 10, 2026"
+      )
+    })
+
+    it("dates the signing and names the act where the conference has them", () => {
+      const { unmount } = show(on("enacted"))
+      expect(screen.getByTestId("notice.law")).toHaveTextContent("H.5350")
+      expect(screen.queryByText(/notice\.chapter/)).not.toBeInTheDocument()
+      unmount()
+      show(
+        on("enacted", {
+          signedOn: "2026-04-19",
+          chapter: "Chapter 65 of the Acts of 2026"
+        })
+      )
+      expect(screen.getByTestId("notice.signed")).toHaveTextContent(
+        "H.5350 April 19, 2026"
+      )
+      expect(
+        screen.getByText(/notice\.chapter Chapter 65 of the Acts of 2026/)
+      ).toBeInTheDocument()
+    })
+
+    it("says a dissolved conference produced no law, and why where it says", () => {
+      const { unmount } = show(on("dissolved", {}, null))
+      expect(screen.getByText("notice.ended")).toBeInTheDocument()
+      unmount()
+      show(on("dissolved", { endedNote: "The governor vetoed it." }))
+      expect(screen.getByTestId("notice.ended_report")).toHaveTextContent(
+        "H.5350"
+      )
+      expect(screen.getByText(/The governor vetoed it\./)).toBeInTheDocument()
+    })
+
+    it("says nothing of a report where a report status names none", () => {
+      show(on("enacted", {}, null))
+      expect(screen.queryByTestId(/^notice\./)).toBeNull()
+    })
   })
 
   it("sends a signed-out reader who cosigns to sign in, and offers it only while appointed", () => {
@@ -904,6 +967,26 @@ describe("ConferenceDetails", () => {
       render(<ConferenceDetails {...props} />)
       expect(screen.queryByText("resolved.title")).not.toBeInTheDocument()
       expect(screen.getByText("decided.title")).toBeInTheDocument()
+      expect(
+        screen.getByRole("link", { name: "tab_decided" })
+      ).toBeInTheDocument()
+    })
+
+    it("keeps the questions as they were on a report nobody has written up", () => {
+      widen(800)
+      const reported = {
+        ...conference,
+        status: "reportFiled" as const,
+        reportBillId: "H5350"
+      }
+      render(<ConferenceDetails {...props} conference={reported} />)
+      expect(screen.queryByText("resolved.title")).not.toBeInTheDocument()
+      expect(screen.getByText("decided.title_closed")).toBeInTheDocument()
+      expect(screen.getByText("decided.closed_note")).toBeInTheDocument()
+      expect(screen.getByText(/decided\.open_closed/)).toBeInTheDocument()
+      expect(screen.getByText(/decided\.match_closed/)).toBeInTheDocument()
+      // Still MAPLE's own analysis, and it still says so.
+      expect(screen.getByTestId("analysis.line")).toBeInTheDocument()
       expect(
         screen.getByRole("link", { name: "tab_decided" })
       ).toBeInTheDocument()

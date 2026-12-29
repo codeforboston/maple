@@ -4,6 +4,7 @@ import { Trans, useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
+import { formatDate } from "./AboutThisAnalysis"
 import { DottedInternal, Notice } from "./styles"
 import { ConferenceSummary } from "./types"
 
@@ -45,13 +46,50 @@ const BlueNotice = styled(Notice)`
   }
 `
 
+/** The byline's sentence by status: negotiating while the committee sits,
+ * negotiated once it has reported, and only appointed where it produced no
+ * law. */
+const BYLINES = {
+  appointed: "byline",
+  reportFiled: "byline_agreed",
+  enacted: "byline_agreed",
+  dissolved: "byline_closed"
+} as const
+
+/**
+ * Where a conference that no longer sits stands, in a sentence: the report
+ * and how far it has got, with the dates and the act where the conference
+ * carries them (milestones), or that it produced no law. Null while the
+ * committee sits, and where a report status has no report bill to name.
+ */
+function statusLine({
+  status,
+  reportBillId,
+  milestones
+}: ConferenceSummary): { key: string; date?: string } | null {
+  const passed = formatDate(milestones.passedOn)
+  const signed = formatDate(milestones.signedOn)
+  if (status === "appointed") return null
+  if (status === "dissolved")
+    return { key: reportBillId ? "notice.ended_report" : "notice.ended" }
+  if (!reportBillId) return null
+  if (status === "enacted")
+    return signed
+      ? { key: "notice.signed", date: signed }
+      : { key: "notice.law" }
+  return passed
+    ? { key: "notice.passed", date: passed }
+    : { key: "notice.filed" }
+}
+
 /**
  * Who the committee is and what it is doing: how many members each chamber
  * appointed, the two texts they are reconciling, and the act. While it sits,
- * what happens to its report; once it no longer sits, only that they were
- * appointed, the status beside the title saying the rest (StatusChip in
+ * what happens to its report; once it no longer sits, what it did, the
+ * status beside the title saying the rest (StatusChip in
  * ConferenceDetails.tsx). Each number goes to its own bill page. Under it,
- * the report that resolved it, and a notice where we haven't covered it.
+ * where the conference stands (statusLine), and a notice where we haven't
+ * covered it.
  */
 export function ConferenceByline({
   conference
@@ -69,14 +107,14 @@ export function ConferenceByline({
   const bill = (id: string) => (
     <DottedInternal href={maple.bill({ court: conference.court, id })} />
   )
+  const line = statusLine(conference)
+  const { chapter, endedNote } = conference.milestones
   return (
     <Wrap>
       <Line>
         <Trans
           t={t}
-          i18nKey={
-            conference.status === "appointed" ? "byline" : "byline_closed"
-          }
+          i18nKey={BYLINES[conference.status]}
           values={{
             // The sentence starts with it.
             senators: senators.charAt(0).toUpperCase() + senators.slice(1),
@@ -95,14 +133,25 @@ export function ConferenceByline({
           }}
         />
       </Line>
-      {conference.reportBillId && (
+      {line && (
         <Notice>
-          <Trans
-            t={t}
-            i18nKey="notice.resolved"
-            values={{ report: formatBillId(conference.reportBillId) }}
-            components={{ 1: bill(conference.reportBillId) }}
-          />
+          {conference.reportBillId ? (
+            <Trans
+              t={t}
+              i18nKey={line.key}
+              values={{
+                report: formatBillId(conference.reportBillId),
+                date: line.date
+              }}
+              components={{ 1: bill(conference.reportBillId) }}
+            />
+          ) : (
+            t(line.key)
+          )}
+          {conference.status === "enacted" &&
+            chapter &&
+            ` ${t("notice.chapter", { chapter })}`}
+          {conference.status === "dissolved" && endedNote && ` ${endedNote}`}
         </Notice>
       )}
       {!conference.covered && (
