@@ -11,6 +11,7 @@ import { connectStorageEmulator, getStorage } from "firebase/storage"
 import { first } from "lodash"
 import { useEffect, useMemo, useState } from "react"
 import { createService } from "./service"
+import { buildPageViewParams, usePageViewTracking } from "./pageViewTracking"
 
 // Necessary for compatibility with react admin firebase
 // https://github.com/benwinding/react-admin-firebase/issues/225
@@ -43,21 +44,34 @@ const initialized = first(firebase.apps)
 export const app = initialized ?? firebase.initializeApp(config)
 export { getApps }
 export const getAnalytics = (() => {
-  let value: undefined | null | analytics.Analytics
-  return async () => {
-    if (value === undefined) {
-      if (
-        process.env.NODE_ENV === "production" &&
-        (await analytics.isSupported())
-      ) {
-        value = analytics.getAnalytics(app)
-      } else {
-        value = null
-      }
+  let promise: Promise<analytics.Analytics | null> | undefined
+  return () => {
+    if (promise === undefined) {
+      promise = (async () => {
+        if (
+          process.env.NODE_ENV === "production" &&
+          (await analytics.isSupported())
+        ) {
+          return analytics.initializeAnalytics(app, {
+            config: { send_page_view: false }
+          })
+        }
+        return null
+      })()
     }
-    return value
+    return promise
   }
 })()
+
+export async function logPageView(pathname: string): Promise<void> {
+  const analyticsInstance = await getAnalytics()
+  if (!analyticsInstance) return
+  analytics.logEvent(
+    analyticsInstance,
+    "page_view",
+    buildPageViewParams(pathname)
+  )
+}
 
 export const { Provider } = createService(() => {
   useEffect(() => {
@@ -65,6 +79,7 @@ export const { Provider } = createService(() => {
       console.warn("Failed to initialized Firebase analytics", e)
     )
   }, [])
+  usePageViewTracking(logPageView)
 })
 
 export const firestore = initialized
