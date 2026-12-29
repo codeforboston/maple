@@ -68,6 +68,7 @@ from tag_categories import (
     new_tags_for_bill_dict,
 )
 
+from amendments import extract_existing_mgl_targets
 from normalize_summaries import normalize_summary
 
 GPT_MDOEL_VERSION = "gpt-4o-mini"
@@ -254,6 +255,9 @@ def get_chap_sec_names_internal(
     The function assumes the DataFrame has the necessary columns.
     """
 
+    if not chap_sec_lists:
+        return ""
+
     names_df = pd.read_parquet(mgl_names_file_path)
     names = {}
 
@@ -354,7 +358,7 @@ def extract_bill_context(bill_text: str) -> tuple:
         combined_mgl (str): All the relevant MGL section strings concatenated to a big string
         mgl_names (tuple): Tuple of referenced MGL section numbers
     """
-    sections = extract_sections(bill_text)
+    sections = extract_existing_mgl_targets(bill_text)
     mgl_list, empty_responses = query_section_text_all_bills(sections)
 
     combined_mgl = " ".join(mgl_list) if len(mgl_list) != 0 else "None"
