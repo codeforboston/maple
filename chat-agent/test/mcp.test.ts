@@ -67,6 +67,17 @@ describe("mcp mapping", () => {
     expect(t.publishedAt).toBe("2026-04-10T16:45:28.197Z")
     expect(JSON.stringify(t)).not.toContain("someUid")
   })
+
+  test("testimony: only organizations and legislators are marked as such; anyone else is an individual", () => {
+    const kind = (authorRole?: string | null) =>
+      mcpTestimony({ ...TESTIMONY, authorRole }).authorKind
+    expect(kind("organization")).toBe("organization")
+    expect(kind("legislator")).toBe("legislator")
+    expect(kind("user")).toBe("individual")
+    expect(kind("admin")).toBe("individual")
+    expect(kind(null)).toBe("individual") // a private profile: the role is masked upstream
+    expect(kind()).toBe("individual")
+  })
 })
 
 describe("tools on MCP", () => {

@@ -18,6 +18,7 @@ import {
   BUDGET_MESSAGE,
   GLOBAL_BUDGET_MESSAGE,
   LIMIT_MESSAGE,
+  LIMIT_REACHED,
   alignSignatures,
   billKeys,
   buildGraph,
@@ -112,11 +113,11 @@ test("tool loop: search, answer, usage per model call, one memory row", async ()
   expect(mem[0].content).toMatch(/^Q: my rent went up\nA: Yes/)
 })
 
-test("limit: a batch that passes 6 runs only what fits; asking for more ends the turn", async () => {
+test("limit: a batch that passes 6 runs only what fits; a model that still asks for more gets the fixed notice", async () => {
   const model = fakeModel()
     .respondWithTools(search(4))
     .respondWithTools(search(3)) // 4 + 3 > 6: trimmed to 2
-    .respondWithTools(search(1)) // nothing left: limit message
+    .respondWithTools(search(1)) // told to answer, asks anyway: fixed notice
     .respond(new AIMessage("should never be reached"))
 
   const out = await graphWith(model).invoke(
@@ -144,6 +145,66 @@ test("six searches one after another, then an answer, fit in one run", async () 
 
   expect(String(out.messages.at(-1)?.content)).toMatch(/^Done/)
   expect(out.messages.filter(m => m.type === "tool")).toHaveLength(6)
+})
+
+const systemText = (call: { messages: { type: string; text: string }[] }) =>
+  call.messages
+    .filter(m => m.type === "system")
+    .map(m => m.text)
+    .join("\n")
+
+test("limit: after the last allowed lookup the model is told to answer from what it has, without tools", async () => {
+  let model = fakeModel()
+  for (let i = 0; i < 6; i++) model = model.respondWithTools(search(1))
+  model = model.respond(
+    new AIMessage(
+      "I could only check rent bills: [H.1440](/bills/192/H1440) would stabilize rents. I couldn't check the rest."
+    )
+  )
+
+  // The fake model drops bind options, so read tool_choice where the agent binds its tools.
+  const bind = jest.spyOn(model, "bindTools")
+
+  const out = await graphWith(model).invoke(
+    { messages: [new HumanMessage("everything about rent, since 2019")] },
+    config("t-limit-answer")
+  )
+
+  expect(String(out.messages.at(-1)?.content)).toMatch(/^I could only check/)
+  expect(out.messages.at(-1)?.name).not.toBe("ask_maple_notice") // the model's own answer
+  expect(model.calls).toHaveLength(7)
+  const [sixth, seventh] = model.calls.slice(-2) as any[]
+  expect(systemText(sixth)).not.toContain(LIMIT_REACHED.trim())
+  expect(systemText(seventh)).toContain(LIMIT_REACHED.trim())
+  const choices = bind.mock.calls.map(c => (c as any[])[1]?.tool_choice)
+  expect(choices).toHaveLength(7)
+  expect(choices.slice(0, 6)).not.toContain("none")
+  expect(choices[6]).toBe("none")
+  // An answered turn, so it is remembered like any other.
+  expect(
+    (await pg.query(`select count(*)::int as n from chat_memories`)).rows
+  ).toEqual([{ n: 1 }])
+})
+
+test("limit: a blank answer after the last lookup becomes the fixed notice", async () => {
+  const model = fakeModel()
+    .respondWithTools(search(6))
+    .respond(new AIMessage(""))
+
+  const out = await graphWith(model).invoke(
+    { messages: [new HumanMessage("six topics")] },
+    config("t-limit-blank")
+  )
+
+  const last = out.messages.at(-1)!
+  expect(String(last.content)).toContain(LIMIT_MESSAGE)
+  expect(last.name).toBe("ask_maple_notice")
+  // The blank message itself is gone, so the thread never shows an empty answer.
+  expect(
+    out.messages.filter(
+      m => m.type === "ai" && !(m as AIMessage).tool_calls?.length && !m.text
+    )
+  ).toHaveLength(0)
 })
 
 test("limit: one batch of 8 parallel calls runs 6, then the model answers (E8b)", async () => {

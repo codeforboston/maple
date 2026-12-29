@@ -137,7 +137,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "search_bills",
       description:
-        "Search Massachusetts bills by meaning. Bills named by number in the query (H.4746, S 2619) come first. Returns id, court, title, primary sponsor, a short summary, committee and testimonyCounts {support, oppose, neutral}.",
+        "Search the current session's Massachusetts bills by meaning. Bills named by number in the query (H.4746, S 2619) come first. Returns id, court, title, primary sponsor, a short summary, committee, testimonyCounts {support, oppose, neutral} and latestAction {date, action}: the last step recorded under that bill number. It always returns its closest rows, so check that a row is about what was asked.",
       schema: z.object({ query, limit })
     }
   )
@@ -155,7 +155,7 @@ export function buildTools(deps: ToolDeps) {
     {
       name: "search_testimony",
       description:
-        "Search public testimony residents and organizations submitted on bills. Optionally restrict to one bill id (e.g. H1234). Returns position (support/oppose/neutral), author, date and a 300-character preview.",
+        "Search public testimony residents and organizations submitted on bills. Optionally restrict to one bill id (e.g. H1234). Returns position (support/oppose/neutral), author, authorKind (organization, legislator or individual), date and a 300-character preview.",
       schema: z.object({
         query,
         billId: z

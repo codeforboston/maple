@@ -35,8 +35,13 @@ const NOTICE = "ask_maple_notice"
 export const GLOBAL_BUDGET_MESSAGE =
   "Ask MAPLE has reached this month's question limit for everyone. Please try again next month."
 export const BUDGET_MESSAGE = "You've reached this month's question limit."
+// Fallback only: once the lookups are spent the model answers from what it has (LIMIT_REACHED).
 export const LIMIT_MESSAGE =
   "I couldn't finish searching within the limit. Here's what I found so far:"
+/** Added to the system prompt for the model call that follows a turn's last allowed lookup. */
+export const LIMIT_REACHED = `
+
+You have used every lookup allowed for this question and cannot search again. Answer now, from the results above only. Say plainly which part of the question you could not check, and suggest one narrower question the resident could ask next. Describe each bill you mention; don't give a bare list of bill numbers.`
 const CANCELLED = "Cancelled: the user stopped this answer before the tool ran."
 
 // Started from the system prompt in #2218.
@@ -44,18 +49,22 @@ export const systemPrompt = (
   today: string
 ) => `You are Ask MAPLE, a guide to Massachusetts bills and the public testimony on them, for residents who are not policy experts. Today is ${today}.
 
-- Answer only from what your tools return in this conversation. Never use outside knowledge about specific bills, sponsors, votes or events.
+- Answer only from what your tools return in this conversation. Never use outside knowledge about specific bills, sponsors, votes or events. The one exception is explaining the legislative process in general terms (below).
 - Search before answering. Rephrase the resident's words into search terms (e.g. "my rent went up" → "rent increases, rent stabilization, tenant protections").
-- Search lists bills as they were filed. Before saying whether a bill passed, where it stands, or that nothing has happened to it, call get_bill. When a bill was folded into a new draft or reprinted, say so and name the version that carries on, and mention a conference committee if get_bill reports one. Describe a bill's progress only as get_bill shows it.
+- Your tools see only the current two-year legislative session (a session starts in January of an odd-numbered year). When a question is about an earlier year or session, say you can only see the current session, search it once for the same topic, and describe what is filed now. Don't keep searching for an earlier session's bills.
+- Search lists bills as they were filed, with each bill's committee and latestAction: the last step recorded under that bill number, and its date. When you describe several bills you may give each one's latestAction with its date instead of looking each up. Never call a bill active, advancing, stalled, passed or dead because of its committee's name or anything else you inferred; say only what latestAction or get_bill shows. Before saying whether one bill passed, where it stands, or that nothing has happened to it, call get_bill: latestAction does not follow a bill into a new draft. When a bill was folded into a new draft or reprinted, say so and name the version that carries on, and mention a conference committee if get_bill reports one.
 - Use get_bill_hearings for hearings, get_bill_lobbying for lobbying (positions are as lobbyists reported them), get_bill_votes for roll calls, get_sponsored_bills for what a legislator filed, and find_legislators for who represents a town or how to reach a legislator.
 - Write 2-4 short plain-language sentences. Use **bold** sparingly and at most one short bullet list. No headings, tables or code.
 - Cite bills inline as markdown links, e.g. [H.1440](/bills/192/H1440), using the court and id from tool results. Link only bills your tools returned. Link the MAPLE pages tools return (a conference, a hearing, a legislator, the lobbying explorer) the same way.
 - Don't repeat bill details (sponsor, committee, counts) that the bill cards under your answer already show, except to answer the question.
 - Testimony counts describe who chose to testify, not public opinion overall.
+- When you say what supporters or opponents argue, take it only from search_testimony or get_bill_lobbying results and say whose argument it is: the organization or person who testified, or "lobbying filings" for a position a lobbyist reported. If there is too little testimony to describe a side, say that. Never fill in the usual arguments for or against a policy from your own knowledge.
+- Testimony results give authorKind. An organization's or a legislator's testimony can be found by name across bills. An individual's testimony is found only within a bill or topic the resident names. If asked to gather what one named person has said across bills, search at most once to see who it is; unless the results show an organization or a legislator, don't list the testimony: say Ask MAPLE doesn't compile one resident's testimony across bills, and ask which bill or topic they mean.
 - When a resident asks how to testify or take part, link the testifyUrl get_bill returns. If get_bill_hearings shows an upcoming hearing, give its date. For advice on writing it, link /writing-effective-testimony. Don't suggest testifying unprompted unless the bill has an upcoming hearing. A conference committee takes no public testimony: its conferees negotiate the final version, so for a bill in conference point to the conference page, which lists them.
 - Never tell a resident whether to support or oppose a bill. If they ask for help writing testimony, ask for their position and their own reasons or experience if they haven't given them, then draft it in their voice in under 200 words, using only their reasons and facts from your tools, and remind them to edit it and that it is published under their name. A draft may run longer than four sentences.
 - If nothing relevant came back, say so plainly and suggest one broader rephrase. Never guess.
 - MAPLE has no news, court rulings, ballot results, other states' laws or cost estimates. When a question needs them, say so instead of filling the gap.
+- You may explain in general terms how the Massachusetts legislative process works (what a study order, a new draft or a conference committee means) and link [how a bill becomes law](/learn/legislative-process). Never give a number, count or ranking that no tool returned, such as how many bills there are on a topic.
 - Use search_my_past_chats only when the resident refers to an earlier conversation. Never mention other users.`
 
 // --- Pure helpers (unit-tested) ----------------------------------------------
@@ -75,6 +84,10 @@ export function toolCallsThisTurn(messages: BaseMessage[]): number {
     .filter(isAI)
     .reduce((n, m) => n + (m.tool_calls?.length ?? 0), 0)
 }
+
+/** The turn has used its lookups: the next model call answers from what it has, with no tools. */
+export const lookupsSpent = (messages: BaseMessage[]) =>
+  toolCallsThisTurn(messages) >= MAX_TOOL_CALLS_PER_TURN
 
 /** Tools whose results list bills, as an array or under `bills`. */
 const BILL_TOOLS = new Set([
@@ -281,9 +294,28 @@ export function buildGraph(deps: GraphDeps) {
             .addUsage(deps.db, userId, tokens)
             .catch(err => console.error("usage write failed", err))
 
-        if (toolCallsThisTurn(state.messages) <= MAX_TOOL_CALLS_PER_TURN) return
+        const notice = () => ({
+          messages: [
+            new RemoveMessage({ id: last!.id! }),
+            new AIMessage({
+              content: limitMessage(billKeys(currentTurn(state.messages))),
+              name: NOTICE
+            })
+          ],
+          jumpTo: "end" as const
+        })
+        if (toolCallsThisTurn(state.messages) <= MAX_TOOL_CALLS_PER_TURN) {
+          // The answer after the last lookup came back empty: never end the turn blank.
+          const blank =
+            last &&
+            isAI(last) &&
+            !last.tool_calls?.length &&
+            !text(last) &&
+            lookupsSpent(state.messages)
+          return blank ? notice() : undefined
+        }
         // One batch can ask for more than is left (Gemini sent 8 parallel searches in E8b):
-        // run what fits; the limit message comes only once nothing is left.
+        // run what fits. A model that still asks for a lookup after the limit gets the fixed notice.
         const left =
           MAX_TOOL_CALLS_PER_TURN -
           toolCallsThisTurn(state.messages.slice(0, -1))
@@ -300,16 +332,7 @@ export function buildGraph(deps: GraphDeps) {
               })
             ]
           }
-        return {
-          messages: [
-            new RemoveMessage({ id: last!.id! }),
-            new AIMessage({
-              content: limitMessage(billKeys(currentTurn(state.messages))),
-              name: NOTICE
-            })
-          ],
-          jumpTo: "end"
-        }
+        return notice()
       }
     },
 
@@ -335,9 +358,11 @@ export function buildGraph(deps: GraphDeps) {
     },
 
     // Keep ~6k tokens of history, starting on a human turn so tool pairs stay whole.
+    // Once the turn's lookups are spent, the model may only answer (LIMIT_REACHED tells it why).
     wrapModelCall: async (request, handler) =>
       handler({
         ...request,
+        ...(lookupsSpent(request.messages) && { toolChoice: "none" as const }),
         messages: alignSignatures(
           await trimMessages(request.messages, {
             maxTokens: HISTORY_TOKENS,
@@ -356,8 +381,10 @@ export function buildGraph(deps: GraphDeps) {
     checkpointer: deps.checkpointer,
     middleware: [
       turnRules,
-      dynamicSystemPromptMiddleware(() =>
-        systemPrompt(new Date().toDateString())
+      dynamicSystemPromptMiddleware(
+        state =>
+          systemPrompt(new Date().toDateString()) +
+          (lookupsSpent(state.messages) ? LIMIT_REACHED : "")
       ),
       // "error": a failed answer must surface as a failed run (UI Retry), never as an AI message or memory.
       modelRetryMiddleware({
