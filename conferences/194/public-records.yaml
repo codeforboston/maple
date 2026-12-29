@@ -10,7 +10,8 @@ analysisUpdatedAt: "2026-11-19"
 senateBillId: S3244
 houseBillId: H5469
 canonicalBillId: H5469
-status: appointed
+status: reportFiled
+reportBillId: H5758
 conferees:
   - memberCode: AHP1
     branch: House

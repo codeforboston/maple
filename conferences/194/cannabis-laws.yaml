@@ -8,6 +8,9 @@ houseBillId: H4206
 canonicalBillId: H4206
 status: enacted
 reportBillId: H5350
+passedOn: "2026-04-09"
+signedOn: "2026-04-19"
+chapter: Chapter 65 of the Acts of 2026
 conferees:
   - memberCode: DMD1
     branch: House

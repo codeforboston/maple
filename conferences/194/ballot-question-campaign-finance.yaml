@@ -7,7 +7,8 @@ analysisUpdatedAt: "2026-11-19"
 senateBillId: S2916
 houseBillId: H5558
 canonicalBillId: S2916
-status: appointed
+status: reportFiled
+reportBillId: S3332
 conferees:
   - memberCode: SND0
     branch: Senate
