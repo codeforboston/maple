@@ -23,6 +23,12 @@ const conference = (
   reportBillId: null,
   confereeCounts: { senate: 3, house: 3 },
   analysisUpdatedAt: null,
+  milestones: {
+    passedOn: null,
+    signedOn: null,
+    chapter: null,
+    endedNote: null
+  },
   ...more
 })
 
@@ -57,7 +63,7 @@ describe("SidebarGroups", () => {
     expect(screen.getByText("rail_not_covered")).toBeInTheDocument()
   })
 
-  it("doesn't show groups that are off, or empty", () => {
+  it("doesn't show groups that are empty", () => {
     render(
       <SidebarGroups
         conferences={conferences.filter(c => c.covered)}
@@ -65,9 +71,37 @@ describe("SidebarGroups", () => {
       />
     )
 
-    expect(screen.queryByText(/category\.enacted/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Cannabis/)).not.toBeInTheDocument()
     expect(screen.queryByText(/category\.notCovered/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/category\.pending/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/category\.ended/)).not.toBeInTheDocument()
+  })
+
+  it("puts the conferences that no longer sit in sections by how they ended", () => {
+    render(
+      <SidebarGroups
+        conferences={[
+          ...conferences,
+          conference("Pets", { status: "reportFiled", reportBillId: "S3333" }),
+          conference("Energy", { status: "dissolved" })
+        ]}
+        current="Data Privacy"
+      />
+    )
+
+    const sections = screen
+      .getAllByRole("button")
+      .map(b => b.textContent?.replace(/\s+/g, " ").trim())
+    expect(sections).toEqual([
+      "category.notCovered (1)",
+      "category.pending (1)",
+      "category.enacted (1)",
+      "category.ended (1)"
+    ])
+    // Collapsed, so their conferences aren't listed until one is opened.
+    expect(screen.queryByText(/Cannabis/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: /category\.enacted/ }))
+    // A conference with a report goes by the report's number.
+    expect(link("Cannabis")).toHaveTextContent("H.5350")
   })
 
   it("starts collapsed on the section holding the current conference, showing its row", () => {

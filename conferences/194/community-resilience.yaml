@@ -5,7 +5,8 @@ title: An Act to build resilience for Massachusetts communities
 senateBillId: S3064
 houseBillId: H5518
 canonicalBillId: S3064
-status: appointed
+status: reportFiled
+reportBillId: S3329
 covered: false
 conferees:
   - memberCode: JAC0

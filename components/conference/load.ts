@@ -43,7 +43,13 @@ const summarize = (c: Conference): ConferenceSummary => ({
     senate: c.conferees.filter(m => m.branch === "Senate").length,
     house: c.conferees.filter(m => m.branch === "House").length
   },
-  analysisUpdatedAt: c.analysisUpdatedAt ?? null
+  analysisUpdatedAt: c.analysisUpdatedAt ?? null,
+  milestones: {
+    passedOn: c.passedOn ?? null,
+    signedOn: c.signedOn ?? null,
+    chapter: c.chapter ?? null,
+    endedNote: c.endedNote ?? null
+  }
 })
 
 /** Every conference in the court the site shows. */

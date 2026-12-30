@@ -7,7 +7,10 @@ analysisUpdatedAt: "2026-11-19"
 senateBillId: S2581
 houseBillId: H5366
 canonicalBillId: S2581
-status: appointed
+status: enacted
+reportBillId: S3315
+passedOn: "2026-12-10"
+signedOn: "2026-12-17"
 conferees:
   - memberCode: BPC0
     branch: Senate

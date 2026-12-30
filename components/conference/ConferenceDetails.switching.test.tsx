@@ -99,7 +99,8 @@ const summary = (id: string, senate: string, house: string) => ({
   covered: true,
   reportBillId: null,
   confereeCounts: { senate: 3, house: 3 },
-  analysisUpdatedAt: "2026-11-18"
+  analysisUpdatedAt: "2026-11-18",
+  milestones: { passedOn: null, signedOn: null, chapter: null, endedNote: null }
 })
 const phoneFree = summary(
   "student-learning-and-mental-health",

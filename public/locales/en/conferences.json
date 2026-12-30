@@ -3,6 +3,7 @@
   "back_to_home": "Back to Conference Home",
   "beta_feedback": "Conference committee pages are in beta. Send feedback to",
   "byline": "{{senators}} and {{representatives}} are negotiating a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>. Their report goes back to both chambers for a final vote.",
+  "byline_agreed": "{{senators}} and {{representatives}} negotiated a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>.",
   "byline_closed": "{{senators}} and {{representatives}} were appointed to negotiate a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>.",
   "byline_senators_one": "{{number}} senator",
   "byline_senators_other": "{{number}} senators",
@@ -22,26 +23,52 @@
     "10": "ten"
   },
   "status": {
-    "reportFiled": "Report filed",
-    "enacted": "Enacted",
-    "dissolved": "Dissolved"
+    "reportFiled": "Agreement reached",
+    "enacted": "Became law",
+    "dissolved": "Did not become law"
   },
   "category": {
     "active": "Active",
     "notCovered": "Not Covered",
-    "pending": "Pending",
-    "enacted": "Enacted",
-    "failed": "Failed",
-    "dissolved": "Dissolved"
+    "pending": "Agreement Reached",
+    "enacted": "Became Law",
+    "ended": "Did Not Become Law"
   },
   "not_covered": "Not covered",
   "rail_selected": "1 selected",
   "rail_not_covered": "We do not cover bond bills, which are long and heavily amended. They’re listed so you can see who’s negotiating, but they don’t take input.",
   "notice": {
-    "resolved": "Resolved by <1>{{report}}</1>.",
+    "filed": {
+      "title": "The committee reached an agreement",
+      "body": "It filed its report, <1>{{report}}</1>. Each chamber votes on the report, and if both pass it, it goes to the governor."
+    },
+    "passed": {
+      "title": "The Legislature passed the agreement on {{date}}",
+      "body": "The House and Senate passed the committee’s report, <1>{{report}}</1>, and sent it to the governor."
+    },
+    "signed": {
+      "title": "Signed into law on {{date}}",
+      "body": "The governor signed the committee’s report, <1>{{report}}</1>."
+    },
+    "law": {
+      "title": "This is now law",
+      "body": "The committee’s report, <1>{{report}}</1>, became law."
+    },
+    "ended_report": {
+      "title": "This did not become law",
+      "body": "The committee filed a report, <1>{{report}}</1>, but it did not become law."
+    },
+    "ended": {
+      "title": "This did not become law",
+      "body": "The committee did not produce a final bill."
+    },
+    "chapter": "It is {{chapter}}.",
+    "over": "This conference committee is no longer meeting.",
+    "over_input": "This conference committee is no longer meeting, and this page is no longer taking input.",
     "not_covered": "We haven’t written up this conference. It’s a bond bill, which authorizes state borrowing for many projects at once. Bond bills are long, heavily amended, and don’t break down into a few open questions the way the other bills in conference do. Here you can see who’s negotiating and read both versions, but you can’t add input through MAPLE. We’re working on features that will let us cover bond bills in the future."
   },
   "who": "Who’s in the committee?",
+  "who_closed": "Who was on the committee?",
   "view_committees": "View the committees →",
   "senate": "Senate",
   "house": "House",
@@ -57,9 +84,9 @@
   "picker_title": "Select a committee",
   "bill_banner": {
     "appointed": "This bill is in a conference committee: <1>{{name}}</1>",
-    "reportFiled": "The conference committee on this bill has filed its report: <1>{{name}}</1>",
-    "enacted": "This bill was enacted after a conference committee: <1>{{name}}</1>",
-    "dissolved": "The conference committee on this bill was dissolved: <1>{{name}}</1>"
+    "reportFiled": "The conference committee on this bill reached an agreement: <1>{{name}}</1>",
+    "enacted": "A conference committee’s agreement on this bill became law: <1>{{name}}</1>",
+    "dissolved": "The conference committee on this bill did not produce a law: <1>{{name}}</1>"
   },
   "hearing_backlink": "A meeting of the conference committee on <1>{{name}}</1>",
   "map_label": "Massachusetts {{chamber}} districts, with the committee's seats marked",
@@ -130,9 +157,13 @@
   "tab_text": "Bill Text",
   "decided": {
     "title": "The House and Senate versions",
+    "title_closed": "What was being negotiated",
+    "closed_note": "MAPLE wrote this section while the bill was in conference. It compares the Senate and House versions and has not been updated since.",
     "overview": "Overview",
     "open": "Open questions",
+    "open_closed": "Questions that were open",
     "match": "Where the bills agree",
+    "match_closed": "Where the two versions agreed",
     "not_in_bill": "Not in the bill",
     "yours_one": "{{who}} is on this committee, <0>{{name}}</0>.",
     "yours_both": "Both of your legislators are on this committee, <0>{{a}}</0> and <1>{{b}}</1>."
@@ -168,55 +199,7 @@
     }
   },
   "resolved": {
-    "title": "How the conference resolved it",
-    "summary_one": "{{count}} open question · Senate text {{senate}}, House text {{house}}, dropped {{dropped}}, and {{neither}} resolved in words neither chamber passed",
-    "summary_other": "{{count}} open questions · Senate text {{senate}}, House text {{house}}, dropped {{dropped}}, and {{neither}} resolved in words neither chamber passed",
-    "settled_count": " · {{count}} settled beforehand",
-    "bar": "Open questions by resolution. Select a segment to filter.",
-    "segment": "{{label}}: {{count}} of {{total}}",
-    "key": "What the labels mean",
-    "outcome": {
-      "senate": "Senate text",
-      "house": "House text",
-      "combined": "Combined",
-      "modified": "Modified",
-      "new": "New",
-      "dropped": "Dropped"
-    },
-    "meaning": {
-      "senate": "The law follows the Senate's version.",
-      "house": "The law follows the House's version.",
-      "combined": "Assembled from both versions. The result matches neither.",
-      "modified": "One chamber's provision, with substance changed in words neither chamber passed.",
-      "new": "Text that appears in neither chamber's version.",
-      "dropped": "In at least one version, absent from the law.",
-      "edited": "Small wording changes made in conference. The label still holds."
-    },
-    "edited": "Edited",
-    "edited_note": "Edited: {{note}}",
     "list_title": "What needed to be resolved, and how it was",
-    "list_sub": "Questions are grouped by which chamber's bill addressed them. A provision that only one chamber passed was still an open question for the conference: keep it or drop it.",
-    "show": "Show",
-    "filters": "Filter by resolution",
-    "all": "All",
-    "group": {
-      "both": {
-        "title": "Both chambers wrote different text",
-        "note": "The questions a House-versus-Senate comparison surfaces on its own."
-      },
-      "house": {
-        "title": "Only the House addressed it",
-        "note": "The Senate's bill was silent. The conference chose whether to keep the House text."
-      },
-      "senate": {
-        "title": "Only the Senate addressed it",
-        "note": "The House's bill was silent. The conference chose whether to keep the Senate text."
-      },
-      "neither": {
-        "title": "Neither chamber's bill",
-        "note": "Text that first appeared in the conference report."
-      }
-    },
     "law": "Law",
     "why": "Why it matters.",
     "settled": "Already settled before conference",
@@ -269,6 +252,7 @@
     },
     "show_more": "Show more",
     "show_less": "Show less",
+    "closed_note": "This conference committee is no longer taking input. Input submitted while the bill was in conference stays on the record.",
     "empty_title": "No public input yet",
     "empty_body": "No public input has been submitted yet.",
     "no_match_title": "Nothing matches these filters",

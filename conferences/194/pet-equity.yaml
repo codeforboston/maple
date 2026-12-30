@@ -7,7 +7,8 @@ analysisUpdatedAt: "2026-11-19"
 senateBillId: S3028
 houseBillId: H5589
 canonicalBillId: S3028
-status: appointed
+status: reportFiled
+reportBillId: S3333
 conferees:
   - memberCode: PRF0
     branch: Senate

@@ -72,6 +72,16 @@ const Section = styled.section`
   ${parked}
 `
 
+/** Under the title once the conference takes no more input: that it doesn't,
+ * and that what was given stays. */
+const Closed = styled.p`
+  margin: 0 0 16px;
+  max-width: 68ch;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: ${ink.mid};
+`
+
 const Controls = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -142,12 +152,15 @@ const ClearFilters = styled.button`
 export function PublicInput({
   items,
   loading,
-  focus
+  focus,
+  closed = false
 }: {
   items: ConferenceTestimony[]
   loading: boolean
   /** A card to bring into view, as a link to it asks. */
   focus?: string
+  /** The committee no longer sits, so the feed is a record. */
+  closed?: boolean
 }) {
   const { t } = useTranslation("conferences")
   const [type, setType] = useState<AccountTypeFilter>("all")
@@ -309,6 +322,7 @@ export function PublicInput({
   return (
     <Section id="input">
       <CardTitle>{t("input.title")}</CardTitle>
+      {closed && <Closed>{t("input.closed_note")}</Closed>}
       {/* Always, however few have filed: an empty feed shows what could
           narrow it, and a short one keeps the way to cosigns without words
           (MoreFilters). */}

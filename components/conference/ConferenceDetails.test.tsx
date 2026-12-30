@@ -195,7 +195,8 @@ const conference: ConferencePageProps["conference"] = {
   covered: true,
   reportBillId: null,
   confereeCounts: { senate: 3, house: 3 },
-  analysisUpdatedAt: "2026-11-18"
+  analysisUpdatedAt: "2026-11-18",
+  milestones: { passedOn: null, signedOn: null, chapter: null, endedNote: null }
 }
 
 /** A question before any report: nothing on how it was resolved. */
@@ -224,7 +225,13 @@ const props: ConferencePageProps = {
       covered: true,
       reportBillId: null,
       confereeCounts: { senate: 3, house: 3 },
-      analysisUpdatedAt: "2026-11-18"
+      analysisUpdatedAt: "2026-11-18",
+      milestones: {
+        passedOn: null,
+        signedOn: null,
+        chapter: null,
+        endedNote: null
+      }
     }
   ],
   conferees: [
@@ -500,8 +507,9 @@ describe("ConferenceDetails", () => {
     expect(
       screen.queryByRole("button", { name: "input.share" })
     ).not.toBeInTheDocument()
-    // Public Input stays for the input it was given.
+    // Public Input stays for the input it was given, and says it is closed.
     expect(screen.getByText("input.empty_title")).toBeInTheDocument()
+    expect(screen.getByText("input.closed_note")).toBeInTheDocument()
   })
 
   describe("the Follow control", () => {
@@ -575,20 +583,102 @@ describe("ConferenceDetails", () => {
     expectNoPublicInput()
   })
 
-  it("names the report that resolved it, where there is one", () => {
-    const { unmount } = render(<ConferenceDetails {...props} />)
-    expect(screen.queryByTestId("notice.resolved")).toBeNull()
-    expect(screen.queryByText("notice.not_covered")).not.toBeInTheDocument()
-    unmount()
-    const enacted = {
+  describe("where a conference that no longer sits stands", () => {
+    const none = conference.milestones
+    const on = (
+      status: "reportFiled" | "enacted" | "dissolved",
+      milestones: Partial<typeof none> = {},
+      reportBillId: string | null = "H5350"
+    ) => ({
       ...conference,
-      status: "enacted" as const,
-      reportBillId: "H5350",
-      confereeCounts: { senate: 3, house: 3 },
-      analysisUpdatedAt: "2026-11-18"
-    }
-    render(<ConferenceDetails {...props} conference={enacted} />)
-    expect(screen.getByTestId("notice.resolved")).toHaveTextContent("H.5350")
+      status,
+      reportBillId,
+      milestones: { ...none, ...milestones }
+    })
+    const show = (c: ReturnType<typeof on>) =>
+      render(<ConferenceDetails {...props} conference={c} />)
+
+    it("says nothing while the committee sits", () => {
+      render(<ConferenceDetails {...props} />)
+      expect(screen.queryByText(/^notice\./)).not.toBeInTheDocument()
+      expect(screen.queryByTestId(/^notice\./)).toBeNull()
+      expect(screen.getByText("who")).toBeInTheDocument()
+    })
+
+    it("leads with the agreement once the report is filed, and names the report", () => {
+      show(on("reportFiled"))
+      const headline = screen.getByText("notice.filed.title")
+      expect(screen.getByTestId("notice.filed.body")).toHaveTextContent(
+        "H.5350"
+      )
+      // Before the sentence on who negotiated it, so it is read first.
+      expect(
+        headline.compareDocumentPosition(screen.getByTestId("byline_agreed")) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(screen.getByText("status.reportFiled")).toBeInTheDocument()
+    })
+
+    it("says the committee no longer meets, and that the page takes no input where it did", () => {
+      const { unmount } = show(on("enacted"))
+      expect(screen.getByText(/notice\.over_input/)).toBeInTheDocument()
+      expect(screen.getByText("who_closed")).toBeInTheDocument()
+      unmount()
+      show({ ...on("enacted"), covered: false })
+      expect(screen.getByText(/notice\.over$/)).toBeInTheDocument()
+    })
+
+    it("dates the Legislature's vote once the report has passed", () => {
+      show(on("reportFiled", { passedOn: "2026-12-10" }))
+      expect(
+        screen.getByText("notice.passed.title December 10, 2026")
+      ).toBeInTheDocument()
+      expect(screen.getByTestId("notice.passed.body")).toHaveTextContent(
+        "H.5350"
+      )
+    })
+
+    it("dates the signing and names the act where the conference has them", () => {
+      const { unmount } = show(on("enacted"))
+      expect(screen.getByText("notice.law.title")).toBeInTheDocument()
+      expect(screen.getByTestId("notice.law.body")).toHaveTextContent("H.5350")
+      expect(screen.queryByText(/notice\.chapter/)).not.toBeInTheDocument()
+      unmount()
+      show(
+        on("enacted", {
+          signedOn: "2026-04-19",
+          chapter: "Chapter 65 of the Acts of 2026"
+        })
+      )
+      expect(
+        screen.getByText("notice.signed.title April 19, 2026")
+      ).toBeInTheDocument()
+      expect(screen.getByTestId("notice.signed.body")).toHaveTextContent(
+        "H.5350"
+      )
+      expect(
+        screen.getByText(/notice\.chapter Chapter 65 of the Acts of 2026/)
+      ).toBeInTheDocument()
+    })
+
+    it("says a dissolved conference produced no law, and why where it says", () => {
+      const { unmount } = show(on("dissolved", {}, null))
+      expect(screen.getByText("notice.ended.title")).toBeInTheDocument()
+      expect(screen.getByText(/notice\.ended\.body/)).toBeInTheDocument()
+      unmount()
+      show(on("dissolved", { endedNote: "The governor vetoed it." }))
+      expect(screen.getByText("notice.ended_report.title")).toBeInTheDocument()
+      expect(screen.getByTestId("notice.ended_report.body")).toHaveTextContent(
+        "H.5350"
+      )
+      expect(screen.getByText(/The governor vetoed it\./)).toBeInTheDocument()
+    })
+
+    it("still leads with the status where a report status names no report", () => {
+      show(on("enacted", { signedOn: "2026-04-19" }, null))
+      expect(screen.getByText("notice.law.title")).toBeInTheDocument()
+      expect(screen.queryByTestId(/^notice\./)).toBeNull()
+    })
   })
 
   it("sends a signed-out reader who cosigns to sign in, and offers it only while appointed", () => {
@@ -909,6 +999,26 @@ describe("ConferenceDetails", () => {
       ).toBeInTheDocument()
     })
 
+    it("keeps the questions as they were on a report nobody has written up", () => {
+      widen(800)
+      const reported = {
+        ...conference,
+        status: "reportFiled" as const,
+        reportBillId: "H5350"
+      }
+      render(<ConferenceDetails {...props} conference={reported} />)
+      expect(screen.queryByText("resolved.title")).not.toBeInTheDocument()
+      expect(screen.getByText("decided.title_closed")).toBeInTheDocument()
+      expect(screen.getByText("decided.closed_note")).toBeInTheDocument()
+      expect(screen.getByText(/decided\.open_closed/)).toBeInTheDocument()
+      expect(screen.getByText(/decided\.match_closed/)).toBeInTheDocument()
+      // Still MAPLE's own analysis, and it still says so.
+      expect(screen.getByTestId("analysis.line")).toBeInTheDocument()
+      expect(
+        screen.getByRole("link", { name: "tab_decided" })
+      ).toBeInTheDocument()
+    })
+
     it("heads the questions with their count, as the matches are headed", () => {
       widen(800)
       render(<ConferenceDetails {...props} />)
@@ -1051,82 +1161,36 @@ describe("ConferenceDetails", () => {
       expect(screen.queryByTestId("analysis.line")).not.toBeInTheDocument()
     })
 
-    it("counts the outcomes over a bar, and keys the labels", () => {
-      render(<ConferenceDetails {...resolved} />)
-      const card = screen.getByRole("region", { name: "resolved.title" })
-      // Senate 1, House 0, dropped 1, and 2 in words neither passed.
-      expect(card).toHaveTextContent(
-        "resolved.summary 4 1 0 1 2resolved.settled_count 1"
-      )
-      const bar = screen.getByRole("group", { name: "resolved.bar" })
-      expect(
-        Array.from(bar.querySelectorAll("button")).map(b =>
-          b.getAttribute("aria-label")
-        )
-      ).toEqual([
-        "resolved.segment resolved.outcome.senate 1 4",
-        "resolved.segment resolved.outcome.combined 1 4",
-        "resolved.segment resolved.outcome.new 1 4",
-        "resolved.segment resolved.outcome.dropped 1 4"
-      ])
-      expect(card).toHaveTextContent("resolved.meaning.modified")
-    })
-
-    it("groups the questions by which bills took them up", () => {
+    it("lists the questions in the file's order, with no count of whose text won", () => {
       render(<ConferenceDetails {...resolved} />)
       expect(screen.getByText("resolved.list_title")).toBeInTheDocument()
       expect(
         screen.getByRole("link", { name: "tab_resolved" })
       ).toBeInTheDocument()
+      expect(shownQuestions()).toEqual(
+        resolved.differences.map(d => expect.stringContaining(d.heading))
+      )
+      // No scoreboard, no filter row and no grouping by chamber.
+      expect(screen.queryByText(/resolved\.title/)).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole("group", { name: /resolved\./ })
+      ).not.toBeInTheDocument()
       expect(
         screen
           .getAllByRole("heading", { level: 3 })
           .map(h => h.textContent)
           .filter(h => h?.startsWith("resolved."))
-      ).toEqual([
-        "resolved.group.both.title (2)",
-        "resolved.group.house.title (1)",
-        "resolved.group.neither.title (1)",
-        "resolved.settled"
-      ])
+      ).toEqual(["resolved.settled"])
       expect(screen.getByText("resolved.kept")).toBeInTheDocument()
     })
 
-    it("filters from the bar or the row, and the bar's segment again clears it", () => {
-      // The bar's segment jumps to the questions, which asks after motion.
-      window.matchMedia = jest.fn(() => ({ matches: true })) as any
-      render(<ConferenceDetails {...resolved} />)
-      const segment = screen.getByRole("button", {
-        name: "resolved.segment resolved.outcome.dropped 1 4"
-      })
-      fireEvent.click(segment)
-      expect(window.scrollTo).toHaveBeenCalled()
-      expect(shownQuestions()).toEqual([
-        expect.stringContaining("How are hemp drinks regulated?")
-      ])
-      expect(segment).toHaveAttribute("aria-pressed", "true")
-      const row = screen.getByRole("group", { name: "resolved.filters" })
-      expect(
-        within(row).getByRole("button", { pressed: true })
-      ).toHaveTextContent("resolved.outcome.dropped 1")
-      fireEvent.click(segment)
-      expect(shownQuestions()).toHaveLength(4)
-      fireEvent.click(
-        within(row).getByRole("button", { name: "resolved.outcome.new 1" })
-      )
-      expect(shownQuestions()).toEqual([
-        expect.stringContaining("When does it take effect?")
-      ])
-    })
-
-    it("marks the outcome and any edit, and opens to the bills and the law", () => {
+    it("says how each was resolved, without labelling it, and opens to the bills and the law", () => {
       render(<ConferenceDetails {...resolved} />)
       const fullTime = screen.getByRole("button", {
         name: /Are commissioners full time\?/
       })
       expect(fullTime).toHaveTextContent("All three, as the Senate wrote.")
-      expect(fullTime).toHaveTextContent("resolved.outcome.senate")
-      expect(fullTime).toHaveTextContent("resolved.edited_note One word cut")
+      expect(fullTime).not.toHaveTextContent(/resolved\.outcome|One word cut/)
       fireEvent.click(
         screen.getByRole("button", { name: /Who appoints the commissioners/ })
       )
@@ -1136,6 +1200,8 @@ describe("ConferenceDetails", () => {
       expect(
         screen.getByText("One official chooses every commissioner.")
       ).toBeInTheDocument()
+      expect(screen.getByText("resolved.law")).toBeInTheDocument()
+      expect(screen.queryByText(/resolved\.outcome/)).not.toBeInTheDocument()
       // A silent chamber's card still says what its bill lacked.
       fireEvent.click(
         screen.getByRole("button", { name: /How are hemp drinks regulated/ })

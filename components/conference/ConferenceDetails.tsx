@@ -19,7 +19,6 @@ import { useConferenceFollow } from "./FollowConference"
 import { BackChevron, BackToConferences } from "./BackToConferences"
 import { ConferenceSwitcher } from "./ConferencePicker"
 import { ConferenceRail } from "./ConferenceRail"
-import { ConferenceResolution, OutcomeFilter } from "./ConferenceResolution"
 import { ConferenceTabs, TABS_H } from "./ConferenceTabs"
 import { ConferenceText } from "./ConferenceText"
 import { useAuth } from "../auth"
@@ -39,7 +38,7 @@ import { CosignLetter } from "./input/CosignLetter"
 import { InputForm, Step } from "./input/InputForm"
 import { Panel } from "./input/Panel"
 import { PublicInput } from "./input/PublicInput"
-import { brand } from "./input/tokens"
+import { statusInk } from "./input/tokens"
 import { ShareButton, ShareFab, ViewFab } from "./input/ShareButton"
 import { useFollowedAuthors } from "./input/useFollowedAuthors"
 import { Close } from "./input/Close"
@@ -317,20 +316,20 @@ const PageTitle = styled(Title)<{ $muted: boolean }>`
   }
 `
 
-/** The status of a conference that's no longer sitting ("Enacted", "Report
- * filed", "Dissolved"): a round pill in the avatars' colours (brand in
- * input/tokens.ts), to the right of the title. On mobile, where the title
- * fills its row, it sits centred under the title. */
-const StatusChip = styled.span`
+/** The status of a conference that's no longer sitting ("Agreement
+ * reached", "Became law", "Did not become law"): a round pill filled in the
+ * status's colour (statusInk in input/tokens.ts), to the right of the
+ * title, where it holds with the title as the page scrolls. On mobile,
+ * where the title fills its row, it sits centred under the title. */
+const StatusChip = styled.span<{ $status: keyof typeof statusInk }>`
   flex: none;
   align-self: center;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid ${brand.edge};
+  padding: 0.1875rem 0.75rem;
   border-radius: var(--maple-radius-pill);
-  background: ${brand.soft};
-  color: ${brand.ink};
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: ${({ $status }) => statusInk[$status].fill};
+  color: var(--maple-surface-base);
+  font-size: 0.8125rem;
+  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 
@@ -471,15 +470,13 @@ function Details({
   const taking = takesTestimony(conference)
   const follow = useConferenceFollow(conference)
   const decided = differences.length > 0 || similarities.length > 0
-  // Once the report is filed, each question says how the law resolved it.
-  const resolved = hasReport(conference) && differences.length > 0
-  // Shared by the resolution's bar and the questions' filter row.
-  const [filter, setFilter] = useState<OutcomeFilter>("all")
-  // A segment of the bar takes the reader to the questions it picks.
-  const pick = (f: OutcomeFilter) => {
-    setFilter(f)
-    jumpToSection("decided")
-  }
+  const closed = conference.status !== "appointed"
+  // Once the report is filed, each question can say how the law resolved it.
+  // Until someone has written that up, the questions stay as they were.
+  const resolved =
+    hasReport(conference) &&
+    differences.length > 0 &&
+    differences.every(d => d.outcome)
   // Input belongs to the conferences we cover, and once one has closed, only
   // where someone gave it.
   const heard = taking || (conference.covered && testimonyCount > 0)
@@ -710,7 +707,7 @@ function Details({
                       {subject}
                     </PageTitle>
                     {conference.status !== "appointed" && (
-                      <StatusChip>
+                      <StatusChip $status={conference.status}>
                         {t(`status.${conference.status}`)}
                       </StatusChip>
                     )}
@@ -751,22 +748,13 @@ function Details({
                   labels={resolved ? RESOLVED_LABELS : undefined}
                 />
               </Band>
-              {resolved && (
-                <Section>
-                  <ConferenceResolution
-                    differences={differences}
-                    settled={similarities.length}
-                    filter={filter}
-                    onFilter={pick}
-                  />
-                </Section>
-              )}
               <Section id="committee">
                 {/* Keyed so a pinned seat does not outlive its conference. */}
                 <ConferenceCommittee
                   key={conference.id}
                   conferees={conferees}
                   hearings={hearings}
+                  closed={closed}
                 />
               </Section>
               {decided && (
@@ -779,15 +767,19 @@ function Details({
                     conferees={conferees}
                     onShare={taking ? share : undefined}
                     posted={Boolean(mine)}
+                    closed={closed}
                     resolved={resolved}
-                    filter={filter}
-                    onFilter={setFilter}
                   />
                 </Section>
               )}
               {heard && (
                 <Section>
-                  <PublicInput items={items} loading={loading} focus={focus} />
+                  <PublicInput
+                    items={items}
+                    loading={loading}
+                    focus={focus}
+                    closed={closed}
+                  />
                 </Section>
               )}
               <Section id="text">

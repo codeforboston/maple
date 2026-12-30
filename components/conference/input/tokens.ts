@@ -77,6 +77,15 @@ export const outcomeInk = {
 export const lawInk = { fill: "#0f2275", tint: "#eef0fa" }
 export const keptTint = "#e7f2e8"
 
+/** A conference that no longer sits, by how it stands: the banner under its
+ * title and the label beside it. An agreement is the brand's blue, a law
+ * the law's, and one that produced no law the dropped questions' grey. */
+export const statusInk = {
+  reportFiled: { fill: brand.fill, tint: brand.soft },
+  enacted: lawInk,
+  dissolved: outcomeInk.dropped
+}
+
 export const yea = "#2f6b46"
 export const caution = "#ecb72e"
 export const positive = "#2e7d32"

@@ -7,7 +7,10 @@ analysisUpdatedAt: "2026-11-19"
 senateBillId: S3184
 houseBillId: H4767
 canonicalBillId: H4767
-status: appointed
+status: enacted
+reportBillId: H5739
+passedOn: "2026-12-10"
+signedOn: "2026-12-17"
 conferees:
   - memberCode: MSD1
     branch: House

@@ -8,6 +8,9 @@ houseBillId: H4706
 canonicalBillId: H4706
 status: enacted
 reportBillId: H5627
+passedOn: "2026-07-31"
+signedOn: "2026-08-06"
+chapter: Chapter 180 of the Acts of 2026
 conferees:
   - memberCode: TMS1
     branch: House

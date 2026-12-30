@@ -45,8 +45,8 @@ export const ConferenceAddressedBy = Union(
 
 /** One point the chambers disagree on, with a short blob per chamber. Written
  * by journalists, never computed from the texts. A chamber left out has
- * nothing on it in its bill. Once a report is filed, each says how the law
- * resolved it. */
+ * nothing on it in its bill. Once a report is filed, each may say how the law
+ * resolved it: all of a conference's questions, or none of them. */
 export type ConferenceDifference = Static<typeof ConferenceDifference>
 export const ConferenceDifference = Record({
   heading: String,
@@ -137,6 +137,17 @@ export const Conference = withDefaults(
     /** The conference report, which the legislature files as a bill of its
      * own once the committee agrees. */
     reportBillId: Optional(Id),
+    /** The day the Legislature finished with the report: "Enacted and laid
+     * before the Governor" in the report bill's history, as a date
+     * ("2026-12-10"). */
+    passedOn: Optional(String),
+    /** The day the governor signed the report, as a date. */
+    signedOn: Optional(String),
+    /** The act it became, as the session laws cite it ("Chapter 113 of the
+     * Acts of 2026"). */
+    chapter: Optional(String),
+    /** Why a dissolved conference produced no law, in a sentence. */
+    endedNote: Optional(String),
     conferees: Array(Conferee),
     status: ConferenceStatus,
     /** Linked by hand: conference hearings arrive with an empty agenda and no
