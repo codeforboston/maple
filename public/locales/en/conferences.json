@@ -199,55 +199,7 @@
     }
   },
   "resolved": {
-    "title": "How the conference resolved it",
-    "summary_one": "{{count}} open question · Senate text {{senate}}, House text {{house}}, dropped {{dropped}}, and {{neither}} resolved in words neither chamber passed",
-    "summary_other": "{{count}} open questions · Senate text {{senate}}, House text {{house}}, dropped {{dropped}}, and {{neither}} resolved in words neither chamber passed",
-    "settled_count": " · {{count}} settled beforehand",
-    "bar": "Open questions by resolution. Select a segment to filter.",
-    "segment": "{{label}}: {{count}} of {{total}}",
-    "key": "What the labels mean",
-    "outcome": {
-      "senate": "Senate text",
-      "house": "House text",
-      "combined": "Combined",
-      "modified": "Modified",
-      "new": "New",
-      "dropped": "Dropped"
-    },
-    "meaning": {
-      "senate": "The law follows the Senate's version.",
-      "house": "The law follows the House's version.",
-      "combined": "Assembled from both versions. The result matches neither.",
-      "modified": "One chamber's provision, with substance changed in words neither chamber passed.",
-      "new": "Text that appears in neither chamber's version.",
-      "dropped": "In at least one version, absent from the law.",
-      "edited": "Small wording changes made in conference. The label still holds."
-    },
-    "edited": "Edited",
-    "edited_note": "Edited: {{note}}",
     "list_title": "What needed to be resolved, and how it was",
-    "list_sub": "Questions are grouped by which chamber's bill addressed them. A provision that only one chamber passed was still an open question for the conference: keep it or drop it.",
-    "show": "Show",
-    "filters": "Filter by resolution",
-    "all": "All",
-    "group": {
-      "both": {
-        "title": "Both chambers wrote different text",
-        "note": "The questions a House-versus-Senate comparison surfaces on its own."
-      },
-      "house": {
-        "title": "Only the House addressed it",
-        "note": "The Senate's bill was silent. The conference chose whether to keep the House text."
-      },
-      "senate": {
-        "title": "Only the Senate addressed it",
-        "note": "The House's bill was silent. The conference chose whether to keep the Senate text."
-      },
-      "neither": {
-        "title": "Neither chamber's bill",
-        "note": "Text that first appeared in the conference report."
-      }
-    },
     "law": "Law",
     "why": "Why it matters.",
     "settled": "Already settled before conference",

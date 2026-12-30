@@ -23,15 +23,6 @@ import { useWide } from "./input/useWide"
 import { AnalysisDisclosure } from "./AboutThisAnalysis"
 import { CardTitle, CommitteeCard, Eyebrow, MOBILE_LAYOUT } from "./styles"
 import {
-  Chip,
-  ChipCount,
-  EditedMark,
-  OUTCOMES,
-  OutcomeChip,
-  OutcomeFilter,
-  countOutcomes
-} from "./ConferenceResolution"
-import {
   CHAMBERS,
   ConfereeView,
   ConferenceSummary,
@@ -253,20 +244,10 @@ const AnswerText = styled.p<{ $absent: boolean; $absentInk?: string }>`
   }
 `
 
-/** A resolved question's heading, with how it was resolved under it and its
- * outcome beside, falling below on a narrow screen. */
-const ToggleHead = styled.span`
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 16px;
-  min-width: 0;
-`
-
+/** A resolved question's heading, with how it was resolved under it. */
 const ToggleText = styled.span`
   display: flex;
-  flex: 1 1 320px;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -280,12 +261,6 @@ const ResolutionLine = styled.span`
   font-size: 0.875rem;
   line-height: 1.5;
   color: ${ink.mid};
-`
-
-const OutcomeMarks = styled.span`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 `
 
 /** A resolved question opened: the two bills, then the law, then why it
@@ -313,9 +288,6 @@ const Law = styled(Answer)`
 
 /** The 4px under it as padding: the eyebrow's m-0 holds its margins at 0. */
 const LawLabel = styled(Label)`
-  justify-content: space-between;
-  flex-wrap: wrap;
-  align-items: center;
   padding-bottom: 4px;
   color: ${lawInk.fill};
 `
@@ -467,10 +439,6 @@ const RowBody = styled.p`
   color: ${ink.mid};
 `
 
-/** The groups a resolved conference's questions fall in: which chambers'
- * bills took each one up. */
-const GROUPS = ["both", "house", "senate", "neither"] as const
-
 const Sub = styled.p`
   margin: -12px 0 0;
   max-width: 68ch;
@@ -483,25 +451,6 @@ const Sub = styled.p`
  * they were written while it sat. The body's own gap sets it off. */
 const Frozen = styled(Sub)`
   margin: 0;
-`
-
-const Filters = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-`
-
-const FiltersLabel = styled.span`
-  margin-right: 4px;
-  font-size: 0.8125rem;
-  color: ${ink.mid};
-`
-
-const Group = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 `
 
 const GroupHead = styled.div`
@@ -520,7 +469,19 @@ const GroupHead = styled.div`
   }
 `
 
-const KeptChip = styled(Chip)`
+/** On what both chambers passed and the law kept: a label on its own tint,
+ * in Lexend as every chip on the conference pages. */
+const KeptChip = styled.span`
+  font-family: var(--maple-font-heading);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
   color: ${yea};
   background: ${keptTint};
 `
@@ -573,9 +534,7 @@ export function ConferenceDifferences({
   onShare,
   posted,
   closed,
-  resolved,
-  filter,
-  onFilter
+  resolved
 }: {
   /** Whose texts the overview compares, and when it was last checked. */
   conference: ConferenceSummary
@@ -592,10 +551,8 @@ export function ConferenceDifferences({
    * so. */
   closed: boolean
   /** Once the report is filed and written up: the questions say how the law
-   * resolved them, and which to show is shared with the resolution's bar. */
+   * resolved them. */
   resolved: boolean
-  filter: OutcomeFilter
-  onFilter: (f: OutcomeFilter) => void
 }) {
   const { t } = useTranslation("conferences")
   const body = useRef<HTMLDivElement>(null)
@@ -646,8 +603,6 @@ export function ConferenceDifferences({
           <Resolved
             differences={differences}
             similarities={similarities}
-            filter={filter}
-            onFilter={onFilter}
             yours={yours}
           />
         ) : (
@@ -748,38 +703,23 @@ function ChamberAnswers({ d }: { d: DifferenceView }) {
 function ResolvedDifference({ d }: { d: DifferenceView }) {
   const { t } = useTranslation("conferences")
   const [open, setOpen] = useState(false)
-  const { outcome } = d
-  if (!outcome) return null
   return (
     <li>
       <Toggle aria-expanded={open} onClick={() => setOpen(o => !o)}>
         <Chevron>
           <ChevronRight size={19} />
         </Chevron>
-        <ToggleHead>
-          <ToggleText>
-            <span>{d.heading}</span>
-            {d.resolution && <ResolutionLine>{d.resolution}</ResolutionLine>}
-          </ToggleText>
-          <OutcomeMarks>
-            <OutcomeChip o={outcome} />
-            {d.edited && (
-              <EditedMark>
-                {t("resolved.edited_note", { note: d.edited })}
-              </EditedMark>
-            )}
-          </OutcomeMarks>
-        </ToggleHead>
+        <ToggleText>
+          <span>{d.heading}</span>
+          {d.resolution && <ResolutionLine>{d.resolution}</ResolutionLine>}
+        </ToggleText>
       </Toggle>
       {open && (
         <Opened>
           <ChamberAnswers d={d} />
           {d.law && (
             <Law $ink={lawInk.fill}>
-              <LawLabel>
-                <span>{t("resolved.law")}</span>
-                <OutcomeChip o={outcome} />
-              </LawLabel>
+              <LawLabel>{t("resolved.law")}</LawLabel>
               <AnswerText $absent={false}>{d.law}</AnswerText>
             </Law>
           )}
@@ -794,68 +734,26 @@ function ResolvedDifference({ d }: { d: DifferenceView }) {
   )
 }
 
-/** A resolved conference's questions: filtered by outcome, grouped by which
- * bills took them up, with what both passed and the law kept below. */
+/** A resolved conference's questions, each with how the law resolved it,
+ * with what both chambers passed and the law kept below. Which chamber's
+ * text the law took is in the conference's file, and isn't shown. */
 function Resolved({
   differences,
   similarities,
-  filter,
-  onFilter,
   yours
 }: {
   differences: DifferenceView[]
   similarities: SimilarityView[]
-  filter: OutcomeFilter
-  onFilter: (f: OutcomeFilter) => void
   yours: JSX.Element
 }) {
   const { t } = useTranslation("conferences")
-  const counts = countOutcomes(differences)
-  const shown = differences.filter(
-    d => filter === "all" || d.outcome === filter
-  )
   return (
     <>
-      <Sub>{t("resolved.list_sub")}</Sub>
-      <Filters role="group" aria-label={t("resolved.filters")}>
-        <FiltersLabel>{t("resolved.show")}</FiltersLabel>
-        <Chip
-          as="button"
-          type="button"
-          aria-pressed={filter === "all"}
-          onClick={() => onFilter("all")}
-        >
-          {t("resolved.all")} <ChipCount>{differences.length}</ChipCount>
-        </Chip>
-        {OUTCOMES.filter(o => counts[o]).map(o => (
-          <OutcomeChip
-            key={o}
-            o={o}
-            count={counts[o]}
-            pressed={filter === o}
-            onClick={() => onFilter(o)}
-          />
+      <List $gap={26} aria-labelledby="decided-q">
+        {differences.map(d => (
+          <ResolvedDifference key={d.heading} d={d} />
         ))}
-      </Filters>
-      {GROUPS.map(g => {
-        const items = shown.filter(d => d.addressedBy === g)
-        if (!items.length) return null
-        return (
-          <Group key={g} aria-labelledby={`group-${g}`}>
-            <GroupHead>
-              <h3 id={`group-${g}`}>
-                {t(`resolved.group.${g}.title`)} <Count>({items.length})</Count>
-              </h3>
-              <p>{t(`resolved.group.${g}.note`)}</p>
-            </GroupHead>
-            <List $gap={26}>
-              {items.map(d => (
-                <ResolvedDifference key={d.heading} d={d} />
-              ))}
-            </List>
-          </Group>
-        )
-      })}
+      </List>
       {yours}
       {similarities.length > 0 && (
         <div>

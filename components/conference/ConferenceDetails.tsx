@@ -19,7 +19,6 @@ import { useConferenceFollow } from "./FollowConference"
 import { BackChevron, BackToConferences } from "./BackToConferences"
 import { ConferenceSwitcher } from "./ConferencePicker"
 import { ConferenceRail } from "./ConferenceRail"
-import { ConferenceResolution, OutcomeFilter } from "./ConferenceResolution"
 import { ConferenceTabs, TABS_H } from "./ConferenceTabs"
 import { ConferenceText } from "./ConferenceText"
 import { useAuth } from "../auth"
@@ -478,13 +477,6 @@ function Details({
     hasReport(conference) &&
     differences.length > 0 &&
     differences.every(d => d.outcome)
-  // Shared by the resolution's bar and the questions' filter row.
-  const [filter, setFilter] = useState<OutcomeFilter>("all")
-  // A segment of the bar takes the reader to the questions it picks.
-  const pick = (f: OutcomeFilter) => {
-    setFilter(f)
-    jumpToSection("decided")
-  }
   // Input belongs to the conferences we cover, and once one has closed, only
   // where someone gave it.
   const heard = taking || (conference.covered && testimonyCount > 0)
@@ -756,16 +748,6 @@ function Details({
                   labels={resolved ? RESOLVED_LABELS : undefined}
                 />
               </Band>
-              {resolved && (
-                <Section>
-                  <ConferenceResolution
-                    differences={differences}
-                    settled={similarities.length}
-                    filter={filter}
-                    onFilter={pick}
-                  />
-                </Section>
-              )}
               <Section id="committee">
                 {/* Keyed so a pinned seat does not outlive its conference. */}
                 <ConferenceCommittee
@@ -787,8 +769,6 @@ function Details({
                     posted={Boolean(mine)}
                     closed={closed}
                     resolved={resolved}
-                    filter={filter}
-                    onFilter={setFilter}
                   />
                 </Section>
               )}
