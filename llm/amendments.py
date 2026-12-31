@@ -164,7 +164,7 @@ _FOLLOWING_INLINE_QUOTED_RE = re.compile(
 )
 
 _INSERT_NEW_CHAPTER_AFTER_RE = re.compile(
-    r"\b(?:inserting|adding)\s+(?:after|before)\s+chapter\s+("
+    r"\b(?:inserting|adding)\s*,?\s+(?P<side>after|before)\s+chapter\s+("
     + _CHAPTER_NUM
     + r")(?:\s*,[^:;-]{0,80},)?\s*,?\s*(?:(?:the\s+)?following(?:\s+new)?|a\s+new)\s+chapter\b"
     r"|\badding\s+chapter\s+("
@@ -182,11 +182,12 @@ _ADD_NEW_CHAPTER_RE = re.compile(
 )
 
 _INSERT_NEW_SECTION_AFTER_RE = re.compile(
-    r"\b(?:inserting|adding)\s+(?:after|before)\s+section\s+("
+    r"\b(?:inserting|adding)\s*,?\s+(?P<side>after|before)\s+section\s+(?P<section>"
     + _SECTION_NUM
-    + r")(?:\s+of\s+(?:said\s+)?(?:chapter|c\.|ch\.)\s*("
+    + r")(?:\s+of\s+(?:said\s+)?(?:chapter|c\.|ch\.)\s*(?P<chapter>"
     + _CHAPTER_NUM
-    + r"))?(?:\s*,[^:;-]{0,80},)?\s*,?\s*(?:the\s+)?following\s+(?:new\s+)?(?:\d+\s+)?sections?\b",
+    + r"))?(?:\s*,[^:;-]{0,80},)?\s*,?\s*(?:the\s+)?following"
+    r"(?:\s+(?:new\s+)?(?:\d+\s+)?sections?\b|(?P<bare>\s*[:–—-]))",
     re.IGNORECASE,
 )
 
@@ -204,6 +205,11 @@ _NEW_CHAPTER_HEAD_RE = re.compile(
 
 _NEW_SECTION_HEAD_RE = re.compile(
     r"(?:^|\n|\s)Section\s+(" + _SECTION_NUM + r"|XX+)\s*[.,:]",
+)
+
+# Inserted text that opens with a section heading, e.g. "Section 12A. ..."
+_LEADING_SECTION_HEAD_RE = re.compile(
+    r"\s*[\"“]?\s*Section\s+(?:" + _SECTION_NUM + r"|XX+)\s*[.,:]",
 )
 
 _STRIKE_OR_REPEAL_SECTION_IN_OP_RE = re.compile(
@@ -897,14 +903,15 @@ def _parse_single_clause(
         anchor_sub: str | None = None
         new_ch: str | None = None
         if new_ch_after_m:
-            if new_ch_after_m.group(1):
-                anchor_ch = _normalize_token(new_ch_after_m.group(1))
-                anchor_sub = f"after chapter {anchor_ch}"
+            if new_ch_after_m.group(2):
+                anchor_ch = _normalize_token(new_ch_after_m.group(2))
+                side = new_ch_after_m.group("side").lower()
+                anchor_sub = f"{side} chapter {anchor_ch}"
                 new_ch = anchor_ch
-            elif new_ch_after_m.group(2) and new_ch_after_m.group(3):
-                new_ch = _normalize_token(new_ch_after_m.group(2))
+            elif new_ch_after_m.group(3) and new_ch_after_m.group(4):
+                new_ch = _normalize_token(new_ch_after_m.group(3))
                 anchor_sub = (
-                    f"after chapter {_normalize_token(new_ch_after_m.group(3))}"
+                    f"after chapter {_normalize_token(new_ch_after_m.group(4))}"
                 )
         if inserted_text:
             ch_head = _NEW_CHAPTER_HEAD_RE.search(inserted_text[:160])
@@ -935,26 +942,42 @@ def _parse_single_clause(
 
     # 3b. Inserting / adding brand-new section(s) into a chapter
     is_new_sec_after = _INSERT_NEW_SECTION_AFTER_RE.search(op_head)
+    # A bare "the following:-" can also add text to the section named before it, so
+    # it needs the heading of the new section.
+    if (
+        is_new_sec_after
+        and is_new_sec_after.group("bare")
+        and not _LEADING_SECTION_HEAD_RE.match(inserted_text or "")
+    ):
+        is_new_sec_after = None
     is_add_new_sec = _ADD_NEW_SECTION_RE.search(op_head)
     if (is_new_sec_after or is_add_new_sec) and not re.search(
         r"\b(?:striking|deleting)\b", op_head, re.IGNORECASE
     ):
         chapter_for_new = parsed_sub.chapter
-        if not chapter_for_new and is_new_sec_after and is_new_sec_after.group(2):
-            chapter_for_new = _normalize_token(is_new_sec_after.group(2))
+        if (
+            not chapter_for_new
+            and is_new_sec_after
+            and is_new_sec_after.group("chapter")
+        ):
+            chapter_for_new = _normalize_token(is_new_sec_after.group("chapter"))
         if parsed_sub.code and chapter_for_new:
             anchor_sub = parsed_sub.subdivision
             if is_new_sec_after:
-                anchor_sec = _normalize_token(is_new_sec_after.group(1))
-                anchor_sub = f"after section {anchor_sec}"
+                anchor_sec = _normalize_token(is_new_sec_after.group("section"))
+                side = is_new_sec_after.group("side").lower()
+                anchor_sub = f"{side} section {anchor_sec}"
             elif not anchor_sub:
-                m_after = re.search(
-                    r"\bafter\s+section\s+(" + _SECTION_NUM + r")\b",
+                m_anchor = re.search(
+                    r"\b(after|before)\s+section\s+(" + _SECTION_NUM + r")\b",
                     op_head,
                     re.IGNORECASE,
                 )
-                if m_after:
-                    anchor_sub = f"after section {_normalize_token(m_after.group(1))}"
+                if m_anchor:
+                    anchor_sub = (
+                        f"{m_anchor.group(1).lower()} section "
+                        f"{_normalize_token(m_anchor.group(2))}"
+                    )
 
             new_sec: str | None = None
             m_head_sec = re.search(

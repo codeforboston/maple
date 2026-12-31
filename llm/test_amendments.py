@@ -544,6 +544,89 @@ class TestEdgeCases:
             ("150", "5", "repeal"),
         ]
 
+    @pytest.mark.parametrize(
+        "insertion, anchor",
+        [
+            ("inserting after section 12 the following section:-", "after section 12"),
+            (
+                "inserting before section 12 the following section:-",
+                "before section 12",
+            ),
+            (
+                "inserting, before section 12, the following section:-",
+                "before section 12",
+            ),
+            (
+                "adding, after section 12, the following 2 sections:-",
+                "after section 12",
+            ),
+            ("inserting after section 12 the following:-", "after section 12"),
+            ("inserting, before section 12, the following: ", "before section 12"),
+        ],
+    )
+    @pytest.mark.parametrize("quote", [("", ""), ("“", "”")])
+    def test_new_section_keeps_its_anchor(self, insertion, anchor, quote):
+        body = (
+            f"{quote[0]}Section 11A. The department shall publish a report.{quote[1]}"
+        )
+        amendments = parse_bill_amendments(
+            f"SECTION 3. Chapter 90 of the General Laws is hereby amended by {insertion}\n{body}"
+        )
+        assert len(amendments) == 1
+        assert amendments[0].operation == "insert_new_section"
+        assert amendments[0].target == Target(
+            code="GL", chapter="90", section="11A", subdivision=anchor
+        )
+        assert "Section 11A." in amendments[0].inserted_text
+
+    def test_new_section_before_another_with_chapter_in_the_anchor(self):
+        amendments = parse_bill_amendments(
+            "SECTION 1. The General Laws are hereby amended by inserting, before section 12 "
+            "of chapter 90, the following section:-\nSection 11A. The department shall publish a report."
+        )
+        assert [a.target for a in amendments] == [
+            Target(
+                code="GL", chapter="90", section="11A", subdivision="before section 12"
+            )
+        ]
+
+    @pytest.mark.parametrize(
+        "insertion, anchor",
+        [
+            (
+                "inserting before chapter 12 the following chapter:-",
+                "before chapter 12",
+            ),
+            (
+                "inserting, after chapter 12, the following chapter:-",
+                "after chapter 12",
+            ),
+            ("adding chapter 11A after chapter 12, as follows:-", "after chapter 12"),
+        ],
+    )
+    def test_new_chapter_keeps_its_anchor(self, insertion, anchor):
+        amendments = parse_bill_amendments(
+            f"SECTION 1. The General Laws are hereby amended by {insertion}\nCHAPTER 11A.\nReports.\nSection 1. Text."
+        )
+        assert amendments[0].operation == "insert_new_section"
+        assert amendments[0].target == Target(
+            code="GL", chapter="11A", subdivision=anchor
+        )
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "The department shall publish a report.",
+            "The report under section 11A shall be public.",
+            "(b) As set out in Section 11A. the department shall publish a report.",
+        ],
+    )
+    def test_the_following_without_a_section_heading_is_no_new_section(self, body):
+        text = f"SECTION 1. Chapter 90 of the General Laws is hereby amended by inserting after section 12 the following:-\n{body}"
+        amendments = parse_bill_amendments(text)
+        assert [a.operation for a in amendments] == ["insert"]
+        assert amendments[0].target.section != "11A"
+
     def test_malformed_amending_clause_classified_as_unknown(self):
         text = "SECTION 1. The aforementioned statute is hereby amended in an unspecified manner."
         amendments = parse_bill_amendments(text)
